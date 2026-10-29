@@ -279,7 +279,7 @@ test_phon lfn "t'ota um'anes n'ase l'ib**e e eg'al en d'inja e di**'etos
 los es don'ada **az'ona e k,onsi;'ensa e d'ebe 'ata la 'un a la 'ot**a en 'un spi**'ito de f**'ati;,a" "Тота уманес насе либре е егал ен диниа е диретос. Лос ес донада разона е консиенса е дебе ата ла ун а ла отра ен ун спирито де фратиа." "Cyrl"
 test_phon lfn "t'ota um'anes n'ase l'ib**e e eg'al en d'inja e di**'etos
 los es don'ada **az'ona e k,onsi;'ensa e d'ebe 'ata la 'un a la 'ot**a en 'un spi**'ito de f**'ati;,a" "Tota umanes nase libre e egal en dinia e diretos. Los es donada razona e consiensa e debe ata la un a la otra en un spirito de fratia." "Latn"
-test_phon lt "i:l;ingd'ama fext'Uoto:jo: Sp'aga subl;i:ktS;;o:j'us;i p@-rag@-r;'eAZee apv'alu: arb'u:za:" "Įlinkdama fechtuotojo špaga sublykčiojusi pragręžė apvalų arbūzą." "Latn"
+test_phon lt "i:l;ingd'ama fext'Uoto:jo: Spag'a subl;i:ktS;;o:j'us;i p@-rag@-r;'eAZee apv'alu: arb'u:za:" "Įlinkdama fechtuotojo špaga sublykčiojusi pragręžė apvalų arbūzą." "Latn"
 test_phon lv "gl'a:ZScu:n^a R'u:ci:Si Dz\`_|'E:Ruma: tS'iepj b'aha k'ontsERtfli:Jel^u v'a::kus" "Glāžšķūņa rūķīši dzērumā čiepj Baha koncertflīģeļu vākus." "Latn"
 test_phon mi "k'O_| t'e_| kat'Oa_ 'O_| N'a_| taN'ata_ 'i_| t'e_| f,ana,u\"Nat'aNa_| m'aI_ 'e_| wat'ea_ 'ana_ 'i_| N'a_| h'eRe_| kat'Oa_|
 'e_| t,au\"R,iteR'ite_ 'ana_| h'Oki_| N'a_| m'ana_| m'e_| N'a_| t'ika_|
@@ -429,6 +429,16 @@ test_phon mr "'aI c'i m'a:tra:" "ै" "mr vowel sign ai"
 test_phon mr "'o: c'i m'a:tra:" "ो" "mr vowel sign o"
 test_phon mr "'aU c'i m'a:tra:" "ौ" "mr vowel sign au"
 test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
+
+##### Lexical stress from the *_list files.
+
+test_phon lt "dab'ar" "dabar"
+test_phon lt "lab'ai" "labai"
+test_phon lt "i:r'a" "yra"
+test_phon lt "n;eer'a" "nėra"
+test_phon lt "l;ietuv'o:s" "Lietuvos"
+test_phon lt "pas;ir;'In;k;it;e" "pasirinkite"
+test_phon lt "valand'u:" "valandų"
 
 ##### Fallback to other languages in different scripts (language switch).
 
