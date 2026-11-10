@@ -391,3 +391,11 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+# a word in another script followed by an English 's: each part is spoken in its own
+# language (the whole word used to be spelled letter by letter), with no pause after the 's
+test_phon hi "k,Uld'i:p (en)z st'o@ri(hi)" "कुलदीप's story" "Hindi name with 's in the Hindi voice"
+test_phon hi "k,Uld'i:p (en)z st'o@ri(hi)" "कुलदीप’s story" "Hindi name with ’s in the Hindi voice"
+test_phon en "(hi)k,Uld'i:p(en) z st'o@ri" "कुलदीप's story" "Hindi name with 's in the English voice"
+test_phon ta "m'Vn.i (en)z b'Uk(ta)" "மணி's book" "Tamil name with 's in the Tamil voice"
+# an apostrophe between letters of one script stays inside the word
+test_phon hi "k,Uld'i:p@s" "कुलदीप'स" "Hindi apostrophe within one script"
