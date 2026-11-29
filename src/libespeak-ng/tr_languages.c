@@ -1533,10 +1533,14 @@ Translator *SelectTranslator(const char *name)
 		break;
 	case L('t', 'l'): // Tagalog
 	{
-		static const short stress_lengths_tl[8] = { 160, 200,  180, 180,  0, 0,  220, 240 };
-		static const unsigned char stress_amps_tl[8] = { 16, 18, 18, 18, 20, 22, 22, 21 };
+		// Tagalog stress is heard mostly as vowel length (báta vs. batá), so keep a large
+		// stressed/unstressed difference, and don't lengthen the final syllable, which
+		// would make penultimate stress sound like final stress.
+		static const short stress_lengths_tl[8] = { 120, 130,  170, 170,  0, 0,  260, 280 };
+		static const unsigned char stress_amps_tl[8] = { 15, 15, 18, 18, 21, 21, 23, 22 };
 
 		SetupTranslator(tr, stress_lengths_tl, stress_amps_tl);
+		tr->langopts.length_mods0 = tr->langopts.length_mods; // don't lengthen vowels in the last syllable
 		tr->langopts.stress_rule = STRESSPOSN_2R; // penultimate, unless marked in the spelling or the dictionary
 		tr->langopts.stress_flags = S_FINAL_DIM_ONLY | S_FINAL_NO_2;
 		// "_0and" is the contracted 't between tens and units (dalawampu't isa),

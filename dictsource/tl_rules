@@ -168,25 +168,35 @@
 
 .group à
         à        a?
+     A) à        ?a?    // a vowel after another vowel starts with a glottal stop (saà)
 .group è
         è        E?
+     A) è        ?E?
 .group ì
         ì        i?
+     A) ì        ?i?
 .group ò
         ò        o?
+     A) ò        ?o?    // saò
 .group ù
         ù        u?
+     A) ù        ?u?
 
 .group â
         â        ''a?
+     A) â        ?''a?
 .group ê
         ê        ''E?
+     A) ê        ?''E?
 .group î
         î        ''i?
+     A) î        ?''i?
 .group ô
         ô        ''o?
+     A) ô        ?''o?  // buô
 .group û
         û        ''u?
+     A) û        ?''u?
 
 .group ñ
         ñ        n^
