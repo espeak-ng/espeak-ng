@@ -123,7 +123,6 @@ _0M3	milj'ar
 _dpt	_viRg,Yl_|
 
 // ordinals: "3." -> üçüncü (with NUM_ORDINAL_DOT); the suffix follows the vowel of the last number word
-_0o	s@f@R@ndZ'@
 _1o	biRindZ'i
 _2o	icindZ'i
 _3o	ytSyndZ'y
@@ -148,8 +147,6 @@ _0Co	jyzyndZ'y
 _2Co	icijyzyndZ'y
 _0M1o	binindZ'i
 _1M1o	binindZ'i
-_0M2o	miljonundZ'u
-_0M3o	miljaR@ndZ'@
 
 
 // Abbreviations
