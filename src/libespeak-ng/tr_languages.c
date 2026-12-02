@@ -1303,7 +1303,8 @@ Translator *SelectTranslator(const char *name)
 		// but not before a conjunction, clitic or particle ("5 юм" is тав юм).
 		static const char * const attributive_stop_mn[] = {
 			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
-			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз", NULL
+			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз",
+			"гаруй", "орчим", "шахам", "хүртэл", NULL // мянга гаруй, зуу орчим: plain form before these
 		};
 		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
