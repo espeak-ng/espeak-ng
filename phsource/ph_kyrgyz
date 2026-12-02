@@ -326,7 +326,6 @@ endphoneme
 
 
 phoneme N // si**ng**
-  ipa N
   vcd vel nas
   Vowelout f1=3 f2=2300 300 400  f3=-200 80  len=40 rms=20 brk
   lengthmod 8            // longer than 'n'
@@ -451,7 +450,6 @@ phoneme ts
 endphoneme
 
 phoneme tS     // **ch**urch
-  ipa tS
   vls pla afr sib
   voicingswitch dZ
   lengthmod 2
@@ -464,7 +462,6 @@ phoneme tS     // **ch**urch
 endphoneme
 
 phoneme dZ // **j**udge
-  ipa dZ
   vcd pla afr sib
   voicingswitch tS
   lengthmod 5
@@ -652,7 +649,6 @@ endphoneme
 
 
 phoneme S // **sh**op
-  ipa S
   vls pla frc sib
   voicingswitch Z
   lengthmod 3
@@ -667,7 +663,6 @@ endphoneme
 
 
 phoneme X
-  ipa X
   vls uvl frc
   voicingswitch Q"
   lengthmod 3
