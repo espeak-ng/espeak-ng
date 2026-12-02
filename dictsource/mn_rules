@@ -67,6 +67,10 @@
 
 .group и
         ий      i:
+        иа      ja:     // иа / иу: glide + long vowel (decision D8)
+        иу      jU:
+        L01L02) и (_     // final и after a consonant is dropped (decision D9)
+        L01L02L02) и (_
         L02) и (о  j      // зохион: glide before о
         ии      i:
         и       i
@@ -98,6 +102,7 @@
         L01L02н) у (_+   // final short vowel after н is dropped (decision D2)
         L01г) у (_+      // final short vowel after г is dropped (decision D2)
         L01L02г) у (_+   // final short vowel after г is dropped (decision D2)
+        у (ай   w       // уай is [wai] (decision D17)
         у       U
 
 .group ү
@@ -120,7 +125,7 @@
         A) еэ       je:
         ь) еэ       e:
         еэ          e:
-        _) е        je
+        _) е        j8      // word-initial е is [jɵ] (decision D7)
         A) е        je
         ь) е        e
         е           e
@@ -149,7 +154,7 @@
 
 // -- ы (same as и in modern Khalkha) -----------------------
 .group ы
-        ы       i
+        ы       i:      // ы is long (decision D11)
 
 
 // ============================================================
@@ -181,17 +186,21 @@
         й       j
 
 .group к
+        кк      k       // loanword geminates are single (decision D16)
         к       k
 
 .group л
         L01) л (ь_  i#l   // хууль: "Huuil"
+        L01) л (и_  l^      // final и dropped: palatalised (D9)
         л       l
 
 .group м
+        мм      m       // loanword geminates are single (decision D16)
         м       m
 
 // н: velar nasal [N] before velars and at word end
 .group н
+        L01) н (и_  n^      // final и dropped: palatalised (D9)
         н (г    N
         н (к    N
         н (х    N
@@ -200,24 +209,31 @@
         н       n
 
 .group п
+        пп      p       // loanword geminates are single (decision D16)
         п       p
 
 .group р
+        рр      r       // loanword geminates are single (decision D16)
         р       r
 
 .group с
+        сс      s       // loanword geminates are single (decision D16)
         с       s
 
 .group т
+        тт      t       // loanword geminates are single (decision D16)
+        L01) т (и_  t;      // final и dropped: palatalised (D9)
         т       t
 
 .group ф
+        фф      f       // loanword geminates are single (decision D16)
         ф       f
 
 .group х
         х       x
 
 .group ц
+        цц      ts       // loanword geminates are single (decision D16)
         ц       ts
 
 .group ч

@@ -564,7 +564,7 @@ _я      ja:
 //  Additional Common Words
 // ============================================================
 
-сайн_байна_уу    saIN'baInaU:
+(сайн байна уу)  saIN'baInU:
 үгүй    ygy:j
 биш     biS
 за      za
@@ -606,3 +606,58 @@ _я      ja:
 шар     Sar
 ногоон  nOgO:N
 цэнхэр  tseNxer
+
+// ============================================================
+//  Abbreviations spelled letter by letter (decision D14)
+// ============================================================
+//  $abbrev with no phonemes spells the word with the letter names above;
+//  $allcaps limits that to the capitalised form, so a lowercase homograph is
+//  untouched. Frequent abbreviations from Leipzig news 2020 (100K). Left out on
+//  purpose: acronyms that may be said as words (МАН, АН, ААН, НӨАТ, МИАТ, КОВИД,
+//  ХӨСҮТ and other -СҮТ/-МҮТ names), real words in capitals (ХҮН, ШИНЭ) and
+//  Roman numerals (ХХ); espeak's built-in abbreviation heuristic still applies.
+уих             $abbrev $allcaps
+ану             $abbrev $allcaps
+бнхау           $abbrev $allcaps
+оху             $abbrev $allcaps
+уок             $abbrev $allcaps
+эмя             $abbrev $allcaps
+бнсу            $abbrev $allcaps
+дэмб            $abbrev $allcaps
+ххк             $abbrev $allcaps
+нүб             $abbrev $allcaps
+итх             $abbrev $allcaps
+атг             $abbrev $allcaps
+ждү             $abbrev $allcaps
+обег            $abbrev $allcaps
+тбб             $abbrev $allcaps
+эся             $abbrev $allcaps
+сех             $abbrev $allcaps
+нитх            $abbrev $allcaps
+эеш             $abbrev $allcaps
+муис            $abbrev $allcaps
+махн            $abbrev $allcaps
+шез             $abbrev $allcaps
+цег             $abbrev $allcaps
+үабз            $abbrev $allcaps
+днб             $abbrev $allcaps
+гхя             $abbrev $allcaps
+нмхг            $abbrev $allcaps
+нобг            $abbrev $allcaps
+ебс             $abbrev $allcaps
+хк              $abbrev $allcaps
+бзд             $abbrev $allcaps
+тег             $abbrev $allcaps
+бнмау           $abbrev $allcaps
+шуа             $abbrev $allcaps
+здтг            $abbrev $allcaps
+зху             $abbrev $allcaps
+нздтг           $abbrev $allcaps
+төхк            $abbrev $allcaps
+мхег            $abbrev $allcaps
+хдхв            $abbrev $allcaps
+мубис           $abbrev $allcaps
+тэзү            $abbrev $allcaps
+хбнгу           $abbrev $allcaps
+сөх             $abbrev $allcaps
+уб              $abbrev $allcaps
