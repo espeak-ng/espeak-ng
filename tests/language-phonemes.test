@@ -167,3 +167,9 @@ test_phwav ps adce1eb4482559d8379c983e1bed3be6828ede17 "ma na Na pa ta ka ba da 
 test_phwav ps-x-yusufzai b8dfa9920511b7badfced7cf40b73c81af4335dc "ma na Na pa ta ka ba da ga fa Ta sa Sa xa ha va Da za Za tSa dZa la ra ja wa t2a t#a d#a z#a r-a z/2a w#a m- n- N- _:_ mI mE ma m0 mV mU mi: mA: mO: mu: m3: mA@ mO@ mo@ mU@ mi@3 mIR mVR mi@ me@ mi m@ m3 me# mI# mI2 meI maI mOI moU maU maa mO2 maI@ maI3 maU@"
 test_phwav ps-x-northwest adce1eb4482559d8379c983e1bed3be6828ede17 "ma na Na pa ta ka ba da ga fa Ta sa Sa xa ha va Da za Za tSa dZa la ra ja wa t2a t#a d#a z#a r-a z/2a w#a m- n- N- _:_ mI mE ma m0 mV mU mi: mA: mO: mu: m3: mA@ mO@ mo@ mU@ mi@3 mIR mVR mi@ me@ mi m@ m3 me# mI# mI2 meI maI mOI moU maU maa mO2 maI@ maI3 maU@"
 test_phwav ps-x-southeast adce1eb4482559d8379c983e1bed3be6828ede17 "ma na Na pa ta ka ba da ga fa Ta sa Sa xa ha va Da za Za tSa dZa la ra ja wa t2a t#a d#a z#a r-a z/2a w#a m- n- N- _:_ mI mE ma m0 mV mU mi: mA: mO: mu: m3: mA@ mO@ mo@ mU@ mi@3 mIR mVR mi@ me@ mi m@ m3 me# mI# mI2 meI maI mOI moU maU maa mO2 maI@ maI3 maU@"
+
+# a clause-final question particle without punctuation takes the question tune,
+# the same audio as with "?"; an explicit full stop keeps the statement tune
+test_wav mn b1eb6c34d001a8f98083336bbdc298529e6b4ffc "Та Монгол хүн үү"
+test_wav mn b1eb6c34d001a8f98083336bbdc298529e6b4ffc "Та Монгол хүн үү?"
+test_wav mn cf73535c53a020c9459a7b53c58ff46c3887ccc1 "Та Монгол хүн үү."

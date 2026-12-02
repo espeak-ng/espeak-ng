@@ -312,6 +312,8 @@ static Translator *NewTranslator(void)
 	tr->langopts.alt_alphabet_lang = L('e', 'n');
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
+	tr->langopts.attributive_stop_words = NULL;
+	tr->langopts.question_particles = NULL;
 
 	SetLengthMods(tr, 201);
 
@@ -1296,6 +1298,19 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.vowel_pause = 1;
 		tr->langopts.comma_pause_percent = 190; // narrator pauses ~380 ms at a comma, espeak 197 ms
 		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6;
+
+		// A numeral before a noun takes its attributive form ("5 км" is таван километр),
+		// but not before a conjunction, clitic or particle ("5 юм" is тав юм).
+		static const char * const attributive_stop_mn[] = {
+			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
+			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз", NULL
+		};
+		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
+		tr->langopts.attributive_stop_words = attributive_stop_mn;
+
+		static const char * const question_particles_mn[] = { "уу", "үү", "юу", "юү", "вэ", "бэ", NULL };
+		tr->langopts.question_particles = question_particles_mn;
+
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 3);
 	}

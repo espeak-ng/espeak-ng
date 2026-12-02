@@ -50,3 +50,12 @@ test_phon ru "n'ol _:'i_:st'o t'ys;itS; V#d;'innV_:tsVt;_m;,IlI;'onnYx" "0,10001
 test_phon ru "n'ol _:'i_:st'o t'ys;idZ; dv;'e_m;,IlI;'onnYx" "0,100002"
 test_phon ru "n'ol _:'i_: V#d;'in_ m;,Il;I;'on V#dn'A_d;is;it;im;,IlI;'onnV#ja" "0,1000001"
 test_phon ru "dv;In'A_:tsVt; _:'i_:st'o dv'A_:tsat;tR;'i t'ys;itS;i tS;it'yr;ista# p;Vd;d;Is;'jatS'Es;t;_m;,IlI;'onnYx" "12,123456"
+
+echo "... mn (Mongolian attributive numerals, NUM2_ATTRIBUTIVE)"
+
+test_phon mn "t'av_|" "5" "isolated"
+test_phon mn "t'ava#N_| k'ilOme:tr_|" "5 км" "attributive before a noun"
+test_phon mn "t'av_| jUm_|" "5 юм" "isolated before a particle (attributive_stop_words)"
+test_phon mn "t'ava#N_| x'Uvi_|" "5%" "attributive before a percent sign"
+test_phon mn "x'OjOr_| mjaNga_| arav_| x'OjOr_| mjaNga_| xOriN_|" "2010-2020" "isolated before a number"
+test_phon mn "t'ava#m_| mjaNga#N_| x'yN_|" "5000 хүн" "attributive thousands"

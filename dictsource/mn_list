@@ -32,40 +32,65 @@ _5      tav
 _6      zUrga:
 _7      dOlO:
 _8      naIm
-_9      jes
+_9      j8s
 _10     arav
-_11     arvan'neg
-_12     arvan'xOjOr
-_13     arvan'gUrav
-_14     arvan'd8r8v
-_15     arvan'tav
-_16     arvan'zUrga:
-_17     arvan'dOlO:
-_18     arvan'naIm
-_19     arvan'jes
-_2X     xOrin
-_3X     gUtSin
-_4X     d8tSin
-_5X     tavin
-_6X     dZaran
-_7X     dalan
-_8X     najan
-_9X     jeren
-_0C     zU:n
-_2C     xOjOr'zU:
-_3C     gUrvan'zU:
-_4C     d8rven'zU:
-_5C     tavan'zU:
-_6C     zUrga:n'zU:
-_7C     dOlO:n'zU:
-_8C     naIman'zU:
-_9C     jesen'zU:
+_11     arva#N'neg
+_12     arva#N'xOjOr
+_13     arva#N'gUrav
+_14     arva#N'd8r8v
+_15     arva#N'tav
+_16     arva#N'zUrga:
+_17     arva#N'dOlO:
+_18     arva#N'naIm
+_19     arva#N'j8s
+_2X     xOriN
+_3X     gUtShiN
+_4X     d8tShiN
+_5X     taviN
+_6X     dZara#N
+_7X     dala#N
+_8X     naja#N
+_9X     j8re#N
+
+// Attributive forms of 3-10. _Na comes before a scale word (таван зуу, таван мянга);
+// _Ne is the last unit of a number followed by a noun (таван километр), selected by
+// NUM2_ATTRIBUTIVE. 1 and 2 do not change and fall through to _1 and _2.
+_3a     gUrva#N
+_4a     d8rv8#N
+_5a     tava#N
+_6a     zUrga:N
+_7a     dOlO:N
+_8a     naIma#N
+_9a     j8s8#N
+_10a    arva#N
+_3e     gUrva#N
+_4e     d8rv8#N
+_5e     tava#N
+_6e     zUrga:N
+_7e     dOlO:N
+_8e     naIma#N
+_9e     j8s8#N
+_10e    arva#N
+
+// Hundreds: зуун before more digits (гурван зуун тавин), зуу for an exact n00.
+_0C     zU:N
+_1C0    zU:
+_2C0    xOjOr'zU:
+_3C0    gUrva#N'zU:
+_4C0    d8rv8#N'zU:
+_5C0    tava#N'zU:
+_6C0    zUrga:N'zU:
+_7C0    dOlO:N'zU:
+_8C0    naIma#N'zU:
+_9C0    j8s8#N'zU:
+
 _1MA1   mjaNga
 _0MA1   mjaNga
 _0M1    mjaNga
-_1MA2   saja
-_0MA2   saja
-_0M2    saja
+_0M1e   mjaNga#N
+_1MA2   saj
+_0MA2   saj
+_0M2    saj
 _1MA3   terbUm
 _0MA3   terbUm
 _0M3    terbUm
@@ -74,6 +99,14 @@ _0MA4   ix'naja:d
 _0M4    ix'naja:d
 
 _dpt    tseg
+
+// Units after a number are read as the full word: "5 км" is таван километр.
+км      k'ilOme:tr
+см      s'anti#me#tr
+мм      m'illi#me#tr
+кг      k'ilO#gra#m
+мг      m'illi#gra#m
+мл      m'illi#li#tr
 
 
 // ============================================================
@@ -452,12 +485,12 @@ _,      taslal
 зургаа  zUrga:
 долоо   dOlO:
 найм    naIm
-ес      jes
+ес      j8s
 арав    arav
-хорин   xOrin
-гучин   gUtShin
-дөчин   d8tShin
-тавин   tavin
+хорин   xOriN
+гучин   gUtShiN
+дөчин   d8tShiN
+тавин   taviN
 мянга   mjaNga
 сая     saj
 тэрбум  terbUm
