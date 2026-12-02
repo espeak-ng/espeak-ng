@@ -1157,6 +1157,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	clause_pause = (terminator & CLAUSE_PAUSE) * 10; // mS
 	if (terminator & CLAUSE_PAUSE_LONG)
 		clause_pause = clause_pause * 32; // pause value is *320mS not *10mS
+	if ((tr->langopts.comma_pause_percent != 0) && ((terminator & CLAUSE_INTONATION_TYPE) == CLAUSE_INTONATION_COMMA))
+		clause_pause = (clause_pause * tr->langopts.comma_pause_percent) / 100; // language-measured comma pause
 
 	for (p = source; *p != 0; p++) {
 		if (!isspace2(*p))

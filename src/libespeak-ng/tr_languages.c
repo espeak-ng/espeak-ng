@@ -305,6 +305,7 @@ static Translator *NewTranslator(void)
 	tr->langopts.param[LOPT_UNPRONOUNCABLE] = 's'; // don't count this character at start of word
 	tr->langopts.param[LOPT_BRACKET_PAUSE] = 4; // pause at bracket
 	tr->langopts.param[LOPT_BRACKET_PAUSE_ANNOUNCED] = 2; // pauses when announcing bracket names
+	tr->langopts.comma_pause_percent = 0; // off: only languages that measured a longer comma pause set it
 	tr->langopts.spelling_stress = false;
 	tr->langopts.max_initial_consonants = 3;
 	tr->langopts.replace_chars = NULL;
@@ -1293,6 +1294,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.param[LOPT_SUFFIX] = 1;
 		tr->langopts.word_gap = 1; // natural word gap
 		tr->langopts.vowel_pause = 1;
+		tr->langopts.comma_pause_percent = 190; // narrator pauses ~380 ms at a comma, espeak 197 ms
 		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6;
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 3);

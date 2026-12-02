@@ -372,6 +372,7 @@ typedef struct {
 // bit4=longer pause before STOP, VSTOP,FRIC
 // bit5=length of a final vowel doesn't depend on the next phoneme
 	int word_gap;
+	int comma_pause_percent; // 0: off. Scales the pause after a clause with comma intonation (, ;)
 	int vowel_pause;
 	int stress_rule; // see #defines for STRESSPOSN_*
 
