@@ -41,16 +41,28 @@
 //  VOWELS
 // ============================================================
 
+// Letter groups for the D2 rules below.
+.L01 а э и о ө у ү ы я е ё ю    // any vowel letter
+.L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // any consonant letter
+
 .group а
         аай     a:j
         аа      a:
         ай      aI
+        L01н) а (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) а (_+   // final short vowel after н is dropped (decision D2)
+        L01г) а (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) а (_+   // final short vowel after г is dropped (decision D2)
         а       a
 
 .group э
         ээй     e:j
         ээ      e:
         эй      eI
+        L01н) э (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) э (_+   // final short vowel after н is dropped (decision D2)
+        L01г) э (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) э (_+   // final short vowel after г is dropped (decision D2)
         э       e
 
 .group и
@@ -62,23 +74,39 @@
         оой     O:j
         оо      O:
         ой      OI
+        L01н) о (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) о (_+   // final short vowel after н is dropped (decision D2)
+        L01г) о (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) о (_+   // final short vowel after г is dropped (decision D2)
         о       O
 
 .group ө
         өөй     8:j
         өө      8:
+        L01н) ө (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) ө (_+   // final short vowel after н is dropped (decision D2)
+        L01г) ө (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) ө (_+   // final short vowel after г is dropped (decision D2)
         ө       8
 
 .group у
         ууй     U:j
         уу      U:
         уй      UI
+        L01н) у (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) у (_+   // final short vowel after н is dropped (decision D2)
+        L01г) у (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) у (_+   // final short vowel after г is dropped (decision D2)
         у       U
 
 .group ү
         үүй     y:j
         үү      y:
         үй      UI
+        L01н) ү (_+      // final short vowel after н is dropped (decision D2)
+        L01L02н) ү (_+   // final short vowel after н is dropped (decision D2)
+        L01г) ү (_+      // final short vowel after г is dropped (decision D2)
+        L01L02г) ү (_+   // final short vowel after г is dropped (decision D2)
         ү       y
 
 

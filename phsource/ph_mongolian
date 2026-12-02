@@ -268,8 +268,10 @@ phoneme g
 endphoneme
 
 // l - voiced lateral fricative (characteristic of Khalkha)
+// л: lateral with frication noise (PR #2520's l, on espeak's standard l and ufric/l# samples),
+// chosen by the reviewer by ear over master's l, base1's l and base1's dark L.
 phoneme l
-  ipa l
+  ipa ɮ
   liquid
   lengthmod 7
 
@@ -282,11 +284,16 @@ phoneme l
     VowelStart(l/lu)
   EndSwitch
 
-  IF prevPh(isPause) THEN
-    FMT(l/_l)
-  ELIF nextPh(isNotVowel) THEN
-    FMT(l/l_)
+  IF prevPh(isVowel) THEN
+    VowelEnding(l/xl, -40)
   ENDIF
+
+  IF prevPh(isPause) THEN
+    FMT(l/_l) addWav(ufric/l#, 22)
+  ELIF nextPh(isNotVowel) THEN
+    FMT(l/l_) addWav(ufric/l#, 22)
+  ENDIF
+  FMT(l/l@) addWav(ufric/l#, 25)
 endphoneme
 
 // r - alveolar trill (strong onset, lighter between vowels)

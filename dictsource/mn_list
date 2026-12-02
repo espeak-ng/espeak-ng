@@ -132,7 +132,7 @@ _,      taslal
 дээр    de:r
 доор    dO:r
 хажууд  xadZU:d
-өмнө   8mn8
+өмнө   8mn
 ард     ard
 дотор   dOtOr
 гадна   gadna
@@ -206,11 +206,11 @@ _,      taslal
 //  Common Verbs
 // ============================================================
 
-байна   baIna
+байна   baIn
 байгаа  baIga:
 байх    baIx
 байсан  baIsan
-болно   bOlnO
+болно   bOln
 болох   bOlOx
 болсон  bOlsON
 ирэх    irex
@@ -285,10 +285,10 @@ _,      taslal
 сайхан  saIxaN
 муу     mU:
 их      ix
-бага    baga
+бага    bag
 том     tOm
 жижиг   dZidZig
-шинэ    Sine
+шинэ    Sin
 хуучин  xU:tShiN
 урт     Urt
 Урт     Urt
@@ -389,7 +389,7 @@ _,      taslal
 
 // Section 2: soft sign words
 амь     ami
-өмнө    8mn8
+өмнө    8mn
 ямар    jamar
 нэмэр   nemer
 умай    UmaI
