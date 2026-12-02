@@ -1373,7 +1373,12 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 				if ((hundreds == 1) && (tr->langopts.numbers2 & NUM2_OMIT_1_HUNDRED_ONLY) && ((control & 1) == 0)) {
 					// only look for special 100 if there are previous thousands
 				} else {
-					if ((!found) && (tensunits == 0)) {
+					// With NUM2_ATTRIBUTIVE, an exact n00 before a scale word or a noun is
+					// attributive like the hundreds before more digits: Mongolian ends a
+					// number with зуу but says таван зуун мянга and таван зуун төгрөг.
+					bool attributive_n00 = (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE)
+					    && ((thousandplex > 0) || (number_control & 1));
+					if ((!found) && (tensunits == 0) && !attributive_n00) {
 						// is there a special pronunciation for exactly n00 ?
 						sprintf(string, "_%dC0", hundreds);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
@@ -1717,10 +1722,11 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		// далан таван). That trades a known error for an unvalidated one in a
 		// rare construction; the integer part stays гурав until the flag can be
 		// scoped to it alone.
-		if (wtab_remaining > 1) {
+		if (wtab_remaining > thousandplex + 1) {
+			// Look past the thousands groups of this number: "5 000 хүн" is таван мянган хүн.
 			// Skip the separator, including the no-break spaces that join a
 			// number to its unit ("5 км").
-			const char *p_next = &word[n_digits];
+			const char *p_next = &word[n_digits + thousandplex * (thousands_inc + group_len)];
 			int c_next;
 			int n_bytes;
 			while (n_bytes = utf8_in(&c_next, p_next),

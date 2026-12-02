@@ -1297,7 +1297,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.word_gap = 1; // natural word gap
 		tr->langopts.vowel_pause = 1;
 		tr->langopts.comma_pause_percent = 190; // narrator pauses ~380 ms at a comma, espeak 197 ms
-		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6;
+		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE; // 1 000 000 as well as 1,000,000
 
 		// A numeral before a noun takes its attributive form ("5 км" is таван километр),
 		// but not before a conjunction, clitic or particle ("5 юм" is тав юм).
