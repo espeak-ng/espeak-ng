@@ -115,7 +115,7 @@ _,      taslal
 уу      U: $u
 үү      y: $u
 вэ      ve $u
-нь      n^ $u
+нь      n^i# $u
 ч       tShi $u
 л       l $u
 даа     da: $u
@@ -151,7 +151,8 @@ _,      taslal
 
 ба      ba $u
 бөгөөд  b8g8:d $pause
-буюу    bUjU: $pause
+буюу    bUj'U: $pause
+зохион  zOxj'ON         // stress on the second syllable (reviewer: "zohION")
 эсвэл   esvel $pause
 харин   xarin $pause
 гэхдээ  gexde: $pause
@@ -458,7 +459,7 @@ _,      taslal
 дөчин   d8tShin
 тавин   tavin
 мянга   mjaNga
-сая     saja
+сая     saj
 тэрбум  terbUm
 
 // Section 4: greetings

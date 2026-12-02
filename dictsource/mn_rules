@@ -67,6 +67,7 @@
 
 .group и
         ий      i:
+        L02) и (о  j      // зохион: glide before о
         ии      i:
         и       i
 
@@ -102,7 +103,7 @@
 .group ү
         үүй     y:j
         үү      y:
-        үй      UI
+        үй      yI      // front diphthong (master had уй: үйл "not deep")
         L01н) ү (_+      // final short vowel after н is dropped (decision D2)
         L01L02н) ү (_+   // final short vowel after н is dropped (decision D2)
         L01г) ү (_+      // final short vowel after г is dropped (decision D2)
@@ -128,23 +129,23 @@
         _) ё        jO
         A) ё        jO
         ь) ё        O
-        ё           O
+        ё           jO
 
 .group ю
         _) ю        jU
         A) ю        jU
         ь) ю        U
-        ю           U
+        ю           jU
 
 .group я
         _) яа       ja:
         A) яа       ja:
         ь) яа       a:
-        яа          a:
+        яа          ja:     // after a consonant the glide stays (мянган, хямд)
         _) я        ja
         A) я        ja
         ь) я        a
-        я           a
+        я           ja
 
 // -- ы (same as и in modern Khalkha) -----------------------
 .group ы
@@ -159,6 +160,8 @@
         б       b
 
 .group в
+        в (ь_   vi#     // хувь: "huvi"
+        L01) в (_  w       // аялав: final в is [w]
         в       v
 
 .group г
@@ -181,6 +184,7 @@
         к       k
 
 .group л
+        L01) л (ь_  i#l   // хууль: "Huuil"
         л       l
 
 .group м

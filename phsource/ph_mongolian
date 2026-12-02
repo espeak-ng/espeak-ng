@@ -154,49 +154,49 @@ endphoneme
 phoneme a:
   ipa a:
   vwl starttype #a endtype #a
-  length 270
+  length 351
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
   ipa e:
   vwl starttype #e endtype #e
-  length 260
+  length 338
   FMT(mongolian/e_long)
 endphoneme
 
 phoneme i:
   ipa i:
   vwl starttype #i endtype #i
-  length 250
+  length 325
   FMT(mongolian/i_long)
 endphoneme
 
 phoneme O:
   ipa O:
   vwl starttype #o endtype #o
-  length 270
+  length 351
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
   ipa 8:
   vwl starttype #o endtype #o
-  length 260
+  length 338
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
   ipa U:
   vwl starttype #u endtype #u
-  length 270
+  length 351
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
   ipa u:
   vwl starttype #u endtype #u
-  length 250
+  length 325
   FMT(mongolian/y_long)
 endphoneme
 
@@ -343,4 +343,11 @@ phoneme tSh
     WAV(ustop/tsh_, 103)
   ENDIF
   WAV(ustop/tsh_asp, 130)
+endphoneme
+
+// үй: front diphthong, upstream's own spectrum file mongolian/yi.
+phoneme yI
+  vwl starttype #u endtype #i
+  length 230
+  FMT(mongolian/yi)
 endphoneme
