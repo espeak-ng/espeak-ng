@@ -1,7 +1,9 @@
 name Ankhmaa
 language mn 4
 
-pitch 140 210
+// Fitted to 37 declared-female Common Voice speakers: median of speaker medians 216 Hz;
+// this gives 215 Hz over 200 dev sentences (base 140 unchanged).
+pitch 140 245
 
 speed 85
 
