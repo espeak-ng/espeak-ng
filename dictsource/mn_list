@@ -116,7 +116,7 @@ _,      taslal
 үү      y: $u
 вэ      ve $u
 нь      n^ $u
-ч       tSi $u
+ч       tShi $u
 л       l $u
 даа     da: $u
 дээ     de: $u
@@ -156,7 +156,7 @@ _,      taslal
 харин   xarin $pause
 гэхдээ  gexde: $pause
 тийм    ti:m $u
-учраас  Utsra:s $pause
+учраас  UtShra:s $pause
 мөн     m8n $u
 гэсэн   geseN $pause
 гэдэг   gedeg $pause
@@ -176,7 +176,7 @@ _,      taslal
 яаж     ja:dZ
 хэд     xed
 хэдэн   xedeN
-хичнээн xitsne:N
+хичнээн xitShne:N
 ямар    jamar
 аль     ali
 яах     ja:x
@@ -187,7 +187,7 @@ _,      taslal
 // ============================================================
 
 би      bi
-чи      tSi
+чи      tShi
 та      ta
 тэр     ter
 бид     bid
@@ -195,7 +195,7 @@ _,      taslal
 тэд     ted
 тэдэнд  tedend
 миний   mini:
-чиний   tSini:
+чиний   tShini:
 таны    tani
 түүний  ty:ni:
 манай   manaI
@@ -218,7 +218,7 @@ _,      taslal
 явах    javax
 явна    javna
 явсан   javsaN
-очих    OtSix
+очих    OtShix
 өгөх    8g8x
 авах    avax
 авна    avna
@@ -235,8 +235,8 @@ _,      taslal
 хэлэх   xelex
 мэдэх   medex
 мэднэ   medne
-чадах   tSadax
-чадна   tSadna
+чадах   tShadax
+чадна   tShadna
 амьдрах amidirax
 амьдардаг amidardag
 хүсэх   xyseX
@@ -289,7 +289,7 @@ _,      taslal
 том     tOm
 жижиг   dZidZig
 шинэ    Sine
-хуучин  xU:tSiN
+хуучин  xU:tShiN
 урт     Urt
 Урт     Urt
 богино  bOginO
@@ -300,7 +300,7 @@ _,      taslal
 цэвэр   tsever
 нарийн  nari:N
 уудам   U:dam
-чанга   tSaNga
+чанга   tShaNga
 
 
 // ============================================================
@@ -313,7 +313,7 @@ _,      taslal
 хамгийн xamgi:N
 их      ix
 бас     bas
-ч       tSi $u
+ч       tShi $u
 мөн     m8n
 
 
@@ -454,8 +454,8 @@ _,      taslal
 ес      jes
 арав    arav
 хорин   xOrin
-гучин   gUtSin
-дөчин   d8tSin
+гучин   gUtShin
+дөчин   d8tShin
 тавин   tavin
 мянга   mjaNga
 сая     saja
@@ -463,7 +463,7 @@ _,      taslal
 
 // Section 4: greetings
 баярлалаа bajarlala:
-уучлаарай U:tSla:raI
+уучлаарай U:tShla:raI
 ойлгохгүй OIlgOxgy:j
 эрүүл   ery:l
 мэнд    mend

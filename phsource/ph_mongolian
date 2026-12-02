@@ -322,3 +322,18 @@ endphoneme
 phoneme ts
   import_phoneme consonants/ts
 endphoneme
+
+// ч is an aspirated postalveolar affricate. Chosen by the reviewer by ear from four
+// candidates (Mandarin tɕʰ, PR #2520's, base1 tʃ, and this one on espeak's own
+// aspirated sample ustop/tsh_asp); master's base1 tS was heard as "utraas" in учраас.
+phoneme tSh
+  vls pla afr sib
+  ipa tʃʰ
+  lengthmod 2
+  Vowelin  f1=0  f2=2300 200 400  f3=-100 80
+  Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  IF nextPh(isPause2) THEN
+    WAV(ustop/tsh_, 103)
+  ENDIF
+  WAV(ustop/tsh_asp, 130)
+endphoneme
