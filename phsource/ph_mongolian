@@ -39,7 +39,7 @@ endphoneme
 
 // Reduced a in unstressed positions (same quality, just shorter)
 phoneme a#
-  ipa a
+  ipa aU+0306
   vwl starttype #a endtype #a
   length 100
   FMT(mongolian/a)
@@ -56,7 +56,7 @@ endphoneme
 
 // Reduced e (same quality, just shorter)
 phoneme e#
-  ipa e
+  ipa eU+0306
   vwl starttype #e endtype #e
   length 100
   FMT(mongolian/e)
@@ -73,7 +73,7 @@ endphoneme
 
 // Reduced i (same quality, just shorter)
 phoneme i#
-  ipa i
+  ipa iU+0306
   vwl starttype #i endtype #i
   length 95
   FMT(mongolian/i)
@@ -81,7 +81,7 @@ endphoneme
 
 // O /O/ - back mid-open rounded
 phoneme O
-  ipa O
+  ipa ɔ
   vwl starttype #o endtype #o
   length 150
   ChangeIfUnstressed(O#)
@@ -90,7 +90,7 @@ endphoneme
 
 // Reduced O (same quality, just shorter)
 phoneme O#
-  ipa O
+  ipa ɔU+0306
   vwl starttype #o endtype #o
   length 100
   FMT(mongolian/O)
@@ -98,7 +98,7 @@ endphoneme
 
 // 8 /8/ - front mid rounded (+ATR), Khalkha /ɵ/
 phoneme 8
-  ipa 8
+  ipa ɵ
   vwl starttype #o endtype #o
   length 150
   ChangeIfUnstressed(8#)
@@ -107,7 +107,7 @@ endphoneme
 
 // Reduced 8 (same quality, just shorter)
 phoneme 8#
-  ipa 8
+  ipa ɵU+0306
   vwl starttype #o endtype #o
   length 100
   FMT(mongolian/oe)
@@ -115,7 +115,7 @@ endphoneme
 
 // U /U/ - back near-close rounded (-ATR)
 phoneme U
-  ipa U
+  ipa ʊ
   vwl starttype #u endtype #u
   length 150
   ChangeIfUnstressed(U#)
@@ -124,7 +124,7 @@ endphoneme
 
 // Reduced U (same quality, just shorter)
 phoneme U#
-  ipa U
+  ipa ʊU+0306
   vwl starttype #u endtype #u
   length 100
   FMT(mongolian/u)
@@ -141,7 +141,7 @@ endphoneme
 
 // Reduced y (same quality, just shorter)
 phoneme y#
-  ipa u
+  ipa uU+0306
   vwl starttype #u endtype #u
   length 95
   FMT(mongolian/y)
@@ -152,49 +152,49 @@ endphoneme
 // Approximately 2.2x short vowel duration.
 
 phoneme a:
-  ipa a:
+  ipa aː
   vwl starttype #a endtype #a
   length 351
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
-  ipa e:
+  ipa eː
   vwl starttype #e endtype #e
   length 338
   FMT(mongolian/e_long)
 endphoneme
 
 phoneme i:
-  ipa i:
+  ipa iː
   vwl starttype #i endtype #i
   length 325
   FMT(mongolian/i_long)
 endphoneme
 
 phoneme O:
-  ipa O:
+  ipa ɔː
   vwl starttype #o endtype #o
   length 351
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
-  ipa 8:
+  ipa ɵː
   vwl starttype #o endtype #o
   length 338
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
-  ipa U:
+  ipa ʊː
   vwl starttype #u endtype #u
   length 351
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
-  ipa u:
+  ipa uː
   vwl starttype #u endtype #u
   length 325
   FMT(mongolian/y_long)
@@ -221,7 +221,7 @@ endphoneme
 
 // Oi /Oi/
 phoneme OI
-  ipa Oi
+  ipa ɔi
   vwl starttype #o endtype #i
   length 240
   FMT(mongolian/oi)
@@ -229,7 +229,7 @@ endphoneme
 
 // Ui /Ui/
 phoneme UI
-  ipa Ui
+  ipa ʊi
   vwl starttype #u endtype #i
   length 230
   FMT(mongolian/ui)
@@ -252,6 +252,7 @@ endphoneme
 
 // g - voiced velar stop, softer release
 phoneme g
+  ipa ɡ
   vcd vel stp
   voicingswitch k
   lengthmod 5
@@ -328,14 +329,15 @@ endphoneme
 // ts - voiceless alveolar affricate
 phoneme ts
   import_phoneme consonants/ts
+  ipa ts
 endphoneme
 
 // ч is an aspirated postalveolar affricate. Chosen by the reviewer by ear from four
 // candidates (Mandarin tɕʰ, PR #2520's, base1 tʃ, and this one on espeak's own
 // aspirated sample ustop/tsh_asp); master's base1 tS was heard as "utraas" in учраас.
 phoneme tSh
-  vls pla afr sib
   ipa tʃʰ
+  vls pla afr sib
   lengthmod 2
   Vowelin  f1=0  f2=2300 200 400  f3=-100 80
   Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
@@ -347,6 +349,7 @@ endphoneme
 
 // үй: front diphthong, upstream's own spectrum file mongolian/yi.
 phoneme yI
+  ipa ui
   vwl starttype #u endtype #i
   length 230
   FMT(mongolian/yi)
