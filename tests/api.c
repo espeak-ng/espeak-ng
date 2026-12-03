@@ -800,6 +800,19 @@ test_espeak_text_to_phonemes_terminator_after_abbreviation()
 	TEST_ASSERT((terminator & CLAUSE_TYPE_SENTENCE) == CLAUSE_TYPE_SENTENCE);
 	TEST_ASSERT(input == NULL);
 
+	// A single letter with a dot may end a sentence or label a list item: unchanged.
+	input = "A. Use it.";
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT((terminator & CLAUSE_TYPE_SENTENCE) == CLAUSE_TYPE_SENTENCE);
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT(input == NULL);
+
+	// An abbreviation at the end of the text still ends the sentence.
+	input = "I saw Mr.";
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT((terminator & CLAUSE_TYPE_SENTENCE) == CLAUSE_TYPE_SENTENCE);
+	TEST_ASSERT(input == NULL);
+
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
