@@ -32,7 +32,7 @@
 phoneme a
   ipa a
   vwl flag2 starttype #a endtype #a
-  length 150
+  length 110
   ChangeIfUnstressed(a#)
   FMT(mongolian/a)
 endphoneme
@@ -49,7 +49,7 @@ endphoneme
 phoneme e
   ipa e
   vwl flag1 starttype #e endtype #e
-  length 150
+  length 110
   ChangeIfUnstressed(e#)
   FMT(mongolian/e)
 endphoneme
@@ -66,7 +66,7 @@ endphoneme
 phoneme i
   ipa i
   vwl starttype #i endtype #i
-  length 140
+  length 100
   ChangeIfUnstressed(i#)
   FMT(mongolian/i)
 endphoneme
@@ -83,7 +83,7 @@ endphoneme
 phoneme O
   ipa ɔ
   vwl flag2 starttype #o endtype #o
-  length 150
+  length 110
   ChangeIfUnstressed(O#)
   FMT(mongolian/O)
 endphoneme
@@ -100,7 +100,7 @@ endphoneme
 phoneme 8
   ipa ɵ
   vwl flag1 starttype #o endtype #o
-  length 150
+  length 110
   ChangeIfUnstressed(8#)
   FMT(mongolian/oe)
 endphoneme
@@ -117,7 +117,7 @@ endphoneme
 phoneme U
   ipa ʊ
   vwl flag2 starttype #u endtype #u
-  length 150
+  length 110
   ChangeIfUnstressed(U#)
   FMT(mongolian/u)
 endphoneme
@@ -134,7 +134,7 @@ endphoneme
 phoneme y
   ipa u
   vwl flag1 starttype #u endtype #u
-  length 140
+  length 100
   ChangeIfUnstressed(y#)
   FMT(mongolian/y)
 endphoneme
@@ -154,49 +154,49 @@ endphoneme
 phoneme a:
   ipa aː
   vwl flag2 starttype #a endtype #a
-  length 270
+  length 215
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
   ipa eː
   vwl flag1 starttype #e endtype #e
-  length 260
+  length 205
   FMT(mongolian/e_long)
 endphoneme
 
 phoneme i:
   ipa iː
   vwl starttype #i endtype #i
-  length 250
+  length 200
   FMT(mongolian/i_long)
 endphoneme
 
 phoneme O:
   ipa ɔː
   vwl flag2 starttype #o endtype #o
-  length 270
+  length 215
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
   ipa ɵː
   vwl flag1 starttype #o endtype #o
-  length 260
+  length 205
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
   ipa ʊː
   vwl flag2 starttype #u endtype #u
-  length 270
+  length 215
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
   ipa uː
   vwl flag1 starttype #u endtype #u
-  length 250
+  length 200
   FMT(mongolian/y_long)
 endphoneme
 
@@ -207,7 +207,7 @@ endphoneme
 phoneme aI
   ipa ai
   vwl flag2 starttype #a endtype #i
-  length 240
+  length 195
   FMT(mongolian/ai)
 endphoneme
 
@@ -215,7 +215,7 @@ endphoneme
 phoneme eI
   ipa ei
   vwl flag1 starttype #e endtype #i
-  length 220
+  length 180
   FMT(mongolian/ei)
 endphoneme
 
@@ -223,7 +223,7 @@ endphoneme
 phoneme OI
   ipa ɔi
   vwl flag2 starttype #o endtype #i
-  length 240
+  length 195
   FMT(mongolian/oi)
 endphoneme
 
@@ -231,7 +231,7 @@ endphoneme
 phoneme UI
   ipa ʊi
   vwl flag2 starttype #u endtype #i
-  length 230
+  length 190
   FMT(mongolian/ui)
 endphoneme
 
@@ -364,39 +364,72 @@ phoneme l
   lengthmod 7
 
   NextVowelStarts
-    VowelStart(l/l@)
-    VowelStart(l/la)
-    VowelStart(l/le)
-    VowelStart(l/li)
-    VowelStart(l/lo)
-    VowelStart(l/lu)
+    VowelStart(mongolian/l@)
+    VowelStart(mongolian/la)
+    VowelStart(mongolian/le)
+    VowelStart(mongolian/li)
+    VowelStart(mongolian/lo)
+    VowelStart(mongolian/lu)
   EndSwitch
 
   IF prevPh(isVowel) THEN
     VowelEnding(l/xl, -40)
   ENDIF
 
+  // Levels follow the narrator: onset л about 9-11 dB below the vowel (the lateral
+  // body is quieter, the hiss stays), half-voiced after an obstruent, and a final л
+  // louder before the next word and longer before a pause. mn's word gap puts a
+  // short pause after every word, so a real pause shows as two.
   IF prevPh(isPause) THEN
-    FMT(l/_l) addWav(ufric/l#, 22)
+    FMT(l/_l, 40) addWav(ufric/l#, 14)
+  ELIF prevPh(isVStop) THEN
+    FMT(l/l@, 8) addWav(ufric/l#, 50)
+  ELIF prevPh(isNotVowel) AND NOT prevPh(isVoiced) THEN
+    FMT(l/l@, 8) addWav(ufric/l#, 50)
+  ELIF nextPh(isPause) AND next2Ph(isPause) THEN
+    length 110
+    FMT(l/l_, 140) addWav(ufric/l#, 25)
+  ELIF thisPh(isWordEnd) THEN
+    FMT(l/l_, 200) addWav(ufric/l#, 30)
   ELIF nextPh(isNotVowel) THEN
-    FMT(l/l_) addWav(ufric/l#, 22)
+    FMT(l/l_, 120) addWav(ufric/l#, 22)
   ENDIF
-  FMT(l/l@) addWav(ufric/l#, 25)
+  FMT(l/l@, 30) addWav(ufric/l#, 15)
 endphoneme
 
-// r - alveolar trill (strong onset, lighter between vowels)
+// r - р: a short voiced tap (narrator: about 20 ms, one contact, voiced in every position);
+// at the end of a word a short, loud, voiced trill (narrator keeps final р voiced; reviewer: талаар lacked a strong r ending).
 phoneme r
-  ipa r
   liquid rhotic trl
   lengthmod 7
-  length 60
 
-  IF nextPh(isVowel) THEN
-    FMT(r3/r_trill) addWav(r3/r_trill, 40)
-  ELIF prevPh(isVowel) AND nextPh(isNotVowel) THEN
-    FMT(r3/r_) addWav(r3/r_trill, 30)
+  IF thisPh(isWordEnd) THEN
+    ipa r
+    FMT(r3/r_trill_short, 200) addWav(r3/r_trill, 50)
   ENDIF
-  FMT(r3/r_trill) addWav(r3/r_trill, 35)
+
+  ipa ɾ
+  length 20
+  Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
+  Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
+  IF prevPh(#i) OR prevPh(#e) THEN
+    FMT(r3/@tap2)
+  ENDIF
+  FMT(r3/@tap)
+endphoneme
+
+// v - в: labial approximant (narrator: vowel-like, F2 about 970 Hz, no frication)
+phoneme v
+  vcd lbd frc
+  ipa ʋ
+  lengthmod 6
+  voicingswitch f
+  Vowelin  f1=0  f2=1000 -300 -200  f3=-300 100
+  Vowelout f1=0  f2=1000 -500 -300  f3=-300 60  len=50
+  IF nextPh(isPause) THEN
+    FMT(voc/v#_, 255)
+  ENDIF
+  FMT(voc/v#, 255)
 endphoneme
 
 // x - voiceless velar fricative (most frequent Mongolian consonant)
@@ -418,26 +451,100 @@ phoneme ts
   import_phoneme consonants/ts
 endphoneme
 
+// з is a voiceless unaspirated affricate [ts], not a fricative (Ueta 2018: VOT 47 ms).
+// Narrator: closure ~40 ms, then ~35 ms of mostly voiceless frication at ~4.7 kHz.
+phoneme z
+  ipa ts
+  vls alv afr sib
+  lengthmod 2
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  // Narrator frication: ~28 ms in back-vowel words, ~50 ms in front-vowel words and before a consonant.
+  // Between words espeak puts a very short pause _| ; a real pause follows it.
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(ustop/ts_, 50)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
+    WAV(mongolian/ts_short, 50)
+  ELIF nextPh(isNotVowel) OR nextVowel(isFlag1) THEN
+    WAV(ustop/ts2, 50)
+  ENDIF
+  WAV(mongolian/ts_short, 50)   // the first 36 ms of ustop/ts2
+endphoneme
+
+// ж is a voiceless unaspirated affricate [tʃ], also word-finally (Ueta 2018: VOT 44 ms).
+// Narrator: closure ~40 ms, then ~26 ms of mostly voiceless frication at ~4.8 kHz;
+// ~50 ms before a consonant, ~90 ms before a pause.
+phoneme dZ
+  ipa tʃ
+  vls pla afr sib
+  lengthmod 2
+  Vowelin  f1=0  f2=2300 200 400  f3=-100 80
+  Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  // Between words espeak puts a very short pause _| ; a real pause follows it.
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(ustop/tsh, 65)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
+    WAV(mongolian/tsh_short, 65)
+  ELIF nextPh(isNotVowel) THEN
+    WAV(mongolian/tsh_mid, 65)   // the first 55 ms of ustop/tsh
+  ENDIF
+  WAV(mongolian/tsh_short, 65)   // the first 32 ms of ustop/tsh
+endphoneme
+
+// т: base1's t with shorter aspiration. Narrator VOT is 13 ms in back-vowel words and
+// 28 ms in front-vowel words; base1's ustop/t gives 46 ms in both.
+phoneme t
+  vls alv stp
+  voicingswitch d
+  lengthmod 2
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  // Released into a vowel: the first 20 (back) or 30 (front) ms of ustop/t. 20 ms is the
+  // shortest sample espeak plays without padding. Between words espeak puts a very short
+  // pause _| , so a word-final т before the next word's vowel is tested with next2Ph.
+  IF nextPh(isVowel) AND nextVowel(isFlag2) THEN
+    WAV(mongolian/t_back, 90)
+  ELIF nextPh(isVowel) AND nextVowel(isFlag1) THEN
+    WAV(mongolian/t_front, 90)
+  ELIF nextPh(isVowel) AND prevVowel(isFlag2) THEN
+    WAV(mongolian/t_back, 90)
+  ELIF nextPh(isVowel) THEN
+    WAV(mongolian/t_front, 90)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) AND prevVowel(isFlag2) THEN
+    WAV(mongolian/t_back, 90)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
+    WAV(mongolian/t_front, 90)
+  ELIF nextPh(isPause2) THEN
+    WAV(ustop/t_)
+  ELIF nextPh(r) THEN
+    WAV(ustop/tr)
+  ENDIF
+  WAV(ustop/t, 90)
+endphoneme
+
 // ч is an aspirated postalveolar affricate. Chosen by the reviewer by ear from four
 // candidates (Mandarin tɕʰ, PR #2520's, base1 tʃ, and this one on espeak's own
 // aspirated sample ustop/tsh_asp); master's base1 tS was heard as "utraas" in учраас.
+// The narrator's ч is shorter and brighter than tsh_asp (about 55 ms of noise, 70 ms
+// finally, peaking near 5.6 kHz), so this plays ustop/tsh2: a bright burst with a breathy tail.
 phoneme tSh
   ipa tʃʰ
   vls pla afr sib
   lengthmod 2
   Vowelin  f1=0  f2=2300 200 400  f3=-100 80
   Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  length 66
   IF nextPh(isPause2) THEN
-    WAV(ustop/tsh_, 103)
+    length 80
   ENDIF
-  WAV(ustop/tsh_asp, 130)
+  WAV(ustop/tsh2, 38)
 endphoneme
 
 // үй: front diphthong, upstream's own spectrum file mongolian/yi.
 phoneme yI
   ipa ui
   vwl flag1 starttype #u endtype #i
-  length 230
+  length 190
   FMT(mongolian/yi)
 endphoneme
 
@@ -456,21 +563,34 @@ phoneme n
     FMT(klatt/n)
   ENDIF
 
-  NextVowelStarts
-    VowelStart(n/n@)
-    VowelStart(n/na)
-    VowelStart(n/ne)
-    VowelStart(n/ni)
-    VowelStart(n/no)
-    VowelStart(n/nu)
-  EndSwitch
+  // A word-initial nasal sits under the stressed first vowel's amplitude, so it gets
+  // quieter murmur frames to stay at the narrator's level.
+  IF thisPh(isWordStart) THEN
+    NextVowelStarts
+      VowelStart(mongolian/_n@)
+      VowelStart(mongolian/_na)
+      VowelStart(mongolian/_ne)
+      VowelStart(mongolian/_ni)
+      VowelStart(mongolian/_no)
+      VowelStart(mongolian/_nu)
+    EndSwitch
+  ELSE
+    NextVowelStarts
+      VowelStart(mongolian/n@)
+      VowelStart(mongolian/na)
+      VowelStart(mongolian/ne)
+      VowelStart(mongolian/ni)
+      VowelStart(mongolian/no)
+      VowelStart(mongolian/nu)
+    EndSwitch
+  ENDIF
 
   IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(n/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
-    FMT(n/_n)
+    FMT(mongolian/_n, 40)
   ELIF nextPh(isNotVowel) THEN
-    FMT(n/n_)
+    FMT(mongolian/n_, 200)
   ENDIF
 endphoneme
 
@@ -492,12 +612,12 @@ phoneme N
   ENDIF
 
   NextVowelStarts
-    VowelStart(nn/nn@)
-    VowelStart(nn/nna)
-    VowelStart(nn/nne)
-    VowelStart(nn/nni)
-    VowelStart(nn/nno)
-    VowelStart(nn/nnu)
+    VowelStart(mongolian/ng@)
+    VowelStart(mongolian/nga)
+    VowelStart(mongolian/nge)
+    VowelStart(mongolian/ngi)
+    VowelStart(mongolian/ngo)
+    VowelStart(mongolian/ngu)
   EndSwitch
 
   IF prevPh(#i) THEN
@@ -509,11 +629,120 @@ phoneme N
   ELIF prevPh(isPause) THEN
     FMT(nn/_nn)
   ELIF nextPh(isNotVowel) THEN
-    FMT(nn/nn_)
+    FMT(mongolian/ng_, 240)
+  ENDIF
+endphoneme
+
+// base1's m and n^, with the louder, darker mn murmur files.
+phoneme m
+  vcd blb nas
+  Vowelout f1=2  f2=1000 -500 -350  f3=-200 80 brk
+  lengthmod 4
+
+  IF KlattSynth THEN
+    Vowelin  f1=0  f2=1000 -50 -200  f3=-200 80
+    IF nextPh(isPause2) THEN
+      FMT(klatt/m_)
+    ENDIF
+    FMT(klatt/m)
+  ENDIF
+
+  // A word-initial nasal sits under the stressed first vowel's amplitude, so it gets
+  // quieter murmur frames to stay at the narrator's level.
+  IF thisPh(isWordStart) THEN
+    NextVowelStarts
+      VowelStart(mongolian/_m@)
+      VowelStart(mongolian/_ma)
+      VowelStart(mongolian/_me)
+      VowelStart(mongolian/_mi)
+      VowelStart(mongolian/_mo)
+      VowelStart(mongolian/_mu)
+    EndSwitch
+  ELSE
+    NextVowelStarts
+      VowelStart(mongolian/m@)
+      VowelStart(mongolian/ma)
+      VowelStart(mongolian/me)
+      VowelStart(mongolian/mi)
+      VowelStart(mongolian/mo)
+      VowelStart(mongolian/mu)
+    EndSwitch
+  ENDIF
+
+  IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
+    FMT(m/mj)
+  ELIF prevPh(isPause) THEN
+    FMT(mongolian/_m, 40)
+  // mn's word gap puts a short pause after every word, so a real pause shows as
+  // two; the narrator's м before a pause is about 5 dB quieter than before the next word.
+  ELIF nextPh(isPause) AND next2Ph(isPause) THEN
+    FMT(mongolian/m_, 110)
+  ELIF thisPh(isWordEnd) THEN
+    FMT(mongolian/m_, 190)
+  ELIF nextPh(isNotVowel) THEN
+    FMT(mongolian/m_, 128)
+  ENDIF
+endphoneme
+
+phoneme n^
+  vcd pal nas pzd
+  ipa ɲ
+  Vowelout f1=3 f2=2500 300 500  f3=100 80  len=45 brk rate
+  lengthmod 4
+
+  IF KlattSynth THEN
+    VowelStart(klatt/n^@)
+    FMT(klatt/n^)
+  ENDIF
+
+  NextVowelStarts
+    VowelStart(mongolian/nj@)
+    VowelStart(mongolian/nja)
+    VowelStart(mongolian/nje)
+    VowelStart(mongolian/nji)
+    VowelStart(mongolian/njo)
+    VowelStart(mongolian/nju)
+  EndSwitch
+
+  IF prevPh(isPause) THEN
+    FMT(mongolian/_nj)
+  ELIF nextPh(isNotVowel) THEN
+    IF nextPhW(n^) THEN
+      length 75
+    ELIF prevPhW(n^) THEN
+      length 100
+    ENDIF
+    FMT(mongolian/nj_)
   ENDIF
 endphoneme
 
 // Palatalised t where a final и is dropped (decision D9), from Lithuanian.
 phoneme t;
   import_phoneme lt/t;
+endphoneme
+
+// ш: base1's S plays ufric/sh (peak ~2.6 kHz); the narrator's ш peaks near 5.4 kHz.
+// ufric/sh_pzd2 (Serbian ш) peaks near 5.0 kHz.
+phoneme S
+  vls pla frc sib
+  voicingswitch Z
+  lengthmod 3
+  Vowelin  f1=0  f2=2100 100 300  f3=-100 80
+  Vowelout f1=0  f2=2100 100 300  f3=-100 80
+  WAV(ufric/sh_pzd2, 22)
+endphoneme
+
+// с: the narrator's с is longer than base1's s (~120 ms, ~150 ms word-initially), brighter
+// (peak ~6.3 kHz) and ~3 dB quieter. ufric/s_pal peaks near 6.2 kHz.
+phoneme s
+  vls alv frc sib
+  voicingswitch z
+  lengthmod 3
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  length 128
+  IF thisPh(isWordStart) THEN
+    length 160
+  ENDIF
+  WAV(ufric/s_pal, 77)
 endphoneme
