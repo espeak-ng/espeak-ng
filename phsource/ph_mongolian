@@ -42,7 +42,7 @@ phoneme a#
   ipa aU+0306
   vwl flag2 starttype #a endtype #a
   length 100
-  FMT(mongolian/a)
+  FMT(mongolian/a_red)
 endphoneme
 
 // e /e/ - front mid unrounded
@@ -59,7 +59,7 @@ phoneme e#
   ipa eU+0306
   vwl flag1 starttype #e endtype #e
   length 100
-  FMT(mongolian/e)
+  FMT(mongolian/e_red)
 endphoneme
 
 // i /i/ - front close unrounded (vowel-harmony neutral)
@@ -76,7 +76,7 @@ phoneme i#
   ipa iU+0306
   vwl starttype #i endtype #i
   length 95
-  FMT(mongolian/i)
+  FMT(mongolian/i_red)
 endphoneme
 
 // O /O/ - back mid-open rounded
@@ -93,7 +93,7 @@ phoneme O#
   ipa ɔU+0306
   vwl flag2 starttype #o endtype #o
   length 100
-  FMT(mongolian/O)
+  FMT(mongolian/O_red)
 endphoneme
 
 // 8 /8/ - front mid rounded (+ATR), Khalkha /ɵ/
@@ -110,7 +110,7 @@ phoneme 8#
   ipa ɵU+0306
   vwl flag1 starttype #o endtype #o
   length 100
-  FMT(mongolian/oe)
+  FMT(mongolian/oe_red)
 endphoneme
 
 // U /U/ - back near-close rounded (-ATR)
@@ -127,7 +127,7 @@ phoneme U#
   ipa ʊU+0306
   vwl flag2 starttype #u endtype #u
   length 100
-  FMT(mongolian/u)
+  FMT(mongolian/u_red)
 endphoneme
 
 // y /u/ - front close rounded (+ATR) (Mongolian u with umlaut)
@@ -144,7 +144,7 @@ phoneme y#
   ipa uU+0306
   vwl flag1 starttype #u endtype #u
   length 95
-  FMT(mongolian/y)
+  FMT(mongolian/y_red)
 endphoneme
 
 
@@ -299,26 +299,52 @@ phoneme g2     // front-word г between voiced sounds: voiced velar approximant
 endphoneme
 
 
-phoneme G3     // back-word г before a consonant or the next word: weak, mostly unreleased
+phoneme G3     // back-word г at the end of a word: voiced closure, weak low release (narrator: voiced, ~-9 dB)
   ipa ɢ̚
-  vls uvl stp
+  vcd uvl stp
   lengthmod 2
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
-  WAV(ustop/q, 12)
+  FMT(g/g_, 90) addWav(x/g3, 30)
 endphoneme
 
-phoneme g3     // front-word г before a consonant or at the end: weak, mostly unreleased
+phoneme g3     // front-word г at the end of a word: voiced closure, weak release (narrator: voiced, ~-13 dB)
   ipa ɡ̚
-  vls vel stp
+  vcd vel stp
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
-  WAV(x/g, 15)
+  FMT(g/g_, 80) addWav(x/g_, 25)
+endphoneme
+
+phoneme G4     // back-word г after a nasal: voiced uvular stop (Монгол)
+  ipa ɢ
+  vcd uvl stp
+  lengthmod 2
+  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  FMT(g/g, 100) addWav(x/g3, 50)
+endphoneme
+
+phoneme g4     // front-word г after a nasal: voiced velar stop
+  ipa ɡ
+  vcd vel stp
+  lengthmod 2
+  Vowelin  f1=0  f2=2300 0 50  f3=-100 80
+  Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  FMT(g/g, 100) addWav(x/g, 45)
 endphoneme
 
 // г: place by vowel harmony (vowels carry flag2 = а о у class, flag1 = э ө ү class; и is neutral), manner by position.
 phoneme g
   vcd vel stp
-  IF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+  IF prevPh(isNasal) AND nextVowel(isFlag2) THEN
+    ChangePhoneme(G4)
+  ELIF prevPh(isNasal) AND nextVowel(isFlag1) THEN
+    ChangePhoneme(g4)
+  ELIF prevPh(isNasal) AND prevVowel(isFlag2) THEN
+    ChangePhoneme(G4)
+  ELIF prevPh(isNasal) AND nextPh(isVowel) THEN
+    ChangePhoneme(g4)
+  ELIF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
   ELIF nextVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
@@ -339,7 +365,7 @@ phoneme g
   ELIF prevVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
   ELIF prevVowel(isFlag2) AND nextPh(isPause) THEN
-    ChangePhoneme(G)
+    ChangePhoneme(G3)
   ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
     ChangePhoneme(G3)
   ELIF prevVowel(isFlag2) THEN
@@ -440,15 +466,24 @@ phoneme x
   Vowelin f1=0  f2=2300 200 400  f3=-100 80
   Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
 
+  // Narrator х: spectral centre ~1.1-1.3 kHz, -12 to -15 dB re vowels (x_hr low-passed at 1.8 kHz).
   IF nextPh(isPause) THEN
-    WAV(ufric/x_hr, 15)
+    WAV(mongolian/x_low, 50)
   ENDIF
-  WAV(ufric/x_hr, 23)
+  WAV(mongolian/x_low, 38)
 endphoneme
 
 // ts - voiceless alveolar affricate
 phoneme ts
-  import_phoneme consonants/ts
+  // Narrator ц: ~56 ms of frication + aspiration, ~-16 dB re vowels. consonants/ts plays 120 ms (ustop/ts).
+  vls alv afr sib
+  lengthmod 2
+  Vowelin f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(ustop/ts_, 60)
+  ENDIF
+  WAV(ustop/ts2, 55)
 endphoneme
 
 // з is a voiceless unaspirated affricate [ts], not a fricative (Ueta 2018: VOT 47 ms).
@@ -462,13 +497,13 @@ phoneme z
   // Narrator frication: ~28 ms in back-vowel words, ~50 ms in front-vowel words and before a consonant.
   // Between words espeak puts a very short pause _| ; a real pause follows it.
   IF nextPh(isPause) AND next2Ph(isPause) THEN
-    WAV(ustop/ts_, 50)
+    WAV(ustop/ts_, 80)
   ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
-    WAV(mongolian/ts_short, 50)
+    WAV(mongolian/ts_short, 80)
   ELIF nextPh(isNotVowel) OR nextVowel(isFlag1) THEN
-    WAV(ustop/ts2, 50)
+    WAV(ustop/ts2, 80)
   ENDIF
-  WAV(mongolian/ts_short, 50)   // the first 36 ms of ustop/ts2
+  WAV(mongolian/ts_short, 80)   // the first 36 ms of ustop/ts2
 endphoneme
 
 // ж is a voiceless unaspirated affricate [tʃ], also word-finally (Ueta 2018: VOT 44 ms).
