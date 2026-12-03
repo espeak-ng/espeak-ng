@@ -31,7 +31,7 @@
 // a /a/ - open central-to-back unrounded
 phoneme a
   ipa a
-  vwl starttype #a endtype #a
+  vwl flag2 starttype #a endtype #a
   length 150
   ChangeIfUnstressed(a#)
   FMT(mongolian/a)
@@ -40,7 +40,7 @@ endphoneme
 // Reduced a in unstressed positions (same quality, just shorter)
 phoneme a#
   ipa aU+0306
-  vwl starttype #a endtype #a
+  vwl flag2 starttype #a endtype #a
   length 100
   FMT(mongolian/a)
 endphoneme
@@ -48,7 +48,7 @@ endphoneme
 // e /e/ - front mid unrounded
 phoneme e
   ipa e
-  vwl starttype #e endtype #e
+  vwl flag1 starttype #e endtype #e
   length 150
   ChangeIfUnstressed(e#)
   FMT(mongolian/e)
@@ -57,7 +57,7 @@ endphoneme
 // Reduced e (same quality, just shorter)
 phoneme e#
   ipa eU+0306
-  vwl starttype #e endtype #e
+  vwl flag1 starttype #e endtype #e
   length 100
   FMT(mongolian/e)
 endphoneme
@@ -82,7 +82,7 @@ endphoneme
 // O /O/ - back mid-open rounded
 phoneme O
   ipa ɔ
-  vwl starttype #o endtype #o
+  vwl flag2 starttype #o endtype #o
   length 150
   ChangeIfUnstressed(O#)
   FMT(mongolian/O)
@@ -91,7 +91,7 @@ endphoneme
 // Reduced O (same quality, just shorter)
 phoneme O#
   ipa ɔU+0306
-  vwl starttype #o endtype #o
+  vwl flag2 starttype #o endtype #o
   length 100
   FMT(mongolian/O)
 endphoneme
@@ -99,7 +99,7 @@ endphoneme
 // 8 /8/ - front mid rounded (+ATR), Khalkha /ɵ/
 phoneme 8
   ipa ɵ
-  vwl starttype #o endtype #o
+  vwl flag1 starttype #o endtype #o
   length 150
   ChangeIfUnstressed(8#)
   FMT(mongolian/oe)
@@ -108,7 +108,7 @@ endphoneme
 // Reduced 8 (same quality, just shorter)
 phoneme 8#
   ipa ɵU+0306
-  vwl starttype #o endtype #o
+  vwl flag1 starttype #o endtype #o
   length 100
   FMT(mongolian/oe)
 endphoneme
@@ -116,7 +116,7 @@ endphoneme
 // U /U/ - back near-close rounded (-ATR)
 phoneme U
   ipa ʊ
-  vwl starttype #u endtype #u
+  vwl flag2 starttype #u endtype #u
   length 150
   ChangeIfUnstressed(U#)
   FMT(mongolian/u)
@@ -125,7 +125,7 @@ endphoneme
 // Reduced U (same quality, just shorter)
 phoneme U#
   ipa ʊU+0306
-  vwl starttype #u endtype #u
+  vwl flag2 starttype #u endtype #u
   length 100
   FMT(mongolian/u)
 endphoneme
@@ -133,7 +133,7 @@ endphoneme
 // y /u/ - front close rounded (+ATR) (Mongolian u with umlaut)
 phoneme y
   ipa u
-  vwl starttype #u endtype #u
+  vwl flag1 starttype #u endtype #u
   length 140
   ChangeIfUnstressed(y#)
   FMT(mongolian/y)
@@ -142,7 +142,7 @@ endphoneme
 // Reduced y (same quality, just shorter)
 phoneme y#
   ipa uU+0306
-  vwl starttype #u endtype #u
+  vwl flag1 starttype #u endtype #u
   length 95
   FMT(mongolian/y)
 endphoneme
@@ -153,14 +153,14 @@ endphoneme
 
 phoneme a:
   ipa aː
-  vwl starttype #a endtype #a
+  vwl flag2 starttype #a endtype #a
   length 270
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
   ipa eː
-  vwl starttype #e endtype #e
+  vwl flag1 starttype #e endtype #e
   length 260
   FMT(mongolian/e_long)
 endphoneme
@@ -174,28 +174,28 @@ endphoneme
 
 phoneme O:
   ipa ɔː
-  vwl starttype #o endtype #o
+  vwl flag2 starttype #o endtype #o
   length 270
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
   ipa ɵː
-  vwl starttype #o endtype #o
+  vwl flag1 starttype #o endtype #o
   length 260
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
   ipa ʊː
-  vwl starttype #u endtype #u
+  vwl flag2 starttype #u endtype #u
   length 270
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
   ipa uː
-  vwl starttype #u endtype #u
+  vwl flag1 starttype #u endtype #u
   length 250
   FMT(mongolian/y_long)
 endphoneme
@@ -206,7 +206,7 @@ endphoneme
 // ai /ai/
 phoneme aI
   ipa ai
-  vwl starttype #a endtype #i
+  vwl flag2 starttype #a endtype #i
   length 240
   FMT(mongolian/ai)
 endphoneme
@@ -214,7 +214,7 @@ endphoneme
 // ei /ei/
 phoneme eI
   ipa ei
-  vwl starttype #e endtype #i
+  vwl flag1 starttype #e endtype #i
   length 220
   FMT(mongolian/ei)
 endphoneme
@@ -222,7 +222,7 @@ endphoneme
 // Oi /Oi/
 phoneme OI
   ipa ɔi
-  vwl starttype #o endtype #i
+  vwl flag2 starttype #o endtype #i
   length 240
   FMT(mongolian/oi)
 endphoneme
@@ -230,7 +230,7 @@ endphoneme
 // Ui /Ui/
 phoneme UI
   ipa ʊi
-  vwl starttype #u endtype #i
+  vwl flag2 starttype #u endtype #i
   length 230
   FMT(mongolian/ui)
 endphoneme
@@ -250,22 +250,109 @@ endphoneme
 //    ts - voiceless alveolar affricate (imported)
 // ============================================================
 
-// g - voiced velar stop, softer release
-phoneme g
-  ipa ɡ
-  vcd vel stp
-  voicingswitch k
-  lengthmod 5
-  Vowelin f1=2  f2=2300 200 300  f3=-300 80
-  Vowelout f1=2  f2=2300 250 300  f3=-300 80 brk
 
-  IF PreVoicing THEN
-    FMT(g/xg)
+// ---- г by context (research report "Khalkha г pronunciation and synthesis", narrator measurements) ----
+// Narrator: back-word г has a low burst (~1.3 kHz, lower before о/у) and no F2 transition; front-word г
+// bursts near 2.25 kHz; after a pause г is voiceless unaspirated (VOT 18-24 ms); between voiced sounds
+// it is a voiced approximant (14 dB dip, no burst).
+
+phoneme G      // back-word г as a stop: voiceless unaspirated uvular
+  ipa ɢ
+  vls uvl stp
+  lengthmod 2
+  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  IF nextPh(#u) OR nextPh(#o) THEN
+    WAV(ustop/q_u, 70)
   ENDIF
-  IF nextPh(isPause2) THEN
-    FMT(g/g_) addWav(x/g_)
+  WAV(ustop/q, 45)
+endphoneme
+
+phoneme g1      // front-word г as a stop: voiceless unaspirated velar
+  ipa ɡ̊
+  vls vel stp
+  lengthmod 2
+  Vowelin  f1=0  f2=2300 0 50  f3=-100 80
+  Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  IF nextPh(#u) OR nextPh(#o) THEN
+    WAV(x/g3, 60)
   ENDIF
-  FMT(g/g) addWav(x/g2, 100)
+  WAV(x/g, 55)
+endphoneme
+
+phoneme G2     // back-word г between voiced sounds: voiced uvular approximant
+  ipa ʁ̞
+  liquid
+  lengthmod 7
+  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80 rms=60
+  FMT(mongolian/g_uvl, 250)
+endphoneme
+
+phoneme g2     // front-word г between voiced sounds: voiced velar approximant
+  ipa ɰ
+  liquid
+  lengthmod 7
+  Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
+  Vowelout f1=0  f2=2300 0 150  f3=-100 80 rms=60
+  FMT(mongolian/g_vel, 200)
+endphoneme
+
+
+phoneme G3     // back-word г before a consonant or the next word: weak, mostly unreleased
+  ipa ɢ̚
+  vls uvl stp
+  lengthmod 2
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  WAV(ustop/q, 12)
+endphoneme
+
+phoneme g3     // front-word г before a consonant or at the end: weak, mostly unreleased
+  ipa ɡ̚
+  vls vel stp
+  lengthmod 2
+  Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  WAV(x/g, 15)
+endphoneme
+
+// г: place by vowel harmony (vowels carry flag2 = а о у class, flag1 = э ө ү class; и is neutral), manner by position.
+phoneme g
+  vcd vel stp
+  IF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) THEN
+    ChangePhoneme(G)
+  ELIF nextVowel(isFlag1) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) THEN
+    ChangePhoneme(g1)
+  ELIF prevVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF prevVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF prevVowel(isFlag2) AND nextPh(isPause) THEN
+    ChangePhoneme(G)
+  ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(G3)
+  ELIF prevVowel(isFlag2) THEN
+    ChangePhoneme(G)
+  ELIF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextPh(isVowel) THEN
+    ChangePhoneme(g1)
+  ELSE
+    ChangePhoneme(g3)
+  ENDIF
 endphoneme
 
 // l - voiced lateral fricative (characteristic of Khalkha)
@@ -349,7 +436,7 @@ endphoneme
 // үй: front diphthong, upstream's own spectrum file mongolian/yi.
 phoneme yI
   ipa ui
-  vwl starttype #u endtype #i
+  vwl flag1 starttype #u endtype #i
   length 230
   FMT(mongolian/yi)
 endphoneme
