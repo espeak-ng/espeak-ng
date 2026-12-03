@@ -1852,6 +1852,13 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 		if (dict_flags & FLAG_SKIPWORDS) {
 			// dictionary indicates skip next word(s)
+			if ((dict_flags & (FLAG_ALLOW_DOT | FLAG_NEEDS_DOT)) && (ix + dictionary_skipwords + 1 < word_count)) {
+				// an abbreviation of several parts with $dot or $hasdot, eg. "t.ex"
+				// in "t.ex. äpplen": also skip the dot after its last part
+				const char *p_dot = &sbuf[words[ix + dictionary_skipwords + 1].start];
+				if ((p_dot[0] == '.') && (p_dot[1] == ' '))
+					words[ix + dictionary_skipwords + 1].flags |= FLAG_DELETE_WORD;
+			}
 			while (dictionary_skipwords > 0) {
 				// Mark only words that exist in this clause. Cancelling the whole
 				// skip when it runs past the end also un-skips the words that do
