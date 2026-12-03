@@ -1521,6 +1521,27 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+static bool IsTimeDot(const char *word, int ix, int prev_thousands)
+{
+	// word[ix] is the dot after ix digits; the clause loop has put a space after it.
+	// hh.mm with hours 0 to 23 and exactly two digits of minutes 00 to 59, and not
+	// part of a longer number such as 1.250.000 or 3.25,50
+	if ((prev_thousands != 0) || (ix < 1) || (ix > 2) || (word[ix+1] != ' '))
+		return false;
+	if ((word[-1] == ' ') && ((word[-2] == '.') || (word[-2] == ',')) && IsDigit09(word[-3]))
+		return false; // the later part of 1.14.16
+
+	if (!IsDigit09(word[ix+2]) || !IsDigit09(word[ix+3]) || IsDigit09(word[ix+4]))
+		return false;
+	if ((word[ix+4] == '.') || (word[ix+4] == ',')) {
+		// more digits follow (1.250.000, 2.10.1, 3.25,50): not a time
+		if (IsDigit09(word[ix+5]) || ((word[ix+5] == ' ') && IsDigit09(word[ix+6])))
+			return false;
+	}
+	int hours = atoi(word);
+	return (hours <= 23) && (word[ix+2] <= '5');
+}
+
 static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
 	//  Number translation with various options
@@ -1603,6 +1624,9 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	if ((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
 		// remove dot unless followed by another number
 		word[ix] = 0;
+	} else if ((tr->langopts.numbers2 & NUM2_TIME_DOT) && IsTimeDot(word, ix, prev_thousands)) {
+		// a time written with a dot, 14.30: say the hours and minutes as for 14:30
+		word[ix] = 0;
 	}
 
 	if ((ordinal == 0) || (tr->translator_name == L('h', 'u'))) {
@@ -1645,8 +1669,9 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	ph_buf2[0] = 0;
 
 	if ((word[0] == '0') && (prev_thousands == 0) && (word[1] != ' ') && (word[1] != tr->langopts.decimal_sep)) {
-		if ((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7])) {
-			// looks like a time 02:30, omit the leading zero
+		if (((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7])) ||
+		    ((tr->langopts.numbers2 & NUM2_TIME_DOT) && IsTimeDot(word, n_digits, prev_thousands))) {
+			// looks like a time 02:30 (or 02.30), omit the leading zero
 		} else {
 			if (n_digits > 3) {
 				flags[0] &= ~FLAG_SKIPWORDS;
