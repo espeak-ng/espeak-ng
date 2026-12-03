@@ -154,49 +154,49 @@ endphoneme
 phoneme a:
   ipa aː
   vwl starttype #a endtype #a
-  length 351
+  length 270
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
   ipa eː
   vwl starttype #e endtype #e
-  length 338
+  length 260
   FMT(mongolian/e_long)
 endphoneme
 
 phoneme i:
   ipa iː
   vwl starttype #i endtype #i
-  length 325
+  length 250
   FMT(mongolian/i_long)
 endphoneme
 
 phoneme O:
   ipa ɔː
   vwl starttype #o endtype #o
-  length 351
+  length 270
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
   ipa ɵː
   vwl starttype #o endtype #o
-  length 338
+  length 260
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
   ipa ʊː
   vwl starttype #u endtype #u
-  length 351
+  length 270
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
   ipa uː
   vwl starttype #u endtype #u
-  length 325
+  length 250
   FMT(mongolian/y_long)
 endphoneme
 

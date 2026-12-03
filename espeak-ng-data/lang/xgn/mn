@@ -1,11 +1,7 @@
 name Mongolian
 language mn
 
-// Fitted to the mbspeech narrator: median F0 150 Hz (two-pass pitch tracking, 2,986
-// utterances); this gives 150 Hz over 200 dev sentences, with base 80 so formant_factor
-// stays 1.0. The 5-95 % range is 44 Hz against the narrator's 140: wider melodies need larger
-// per-word pitch movement, which listeners heard as "drunk" (PR #2520's tunes).
-pitch 80 178
+pitch 80 140
 
 speed 85
 
