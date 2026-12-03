@@ -299,52 +299,26 @@ phoneme g2     // front-word г between voiced sounds: voiced velar approximant
 endphoneme
 
 
-phoneme G3     // back-word г at the end of a word: voiced closure, weak low release (narrator: voiced, ~-9 dB)
+phoneme G3     // back-word г before a consonant or the next word: weak, mostly unreleased
   ipa ɢ̚
-  vcd uvl stp
+  vls uvl stp
   lengthmod 2
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
-  FMT(g/g_, 90) addWav(x/g3, 30)
+  WAV(ustop/q, 12)
 endphoneme
 
-phoneme g3     // front-word г at the end of a word: voiced closure, weak release (narrator: voiced, ~-13 dB)
+phoneme g3     // front-word г before a consonant or at the end: weak, mostly unreleased
   ipa ɡ̚
-  vcd vel stp
+  vls vel stp
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
-  FMT(g/g_, 80) addWav(x/g_, 25)
-endphoneme
-
-phoneme G4     // back-word г after a nasal: voiced uvular stop (Монгол)
-  ipa ɢ
-  vcd uvl stp
-  lengthmod 2
-  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80
-  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
-  FMT(g/g, 100) addWav(x/g3, 50)
-endphoneme
-
-phoneme g4     // front-word г after a nasal: voiced velar stop
-  ipa ɡ
-  vcd vel stp
-  lengthmod 2
-  Vowelin  f1=0  f2=2300 0 50  f3=-100 80
-  Vowelout f1=0  f2=2300 0 50  f3=-100 80
-  FMT(g/g, 100) addWav(x/g, 45)
+  WAV(x/g, 15)
 endphoneme
 
 // г: place by vowel harmony (vowels carry flag2 = а о у class, flag1 = э ө ү class; и is neutral), manner by position.
 phoneme g
   vcd vel stp
-  IF prevPh(isNasal) AND nextVowel(isFlag2) THEN
-    ChangePhoneme(G4)
-  ELIF prevPh(isNasal) AND nextVowel(isFlag1) THEN
-    ChangePhoneme(g4)
-  ELIF prevPh(isNasal) AND prevVowel(isFlag2) THEN
-    ChangePhoneme(G4)
-  ELIF prevPh(isNasal) AND nextPh(isVowel) THEN
-    ChangePhoneme(g4)
-  ELIF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+  IF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
   ELIF nextVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
@@ -365,7 +339,7 @@ phoneme g
   ELIF prevVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
   ELIF prevVowel(isFlag2) AND nextPh(isPause) THEN
-    ChangePhoneme(G3)
+    ChangePhoneme(G)
   ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
     ChangePhoneme(G3)
   ELIF prevVowel(isFlag2) THEN
@@ -466,11 +440,10 @@ phoneme x
   Vowelin f1=0  f2=2300 200 400  f3=-100 80
   Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
 
-  // Narrator х: spectral centre ~1.1-1.3 kHz, -12 to -15 dB re vowels (x_hr low-passed at 1.8 kHz).
   IF nextPh(isPause) THEN
-    WAV(mongolian/x_low, 50)
+    WAV(ufric/x_hr, 15)
   ENDIF
-  WAV(mongolian/x_low, 38)
+  WAV(ufric/x_hr, 23)
 endphoneme
 
 // ts - voiceless alveolar affricate

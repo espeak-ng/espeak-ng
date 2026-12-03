@@ -5,7 +5,7 @@ language mn 4
 // this gives 215 Hz over 200 dev sentences (base 140 unchanged).
 pitch 140 245
 
-speed 85
+speed 76
 
 // Mongolian-specific female formant scaling derived from
 // acoustic analysis of Ankhmaa recordings vs Ganbaa (male).
