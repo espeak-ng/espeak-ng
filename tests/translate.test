@@ -105,6 +105,14 @@ test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
+# Swedish abbreviations with a dot
+test_phon sv "vi: s'e:s kl'Okan" "Vi ses kl."
+test_phon sv "pR'i:sE-t E:R ,Inkly:s'i:vE m'Oms" "Priset är inkl. moms"
+test_phon sv "'andRa 'Upl,A:ga" "andra uppl."
+test_phon sv "n'8mER f'Em" "nr 5"
+test_phon sv "tR'e: g'ONER" "tre ggr"
+# ... but not without the dot
+test_phon sv "k,o:'El" "kl"
 
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
