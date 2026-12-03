@@ -141,12 +141,24 @@
         е           e
 
 .group ё
+        _) ёо       jO:     // ёотон: ёо is one long vowel
+        A) ёо       jO:
+        ь) ёо       O:
+        ёо          jO:
         _) ё        jO
         A) ё        jO
         ь) ё        O
         ё           jO
 
 .group ю
+        _) юу       jU:     // оюутан, юүлэх: юу / юү are one long vowel
+        A) юу       jU:
+        ь) юу       U:
+        юу          jU:
+        _) юү       jy:
+        A) юү       jy:
+        ь) юү       y:
+        юү          jy:
         _) ю        jU
         A) ю        jU
         ь) ю        U

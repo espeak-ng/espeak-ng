@@ -187,11 +187,11 @@ _,      taslal
 буюу    bUj'U: $pause
 зохион  zOxj'ON         // stress on the second syllable (reviewer: "zohION")
 эсвэл   esvel $pause
-харин   xarin $pause
+харин   xariN $pause
 гэхдээ  gexde: $pause
 тийм    ti:m $u
 учраас  UtShra:s $pause
-мөн     m8n $u
+мөн     m8N $u
 гэсэн   geseN $pause
 гэдэг   gedeg $pause
 гэж     gedZ $pause
@@ -243,7 +243,7 @@ _,      taslal
 байна   baIn
 байгаа  baIga:
 байх    baIx
-байсан  baIsan
+байсан  baIsaN
 болно   bOln
 болох   bOlOx
 болсон  bOlsON
@@ -329,7 +329,7 @@ _,      taslal
 богино  bOginO
 өндөр   8nd8r
 нам     nam
-хүйтэн xUIteN
+хүйтэн xyIteN
 халуун  xalU:N
 цэвэр   tsever
 нарийн  nari:N
@@ -348,7 +348,7 @@ _,      taslal
 их      ix
 бас     bas
 ч       tShi $u
-мөн     m8n
+мөн     m8N
 
 
 // ============================================================
@@ -360,7 +360,7 @@ _,      taslal
 Монголын        mONgOliN
 Дархан          darxaN
 Эрдэнэт        erdenet
-Чойбалсан       tSOIbalsaN
+Чойбалсан       tShOIbalsaN
 Хэнтий          xenti:
 Хөвсгөл         x8vsg8l
 Хангай          xaNgaI
@@ -396,7 +396,7 @@ _,      taslal
 нохой   nOxOI
 тойрон  tOIrON
 уйлах   UIlax
-үйлдвэр UIldver
+үйлдвэр yIldver
 
 // Section 2: liquids (л/р) in words
 аль     ali
@@ -565,7 +565,7 @@ _ү      y:
 _ф      ef
 _х      xe
 _ц      tse
-_ч      tSe
+_ч      tShe
 _ш      Sa
 _щ      Sa
 _ъ      xatU:'temdeg
