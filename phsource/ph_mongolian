@@ -329,7 +329,6 @@ endphoneme
 // ts - voiceless alveolar affricate
 phoneme ts
   import_phoneme consonants/ts
-  ipa ts
 endphoneme
 
 // ч is an aspirated postalveolar affricate. Chosen by the reviewer by ear from four
@@ -430,5 +429,4 @@ endphoneme
 // Palatalised t where a final и is dropped (decision D9), from Lithuanian.
 phoneme t;
   import_phoneme lt/t;
-  ipa tʲ
 endphoneme
