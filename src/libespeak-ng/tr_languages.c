@@ -1279,7 +1279,7 @@ Translator *SelectTranslator(const char *name)
 	case L('m', 'n'): // Mongolian (Khalkha)
 	{
 		static const unsigned char stress_amps_mn[8] = { 16, 16, 17, 17, 20, 20, 22, 18 };
-		static const short stress_lengths_mn[8] = { 190, 180, 220, 220, 0, 0, 307, 240 }; // primary stress lengthened: first-syllable vowels were 1.27x later ones vs the narrator's 1.50x
+		static const short stress_lengths_mn[8] = { 190, 180, 220, 220, 0, 0, 260, 240 };
 
 		tr->letter_bits_offset = OFFSET_CYRILLIC;
 		memset(tr->letter_bits, 0, sizeof(tr->letter_bits));
