@@ -105,6 +105,26 @@ test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
+# Abbreviations of several parts with $hasdot, in the middle of a sentence,
+# before a capital and at the end
+test_phon sv "vi: S;'Y:ptE- t,IlEks'EmpEl 'EplE-n" "Vi köpte t.ex. äpplen"
+test_phon sv "bland'anat k'Om han" "bl.a. kom han"
+test_phon sv "fR,o:nOkm'e:d 'Id,A:g" "fr.o.m. idag"
+test_phon sv "d'e: j'ElE-R t,IlOkm'e:d fR'e:dA:g" "det gäller t.o.m. fredag"
+test_phon sv "'EplE-n mEdm'e:Ra_:_: Ok p'E:Ru:n" "äpplen m.m. och päron"
+test_phon sv "Ok s'o: Osx'o:v'i:daR,E m'En" "och så o.s.v. men"
+test_phon sv "dEn so:k'alad v'E:gE-n" "den s.k. vägen"
+test_phon sv "'InstE-lt p,o:gR'UndA:v sn'Y:" "inställt p.g.a. snö"
+test_phon sv "vi: S;'Y:ptE- mEdfl'e:Ra
+'ana k'Om" "Vi köpte m.fl. Anna kom"
+test_phon sv "vi: S;'Y:ptE- 'EplE-n mEdfl'e:Ra" "Vi köpte äpplen m.fl."
+# ... and dotted words that are not in the dictionary stay as they were
+test_phon sv ",u-,Es'A: E:R st'u:t." "u.s.a. är stort"
+test_phon sv "sl'u-t Ok s'e:dan" "slut. och sedan"
+test_phon en "f,O@rEgz'aamp@L D'Is" "e.g. this"
+test_phon en ",aI'i: D'Is" "i.e. this"
+test_phon en "D@ j,u:,Es'eI Iz b'Ig" "the U.S.A. is big"
+test_phon en "at f'aIv p,i:;'Em t@d'eI" "at 5 p.m. today"
 
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
@@ -391,3 +411,4 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+test_phon ar "d,i:na:r dZaz'a:?ir,ij mRHb'a:" "د.ج مرحبا" "Arabic abbreviation د.ج does not skip the next word"
