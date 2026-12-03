@@ -826,6 +826,18 @@ sk	so:k'alad
 fd	fY:REdEta
 tom	t,IlOkm'e:d
 
+// === Abbreviations of several parts, written with their dots ===
+// Looked up joined and without the last dot ("t.ex"); $hasdot drops that dot.
+t.ex        t,IlEks'EmpEl  $hasdot
+m.fl        mEdfl'e:Ra     $hasdot
+m.m         mEdm'e:Ra      $hasdot
+bl.a        bland'anat     $hasdot
+o.s.v       Osx'o:v'i:daRE $hasdot
+s.k         so:k'alad      $hasdot
+fr.o.m      fR,o:nOkm'e:d  $hasdot
+t.o.m       t,IlOkm'e:d    $hasdot
+p.g.a       p,o:gR'UndA:v  $hasdot
+
 // === Phase 7: Date and time words ===
 
 // === Phase 8: Counties ===
