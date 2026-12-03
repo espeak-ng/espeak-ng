@@ -125,6 +125,16 @@
         A) еэ       je:
         ь) еэ       e:
         еэ          e:
+        // Loanwords keep [je]: a back vowel after е breaks native vowel harmony (Европ, евро, Ереван).
+        _) е (L02а  je
+        _) е (L02о  je
+        _) е (L02у  je
+        _) е (L02ы  je
+        _) е (L02L02а  je
+        _) е (L02L02о  je
+        _) е (L02L02у  je
+        _) е (L02L02ы  je
+        _) е (гип   je      // Египет
         _) е        j8      // word-initial е is [jɵ] (decision D7)
         A) е        je
         ь) е        e
