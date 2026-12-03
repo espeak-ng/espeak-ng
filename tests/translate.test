@@ -105,6 +105,15 @@ test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
+# Swedish times written with a dot (NUM2_TIME_DOT)
+test_phon sv "fj'u:t.On tR'EtI" "14.30"
+test_phon sv "n'i:;u: n'Ol f'Em" "09.05"
+test_phon sv "S;,u-gOtR'e: f,EmtIn'i:;u:" "23.59"
+test_phon sv "S;,u-gOf'y:Ra p'8Nkt n'Ol n'Ol" "24.00"
+test_phon sv "fj'u:t.On p'8Nkt s'EkstI" "14.60"
+test_phon sv "'Et t'u-sEn" "1.000"
+test_phon sv "tv'o: p'8Nkt t'i:;u: p'8Nkt 'Et" "2.10.1"
+test_phon sv "tR'e: p'8Nkt f'Em" "3.5"
 
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
