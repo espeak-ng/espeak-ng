@@ -1847,6 +1847,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				clause_pause = 10;
 				if (tone_out != NULL)
 					*tone_out = 4;
+				// Tell callers of espeak_TextToPhonemesWithTerminator too, so they do not start a new
+				// sentence after "Mr." or "kl.": a short pause inside the clause, not a full stop.
+				if (terminator_out != NULL)
+					*terminator_out = (*terminator_out & ~(CLAUSE_PAUSE | CLAUSE_PAUSE_LONG | CLAUSE_TYPE)) | 1 | CLAUSE_TYPE_CLAUSE;
 			}
 		}
 

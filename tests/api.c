@@ -735,6 +735,28 @@ test_espeak_text_to_phonemes_16bit()
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
+static void
+test_espeak_text_to_phonemes_terminator_after_abbreviation()
+{
+	printf("testing espeak_TextToPhonemesWithTerminator after an abbreviation\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+
+	// "Mr." is an abbreviation, so its dot does not end the sentence; the dot after "came" does.
+	const void *input = "Mr. Smith came. Then we left.";
+	int terminator = 0;
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT((terminator & CLAUSE_TYPE) == CLAUSE_TYPE_CLAUSE);
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT((terminator & CLAUSE_TYPE) == CLAUSE_TYPE_SENTENCE);
+	TEST_ASSERT(espeak_TextToPhonemesWithTerminator(&input, espeakCHARS_UTF8, 0, &terminator) != NULL);
+	TEST_ASSERT((terminator & CLAUSE_TYPE_SENTENCE) == CLAUSE_TYPE_SENTENCE);
+	TEST_ASSERT(input == NULL);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -750,6 +772,7 @@ main(int argc, char **argv)
 	test_espeak_terminate_without_initialize();
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
+	test_espeak_text_to_phonemes_terminator_after_abbreviation();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
