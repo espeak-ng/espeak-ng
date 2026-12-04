@@ -622,7 +622,11 @@ fa	f'a2	$double
 // A Roman number after these names is an ordinal number (see ROMAN NUMBERS
 // AFTER A NAME): $nounf for masculine names, $verbf for feminine names.
 // $capital: only when written with a capital letter (leone, urbanu and
-// clemente are also common words).  The pronunciation comes from sc_rules.
+// clemente are also common words).  The pronunciation comes from sc_rules;
+// $1, $2 ... give the stress of the names that the rules stress wrongly
+// (Gregorio = Gregòrio, Elizabeth = Elìzabeth), and a few foreign names
+// that are not read as they are spelled in Sardinian have phonemes (Louis,
+// Charles, Guglielmo).
 
 // masculine: popes
 giuanne	$nounf $capital
@@ -630,7 +634,7 @@ juanne	$nounf $capital
 giovanni	$nounf $capital
 pàulu	$nounf $capital
 pàule	$nounf $capital
-paolo	$nounf $capital
+paolo	$1 $nounf $capital	// Pàolo, also Loiri Porto San Paolo
 benedetu	$nounf $capital
 beneitu	$nounf $capital
 beneditu	$nounf $capital
@@ -640,12 +644,12 @@ piu	$nounf $capital
 leone	$nounf $capital
 lione	$nounf $capital
 gregòriu	$nounf $capital
-gregorio	$nounf $capital
+gregorio	$2 $nounf $capital	// Gregòrio
 innotzèntziu	$nounf $capital
 innotzente	$nounf $capital
 innocenzo	$nounf $capital
 bonifàtziu	$nounf $capital
-bonifacio	$nounf $capital
+bonifacio	$3 $nounf $capital	// Bonifàcio
 urbanu	$nounf $capital
 urbano	$nounf $capital
 clemente	$nounf $capital
@@ -661,25 +665,25 @@ callisto	$nounf $capital
 adrianu	$nounf $capital
 adriano	$nounf $capital
 onòriu	$nounf $capital
-onorio	$nounf $capital
+onorio	$2 $nounf $capital	// Onòrio
 celestinu	$nounf $capital
 tzelestinu	$nounf $capital
 celestino	$nounf $capital
 eugèniu	$nounf $capital
-eugenio	$nounf $capital
+eugenio	$3 $nounf $capital	// Eugènio
 lùtziu	$nounf $capital
 pascale	$nounf $capital
 nigola	$nounf $capital
 niccolò	$nounf $capital
 nicolò	$nounf $capital
-giulio	$nounf $capital
+giulio	$2 $nounf $capital	// Giùlio
 gregori	$nounf $capital
-gregorius	$nounf $capital
-bonifacius	$nounf $capital
+gregorius	$2 $nounf $capital	// Gregòrius
+bonifacius	$3 $nounf $capital	// Bonifàcius
 bonifatzu	$nounf $capital
 bonifaci	$nounf $capital
 lioni	$nounf $capital
-paulo	$nounf $capital
+paulo	$1 $nounf $capital	// Pàulo
 johannes	$nounf $capital
 
 // masculine: kings, emperors, judges of Sardinia
@@ -689,7 +693,7 @@ càrolu	$nounf $capital
 càrulu	$nounf $capital
 carlo	$nounf $capital
 vitòriu	$nounf $capital
-vittorio	$nounf $capital
+vittorio	$2 $nounf $capital	// Vittòrio
 emanuele	$nounf $capital
 manuelle	$nounf $capital
 amedeu	$nounf $capital
@@ -717,7 +721,7 @@ errigu	$nounf $capital
 enrico	$nounf $capital
 giorgi	$nounf $capital
 giorghi	$nounf $capital
-giorgio	$nounf $capital
+giorgio	$2 $nounf $capital	// Giòrgio
 alfonsu	$nounf $capital
 arfonsu	$nounf $capital
 alfonso	$nounf $capital
@@ -725,16 +729,16 @@ pedru	$nounf $capital
 perdu	$nounf $capital
 pietro	$nounf $capital
 giàime	$nounf $capital
-giaime	$nounf $capital
+giaime	$2 $nounf $capital	// Giàime
 giagu	$nounf $capital
 jacu	$nounf $capital
-giacomu	$nounf $capital
-giacomo	$nounf $capital
+giacomu	$2 $nounf $capital	// Giàcomu
+giacomo	$2 $nounf $capital	// Giàcomo
 guglielmu	$nounf $capital
 gulliermu	$nounf $capital
 gullielmu	$nounf $capital
 guillermu	$nounf $capital
-guglielmo	$nounf $capital
+guglielmo	gul^:'ElmO	$nounf $capital	// Guglièlmo, gli = [ʎʎ]
 napoleone	$nounf $capital
 otone	$nounf $capital
 ottone	$nounf $capital
@@ -759,7 +763,7 @@ edoardo	$nounf $capital
 ludovicu	$nounf $capital
 ludovico	$nounf $capital
 giuseppe	$nounf $capital
-cosimo	$nounf $capital
+cosimo	$1 $nounf $capital	// Còsimo
 lenardu	$nounf $capital
 dàriu	$nounf $capital
 giùliu	$nounf $capital
@@ -770,8 +774,8 @@ ugo	$nounf $capital
 barisone	$nounf $capital
 gonàriu	$nounf $capital
 gonare	$nounf $capital
-gonario	$nounf $capital
-gonnario	$nounf $capital
+gonario	$2 $nounf $capital	// Gonàrio
+gonnario	$2 $nounf $capital	// Gonnàrio
 comita	$nounf $capital
 torchitòriu	$nounf $capital
 orzocco	$nounf $capital
@@ -786,7 +790,7 @@ berengàriu	$nounf $capital
 albert	$nounf $capital
 alberto	$nounf $capital
 boleslau	$nounf $capital
-carolu	$nounf $capital
+carolu	$1 $nounf $capital	// Càrolu
 còrolu	$nounf $capital
 casimiru	$nounf $capital
 clotàriu	$nounf $capital
@@ -803,15 +807,15 @@ justinianu	$nounf $capital
 iustinianus	$nounf $capital
 lotàriu	$nounf $capital
 otto	$nounf $capital
-ottokar	$nounf $capital
+ottokar	$1 $nounf $capital	// Òttokar
 salùsiu	$nounf $capital
 sigebertu	$nounf $capital
 teodoricu	$nounf $capital
-tiberiu	$nounf $capital
+tiberiu	$2 $nounf $capital	// Tibèriu
 constantinu	$nounf $capital
 ferrando	$nounf $capital
 dionisi	$nounf $capital
-seleuco	$nounf $capital
+seleuco	$2 $nounf $capital	// Selèuco
 aymeri	$nounf $capital
 aymeric	$nounf $capital
 gugliemu	$nounf $capital
@@ -819,59 +823,61 @@ guglièlmu	$nounf $capital
 guillelm	$nounf $capital
 
 // masculine: names in other languages
-louis	$nounf $capital
-henri	$nounf $capital
-charles	$nounf $capital
-george	$nounf $capital
+louis	lu'i	$nounf $capital	// French Luì
+(robert louis)	R'OBERt2||l'uis	$capital	// Robert Louis Stevenson: English Lùis
+(saint louis)	s'ain#||l'uis	$capital	// Saint Louis: English Lùis
+henri	an'ri	$nounf $capital	// French Anrì
+charles	tS'aRlz	$nounf $capital	// English Ciàrls
+george	dZ'ORdZ	$nounf $capital	// English Giòrg
 henry	$nounf $capital
-juan	$nounf $capital
+juan	$2 $nounf $capital	// Juàn
 carlos	$nounf $capital
 felipe	$nounf $capital
 fernando	$nounf $capital
-jaume	$nounf $capital
-jaime	$nounf $capital
+jaume	$1 $nounf $capital	// Jàume
+jaime	$1 $nounf $capital	// Jàime
 pere	$nounf $capital
-alfons	$nounf $capital
-benet	$nounf $capital
-benedict	$nounf $capital
+alfons	$2 $nounf $capital	// Alfòns
+benet	$2 $nounf $capital	// Benèt
+benedict	$1 $nounf $capital	// Bènedict
 peter	$nounf $capital
 paul	$nounf $capital
 pau	$nounf $capital
-luis	$nounf $capital
-aleksandr	$nounf $capital
-nikolaj	$nounf $capital
-berenguer	$nounf $capital
-guillem	$nounf $capital
+luis	$2 $nounf $capital	// Luìs
+aleksandr	$3 $nounf $capital	// Aleksàndr
+nikolaj	$3 $nounf $capital	// Nikolàj
+berenguer	$4 $nounf $capital	// Berenguèr
+guillem	$3 $nounf $capital	// Guillèm
 ramiro	$nounf $capital
-frederick	$nounf $capital
+frederick	$1 $nounf $capital	// Frèderick
 richard	$nounf $capital
 roger	$nounf $capital
 james	$nounf $capital
-jacques	$nounf $capital
-guillaume	$nounf $capital
+jacques	Z'ak	$nounf $capital	// French [ʒak]
+guillaume	gij'om	$nounf $capital	// French Ghiiòm
 fedor	$nounf $capital
-lleonard	$nounf $capital
-ferran	$nounf $capital
-arslan	$nounf $capital
+lleonard	l^eon'aRd	$nounf $capital	// Catalan Lleonàrd, ll = [ʎ]
+ferran	$2 $nounf $capital	// Ferràn
+arslan	$2 $nounf $capital	// Arslàn
 hakam	$nounf $capital
 maoma	$nounf $capital
-murad	$nounf $capital
-osman	$nounf $capital
-menelik	$nounf $capital
+murad	$2 $nounf $capital	// Muràd
+osman	$2 $nounf $capital	// Osmàn
+menelik	$3 $nounf $capital	// Menelìk
 sélassié	$nounf $capital
 jayavarman	$nounf $capital
 kamehameha	$nounf $capital
 radama	$nounf $capital
-nabucodonosor	$nounf $capital
-gennadios	$nounf $capital
+nabucodonosor	$4 $nounf $capital	// Nabucodònosor
+gennadios	$2 $nounf $capital	// Gennàdios
 aryabhata	$nounf $capital
 
 // feminine
 elisabeta	$verbf $capital
 elisabetta	$verbf $capital
-elizabeth	$verbf $capital
+elizabeth	$2 $verbf $capital	// Elìzabeth
 isabella	$verbf $capital
-isabel	$verbf $capital
+isabel	$3 $verbf $capital	// Isabèl
 maria	$verbf $capital
 mary	$verbf $capital
 caterina	$verbf $capital
@@ -883,3 +889,118 @@ juana	$verbf $capital
 margarita	$verbf $capital
 margherita	$verbf $capital
 violante	$verbf $capital
+
+// ITALIAN NAMES OF SARDINIAN TOWNS
+//==================================
+// Road signs, maps and navigators often give only the Italian name of a
+// comune, without a written accent.  These names are stressed as the local
+// name (Nuoro = Nùoro, like Nùgoro; Villagrande Strisaili = Strisàili), or
+// as in Italian where the two differ (Sant'Antìoco, Sardinian Sant'Antiògu).
+// Sources: the Sardinian names in CROS and in "Limba e Logos de Sardigna"
+// (Regione Autonoma della Sardegna, 2012), the Italian pronunciation given
+// by Wikipedia, and the names written with an accent in texts in LSC.
+// Only the words which the rules stress wrongly are listed.
+// $capital: only with a capital letter (or in capitals: NUORO).
+// The pronunciation comes from sc_rules, except for "gli" [ʎʎ].
+aggius	$1 $capital	// Àggius
+allai	$1 $capital	// Àllai
+antioco	$2 $capital	// Antìoco
+antonio	$2 $capital	// Antònio
+ardara	$1 $capital	// Àrdara
+armungia	$2 $capital	// Armùngia
+arzana	$1 $capital	// Àrzana
+assemini	$2 $capital	// Assèmini
+banari	$1 $capital	// Bànari
+baradili	$2 $capital	// Baràdili
+baratili	$2 $capital	// Baràtili
+barumini	$2 $capital	// Barùmini
+basilio	$2 $capital	// Basìlio
+birori	$1 $capital	// Bìrori
+bolotana	$2 $capital	// Bolòtana
+bonarcado	$2 $capital	// Bonàrcado
+bonnanaro	$2 $capital	// Bonnànaro
+borore	$1 $capital	// Bòrore
+bottidda	$1 $capital	// Bòttidda
+carbonia	$2 $capital	// Carbònia
+cheremule	$2 $capital	// Cherèmule
+desulo	$1 $capital	// Dèsulo
+doria	$1 $capital	// Dòria
+erula	$1 $capital	// Èrula
+gairo	$1 $capital	// Gàiro
+genuri	$1 $capital	// Gènuri
+gesico	$1 $capital	// Gèsico
+gesturi	$1 $capital	// Gèsturi
+gonnosfanadiga	$4 $capital	// Gonnosfanàdiga
+guspini	$1 $capital	// Gùspini
+iglesias	$2 $capital	// Iglèsias
+isili	$1 $capital	// Ìsili
+ittiri	$1 $capital	// Ìttiri
+laconi	$1 $capital	// Làconi
+loculi	$1 $capital	// Lòculi
+loiri	$1 $capital	// Lòiri
+lussurgiu	$2 $capital	// Lussùrgiu
+macomer	$3 $capital	// Macomèr
+marrubiu	$2 $capital	// Marrùbiu
+modolo	$1 $capital	// Mòdolo
+mogoro	$1 $capital	// Mògoro
+monastir	$3 $capital	// Monastìr
+noragugume	$3 $capital	// Noragùgume
+nuoro	$1 $capital	// Nùoro
+nuraminis	$2 $capital	// Nuràminis
+olbia	$1 $capital	// Òlbia
+oliena	$2 $capital	// Olìena
+orgosolo	$2 $capital	// Orgòsolo
+oschiri	$1 $capital	// Òschiri
+osilo	$1 $capital	// Òsilo
+padria	$1 $capital	// Pàdria
+pausania	$3 $capital	// Pausània
+perdaxius	$2 $capital	// Perdàxius
+perfugas	$1 $capital	// Pèrfugas
+pimentel	$3 $capital	// Pimentèl
+putifigari	$3 $capital	// Putifìgari
+quartucciu	$3 $capital	// Quartùcciu
+sadali	$1 $capital	// Sàdali
+sagama	$1 $capital	// Sàgama
+sant'antioco	$3 $capital	// Sant'Antìoco
+sant'antonio	$3 $capital	// Sant'Antònio
+sant'elena	$2 $capital	// Sant'Èlena
+sardara	$1 $capital	// Sàrdara
+sarroch	$2 $capital	// Sarròch
+sassari	$1 $capital	// Sàssari
+sedilo	$1 $capital	// Sèdilo
+sedini	$1 $capital	// Sèdini
+selargius	$2 $capital	// Selàrgius
+selegas	$1 $capital	// Sèlegas
+semestene	$2 $capital	// Semèstene
+seneghe	$1 $capital	// Sèneghe
+sennariolo	$3 $capital	// Sennarìolo
+sennori	$1 $capital	// Sènnori
+settimo	$1 $capital	// Sèttimo
+siligo	$1 $capital	// Sìligo
+siliqua	$2 $capital	// Silìqua
+simala	$1 $capital	// Sìmala
+sinnai	$1 $capital	// Sìnnai
+soleminis	$2 $capital	// Solèminis
+sorgono	$1 $capital	// Sòrgono
+strisaili	$2 $capital	// Strisàili
+suergiu	$2 $capital	// Suèrgiu
+tempio	$1 $capital	// Tèmpio
+tiana	$1 $capital	// Tìana
+ulassai	$2 $capital	// Ulàssai
+usini	$1 $capital	// Ùsini
+ussana	$1 $capital	// Ùssana
+ussassai	$2 $capital	// Ussàssai
+valledoria	$3 $capital	// Valledòria
+villamar	$3 $capital	// Villamàr
+villamassargia	$4 $capital	// Villamassàrgia
+villaperuccio	$4 $capital	// Villaperùccio
+villasor	$3 $capital	// Villasòr
+vittoria	$2 $capital	// Vittòria
+
+// gli [ʎʎ]
+aglientu	al^:'entu	$capital	// Aglientu
+cagliari	k'al^:ari	$capital	// Càgliari
+cuglieri	k'ul^:eri	$capital	// Cùglieri
+
+// Bari Sardo (Barì), not Bari in Apulia
+(bari sardo)	bar'i||s'aRdO	$capital
