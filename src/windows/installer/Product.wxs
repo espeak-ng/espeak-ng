@@ -342,6 +342,9 @@
                 <Component Id="ru_dict" Guid="A243A313-6904-4396-B75A-082695CF3990">
                     <File Id="ru_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\ru_dict" />
                 </Component>
+                <Component Id="sc_dict" Guid="BBE036A9-D43D-4AF8-92B4-F4941BB0BBE4">
+                    <File Id="sc_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\sc_dict" />
+                </Component>
                 <Component Id="sd_dict" Guid="4DE21FF9-00D6-4897-B92F-D7F77B6B48CB">
                     <File Id="sd_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\sd_dict" />
                 </Component>
@@ -774,6 +777,9 @@
                         </Component>
                         <Component Id="lang_roa_rup" Guid="F5532D10-B779-4DD2-B978-CFDD2AF62AEB">
                             <File Id="lang_roa_rup" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\roa\rup" />
+                        </Component>
+                        <Component Id="lang_roa_sc" Guid="B6CC9625-50BB-43BD-84A5-45E1477E6E11">
+                            <File Id="lang_roa_sc" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\roa\sc" />
                         </Component>
                         <Component Id="an" Guid="42AC8747-DD2B-4920-A67E-9DBDA5D2EF33">
                             <File Id="an" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\roa\an" />
@@ -1613,6 +1619,7 @@
       <ComponentRef Id="lang_roa_ca_va" />
       <ComponentRef Id="lang_roa_lij" />
       <ComponentRef Id="lang_roa_rup" />
+      <ComponentRef Id="lang_roa_sc" />
       <ComponentRef Id="lang_sem_ti" />
       <ComponentRef Id="lang_trk_crh" />
       <ComponentRef Id="lang_trk_kaa" />
@@ -1722,6 +1729,7 @@
       <ComponentRef Id="qya_dict" />
       <ComponentRef Id="ro_dict" />
       <ComponentRef Id="ru_dict" />
+      <ComponentRef Id="sc_dict" />
       <ComponentRef Id="sd_dict" />
       <ComponentRef Id="shn_dict" />
       <ComponentRef Id="si_dict" />
