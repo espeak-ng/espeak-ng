@@ -19,6 +19,7 @@ package com.reecedunn.espeak.test;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.preference.CheckBoxPreference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 
@@ -124,6 +125,24 @@ public class PreferenceStorageTest extends TextToSpeechTestCase
             assertThat(credentialEncrypted().getAll().keySet(), is(empty()));
             assertThat(deviceProtected().contains(VoiceSettings.PREF_UNICODE_NORMALIZATION), is(true));
         }
+    }
+
+    @Test
+    public void disablingSonicPersistsForSynthesis() throws InterruptedException
+    {
+        deviceProtected().edit().remove(VoiceSettings.PREF_USE_SONIC).commit();
+        try (ActivityScenario<TtsSettingsActivity> scenario =
+                ActivityScenario.launch(TtsSettingsActivity.class)) {
+            waitForPreference(scenario, VoiceSettings.PREF_USE_SONIC);
+            scenario.onActivity(activity -> {
+                PreferenceFragment fragment = (PreferenceFragment)
+                        activity.getFragmentManager().findFragmentById(android.R.id.content);
+                CheckBoxPreference pref = (CheckBoxPreference) fragment.findPreference(VoiceSettings.PREF_USE_SONIC);
+                assertThat(pref.isChecked(), is(true));
+                pref.setChecked(false);
+            });
+        }
+        assertThat(new VoiceSettings(deviceProtected(), null).useSonic(), is(false));
     }
 
     @Test
