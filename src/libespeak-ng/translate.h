@@ -550,6 +550,10 @@ typedef struct {
 	// UTF-8 clause-final particles that make a question without "?" (Mongolian
 	// уу/үү). NULL-terminated; NULL keeps punctuation-only intonation.
 	const char * const *question_particles;
+
+	// UTF-8 clause-final particles of content questions, which keep the statement
+	// tune even with "?" (Mongolian вэ/бэ). NULL-terminated; NULL for none.
+	const char * const *statement_tune_particles;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

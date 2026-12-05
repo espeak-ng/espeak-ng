@@ -219,8 +219,8 @@ static const signed char oflow[] = { 0, 40, 24, 8, 0 };
 static const signed char oflow_emf[] = { 10, 52, 32, 20, 10 };
 static const signed char oflow_less[] = { 6, 38, 24, 14, 4 };
 
-#define N_TONE_HEAD_TABLE    13
-#define N_TONE_NUCLEUS_TABLE 13
+#define N_TONE_HEAD_TABLE    14
+#define N_TONE_NUCLEUS_TABLE 14
 
 typedef struct {
 	unsigned char pre_start;
@@ -269,6 +269,7 @@ static const TONE_HEAD tone_head_table[N_TONE_HEAD_TABLE] = {
 	{ 46, 57,   78, 50,  drops_0, 3, 7,   5, oflow },      // 10  question
 	{ 34, 41,   41, 32,  drops_0, 3, 7,   5, oflow_less }, // 11 test
 	{ 46, 57,   55, 50,  drops_0, 3, 7,   5, oflow_less }, // 12 test
+	{ 46, 57,   78, 50,  drops_0, 3, 7,   5, oflow },      // 13 question, high final rise
 };
 
 static const TONE_NUCLEUS tone_nucleus_table[N_TONE_NUCLEUS_TABLE] = {
@@ -285,6 +286,7 @@ static const TONE_NUCLEUS tone_nucleus_table[N_TONE_NUCLEUS_TABLE] = {
 	{ PITCHfrise,  88, 34, PITCHfall,   64, 32, NULL, 46, 82, 0 },      // 10 question
 	{ PITCHfall,   56, 12, PITCHfall,   56, 20, NULL, 24, 12, 0 },      // 11 test
 	{ PITCHfall,   70, 18, PITCHfall,   70, 24, NULL, 32, 20, 0 },      // 12 test
+	{ PITCHrise,   20, 100, PITCHfall,  60, 20, NULL, 20, 100, 0 },     // 13 question, high final rise
 };
 
 #define SECONDARY        3

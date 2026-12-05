@@ -313,6 +313,7 @@ static Translator *NewTranslator(void)
 	tr->langopts.lowercase_sentence = false;
 	tr->langopts.attributive_stop_words = NULL;
 	tr->langopts.question_particles = NULL;
+	tr->langopts.statement_tune_particles = NULL;
 
 	SetLengthMods(tr, 201);
 
@@ -1306,8 +1307,13 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
 
-		static const char * const question_particles_mn[] = { "уу", "үү", "юу", "юү", "вэ", "бэ", NULL };
+		// Yes/no questions rise; content questions with вэ/бэ fall like statements
+		// (measured on the mbspeech narrator and Common Voice speakers).
+		static const char * const question_particles_mn[] = { "уу", "үү", "юу", "юү", NULL };
+		static const char * const statement_tune_particles_mn[] = { "вэ", "бэ", NULL };
 		tr->langopts.question_particles = question_particles_mn;
+		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
+		tr->punct_to_tone[1][2] = 13; // "?": low nucleus, then a high final rise
 
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 3);

@@ -1075,7 +1075,7 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
-static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source);
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
 
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
@@ -1154,8 +1154,14 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			// wins. ReadClause gives "уу.\n\n" and "уу\n\n" the same terminator,
 			// so a paragraph break cannot prove the full stop was absent.
 			if ((terminator & CLAUSE_TYPE_EOF) &&
-			    ClauseEndsWithQuestionParticle(tr, (const char *)source))
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.question_particles))
 				*tone_out = CLAUSE_INTONATION_QUESTION >> 12;
+
+			// A content question ending in its particle falls like a statement,
+			// even with "?" (Mongolian вэ/бэ).
+			if (((terminator & CLAUSE_INTONATION_TYPE) == CLAUSE_INTONATION_QUESTION) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.statement_tune_particles))
+				*tone_out = CLAUSE_INTONATION_FULL_STOP >> 12;
 		} else
 			*tone_out = tone; // override tone type
 	}
@@ -1916,12 +1922,12 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 }
 
 
-// Does the clause end in one of the language's question particles? Mongolian
-// marks yes/no questions with a clitic ("Та Монгол хүн үү") and often omits "?",
+// Does the clause end in one of the words (a NULL-terminated list, or NULL)?
+// Mongolian marks questions with clause-final particles ("Та Монгол хүн үү"),
 // while the intonation tune is otherwise chosen from punctuation alone.
-static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source)
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words)
 {
-	if (tr->langopts.question_particles == NULL)
+	if (words == NULL)
 		return false;
 
 	int end = strlen(source);
@@ -1945,7 +1951,7 @@ static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source)
 	if (len <= 0)
 		return false;
 
-	for (const char * const *p = tr->langopts.question_particles; *p != NULL; p++) {
+	for (const char * const *p = words; *p != NULL; p++) {
 		int plen = strlen(*p);
 		if (plen == len && memcmp(source + start, *p, plen) == 0)
 			return true;

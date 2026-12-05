@@ -170,6 +170,9 @@ test_phwav ps-x-southeast adce1eb4482559d8379c983e1bed3be6828ede17 "ma na Na pa 
 
 # a clause-final question particle without punctuation takes the question tune,
 # the same audio as with "?"; an explicit full stop keeps the statement tune
-test_wav mn bfa263d5f3676835ec4736eadfebb019dda088a2 "Та Монгол хүн үү"
-test_wav mn bfa263d5f3676835ec4736eadfebb019dda088a2 "Та Монгол хүн үү?"
+test_wav mn 394e1d5ad92935a7934354d968875c63b7adb76d "Та Монгол хүн үү"
+test_wav mn 394e1d5ad92935a7934354d968875c63b7adb76d "Та Монгол хүн үү?"
 test_wav mn dc415a373f5ac792be414677794c815690f0dd53 "Та Монгол хүн үү."
+# a content question ending in вэ/бэ keeps the statement tune, even with "?"
+test_wav mn a4785050e103b193969e932aa57ee00d7a672dd0 "Чи хаана явж байна вэ?"
+test_wav mn a4785050e103b193969e932aa57ee00d7a672dd0 "Чи хаана явж байна вэ."
