@@ -149,6 +149,7 @@ static espeak_ng_STATUS LoadFrame(SpectFrame *frame, FILE *stream, int file_form
 {
 	short ix;
 	short x;
+	unsigned int n;
 	unsigned short *spect_data;
 	espeak_ng_STATUS status;
 	double tmp;
@@ -198,13 +199,13 @@ static espeak_ng_STATUS LoadFrame(SpectFrame *frame, FILE *stream, int file_form
 		return ENOMEM;
 
 	frame->max_y = 0;
-	for (ix = 0; ix < frame->nx; ix++) {
+	for (n = 0; n < frame->nx; n++) {
 		if (fread(&x, sizeof(short), 1, stream) != 1) {
 			free(spect_data);
 			return ENS_UNEXPECTED_EOF;
 		}
 		x = le16toh(x);
-		spect_data[ix] = x;
+		spect_data[n] = x;
 		if (x > frame->max_y) frame->max_y = x;
 	}
 	frame->spect = spect_data;
