@@ -94,6 +94,9 @@ test_phon nl "m@vr'VU d@ vr'is" "mw. de Vries"
 test_phon nl "b'EIf" "bijv"
 test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
+# Swedish decimal comma
+test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
+
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
 # ED-3 - emoji_character
