@@ -35,6 +35,7 @@ public class VoiceSettings {
     public static final String PREF_VOLUME = "espeak_volume";
     public static final String PREF_PUNCTUATION_LEVEL = "espeak_punctuation_level";
     public static final String PREF_PUNCTUATION_CHARACTERS = "espeak_punctuation_characters";
+    public static final String PREF_USE_SONIC = "espeak_use_sonic";
     public static final String PREF_RATE_BOOST = "espeak_rate_boost";
     public static final String PREF_UNICODE_NORMALIZATION = "espeak_unicode_normalization";
     public static final int RATE_BOOST_MULTIPLIER = 3;
@@ -78,8 +79,7 @@ public class VoiceSettings {
         }
 
         if (isRateBoostEnabled()) {
-            // Allow values beyond the normal espeakRATE_MAXIMUM so the native
-            // engine can engage its Sonic fast path for very high rates.
+            // Rate boost extends the range for either fast speech method.
             rate = rate * RATE_BOOST_MULTIPLIER;
             int boostedMax = max * RATE_BOOST_MULTIPLIER; // keep within a sensible upper bound
             if (rate > boostedMax) rate = boostedMax;
@@ -167,6 +167,10 @@ public class VoiceSettings {
                 break;
         }
         return settings;
+    }
+
+    public boolean useSonic() {
+        return mPreferences.getBoolean(PREF_USE_SONIC, true);
     }
 
     public boolean isRateBoostEnabled() {

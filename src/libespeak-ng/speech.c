@@ -373,6 +373,9 @@ const int param_defaults[N_SPEECH_PARAM] = {
 	0,   // emphasis
 	0,   // line length
 	0,   // voice type
+#if USE_LIBSONIC
+	1,   // enable Sonic for fast speech when available
+#endif
 };
 
 
@@ -861,6 +864,15 @@ ESPEAK_API int espeak_GetParameter(espeak_PARAMETER parameter, int current)
 
 ESPEAK_NG_API espeak_ng_STATUS espeak_ng_SetParameter(espeak_PARAMETER parameter, int value, int relative)
 {
+	// Validate the choice before queueing it so asynchronous callers get the error.
+	if (parameter == espeakUSE_SONIC) {
+		if (relative || (value != 0 && value != 1))
+			return EINVAL;
+#if !USE_LIBSONIC
+		if (value == 1)
+			return ENS_NOT_SUPPORTED;
+#endif
+	}
 #if USE_ASYNC
 	if (my_mode & ENOUTPUT_MODE_SYNCHRONOUS)
 		return SetParameter(parameter, value, relative);

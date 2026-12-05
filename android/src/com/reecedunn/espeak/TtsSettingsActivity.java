@@ -176,6 +176,16 @@ public class TtsSettingsActivity extends PreferenceActivity {
         return pref;
     }
 
+    private static Preference createUseSonicPreference(Context context) {
+        final CheckBoxPreference pref = new CheckBoxPreference(context);
+        pref.setTitle(R.string.setting_use_sonic);
+        pref.setSummaryOff(R.string.setting_native_timing);
+        pref.setSummaryOn(R.string.setting_sonic_timing);
+        pref.setKey(VoiceSettings.PREF_USE_SONIC);
+        pref.setDefaultValue(true);
+        return pref;
+    }
+
     private static Preference createUnicodeNormalizationPreference(Context context) {
         final CheckBoxPreference pref = new CheckBoxPreference(context);
         pref.setTitle(R.string.setting_unicode_normalization);
@@ -485,6 +495,7 @@ public class TtsSettingsActivity extends PreferenceActivity {
         group.addPreference(createVoiceVariantPreference(context, settings, R.string.espeak_variant));
         group.addPreference(createSpeakPunctuationPreference(context, settings, R.string.espeak_speak_punctuation));
         group.addPreference(createUnicodeNormalizationPreference(context));
+        group.addPreference(createUseSonicPreference(context));
 
         if (isWatch) {
             // One parameter per dialog on Wear. The rotating crown only

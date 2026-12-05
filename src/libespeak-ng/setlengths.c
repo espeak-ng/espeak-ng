@@ -20,6 +20,7 @@
 #include "config.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +29,7 @@
 #include <espeak-ng/speak_lib.h>
 #include <espeak-ng/encoding.h>
 
+#include "mbrola.h"
 #include "readclause.h"
 #include "setlengths.h"
 #include "synthdata.h"
@@ -140,30 +142,59 @@ static const unsigned char wav_factor_350[] = {
 
 static int len_speeds[3] = { 130, 121, 118 };
 
+static int VoiceRate(int wpm)
+{
+	if (voice->speed_percent <= 0)
+		return wpm;
+
+	int64_t adjusted = (int64_t)wpm * voice->speed_percent / 100;
+	if (adjusted > INT_MAX) return INT_MAX;
+	if (adjusted < INT_MIN) return INT_MIN;
+	return (int)adjusted;
+}
+
+// Use the last calibrated table entry for high rates. The formant synthesizer
+// applies the remaining speedup when it knows the duration of each sound.
+int GetNativeSpeedFactors(int requested_wpm, SPEED_FACTORS *factors)
+{
+	int wpm = VoiceRate(requested_wpm);
+	int native_rate = wpm;
+	int x;
+	SetSpeedMultiplier(&x, &wpm);
+	if (factors != NULL) {
+		if (param_stack[0].parameter[espeakUSE_SONIC])
+			native_rate = 0;
+#if USE_MBROLA
+		if (mbrola_name[0] != 0)
+			native_rate = 0;
+#endif
+		factors->native_rate = native_rate;
+		SetSpeedMods(factors, voice->speedf1, wpm, x);
+	}
+	return x;
+}
+
 void SetSpeed(int control)
 {
 	int x;
-	int wpm;
+	int requested_wpm;
 
 	speed.min_sample_len = espeakRATE_MAXIMUM;
 	speed.lenmod_factor = 110; // controls the effect of FRFLAG_LEN_MOD reduce length change
 	speed.lenmod2_factor = 100;
 
-	wpm = embedded_value[EMBED_S];
+	requested_wpm = embedded_value[EMBED_S];
 	if (control == 2)
-		wpm = embedded_value[EMBED_S2];
+		requested_wpm = embedded_value[EMBED_S2];
 
 	speed.min_pause = 5;
 
 	#if USE_LIBSONIC
-	int wpm_value = wpm;
-
-	if (voice->speed_percent > 0)
-		wpm = (wpm * voice->speed_percent)/100;
-
+	int wpm = VoiceRate(requested_wpm);
 	if (control & 2)
 		DoSonicSpeed(1 * 1024);
-	if ((wpm_value > espeakRATE_MAXIMUM) || ((wpm_value > speed.fast_settings) && (wpm > 350))) {
+	if (param_stack[0].parameter[espeakUSE_SONIC] &&
+	    ((requested_wpm > espeakRATE_MAXIMUM) || ((requested_wpm > speed.fast_settings) && (wpm > 350)))) {
 		int wpm2;
 		wpm2 = wpm;
 		wpm = espeakRATE_NORMAL;
@@ -177,6 +208,7 @@ void SetSpeed(int control)
 			len_speeds[2] = (x * voice->speedf3)/256;
 		}
 		if (control & 2) {
+			speed.native_rate = 0;
 			double sonic;
 			sonic = ((double)wpm2)/wpm;
 			DoSonicSpeed((int)(sonic * 1024));
@@ -191,20 +223,11 @@ void SetSpeed(int control)
 		return;
 	}
 
-	#else
-	if (voice->speed_percent > 0)
-		wpm = (wpm * voice->speed_percent)/100;
 	#endif
 
-	SetSpeedMultiplier(&x, &wpm);
-
-	if (control & 1) {
+	x = GetNativeSpeedFactors(requested_wpm, (control & 2) ? &speed : NULL);
+	if (control & 1)
 		SetSpeedFactors(voice, x, len_speeds);
-	}
-
-	if (control & 2) {
-		SetSpeedMods(&speed, voice->speedf1, wpm, x);
-	}
 }
 
 static void SetSpeedMultiplier(int *x, int *wpm) {
@@ -313,6 +336,9 @@ espeak_ng_STATUS SetParameter(int parameter, int value, int relative)
 	case espeakRATE:
 		embedded_value[EMBED_S] = new_value;
 		embedded_value[EMBED_S2] = new_value;
+		SetSpeed(3);
+		break;
+	case espeakUSE_SONIC:
 		SetSpeed(3);
 		break;
 	case espeakVOLUME:
