@@ -176,7 +176,7 @@ The following CMake options control which eSpeak NG features are enabled:
 | `-DUSE_KLATT`        | Enable Klatt formant synthesis.              | ON      |
 | `-DUSE_SPEECHPLAYER` | Enable the speechPlayer Klatt implementation.| ON      |
 | `-DUSE_MBROLA`       | Enable MBROLA voice support.                 | ON (if available) |
-| `-DUSE_LIBSONIC`     | Use the sonic library to support higher WPM. | ON (if available) |
+| `-DUSE_LIBSONIC`     | Include libsonic for fast speech. When enabled, select either method with `--speed-method=sonic` or `--speed-method=native`. | ON (if available) |
 | `-DUSE_ASYNC`        | Enable asynchronous commands.                | ON (if pthread available) |
 | `-DUSE_LIBPCAUDIO`   | Use libpcaudio for sound output.             | ON (if available) |
 | `-DCOMPILE_INTONATIONS` | Compile intonation data.                  | ON      |
