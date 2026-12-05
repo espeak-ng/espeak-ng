@@ -52,9 +52,8 @@ _7X     dala#N
 _8X     naja#N
 _9X     j8re#N
 
-// Attributive forms of 3-10. _Na comes before a scale word (таван зуу, таван мянга);
-// _Ne is the last unit of a number followed by a noun (таван километр), selected by
-// NUM2_ATTRIBUTIVE. 1 and 2 do not change and fall through to _1 and _2.
+// Attributive 3-10: _Na before a scale word (таван зуу), _Ne as the last unit before
+// a noun (таван километр, NUM2_ATTRIBUTIVE). 1 and 2 fall through to _1 and _2.
 _3a     gUrva#N
 _4a     d8rv8#N
 _5a     tava#N
@@ -100,7 +99,7 @@ _0M4    ix'naja:d
 
 _dpt    tseg
 
-// Units after a number are read as the full word: "5 км" is таван километр.
+// Units after a number: "5 км" is таван километр.
 км      k'ilOme:tr
 см      s'anti#me#tr
 мм      m'illi#me#tr
@@ -185,7 +184,7 @@ _,      taslal
 ба      ba $u
 бөгөөд  b8g8:d $pause
 буюу    bUj'U: $pause
-зохион  zOxj'ON         // stress on the second syllable (reviewer: "zohION")
+зохион  zOxj'ON         // stress on the second syllable
 эсвэл   esvel $pause
 харин   xariN $pause
 гэхдээ  gexde: $pause
@@ -640,15 +639,9 @@ _я      ja:
 ногоон  nOgO:N
 цэнхэр  tseNxer
 
-// ============================================================
-//  Abbreviations spelled letter by letter (decision D14)
-// ============================================================
-//  $abbrev with no phonemes spells the word with the letter names above;
-//  $allcaps limits that to the capitalised form, so a lowercase homograph is
-//  untouched. Frequent abbreviations from Leipzig news 2020 (100K). Left out on
-//  purpose: acronyms that may be said as words (МАН, АН, ААН, НӨАТ, МИАТ, КОВИД,
-//  ХӨСҮТ and other -СҮТ/-МҮТ names), real words in capitals (ХҮН, ШИНЭ) and
-//  Roman numerals (ХХ); espeak's built-in abbreviation heuristic still applies.
+// Abbreviations spelled with the letter names above ($allcaps spares lowercase
+// homographs). Frequent in Leipzig news 2020. Left out: acronyms said as words
+// (МАН, АН, НӨАТ, МИАТ, КОВИД, -СҮТ/-МҮТ), capitalised words (ХҮН) and Roman numerals.
 уих             $abbrev $allcaps
 ану             $abbrev $allcaps
 бнхау           $abbrev $allcaps

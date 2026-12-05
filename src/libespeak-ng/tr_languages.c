@@ -1297,8 +1297,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.vowel_pause = 1;
 		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE; // 1 000 000 as well as 1,000,000
 
-		// A numeral before a noun takes its attributive form ("5 км" is таван километр),
-		// but not before a conjunction, clitic or particle ("5 юм" is тав юм).
+		// Attributive numerals before a noun ("5 км" is таван километр), not before these.
 		static const char * const attributive_stop_mn[] = {
 			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
 			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз",

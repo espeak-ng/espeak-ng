@@ -543,21 +543,12 @@ typedef struct {
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
 
-
-	// NULL-terminated list of words after which a numeral keeps its ISOLATED
-	// form, as UTF-8. Used with NUM2_ATTRIBUTIVE: a numeral before a noun is
-	// attributive ("5 км" is таван километр) but before a conjunction, clitic
-	// or particle it is not ("5 юм" is тав юм). Those followers are a closed
-	// class, so they are listed rather than guessed at. NULL means every
-	// following word counts as attributive.
+	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
+	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.
 	const char * const *attributive_stop_words;
 
-	// NULL-terminated list of clause-final interrogative particles, as UTF-8
-	// words. A clause ending in one of these takes the question intonation
-	// even without a question mark. Mongolian marks yes/no questions with a
-	// clitic (уу/үү) rather than with punctuation. NULL for every language
-	// that does not set it, which leaves the punctuation-only behaviour
-	// completely unchanged.
+	// UTF-8 clause-final particles that make a question without "?" (Mongolian
+	// уу/үү). NULL-terminated; NULL keeps punctuation-only intonation.
 	const char * const *question_particles;
 } LANGUAGE_OPTIONS;
 

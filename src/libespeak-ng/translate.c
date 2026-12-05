@@ -1149,13 +1149,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		if (tone == 0) {
 			*tone_out = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
 
-			// A clause-final interrogative particle makes this a question
-			// even without a question mark -- but only where the writer put
-			// no terminal punctuation at all, i.e. at the end of the text.
-			// An explicit "." (Цай уу. "drink tea"), "!", ":" or "?" wins.
-			// A paragraph break is not used: ReadClause returns the same
-			// terminator for "уу.\n\n" and "уу\n\n", so it cannot prove
-			// the full stop was absent.
+			// A final question particle makes a question, but only at the end of the
+			// text with no terminal punctuation: an explicit "." (Цай уу. "drink tea")
+			// wins. ReadClause gives "уу.\n\n" and "уу\n\n" the same terminator,
+			// so a paragraph break cannot prove the full stop was absent.
 			if ((terminator & CLAUSE_TYPE_EOF) &&
 			    ClauseEndsWithQuestionParticle(tr, (const char *)source))
 				*tone_out = CLAUSE_INTONATION_QUESTION >> 12;
@@ -1919,15 +1916,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 }
 
 
-// Does this clause end in one of the language's interrogative particles?
-//
-// Some languages mark a yes/no question with a clause-final clitic rather than
-// with a question mark: Mongolian "Та Монгол хүн үү" is a question, and writing
-// it without "?" is normal. eSpeak picks the intonation tune from punctuation
-// alone, so such a clause would otherwise get the statement contour.
-//
-// Returns false immediately unless the language defines the list, so languages
-// that do not set langopts.question_particles are unaffected.
+// Does the clause end in one of the language's question particles? Mongolian
+// marks yes/no questions with a clitic ("Та Монгол хүн үү") and often omits "?",
+// while the intonation tune is otherwise chosen from punctuation alone.
 static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source)
 {
 	if (tr->langopts.question_particles == NULL)

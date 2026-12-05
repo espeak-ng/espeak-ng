@@ -1373,9 +1373,8 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 				if ((hundreds == 1) && (tr->langopts.numbers2 & NUM2_OMIT_1_HUNDRED_ONLY) && ((control & 1) == 0)) {
 					// only look for special 100 if there are previous thousands
 				} else {
-					// With NUM2_ATTRIBUTIVE, an exact n00 before a scale word or a noun is
-					// attributive like the hundreds before more digits: Mongolian ends a
-					// number with зуу but says таван зуун мянга and таван зуун төгрөг.
+					// NUM2_ATTRIBUTIVE: an exact n00 before a scale word or noun is attributive
+					// (Mongolian ends a number with зуу but says таван зуун мянга).
 					bool attributive_n00 = (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE)
 					    && ((thousandplex > 0) || (number_control & 1));
 					if ((!found) && (tensunits == 0) && !attributive_n00) {
@@ -1703,40 +1702,25 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	}
 
 	if (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE) {
-		// A numeral that modifies a following noun takes a different form from the
-		// one used in isolation: Mongolian counts "тав" but says "таван километр".
-		// Only the FINAL unit changes, which is what the `control & 2` test at the
-		// _%de lookup already restricts it to -- the tens are attributive in the
-		// dictionary already (хорин, not хорь).
-		//
-		// The trigger is a following WORD, not a following number: "0 1 2 3" is a
-		// count and "2010-2020" a range, and both keep the isolated form. So skip
-		// the separator and require the next character not to be a digit.
-		//
-		// A following conjunction, clitic or particle is not a noun either --
-		// "5 юм" is тав юм, not таван юм -- and those are a closed class, so
-		// langopts.attributive_stop_words lists them.
-		// NOT extended to the decimal point. "3.14" ought to be гурван бүхэл, but
-		// number_control is set once for the whole number, so triggering on the
-		// separator also made the FRACTION's last unit attributive ("1.75" became
-		// далан таван). That trades a known error for an unvalidated one in a
-		// rare construction; the integer part stays гурав until the flag can be
-		// scoped to it alone.
+		// A numeral before a noun takes its attributive form: Mongolian counts "тав"
+		// but says "таван километр". Only the final unit changes (the `control & 2`
+		// test at the _%de lookup); the tens are attributive in the dictionary.
+		// The trigger is a following word, so counts ("0 1 2 3") and ranges
+		// ("2010-2020") keep the isolated form; attributive_stop_words lists the
+		// particles that are not nouns ("5 юм" is тав юм).
+		// Not applied before a decimal point: number_control covers the whole number,
+		// so the fraction's last unit would turn attributive too ("1.75" as далан таван).
 		if (wtab_remaining > thousandplex + 1) {
-			// Look past the thousands groups of this number: "5 000 хүн" is таван мянган хүн.
-			// Skip the separator, including the no-break spaces that join a
-			// number to its unit ("5 км").
+			// Look past the thousands groups ("5 000 хүн") and the separator,
+			// including the no-break spaces that join a number to its unit.
 			const char *p_next = &word[n_digits + thousandplex * (thousands_inc + group_len)];
 			int c_next;
 			int n_bytes;
 			while (n_bytes = utf8_in(&c_next, p_next),
 			       (c_next == ' ') || (c_next == '-') || (c_next == 0xa0) || (c_next == 0x202f))
 				p_next += n_bytes;
-			// A LETTER, not merely "not a digit": end-of-buffer and punctuation
-			// both passed that weaker test, so a bare "10000" came out мянган.
-			// Decode the character: testing the lead byte (>= 0x80) also let
-			// “ – № and NBSP through as letters.
-			// A percent sign is read as the noun хувь ("5%" is таван хувь).
+			// A letter, not merely a non-digit: end of text and punctuation must not
+			// count ("10000" alone is not мянган). "%" is read as the noun хувь.
 			if (IsAlpha(c_next) || (c_next == '%')) {
 				int len = 0;
 				while ((p_next[len] != 0) && (p_next[len] != ' '))

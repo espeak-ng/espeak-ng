@@ -18,58 +18,39 @@
 // *               <http://www.gnu.org/licenses/>.                           *
 // ***************************************************************************/
 
-// ============================================================
-//  Khalkha Mongolian Spelling-to-Phoneme Rules
-//
-//  Cyrillic alphabet: а б в г д е ё ж з и й к л м н о ө п р
-//                     с т у ү ф х ц ч ш щ ъ ы ь э ю я
-//
-//  Vowel harmony: back {а,о,у} vs front {э,ө,ү}; и is neutral.
-//
-//  Key phonological rules:
-//    1. Doubled vowels = long vowels
-//    2. й after vowel = diphthong (ай, ой, эй, уй/үй)
-//    3. н before г/к/х/word-end = velar nasal [ŋ]
-//    4. ь (soft sign) palatalizes preceding consonant + creates
-//       glide before iotated vowels
-//    5. е,ё,ю,я = j+vowel after pause, vowel, or ь
-//    6. ы = [i] (archaic, same as и in modern Khalkha)
-// ============================================================
+// Doubled vowels are long; vowel + й is a diphthong; н is [ŋ] before г к х and word-finally.
 
 
-// ============================================================
-//  VOWELS
-// ============================================================
-
-// Letter groups for the D2 rules below.
-.L01 а э и о ө у ү ы я е ё ю    // any vowel letter
-.L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // any consonant letter
+// ---- Vowels ----
+// A written final short vowel after н or г is not pronounced (_+ is the word end).
+.L01 а э и о ө у ү ы я е ё ю    // vowel letters
+.L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // consonant letters
 
 .group а
         аай     a:j
         аа      a:
         ай      aI
-        L01н) а (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) а (_+   // final short vowel after н is dropped (decision D2)
-        L01г) а (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) а (_+   // final short vowel after г is dropped (decision D2)
+        L01н) а (_+
+        L01L02н) а (_+
+        L01г) а (_+
+        L01L02г) а (_+
         а       a
 
 .group э
         ээй     e:j
         ээ      e:
         эй      eI
-        L01н) э (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) э (_+   // final short vowel after н is dropped (decision D2)
-        L01г) э (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) э (_+   // final short vowel after г is dropped (decision D2)
+        L01н) э (_+
+        L01L02н) э (_+
+        L01г) э (_+
+        L01L02г) э (_+
         э       e
 
 .group и
         ий      i:
-        иа      ja:     // иа / иу: glide + long vowel (decision D8)
+        иа      ja:     // иа, иу: glide + long vowel
         иу      jU:
-        L01L02) и (_     // final и after a consonant is dropped (decision D9)
+        L01L02) и (_     // final и after a consonant is silent
         L01L02L02) и (_
         L02) и (о  j      // зохион: glide before о
         ии      i:
@@ -79,53 +60,51 @@
         оой     O:j
         оо      O:
         ой      OI
-        L01н) о (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) о (_+   // final short vowel after н is dropped (decision D2)
-        L01г) о (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) о (_+   // final short vowel after г is dropped (decision D2)
+        L01н) о (_+
+        L01L02н) о (_+
+        L01г) о (_+
+        L01L02г) о (_+
         о       O
 
 .group ө
         өөй     8:j
         өө      8:
-        L01н) ө (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) ө (_+   // final short vowel after н is dropped (decision D2)
-        L01г) ө (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) ө (_+   // final short vowel after г is dropped (decision D2)
+        L01н) ө (_+
+        L01L02н) ө (_+
+        L01г) ө (_+
+        L01L02г) ө (_+
         ө       8
 
 .group у
         ууй     U:j
         уу      U:
         уй      UI
-        L01н) у (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) у (_+   // final short vowel after н is dropped (decision D2)
-        L01г) у (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) у (_+   // final short vowel after г is dropped (decision D2)
-        у (ай   w       // уай is [wai] (decision D17)
+        L01н) у (_+
+        L01L02н) у (_+
+        L01г) у (_+
+        L01L02г) у (_+
+        у (ай   w       // уай is [wai]
         у       U
 
 .group ү
         үүй     y:j
         үү      y:
-        үй      yI      // front diphthong (master had уй: үйл "not deep")
-        L01н) ү (_+      // final short vowel after н is dropped (decision D2)
-        L01L02н) ү (_+   // final short vowel after н is dropped (decision D2)
-        L01г) ү (_+      // final short vowel after г is dropped (decision D2)
-        L01L02г) ү (_+   // final short vowel after г is dropped (decision D2)
+        үй      yI
+        L01н) ү (_+
+        L01L02н) ү (_+
+        L01г) ү (_+
+        L01L02г) ү (_+
         ү       y
 
 
-// -- Iotated vowels: е, ё, ю, я ----------------------------
-// Word-initial or after vowel/ь: j + vowel
-// After consonant: just the vowel
+// ё ю я are [j] + vowel; е only word-initially or after a vowel. After ь the [j] comes from the ь.
 
 .group е
         _) еэ       je:
         A) еэ       je:
         ь) еэ       e:
         еэ          e:
-        // Loanwords keep [je]: a back vowel after е breaks native vowel harmony (Европ, евро, Ереван).
+        // Loanwords keep [je]: a back vowel after е breaks vowel harmony (Европ, евро).
         _) е (L02а  je
         _) е (L02о  je
         _) е (L02у  je
@@ -135,7 +114,7 @@
         _) е (L02L02у  je
         _) е (L02L02ы  je
         _) е (гип   je      // Египет
-        _) е        j8      // word-initial е is [jɵ] (decision D7)
+        _) е        j8      // native word-initial е is [jɵ]
         A) е        je
         ь) е        e
         е           e
@@ -174,14 +153,12 @@
         ь) я        a
         я           ja
 
-// -- ы (same as и in modern Khalkha) -----------------------
 .group ы
-        ы       i:      // ы is long (decision D11)
+        ы       i:
 
 
-// ============================================================
-//  CONSONANTS
-// ============================================================
+// ---- Consonants ----
+// Doubled consonants in loanwords are pronounced single.
 
 .group б
         б       b
@@ -208,21 +185,20 @@
         й       j
 
 .group к
-        кк      k       // loanword geminates are single (decision D16)
+        кк      k
         к       k
 
 .group л
         L01) л (ь_  i#l   // хууль: "Huuil"
-        L01) л (и_  l^      // final и dropped: palatalised (D9)
+        L01) л (и_  l^      // silent final и palatalises
         л       l
 
 .group м
-        мм      m       // loanword geminates are single (decision D16)
+        мм      m
         м       m
 
-// н: velar nasal [N] before velars and at word end
 .group н
-        L01) н (и_  n^      // final и dropped: palatalised (D9)
+        L01) н (и_  n^      // silent final и palatalises
         н (г    N
         н (к    N
         н (х    N
@@ -231,31 +207,31 @@
         н       n
 
 .group п
-        пп      p       // loanword geminates are single (decision D16)
+        пп      p
         п       p
 
 .group р
-        рр      r       // loanword geminates are single (decision D16)
+        рр      r
         р       r
 
 .group с
-        сс      s       // loanword geminates are single (decision D16)
+        сс      s
         с       s
 
 .group т
-        тт      t       // loanword geminates are single (decision D16)
-        L01) т (и_  t;      // final и dropped: palatalised (D9)
+        тт      t
+        L01) т (и_  t;      // silent final и palatalises
         т       t
 
 .group ф
-        фф      f       // loanword geminates are single (decision D16)
+        фф      f
         ф       f
 
 .group х
         х       x
 
 .group ц
-        цц      ts       // loanword geminates are single (decision D16)
+        цц      ts
         ц       ts
 
 .group ч
@@ -267,7 +243,6 @@
 .group щ
         щ       S
 
-// -- Hard sign / soft sign ---------------------------------
 .group ъ
         ъ (я    j
         ъ (ё    j
