@@ -266,6 +266,7 @@ test_phon mn "j'evrO#p_| j'evrO#_| j'eg2i#pe#t_| j'8s_| j'8r8#Nxi:_|" "Евро�
 test_phon mn "'ajU:l_| 'OjU:ta#N_| j'y:le#x_| j'O:tO#N_|" "аюул оюутан юүлэх ёотон" "юу, юү, ёо are one long vowel"
 test_phon mn "'aIl_| j'Os_| '8r_|" "айл ёс ѳр" "й and ё typed with a combining breve / diaeresis, fita typed for ө"
 test_phon mn "t'er_| 'ine:w_| g1'ew_| 'U_| z'Ura:s_| m_|" "Тэр /инээв/ гэв у/м" "/.../ are brackets; a slash between letters is read"
+test_phon mn "t'ed_:_:_| k'OrO#na#vi#rU#s'i:N_| t'UxaI_:_:_| ,a:,en'U:'i:g3_|" "Тэд “коронавирус”-ийн тухай (АНУ)-ыг" "no pause between a quoted or bracketed word and its case ending"
 test_phon mn "'en_| t'UxaI_| z,eg2,ex'e,e:g2'e_| b'OlO#m_| m'aN_| (en)k'0vId(mn)_| m'ede#g2de#w_|" "Энэ тухай ЗГХЭГ болон МАН COVID мэдэгдэв" "capitals starting with two consonants are spelled; МАН is a word; Latin capitals stay English"
 test_phon my "D'i1hol _| mh'a Ntsn _| kr'i2jhaN _| DN _| @tsj'u3wt dnshe2Nw'ahan _| stsk'o2 zlw'an _| ze2bk'e2btsdapN _| thk _| @d'it thtsn _| lj@k _| ggnnpht _| kh'a _| DN _|" "သီဟိုဠ်မှ ဉာဏ်ကြီးရှင်သည် အာယုဝဍ္ဎနဆေးညွှန်းစာကို ဇလွန်ဈေးဘေးဗာဒံပင်ထက် အဓိဋ္ဌာန်လျက် ဂဃနဏဖတ်ခဲ့သည်။ " "Mymr"
 test_phon mr ",a:*@kS,@n.a:s'a:t.#i; 'a:kr@2m,@k J#a:l'e:lja: m@*'a:t.#a: kr'a~ti m'o:*ca:n,e: 'a:z m'u~b,i

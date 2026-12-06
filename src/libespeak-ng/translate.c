@@ -1049,6 +1049,9 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		// Mongolian news text uses /.../ as brackets: a slash is read only between two letters or digits (м/с, А/174)
 		if ((c == '/') && !(iswalnum(prev_in) && iswalnum(next_in)))
 			return 8; // ignore this character
+		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
+		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
+			return 8;
 		break;
 	}
 	// handle .replace rule in xx_rules file
