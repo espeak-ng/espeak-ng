@@ -172,6 +172,17 @@ _16u    arva#N'zUrG2
 _17u    arva#N'dOl
 // The first number of a range takes the ablative (10-15 арваас арван тав, 2020-2021 хориос);
 // the last spoken word picks the vowel; the stem is the _Nv one; key _Nfr.
+// Clock times: "18:27 цагт" арван найман цаг хорин долоон минутад. _min_<word> marks a word that
+// counts hours and gives the minute word said instead; _hour_from and _min_from start a range.
+_hour        ts'aG
+_hour_from   ts'aG2a:s
+_min_from    m'inU#ta:s
+_min_цаг     m'inU#t
+_min_цагт    m'inU#ta#d
+_min_цагийн  m'inU#ti:N
+_min_цагаас  m'inU#ta:s
+_min_цагаар  m'inU#ta:r
+
 _0fr    e:s
 _1fr    e:s
 _2fr    O:s

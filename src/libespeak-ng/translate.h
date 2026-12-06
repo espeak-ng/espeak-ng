@@ -488,6 +488,8 @@ typedef struct {
 #define NUM2_ATTRIBUTIVE           0x00400000 // use the _%de form of the final unit when a word follows the number
 #define NUM2_ROMAN_SINGLE_NATIVE   0x00800000 // a single Roman letter is a number when a non-Latin word follows ("V сар")
 #define NUM2_RANGE_FROM            0x01000000 // "3-25": the first number takes the _3fr "from" ending (Mongolian гурваас)
+#define NUM2_CLOCK                 0x02000000 // "18:27" before a word with a _min_<word> entry is hours and minutes
+#define NUM2_NO_LEADING_ZERO       0x04000000 // "03" is said as 3
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008

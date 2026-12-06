@@ -1597,6 +1597,106 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+// Parse a clock time "18 : 27" (the tokenizer spaces a colon) or "18.27" at p.
+// Returns the start of the following word, or NULL; *n_words counts the words of the time after the hour.
+static const char *ParseClockTime(const char *p, int *hours, int *minutes, int *n_words)
+{
+	char *end;
+	if (!IsDigit09(p[0]))
+		return NULL;
+	*hours = strtol(p, &end, 10);
+	if ((end - p > 2) || (*hours > 24))
+		return NULL;
+	p = end;
+	if ((p[0] == ' ') && (p[1] == ':') && (p[2] == ' ')) {
+		p += 3;
+		*n_words = 2;
+	} else if (p[0] == '.') {
+		p++;
+		*n_words = 0;
+	} else
+		return NULL;
+	if (!IsDigit09(p[0]) || !IsDigit09(p[1]) || (p[2] != ' '))
+		return NULL;
+	*minutes = (p[0] - '0') * 10 + (p[1] - '0');
+	if (*minutes > 59)
+		return NULL;
+	p += 2;
+	while (*p == ' ')
+		p++;
+	return p;
+}
+
+static void LookupClockNumber(Translator *tr, int value, char *ph)
+{
+	// attributive (арван найман цаг), stressed like a word of its own unless the entry marks it (арван 'тав)
+	number_control = 1;
+	ph[0] = phonSTRESS_P;
+	LookupNum3(tr, value, &ph[1], false, 0, 0);
+	if (strchr(&ph[1], phonSTRESS_P) != NULL)
+		memmove(ph, &ph[1], strlen(ph));
+}
+
+static bool LookupClockWord(Translator *tr, const char *key_prefix, const char *word, char *ph, int size)
+{
+	// _min_цагт: the word counts hours, and the minutes take the given word (минутад)
+	char key[N_WORD_BYTES];
+	int len = 0;
+	while ((word[len] != 0) && (word[len] != ' ') && (len < N_WORD_BYTES - 10))
+		len++;
+	snprintf(key, sizeof(key), "%s%.*s", key_prefix, len, word);
+	return Lookup(tr, key, ph, size) != 0;
+}
+
+// NUM2_CLOCK: "21:00 цагт" хорин нэгэн цагт, "18:27 цагт" арван найман цаг хорин долоон минутад,
+// "10.00-19.00 цагт" арван цагаас арван есөн цагт. Words are clock words if _min_<word> exists.
+static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags)
+{
+	int hours, minutes, n_words;
+	int hours2, minutes2, n_words2;
+	char ph_min[N_WORD_PHONEMES];
+	char ph_hour[N_WORD_PHONEMES];
+	char ph_num[N_WORD_PHONEMES];
+	const char *next = ParseClockTime(word, &hours, &minutes, &n_words);
+	bool range_from = false;
+
+	if (next == NULL)
+		return 0;
+	if ((next[0] == '-') && (next[1] == ' ')) {
+		// a range "10.00-19.00 цагт": the second time must be followed by a clock word
+		const char *next2 = ParseClockTime(&next[2], &hours2, &minutes2, &n_words2);
+		if ((next2 == NULL) || !LookupClockWord(tr, "_min_", next2, ph_min, sizeof(ph_min)))
+			return 0;
+		range_from = true;
+		Lookup(tr, minutes ? "_hour" : "_hour_from", ph_hour, sizeof(ph_hour));
+		Lookup(tr, "_min_from", ph_min, sizeof(ph_min));
+	} else {
+		if (!LookupClockWord(tr, "_min_", next, ph_min, sizeof(ph_min)))
+			return 0;
+		Lookup(tr, "_hour", ph_hour, sizeof(ph_hour));
+	}
+
+	LookupClockNumber(tr, hours, ph_num);
+	if (minutes == 0) {
+		if (range_from)
+			snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD);
+		else
+			snprintf(ph_out, ph_out_end - ph_out, "%s%c", ph_num, phonEND_WORD); // the clock word follows as it is
+	} else {
+		char ph_mm[N_WORD_PHONEMES];
+		LookupClockNumber(tr, minutes, ph_mm);
+		snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD, ph_mm, phonEND_WORD, ph_min, phonEND_WORD);
+		if (!range_from)
+			n_words++; // the clock word is said as the minute word
+	}
+	flags[0] |= FLAG_FOUND;
+	if (n_words > 0) {
+		flags[0] |= FLAG_SKIPWORDS;
+		dictionary_skipwords = n_words;
+	}
+	return 1;
+}
+
 static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
 	//  Number translation with various options
@@ -1653,6 +1753,10 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	if (errno || end == word || this_value > INT_MAX)
 		return 0; // long number, speak as individual digits
 	value = this_value;
+
+	if ((tr->langopts.numbers2 & NUM2_CLOCK) && !IsDigit09(word[-2]) && (word[-2] != ':') && (word[-2] != '.')
+	    && TranslateClockTime(tr, word, ph_out, ph_out_end, flags))
+		return 1;
 
 	group_len = 3;
 	if (tr->langopts.numbers2 & NUM2_MYRIADS)
@@ -1724,6 +1828,8 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	if ((word[0] == '0') && (prev_thousands == 0) && (word[1] != ' ') && (word[1] != tr->langopts.decimal_sep)) {
 		if ((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7])) {
 			// looks like a time 02:30, omit the leading zero
+		} else if ((tr->langopts.numbers2 & NUM2_NO_LEADING_ZERO) && (n_digits <= 3) && (value > 0)) {
+			// "03 дугаар", "08-ны": the leading zero is not spoken
 		} else {
 			if (n_digits > 3) {
 				flags[0] &= ~FLAG_SKIPWORDS;
