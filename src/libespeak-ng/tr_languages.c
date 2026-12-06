@@ -1317,7 +1317,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.question_particles = question_particles_mn;
 		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
 		tr->punct_to_tone[1][2] = 13; // "?": low nucleus, then a high final rise
-		tr->langopts.accent_mora_long_length = 160; // long vowels 200-215, diphthongs 180-195, short 95-110
+		tr->langopts.accent_mora_long_length = 110; // long vowels 136-146, diphthongs 122-133, short 76-88
 
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 3);

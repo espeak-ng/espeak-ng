@@ -24,7 +24,7 @@
 phoneme a
   ipa a
   vwl flag2 starttype #a endtype #a
-  length 110
+  length 88
   ChangeIfUnstressed(a#)
   FMT(mongolian/a)
 endphoneme
@@ -32,14 +32,14 @@ endphoneme
 phoneme a#
   ipa aU+0306
   vwl flag2 starttype #a endtype #a
-  length 100
+  length 80
   FMT(mongolian/a_red)
 endphoneme
 
 phoneme e
   ipa e
   vwl flag1 starttype #e endtype #e
-  length 110
+  length 88
   ChangeIfUnstressed(e#)
   FMT(mongolian/e)
 endphoneme
@@ -47,14 +47,14 @@ endphoneme
 phoneme e#
   ipa eU+0306
   vwl flag1 starttype #e endtype #e
-  length 100
+  length 80
   FMT(mongolian/e_red)
 endphoneme
 
 phoneme i
   ipa i
   vwl starttype #i endtype #i
-  length 100
+  length 80
   ChangeIfUnstressed(i#)
   FMT(mongolian/i)
 endphoneme
@@ -62,14 +62,14 @@ endphoneme
 phoneme i#
   ipa iU+0306
   vwl starttype #i endtype #i
-  length 95
+  length 76
   FMT(mongolian/i_red)
 endphoneme
 
 phoneme O
   ipa ɔ
   vwl flag2 starttype #o endtype #o
-  length 110
+  length 88
   ChangeIfUnstressed(O#)
   FMT(mongolian/O)
 endphoneme
@@ -77,14 +77,14 @@ endphoneme
 phoneme O#
   ipa ɔU+0306
   vwl flag2 starttype #o endtype #o
-  length 100
+  length 80
   FMT(mongolian/O_red)
 endphoneme
 
 phoneme 8
   ipa ɵ
   vwl flag1 starttype #o endtype #o
-  length 110
+  length 88
   ChangeIfUnstressed(8#)
   FMT(mongolian/oe)
 endphoneme
@@ -92,14 +92,14 @@ endphoneme
 phoneme 8#
   ipa ɵU+0306
   vwl flag1 starttype #o endtype #o
-  length 100
+  length 80
   FMT(mongolian/oe_red)
 endphoneme
 
 phoneme U
   ipa ʊ
   vwl flag2 starttype #u endtype #u
-  length 110
+  length 88
   ChangeIfUnstressed(U#)
   FMT(mongolian/u)
 endphoneme
@@ -107,14 +107,14 @@ endphoneme
 phoneme U#
   ipa ʊU+0306
   vwl flag2 starttype #u endtype #u
-  length 100
+  length 80
   FMT(mongolian/u_red)
 endphoneme
 
 phoneme y
   ipa u
   vwl flag1 starttype #u endtype #u
-  length 100
+  length 80
   ChangeIfUnstressed(y#)
   FMT(mongolian/y)
 endphoneme
@@ -122,7 +122,7 @@ endphoneme
 phoneme y#
   ipa uU+0306
   vwl flag1 starttype #u endtype #u
-  length 95
+  length 76
   FMT(mongolian/y_red)
 endphoneme
 
@@ -131,49 +131,49 @@ endphoneme
 phoneme a:
   ipa aː
   vwl flag2 starttype #a endtype #a
-  length 215
+  length 146
   FMT(mongolian/a_long)
 endphoneme
 
 phoneme e:
   ipa eː
   vwl flag1 starttype #e endtype #e
-  length 205
+  length 139
   FMT(mongolian/e_long)
 endphoneme
 
 phoneme i:
   ipa iː
   vwl starttype #i endtype #i
-  length 200
+  length 136
   FMT(mongolian/i_long)
 endphoneme
 
 phoneme O:
   ipa ɔː
   vwl flag2 starttype #o endtype #o
-  length 215
+  length 146
   FMT(mongolian/O_long)
 endphoneme
 
 phoneme 8:
   ipa ɵː
   vwl flag1 starttype #o endtype #o
-  length 205
+  length 139
   FMT(mongolian/oe_long)
 endphoneme
 
 phoneme U:
   ipa ʊː
   vwl flag2 starttype #u endtype #u
-  length 215
+  length 146
   FMT(mongolian/u_long)
 endphoneme
 
 phoneme y:
   ipa uː
   vwl flag1 starttype #u endtype #u
-  length 200
+  length 136
   FMT(mongolian/y_long)
 endphoneme
 
@@ -182,28 +182,28 @@ endphoneme
 phoneme aI
   ipa ai
   vwl flag2 starttype #a endtype #i
-  length 195
+  length 133
   FMT(mongolian/ai)
 endphoneme
 
 phoneme eI
   ipa ei
   vwl flag1 starttype #e endtype #i
-  length 180
+  length 122
   FMT(mongolian/ei)
 endphoneme
 
 phoneme OI
   ipa ɔi
   vwl flag2 starttype #o endtype #i
-  length 195
+  length 133
   FMT(mongolian/oi)
 endphoneme
 
 phoneme UI
   ipa ʊi
   vwl flag2 starttype #u endtype #i
-  length 190
+  length 129
   FMT(mongolian/ui)
 endphoneme
 
@@ -213,28 +213,28 @@ endphoneme
 phoneme &
   ipa æ
   vwl flag2 starttype #e endtype #e
-  length 110
+  length 88
   FMT(mongolian/a_pal)
 endphoneme
 
 phoneme &:
   ipa æː
   vwl flag2 starttype #a endtype #i
-  length 215
+  length 146
   FMT(mongolian/ai)
 endphoneme
 
 phoneme O&
   ipa ɔⁱ
   vwl flag2 starttype #o endtype #i
-  length 110
+  length 88
   FMT(mongolian/oi)
 endphoneme
 
 phoneme O&:
   ipa ɔːⁱ
   vwl flag2 starttype #o endtype #i
-  length 215
+  length 146
   FMT(mongolian/oi)
 endphoneme
 
@@ -525,7 +525,7 @@ endphoneme
 phoneme yI
   ipa ui
   vwl flag1 starttype #u endtype #i
-  length 190
+  length 129
   FMT(mongolian/yi)
 endphoneme
 
