@@ -175,6 +175,10 @@
 
 .group г
         г (т    x
+        г (ч    x       // before a voiceless consonant г is a short fricative (narrator: ~20 ms, no closure)
+        г (ц    x
+        г (с    x
+        г (ш    x
         г       g
 
 .group д
