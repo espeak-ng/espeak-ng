@@ -163,6 +163,36 @@ _80v    naj
 // Before an ending with и the и is the ь of хорь, тавь (20-иод хориод, 50-иас тавиас); key _Ni.
 _20i    xOr
 _50i    tav
+// The collective -уулаа drops a long vowel and the р of хоёр (7-уулаа долуулаа, 2-уулаа хоёулаа); key _Nu.
+_2u     xOj
+_6u     zUrG2
+_7u     dOl
+_12u    arva#N'xOj
+_16u    arva#N'zUrG2
+_17u    arva#N'dOl
+// The first number of a range takes the ablative (10-15 арваас арван тав, 2020-2021 хориос);
+// the last spoken word picks the vowel; the stem is the _Nv one; key _Nfr.
+_0fr    e:s
+_1fr    e:s
+_2fr    O:s
+_3fr    a:s
+_4fr    8:s
+_5fr    a:s
+_6fr    a:s
+_7fr    O:s
+_8fr    a:s
+_9fr    8:s
+_10fr   a:s
+_20fr   O:s
+_30fr   a:s
+_40fr   8:s
+_50fr   a:s
+_60fr   a:s
+_70fr   a:s
+_80fr   a:s
+_90fr   8:s
+_0Cfr   a:s
+_0Mfr   a:s
 _1C0v   zU:G2
 _2C0v   xOjOr'zU:G2
 _3C0v   gUrva#N'zU:G2

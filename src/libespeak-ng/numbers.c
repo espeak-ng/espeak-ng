@@ -1120,6 +1120,10 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 						sprintf(string, "_%di", value);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
 					}
+					if (number_control & 64) {
+						sprintf(string, "_%du", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
 					if ((number_control & 16) && !found) {
 						sprintf(string, "_%dv", value);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
@@ -1216,7 +1220,11 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 						if (found == 0) {
 							if ((number_control & (1 | 16)) && (control & 2)) {
 								// look for 'e' variant
-								if (number_control & 16) {
+								if (number_control & 64) {
+									sprintf(string, "_%du", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if ((number_control & 16) && !found) {
 									sprintf(string, "_%dv", units);
 									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
 								}
@@ -1623,6 +1631,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	char ph_buf[200];
 	char ph_buf2[50];
 	char ph_zeros[50];
+	char ph_range[20] = "";
 	char suffix[30]; // string[] must be long enough for sizeof(suffix)+2
 	char buf_digit_lookup[50];
 	char *ph_cur;
@@ -1804,6 +1813,8 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 						number_control |= 16; // the _10v stem before a vowel: арв-аас, зуу-гаас
 						if (c_next == 0x438) // и
 							number_control |= 32; // the и is the ь of хорь, тавь: _20i хор-иод
+						else if ((c_next == 0x443) || (c_next == 0x4af)) // у ү
+							number_control |= 64; // collective: _7u дол-уулаа, _2u хоё-улаа
 					}
 				} else if (tr->langopts.attributive_stop_words != NULL) {
 					for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
@@ -1815,6 +1826,43 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 				}
 				if (attributive)
 					number_control |= 1;
+			}
+		}
+	}
+
+	if ((tr->langopts.numbers2 & NUM2_RANGE_FROM) && (prev_thousands == 0) && (word[-2] != '-') && (word[-2] != ':')
+	    && ((thousandplex == 0) || (thousands_exact & 1))) {
+		// "3-25" is a range when the second number is larger and no third follows (not 11-333-999,
+		// a score 12-3 or a phone 1800-1200): the first takes the "from" case (Mongolian гурваас).
+		// With thousands groups ("10 000-11 000") only an exact scale word can take the ending.
+		const char *p_range = &word[n_digits + thousandplex * (thousands_inc + group_len)];
+		long from = value;
+		for (ix = 0; ix < thousandplex; ix++)
+			from *= 1000;
+		if ((p_range[0] == ' ') && (p_range[1] == '-') && (p_range[2] == ' ') && IsDigit09(p_range[3])) {
+			char *end_range;
+			long to = strtol(&p_range[3], &end_range, 10);
+			while (((end_range[0] == ' ') || (end_range[0] == tr->langopts.thousands_sep)) && (to < 1000000)) {
+				// the second number's thousands groups ("15 000")
+				char *group = (end_range[1] == ' ') ? &end_range[2] : &end_range[1];
+				if (!CheckThousandsGroup(group, group_len))
+					break;
+				to = to * 1000 + strtol(group, &end_range, 10);
+			}
+			if ((to > from) && !((end_range[0] == ' ') && (end_range[1] == '-') && (end_range[2] == ' ') && IsDigit09(end_range[3]))) {
+				// the last spoken part decides the vowel harmony: _3fr, _20fr, then hundreds, thousands
+				if (thousandplex > 0)
+					strcpy(string, "_0Mfr");
+				else if ((value % 10) || (value == 0))
+					sprintf(string, "_%ldfr", value % 10);
+				else if (value % 100)
+					sprintf(string, "_%ldfr", value % 100);
+				else if (value % 1000)
+					strcpy(string, "_0Cfr");
+				else
+					strcpy(string, "_0Mfr");
+				if (Lookup(tr, string, ph_range, sizeof(ph_range)))
+					number_control |= 16; // the _10v stem: арв-аас
 			}
 		}
 	}
@@ -1887,6 +1935,16 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	}
 
 	LookupNum3(tr, value, ph_buf, suppress_null, thousandplex, prev_thousands | ordinal | decimal_point);
+	if (ph_range[0] != 0) {
+		// join the ending to the last word ("100-150" зуугаас, not зуу + word break + аас);
+		// after thousands groups that is the scale word in ph_append
+		char *ph_last = (thousandplex > 0) ? ph_append : ph_buf;
+		len = strlen(ph_last);
+		while ((len > 0) && (ph_last[len-1] == phonEND_WORD))
+			ph_last[--len] = 0;
+		if (len + strlen(ph_range) < ((thousandplex > 0) ? sizeof(ph_append) : sizeof(ph_buf)))
+			strcat(ph_last, ph_range);
+	}
 	if ((thousandplex > 0) && (tr->langopts.numbers2 & NUM2_SWAP_THOUSANDS))
 		len = sprintf(ph_out, "%s%s%c%s%s", ph_zeros, ph_append, phonEND_WORD, ph_buf2, ph_buf);
 	else
