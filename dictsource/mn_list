@@ -298,6 +298,10 @@ _dpt    tseg
 га      g1'ekta#r   // hectare: 12 мянган га
 (м / с)     m'etr||s'ekU#nd     // wind speed, "м/с"
 (км / цаг)  k'ilOme:tr||ts'aG
+(м 2)       m'etr||kv'adra#t    // "120 м2": the tokenizer splits м and 2
+(км 2)      k'ilOme:tr||kv'adra#t
+(м 3)       m'etr||k'Ub
+мкв         m'etr||kv'adra#t
 
 
 // ============================================================
