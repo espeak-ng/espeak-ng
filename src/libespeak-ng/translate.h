@@ -554,6 +554,11 @@ typedef struct {
 	// UTF-8 clause-final particles of content questions, which keep the statement
 	// tune even with "?" (Mongolian вэ/бэ). NULL-terminated; NULL for none.
 	const char * const *statement_tune_particles;
+
+	// The accent rises over the first two morae: a vowel with a phoneme "length" of at least
+	// this is two morae; after a shorter first vowel the pitch peak moves to the second
+	// syllable. 0 for none.
+	int accent_mora_long_length;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

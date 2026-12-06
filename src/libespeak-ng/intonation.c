@@ -913,6 +913,36 @@ static void CalcPitches_Tone(Translator *tr)
 	}
 }
 
+// Languages whose accent is a rise over the first two morae (Mongolian): after a short first
+// vowel the peak falls on the second syllable, so swap the pitches of the two syllables.
+// A long vowel holds both morae and keeps its own rise. The tonic (PRIMARY_LAST) is left alone.
+static void ShiftAccentToSecondMora(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int long_length)
+{
+	for (int st = 0; st < n_st - 1; st++) {
+		int stress = syllable_tab[st].stress;
+		if (stress < PRIMARY || stress >= PRIMARY_LAST || syllable_tab[st+1].stress >= PRIMARY)
+			continue;
+		if (phoneme_list[syl_ph[st]].ph->std_length * 2 >= long_length)
+			continue;
+
+		bool same_word = true;
+		for (int ix = syl_ph[st] + 1; ix <= syl_ph[st+1]; ix++) {
+			if (phoneme_list[ix].newword)
+				same_word = false;
+		}
+		if (!same_word)
+			continue;
+
+		SYLLABLE *s1 = &syllable_tab[st];
+		SYLLABLE *s2 = &syllable_tab[st+1];
+		unsigned char p1 = s1->pitch1, p2 = s1->pitch2;
+		s1->pitch1 = s2->pitch1;
+		s1->pitch2 = s2->pitch2;
+		s2->pitch1 = p1;
+		s2->pitch2 = p2;
+	}
+}
+
 void CalcPitches(Translator *tr, int clause_type)
 {
 	// clause_type: 0=. 1=, 2=?, 3=! 4=none
@@ -936,6 +966,7 @@ void CalcPitches(Translator *tr, int clause_type)
 	int ph_end = n_phoneme_list;
 
 	SYLLABLE syllable_tab[N_PHONEME_LIST];
+	int syl_ph[N_PHONEME_LIST]; // phoneme_list index of each syllable
 	n_st = 0;
 	n_primary = 0;
 	for (ix = 0; ix < (n_phoneme_list-1); ix++) {
@@ -944,6 +975,7 @@ void CalcPitches(Translator *tr, int clause_type)
 		if (p->synthflags & SFLAG_SYLLABLE) {
 			syllable_tab[n_st].env = PITCHfall;
 			syllable_tab[n_st].nextph_type = phoneme_list[ix+1].type;
+			syl_ph[n_st] = ix;
 			syllable_tab[n_st++].stress = p->stresslevel;
 
 			if (p->stresslevel >= 4)
@@ -1054,6 +1086,9 @@ void CalcPitches(Translator *tr, int clause_type)
 		count_pitch_vowels(syllable_tab, st_start, st_ix, n_st);
 		calc_pitches(syllable_tab, option, st_start, st_ix, group_tone);
 	}
+
+	if (tr->langopts.accent_mora_long_length > 0)
+		ShiftAccentToSecondMora(syllable_tab, syl_ph, n_st, tr->langopts.accent_mora_long_length);
 
 	// unpack pitch data
 	st_ix = 0;
