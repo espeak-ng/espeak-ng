@@ -295,6 +295,7 @@ _dpt    tseg
 мг      m'illi#gra#m
 мл      m'illi#li#tr
 тн      t'On
+га      g1'ekta#r   // hectare: 12 мянган га
 (м / с)     m'etr||s'ekU#nd     // wind speed, "м/с"
 (км / цаг)  k'ilOme:tr||ts'aG
 
@@ -316,6 +317,15 @@ _"      xaImar'xaSilt
 _<      baga'temdeg
 +       nemex           $max3
 %       xUvi            $max3
+(% д)       x'Uvd       // "10%-д" хувьд: the ending joins хувь
+(% ийн)     x'Uvi:N
+(% ийг)     x'Uvi:g
+(% ыг)      x'Uvi:g
+(% аар)     x'Uvja:r
+(% иар)     x'Uvja:r
+(% аас)     x'Uvja:s
+(% иас)     x'Uvja:s
+(% тай)     x'UvtaI
 =       tentse:         $max3
 #       Sar
 /       zUra:s          $max3

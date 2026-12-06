@@ -95,6 +95,8 @@ test_phon mn "d'OlO:_| tseg3_| d8r8v_| x'Uvi_|" "7,4%" "decimal comma before a m
 test_phon mn "n'eg3_| x'OjOr_| d'UG2a:r_|" "1,2 дугаар" "a comma list stays a list"
 test_phon mn "t'eg3_| tseg3_| xOriNtav_| m'illi#me#tr_|" "0,25 мм" "a two-digit fraction is a number"
 test_phon mn "x'OriNd8rv8#m_| m'etr_| s'ekU#nd_|" "24 м/с" "wind speed"
+test_phon mn "'arva#N_| x'Uvja:r_|" "10%-иар" "percent with a case ending (хувиар)"
+test_phon mn "G'Urva#N_| g1'ekta#r_|" "3 га" "hectare"
 test_phon mn "x'OjOr_| mjaNGa_| xOriN_| 'Oni:_| j'8sdy#g2e:r_| s'ari:N_| n'eg3n'i:_|" "2020.09.01-ний" "dotted date"
 test_phon mn "t'avdU#G2a:r_| s'ari:N_| arva#NG'Urva#n'i:_|" "05.13-ны" "month.day before an ending"
 test_phon mn "tav_| tseg2_| arva#NG'Urav_| k'ilO#G2ra#m_|" "5.13 кг" "month.day without an ending is a decimal"
