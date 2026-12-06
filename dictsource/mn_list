@@ -174,6 +174,8 @@ _17u    arva#N'dOl
 // the last spoken word picks the vowel; the stem is the _Nv one; key _Nfr.
 // Clock times: "18:27 цагт" арван найман цаг хорин долоон минутад. _min_<word> marks a word that
 // counts hours and gives the minute word said instead; _hour_from and _min_from start a range.
+_date_y      'Oni:        // 2020.09.01: оны, сарын
+_date_m      s'ari:N
 _hour        ts'aG
 _hour_from   ts'aG2a:s
 _min_from    m'inU#ta:s
@@ -292,6 +294,9 @@ _dpt    tseg
 кг      k'ilO#gra#m
 мг      m'illi#gra#m
 мл      m'illi#li#tr
+тн      t'On
+(м / с)     m'etr||s'ekU#nd     // wind speed, "м/с"
+(км / цаг)  k'ilOme:tr||ts'aG
 
 
 // ============================================================

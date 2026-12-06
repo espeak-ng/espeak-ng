@@ -1597,6 +1597,43 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+// NUM2_COMMA_DECIMAL: "7,4%", "14,3 хувиар", "29,2 сая" have a decimal comma; "1,2 дугаар" (a list),
+// "17,18-ны" and "60,70 хувь" don't. The tokenizer has made "7, 4 %" of "7,4%".
+static bool IsCommaDecimal(Translator *tr, const char *word, int n_digits, long value, const WORD_TAB *wtab_next)
+{
+	const char *p = &word[n_digits];
+	int len_fraction = 0;
+	if ((p[0] != ',') || (p[1] != ' '))
+		return false;
+	while (IsDigit09(p[2 + len_fraction]))
+		len_fraction++;
+	if ((len_fraction < 1) || (len_fraction > 2) || (p[2 + len_fraction] != ' '))
+		return false;
+	if ((len_fraction == 2) && (value >= 10) && (atoi(&p[2]) > value))
+		return false; // "60,70 хувь"
+	if (wtab_next->flags & FLAG_HYPHEN)
+		return false; // "17,18-ны"
+	const char *next = &p[2 + len_fraction];
+	while (*next == ' ')
+		next++;
+	int c;
+	utf8_in(&c, next);
+	if (c == '%')
+		return true;
+	if (!iswalpha(c))
+		return false;
+	if (tr->langopts.attributive_stop_words != NULL) {
+		int len = 0;
+		while ((next[len] != 0) && (next[len] != ' '))
+			len++;
+		for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
+			if (((int)strlen(*w) == len) && (memcmp(next, *w, len) == 0))
+				return false; // "1,2 дугаар"
+		}
+	}
+	return true;
+}
+
 // Parse a clock time "18 : 27" (the tokenizer spaces a colon) or "18.27" at p.
 // Returns the start of the following word, or NULL; *n_words counts the words of the time after the hour.
 static const char *ParseClockTime(const char *p, int *hours, int *minutes, int *n_words)
@@ -1627,9 +1664,9 @@ static const char *ParseClockTime(const char *p, int *hours, int *minutes, int *
 	return p;
 }
 
-static void LookupClockNumber(Translator *tr, int value, char *ph)
+static void LookupAttributiveWord(Translator *tr, int value, char *ph)
 {
-	// attributive (арван найман цаг), stressed like a word of its own unless the entry marks it (арван 'тав)
+	// attributive (арван найман цаг, хорин оны), stressed like a word of its own unless the entry marks it (арван 'тав)
 	number_control = 1;
 	ph[0] = phonSTRESS_P;
 	LookupNum3(tr, value, &ph[1], false, 0, 0);
@@ -1676,7 +1713,7 @@ static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph
 		Lookup(tr, "_hour", ph_hour, sizeof(ph_hour));
 	}
 
-	LookupClockNumber(tr, hours, ph_num);
+	LookupAttributiveWord(tr, hours, ph_num);
 	if (minutes == 0) {
 		if (range_from)
 			snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD);
@@ -1684,7 +1721,7 @@ static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph
 			snprintf(ph_out, ph_out_end - ph_out, "%s%c", ph_num, phonEND_WORD); // the clock word follows as it is
 	} else {
 		char ph_mm[N_WORD_PHONEMES];
-		LookupClockNumber(tr, minutes, ph_mm);
+		LookupAttributiveWord(tr, minutes, ph_mm);
 		snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD, ph_mm, phonEND_WORD, ph_min, phonEND_WORD);
 		if (!range_from)
 			n_words++; // the clock word is said as the minute word
@@ -1694,6 +1731,63 @@ static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph
 		flags[0] |= FLAG_SKIPWORDS;
 		dictionary_skipwords = n_words;
 	}
+	return 1;
+}
+
+static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control);
+
+// NUM2_DATE_DOTS: "2020.09.01-ний" is 2020 _date_y (оны), the ordinal month (_9o) _date_m (сарын), then the
+// day as a number of its own with its ending; "05.13-ны" (month.day) only before a hyphenated ending.
+static int TranslateDottedDate(Translator *tr, char *word, int n_digits, long value, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining)
+{
+	char *p = &word[n_digits];
+	char *end;
+	char ph_year[N_WORD_PHONEMES] = "";
+	char ph_date_y[20] = "";
+	char ph_month[N_WORD_PHONEMES];
+	char ph_date_m[20];
+	char ph_day[N_WORD_PHONEMES];
+	char string[20];
+	long month;
+
+	if ((p[0] != '.') || !IsDigit09(p[1]))
+		return 0;
+	if ((n_digits == 4) && (value >= 1900) && (value < 2100)) {
+		month = strtol(&p[1], &end, 10);
+		if ((end - p > 3) || (end[0] != '.') || !IsDigit09(end[1]))
+			return 0;
+		p = end + 1;
+		LookupAttributiveWord(tr, value, ph_year);
+		Lookup(tr, "_date_y", ph_date_y, sizeof(ph_date_y));
+	} else if ((n_digits == 2) && IsDigit09(p[1]) && IsDigit09(p[2]) && !IsDigit09(p[3])) {
+		// "05.13-ны": two-digit fields and an ending with н; "5.13" is a decimal, "3.1-д" an article
+		const char *suffix = &p[3];
+		while (*suffix == ' ')
+			suffix++;
+		if ((wtab_remaining < 2) || !(wtab[1].flags & FLAG_HYPHEN) || (memcmp(suffix, "н", 2) != 0))
+			return 0;
+		month = value;
+		p++;
+	} else
+		return 0;
+
+	long day = strtol(p, &end, 10);
+	if ((month < 1) || (month > 12) || (day < 1) || (day > 31) || (end - p > 2) || IsDigit09(*end) || (*end == '.'))
+		return 0;
+	sprintf(string, "_%ldo", month);
+	if (!Lookup(tr, string, ph_month, sizeof(ph_month)) || !Lookup(tr, "_date_m", ph_date_m, sizeof(ph_date_m)))
+		return 0;
+	ph_day[0] = phonSTRESS_P; // a word of its own
+	if (!TranslateNumber_1(tr, p, &ph_day[1], ph_day + sizeof(ph_day), flags, wtab, wtab_remaining, 0))
+		return 0;
+	if (strchr(&ph_day[1], phonSTRESS_P) != NULL)
+		memmove(ph_day, &ph_day[1], strlen(ph_day));
+	if (ph_year[0] != 0)
+		snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c%c%s%c%s%c%s", ph_year, phonEND_WORD, ph_date_y, phonEND_WORD,
+		         phonSTRESS_P, ph_month, phonEND_WORD, ph_date_m, phonEND_WORD, ph_day);
+	else
+		snprintf(ph_out, ph_out_end - ph_out, "%c%s%c%s%c%s", phonSTRESS_P, ph_month, phonEND_WORD, ph_date_m, phonEND_WORD, ph_day);
+	flags[0] |= FLAG_FOUND;
 	return 1;
 }
 
@@ -1753,6 +1847,20 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	if (errno || end == word || this_value > INT_MAX)
 		return 0; // long number, speak as individual digits
 	value = this_value;
+
+	if ((tr->langopts.numbers2 & NUM2_DATE_DOTS) && !IsDigit09(word[-2]) && (word[-2] != '.')
+	    && TranslateDottedDate(tr, word, n_digits, value, ph_out, ph_out_end, flags, wtab, wtab_remaining))
+		return 1;
+
+	if ((tr->langopts.numbers2 & NUM2_COMMA_DECIMAL) && (wtab_remaining > 2) && IsCommaDecimal(tr, word, n_digits, value, &wtab[2])) {
+		// "7, 4 %" becomes "7.4  %"; the fraction's own word is skipped
+		int len_fraction = (IsDigit09(word[n_digits+3])) ? 2 : 1;
+		word[n_digits] = tr->langopts.decimal_sep;
+		memmove(&word[n_digits+1], &word[n_digits+2], len_fraction);
+		word[n_digits+1+len_fraction] = ' ';
+		flags[0] |= FLAG_SKIPWORDS;
+		skipwords = 1;
+	}
 
 	if ((tr->langopts.numbers2 & NUM2_CLOCK) && !IsDigit09(word[-2]) && (word[-2] != ':') && (word[-2] != '.')
 	    && TranslateClockTime(tr, word, ph_out, ph_out_end, flags))

@@ -490,6 +490,8 @@ typedef struct {
 #define NUM2_RANGE_FROM            0x01000000 // "3-25": the first number takes the _3fr "from" ending (Mongolian гурваас)
 #define NUM2_CLOCK                 0x02000000 // "18:27" before a word with a _min_<word> entry is hours and minutes
 #define NUM2_NO_LEADING_ZERO       0x04000000 // "03" is said as 3
+#define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь": a comma before 1-2 digits and a word is a decimal point
+#define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008
