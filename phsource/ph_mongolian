@@ -207,6 +207,37 @@ phoneme UI
   FMT(mongolian/ui)
 endphoneme
 
+// а о before a palatalised consonant (Cь), fitted to the narrator: short а is fronted
+// throughout, long аа and о glide toward [i] like ай ой.
+
+phoneme &
+  ipa æ
+  vwl flag2 starttype #e endtype #e
+  length 110
+  FMT(mongolian/a_pal)
+endphoneme
+
+phoneme &:
+  ipa æː
+  vwl flag2 starttype #a endtype #i
+  length 215
+  FMT(mongolian/ai)
+endphoneme
+
+phoneme O&
+  ipa ɔⁱ
+  vwl flag2 starttype #o endtype #i
+  length 110
+  FMT(mongolian/oi)
+endphoneme
+
+phoneme O&:
+  ipa ɔːⁱ
+  vwl flag2 starttype #o endtype #i
+  length 215
+  FMT(mongolian/oi)
+endphoneme
+
 // Consonants not defined here come from base1. Targets are measured on natural Khalkha speech.
 // The mn word gap puts a short pause after every word: a real pause shows as two
 // (nextPh and next2Ph), and the next word's first sound is next2Ph.

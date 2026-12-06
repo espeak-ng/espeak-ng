@@ -25,11 +25,14 @@
 // A written final short vowel after н or г is not pronounced (_+ is the word end).
 .L01 а э и о ө у ү ы я е ё ю    // vowel letters
 .L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // consonant letters
+.L03 б г д ж з м н р с т х ц ч ш    // consonants that take ь (л в have their own glide)
 
 .group а
         аай     a:j
+        аа (L03ь &:     // а о before a palatalised consonant are fronted (narrator F2)
         аа      a:
         ай      aI
+        а (L03ь  &
         L01н) а (_+
         L01L02н) а (_+
         L01г) а (_+
@@ -58,8 +61,10 @@
 
 .group о
         оой     O:j
+        оо (L03ь O&:
         оо      O:
         ой      OI
+        о (L03ь  O&
         L01н) о (_+
         L01L02н) о (_+
         L01г) о (_+
