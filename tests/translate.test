@@ -94,6 +94,9 @@ test_phon nl "m@vr'VU d@ vr'is" "mw. de Vries"
 test_phon nl "b'EIf" "bijv"
 test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
+# Swedish decimal comma
+test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
+
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
 # ED-3 - emoji_character
@@ -102,6 +105,9 @@ test_phon en "'e@ri:z" "♈"
 # so the Burmese asat mark now ends a word as it does in normal text
 test_phon my "pru3'a2nke3DN _|_| mj@k _| lu3'a2mj@2tsnh,a2N _|_| nm _| n'e3DN _|_| mj@k _| nh'ats" "😙"
 test_phon ka "k'ots#nis g'amomx,atveli s'axe m'omQim,are t#v'alebit#" "😙"
+# UTF-8 bytes inside replacement words must not be treated as whitespace;
+# the following word must also survive advancing past the replacement.
+test_phon ka "k'ots#nis g'amomx,atveli s'axe m'omQim,are t#v'alebit# s'axe" "😙 სახე"
 test_phon ka "'imedg,ats#ru,ebuli m'agram Sv'ebis g'amomx,atveli s'axe" "😥"
 # Adjacent emoji without whitespace now correctly separated (IsAlpha emoji fix).
 test_phon en "'e@ri:z r'eInboU" "♈🌈"
@@ -252,6 +258,8 @@ test_phon en "f'u:" "foo.."
 test_phon en "Ign'o@rINg,u: pl'Vs 'ad" "Ignoring­u+ad"
 # note 0x200c between 1 and 1
 test_phon fa "j'ek j'ek" "1‌1"
+# note 0x200d after the virama: Kannada ra + virama + ZWJ is the old-style arkavattu
+test_phon kn "k'a:rja s'u:rja" "ಕಾರ್‍ಯ ಸೂರ್‍ಯ"
 
 # Dutch ordinal indicator: 3e is "derde", the e is not spoken as a letter
 test_phon nl "d'Erd@" "3e"
@@ -352,3 +360,8 @@ test_phon ab ",avan'@za" "аваныза"
 # and the letter names are not read again
 test_phon ar "d,i:na:r dZaz'a:?ir,ij" "د.ج" "Arabic abbreviation د.ج at the end of a clause"
 test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end of a clause"
+
+# kn: ೞ is read as ಳ, ೠ and ೄ as [ru:]
+test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
+# note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
+test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
