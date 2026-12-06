@@ -21,6 +21,11 @@
 // Doubled vowels are long; vowel + й is a diphthong; н is [ŋ] before г к х and word-finally.
 
 
+.replace
+	й	й	// й and ё typed with a combining breve / diaeresis (common in news text)
+	ё	ё
+	ѳ	ө	// Cyrillic fita, typed for ө by some keyboards
+
 // ---- Vowels ----
 // A written final short vowel after н or г is not pronounced (_+ is the word end).
 .L01 а э и о ө у ү ы я е ё ю    // vowel letters

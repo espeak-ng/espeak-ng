@@ -311,6 +311,7 @@ static Translator *NewTranslator(void)
 	tr->langopts.alt_alphabet_lang = L('e', 'n');
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
+	tr->langopts.spell_caps_cluster = false;
 	tr->langopts.attributive_stop_words = NULL;
 	tr->langopts.question_particles = NULL;
 	tr->langopts.statement_tune_particles = NULL;
@@ -1315,6 +1316,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers2 |= NUM2_RANGE_FROM; // 10-15 хоног: арваас арван таван
 		tr->langopts.numbers2 |= NUM2_CLOCK | NUM2_NO_LEADING_ZERO; // 18:27 цагт, 03 дугаар
 		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS | NUM2_DOT_THOUSANDS; // 7,4 хувь, 2020.09.01, 192.000
+		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, БШУЯ: no Mongolian word starts with two consonants
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).

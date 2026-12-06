@@ -843,6 +843,10 @@ _я      ja:
 // Abbreviations spelled with the letter names above ($allcaps spares lowercase
 // homographs). Frequent in Leipzig news 2020. Left out: acronyms said as words
 // (МАН, АН, НӨАТ, МИАТ, КОВИД, -СҮТ/-МҮТ), capitalised words (ХҮН) and Roman numerals.
+// Short ones said as words need an entry, or they are spelled like other short capitals.
+// Acronyms that start with two consonants (ЗГХЭГ) are spelled without an entry.
+ман             maN             $allcaps
+ан              aN              $allcaps
 уих             $abbrev $allcaps
 ану             $abbrev $allcaps
 бнхау           $abbrev $allcaps

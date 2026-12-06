@@ -1045,6 +1045,11 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 			}
 		}
 		break;
+	case L('m', 'n'):
+		// Mongolian news text uses /.../ as brackets: a slash is read only between two letters or digits (м/с, А/174)
+		if ((c == '/') && !(iswalnum(prev_in) && iswalnum(next_in)))
+			return 8; // ignore this character
+		break;
 	}
 	// handle .replace rule in xx_rules file
 	return SubstituteChar(tr, c, next_in, ptr, insert, wordflags);
