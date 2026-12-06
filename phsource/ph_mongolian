@@ -719,3 +719,30 @@ phoneme s
   ENDIF
   WAV(ufric/s_pal, 77)
 endphoneme
+
+// й: espeak's palatal onset frames (j/*) carry F3-F5 nearly as strong as F1; narrator й is as dark as
+// its vowels (2-7 kHz band -21 dB vs -7 dB) and shorter (90 ms initially vs 119).
+phoneme j
+  liquid pal starttype #i
+  lengthmod 7
+
+  IF nextPhW(isVowel) THEN
+    NextVowelStarts
+      VowelStart(mongolian/j@)
+      VowelStart(mongolian/ja)
+      VowelStart(mongolian/je)
+      VowelStart(mongolian/ji)
+      VowelStart(mongolian/jo)
+      VowelStart(mongolian/ju)
+    EndSwitch
+
+    VowelEnding(mongolian/jxj, -30)
+
+    IF prevPh(isPause) THEN
+      FMT(mongolian/j_j)
+    ENDIF
+  ELSE
+    Vowelout len=70
+    FMT(mongolian/j_)
+  ENDIF
+endphoneme
