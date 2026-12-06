@@ -1077,6 +1077,33 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 // Used by espeak_TextToPhonemesWithTerminator.
 static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
 
+static void RemoveDotThousands(char *word)
+{
+	// NUM2_DOT_THOUSANDS: "192.000" and "1.392.000" are thousands ("4.175" may be a decimal, "2020.09.01" a date)
+	int n_lead = 0;
+	int n_groups = 0;
+	bool zeros = false;
+	char *p;
+
+	while (IsDigit09(word[n_lead]))
+		n_lead++;
+	if ((n_lead < 1) || (n_lead > 3) || (word[0] == '0'))
+		return;
+	for (p = &word[n_lead]; (p[0] == '.') && IsDigit09(p[1]) && IsDigit09(p[2]) && IsDigit09(p[3]); p += 4) {
+		n_groups++;
+		zeros = (memcmp(&p[1], "000", 3) == 0);
+	}
+	if (IsDigit09(*p) || (*p == '.' && IsDigit09(p[1])) || (n_groups == 0) || ((n_groups == 1) && !zeros))
+		return;
+	char *out = &word[n_lead];
+	for (char *in = out; in < p; in++) {
+		if (*in != '.')
+			*out++ = *in;
+	}
+	while (out < p)
+		*out++ = ' ';
+}
+
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
 	int ix;
@@ -1751,6 +1778,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 		// digits should have been converted to Latin alphabet ('0' to '9')
 		word = pw = &sbuf[words[ix].start];
+
+		if ((tr->langopts.numbers2 & NUM2_DOT_THOUSANDS) && iswdigit(word[0]))
+			RemoveDotThousands(word);
 
 		if (iswdigit(word[0]) && (tr->langopts.break_numbers != BREAK_THOUSANDS)) {
 			// Languages with 100000 numbers.  Remove thousands separators so that we can insert them again later
