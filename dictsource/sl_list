@@ -294,6 +294,30 @@ tisoč		$1
 žena		$alt1
 
 
+// Final-a stress exceptions to the patterns in sl_rules (OptiLEX).
+buzdovan        $1
+čemaž           $1
+demant          $1
+golaž           $1
+izrojevanj      $3
+kamgarn         $1
+klekljaš        $1
+komedijant      $alt3
+napaberkovan    $2
+nikljaš         $1
+pestovan        $1
+pestovanj       $1
+ponikljaš       $2
+popestovan      $2
+preslab         $alt3
+ristanc         $1
+rojevanj        $2
+seraf           $1 $alt1
+simentalk       $1
+snemalk         $1
+zahakljaš       $2
+
+
 // names
 estonija	$2
 slovenija	$2
