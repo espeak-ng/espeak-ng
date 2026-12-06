@@ -1086,7 +1086,11 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 			if (found == 0) {
 				if (control & 2) {
 					// the final tens and units of a number
-					if (number_control & 1) {
+					if (number_control & 4) {
+						sprintf(string, "_%dd", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 1) && !found) {
 						// look for 'e' variant
 						sprintf(string, "_%de", value);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
@@ -1170,8 +1174,14 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 						if (found == 0) {
 							if ((number_control & 1) && (control & 2)) {
 								// look for 'e' variant
-								sprintf(string, "_%de", units);
-								found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								if (number_control & 4) {
+									sprintf(string, "_%dd", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if (!found) {
+									sprintf(string, "_%de", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
 							} else if (((control & 2) == 0) || ((tr->langopts.numbers & NUM_SWAP_TENS) != 0)) {
 								// followed by hundreds or thousands (or tens)
 								if ((tr->langopts.numbers2 & NUM2_ORDINAL_AND_THOUSANDS) && (thousandplex <= 1))
@@ -1731,6 +1741,8 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 					// A case ending after a hyphen follows the plain number ("5-аас" таваас),
 					// except one starting with н, which the attributive н carries ("5-нд" таванд).
 					attributive = (c_next == 0x43d); // н
+					if ((len == 4) && (memcmp(p_next, "нд", 4) == 0))
+						number_control |= 4; // dative "1-нд": try the _1d linking form (нэгэнд)
 				} else if (tr->langopts.attributive_stop_words != NULL) {
 					for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
 						if (((int)strlen(*w) == len) && (memcmp(p_next, *w, len) == 0)) {

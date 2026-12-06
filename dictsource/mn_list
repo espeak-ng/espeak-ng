@@ -112,6 +112,12 @@ _70a    dala#N
 _80a    naja#N
 _90a    j8re#N
 
+// Before the dative "-нд" 1 and 2 take a linking н (1-нд нэгэнд, 2-нд хоёронд); key _Nd.
+_1d     neg2e#N
+_2d     xOjO#rO#N
+_11d    arva#N'neg2e#N
+_12d    arva#N'xOjO#rO#N
+
 // Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
 _1o     neg2dy#g2e:r
 _2o     xOjO#rdU#G2a:r

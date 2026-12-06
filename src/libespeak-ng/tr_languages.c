@@ -1297,7 +1297,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.param[LOPT_SUFFIX] = 1;
 		tr->langopts.word_gap = 1; // natural word gap
 		tr->langopts.vowel_pause = 1;
-		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE; // 1 000 000 as well as 1,000,000
+		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE | NUM_ROMAN | NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL; // 1 000 000 as well as 1,000,000; XXI зуун is хорин нэгдүгээр
 
 		// Attributive numerals before a noun ("5 км" is таван километр), not before these.
 		static const char * const attributive_stop_mn[] = {
@@ -1309,6 +1309,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
 		tr->langopts.ordinal_indicator = "-р"; // "3-р" is гуравдугаар (_3o)
+		tr->langopts.max_roman = 39; // centuries, months, sessions; not CV, CD, XL
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).
