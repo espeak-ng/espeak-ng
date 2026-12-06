@@ -760,6 +760,21 @@ static int hu_number_e(const char *word, int thousandplex, int value)
 	return 0;
 }
 
+static const char *NextWord(const char *p)
+{
+	// skip spaces and a hyphen ("I-р")
+	while ((*p == ' ') || (*p == '-'))
+		p++;
+	return p;
+}
+
+static int NextWordLetter(const char *p)
+{
+	int c;
+	utf8_in(&c, NextWord(p));
+	return iswalpha(c) ? c : 0;
+}
+
 int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, WORD_TAB *wtab, int wtab_remaining)
 {
 	int c;
@@ -792,6 +807,8 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 	if (word[1] == ' ') {
 		if ((tr->langopts.numbers & (NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL | NUM_ORDINAL_DOT)) && (wtab[0].flags & FLAG_HAS_DOT)) {
 			// allow single letter Roman ordinal followed by dot.
+		} else if ((tr->langopts.numbers2 & NUM2_ROMAN_SINGLE_NATIVE) && (NextWordLetter(&word[2]) > 0x24f)) {
+			// a Latin letter before a word in the language's own script is a numeral
 		} else
 			return 0; // only one letter, don't speak as a Roman Number
 	}
@@ -875,6 +892,15 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 	if (tr->langopts.numbers & NUM_ROMAN_AFTER)
 		strcat(ph_out, ph_roman);
 
+	if ((wtab[0].flags & FLAG_HYPHEN_AFTER) && (tr->langopts.ordinal_indicator != NULL) && (tr->langopts.ordinal_indicator[0] == '-')) {
+		// "XX-р": the Roman number is already ordinal, don't speak the indicator
+		const char *next = NextWord(word);
+		size_t len = strlen(tr->langopts.ordinal_indicator) - 1;
+		if ((strncmp(next, tr->langopts.ordinal_indicator + 1, len) == 0) && ((next[len] == ' ') || (next[len] == 0))) {
+			dictionary_skipwords = 1;
+			return 2;
+		}
+	}
 	return 1;
 }
 
@@ -943,8 +969,8 @@ static int LookupThousands(Translator *tr, int value, int thousandplex, int thou
 				sprintf(string, "_%dM%do", value, thousandplex);
 				found_value = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
-			if (!found_value && (number_control & 1)) {
-				// look for the 'e' variant
+			if (!found_value && (number_control & 1) && !(number_control & 4)) {
+				// look for the 'e' variant, not before an ending with н ("1000-ны" мянганы)
 				sprintf(string, "_%dM%de", value, thousandplex);
 				found_value = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
@@ -971,8 +997,12 @@ static int LookupThousands(Translator *tr, int value, int thousandplex, int thou
 				sprintf(string, "_%s%do", M_Variant(value), thousandplex);
 				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
-			if (!found && (number_control & 1)) {
-				// look for the 'e' variant
+			if (!found && (number_control & 16)) {
+				sprintf(string, "_%s%dv", M_Variant(value), thousandplex); // "1000-аас" мянгаас
+				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
+			}
+			if (!found && (number_control & 1) && !(number_control & 4)) {
+				// look for the 'e' variant, not before an ending with н ("1000-ны" мянганы)
 				sprintf(string, "_%s%de", M_Variant(value), thousandplex);
 				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
@@ -1086,7 +1116,19 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 			if (found == 0) {
 				if (control & 2) {
 					// the final tens and units of a number
-					if (number_control & 4) {
+					if (number_control & 32) {
+						sprintf(string, "_%di", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 16) && !found) {
+						sprintf(string, "_%dv", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if (number_control & 8) {
+						sprintf(string, "_%dg", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 4) && !found) {
 						sprintf(string, "_%dd", value);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
 					}
@@ -1172,13 +1214,21 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 								found_ordinal = 1;
 						}
 						if (found == 0) {
-							if ((number_control & 1) && (control & 2)) {
+							if ((number_control & (1 | 16)) && (control & 2)) {
 								// look for 'e' variant
-								if (number_control & 4) {
+								if (number_control & 16) {
+									sprintf(string, "_%dv", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if (number_control & 8) {
+									sprintf(string, "_%dg", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if ((number_control & 4) && !found) {
 									sprintf(string, "_%dd", units);
 									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
 								}
-								if (!found) {
+								if (!found && (number_control & 1)) {
 									sprintf(string, "_%de", units);
 									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
 								}
@@ -1386,7 +1436,11 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 					// NUM2_ATTRIBUTIVE: an exact n00 before a scale word or noun is attributive
 					// (Mongolian ends a number with зуу but says таван зуун мянга).
 					bool attributive_n00 = (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE)
-					    && ((thousandplex > 0) || (number_control & 1));
+					    && ((thousandplex > 0) || (number_control & 1)) && !(number_control & 4); // "100-нд" зуунд
+					if ((!found) && (tensunits == 0) && (number_control & 16)) {
+						sprintf(string, "_%dC0v", hundreds); // "100-аас" зуугаас
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
 					if ((!found) && (tensunits == 0) && !attributive_n00) {
 						// is there a special pronunciation for exactly n00 ?
 						sprintf(string, "_%dC0", hundreds);
@@ -1738,11 +1792,19 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 
 				bool attributive = true;
 				if (wtab[thousandplex + 1].flags & FLAG_HYPHEN) {
-					// A case ending after a hyphen follows the plain number ("5-аас" таваас),
-					// except one starting with н, which the attributive н carries ("5-нд" таванд).
+					// A case ending after a hyphen follows the plain number ("5-аас" таваас).
+					// One starting with н follows the _5d linking form, whose н it carries
+					// ("5-нд" таванд, "5-ны" тавны); before н + vowel, _1g _2g keep нэг хоёр ("1-ний" нэгний).
 					attributive = (c_next == 0x43d); // н
-					if ((len == 4) && (memcmp(p_next, "нд", 4) == 0))
-						number_control |= 4; // dative "5-нд": the _5d linking form (таванд)
+					if (attributive) {
+						number_control |= 4;
+						if ((len > 2) && !((len == 4) && (memcmp(p_next, "нд", 4) == 0)))
+							number_control |= 8;
+					} else if (IsVowel(tr, c_next)) {
+						number_control |= 16; // the _10v stem before a vowel: арв-аас, зуу-гаас
+						if (c_next == 0x438) // и
+							number_control |= 32; // the и is the ь of хорь, тавь: _20i хор-иод
+					}
 				} else if (tr->langopts.attributive_stop_words != NULL) {
 					for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
 						if (((int)strlen(*w) == len) && (memcmp(p_next, *w, len) == 0)) {

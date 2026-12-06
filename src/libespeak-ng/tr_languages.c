@@ -1310,6 +1310,8 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
 		tr->langopts.ordinal_indicator = "-р"; // "3-р" is гуравдугаар (_3o)
 		tr->langopts.max_roman = 39; // centuries, months, sessions; not CV, CD, XL
+		tr->langopts.min_roman = 1;
+		tr->langopts.numbers2 |= NUM2_ROMAN_SINGLE_NATIVE; // V сар, I хороо
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).

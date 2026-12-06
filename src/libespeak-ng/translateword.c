@@ -353,8 +353,12 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if ((tr->langopts.numbers & NUM_ROMAN) || ((tr->langopts.numbers & NUM_ROMAN_CAPITALS) && (wflags & FLAG_ALL_UPPER))) {
 				if ((wflags & FLAG_LAST_WORD) || (wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE)) {
 					// don't use Roman number if this word is not separated from the next word (eg. "XLTest")
-					if ((found = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining)) != 0)
+					int roman = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining);
+					if ((found = (roman != 0))) {
 						dictionary_flags[0] |= FLAG_ABBREV; // prevent emphasis if capitals
+						if (roman == 2)
+							dictionary_flags[0] |= FLAG_SKIPWORDS; // "XX-р": skip the indicator
+					}
 				}
 			}
 		}

@@ -26,6 +26,7 @@
 .L01 а э и о ө у ү ы я е ё ю    // vowel letters
 .L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // consonant letters
 .L03 б г д ж з м н р с т х ц ч ш    // consonants that take ь (л в have their own glide)
+.L04 б в г ж з л м н р с х ц ч ш  // before a verb's -иод (not д к п т ф: Токиод, радиод)
 
 .group а
         аай     a:j
@@ -55,6 +56,7 @@
         иу      jU:
         L01L02) и (_     // final и after a consonant is silent
         L01L02L02) и (_
+        L04) ио (д_  jO:  // converb орхиод, like тавиад (narrator 80-100 ms)
         L02) и (о  j      // зохион: glide before о
         ии      i:
         и       i

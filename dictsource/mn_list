@@ -112,8 +112,8 @@ _70a    dala#N
 _80a    naja#N
 _90a    j8re#N
 
-// Before the dative "-нд" a number takes its linking form, the ending нд supplies
-// the н (5-нд таванд, 1-нд нэгэнд, 2-нд хоёронд, 20-нд хоринд); key _Nd.
+// Before an ending with н a number takes its linking form and the ending supplies
+// the н (5-нд таванд, 5-ны тавны, 20-ны хорины, 1-нд нэгэнд, 2-нд хоёронд); key _Nd.
 _1d     neg2e#
 _2d     xOjO#rO#
 _3d     gUrva#
@@ -141,6 +141,38 @@ _60d    dZara#
 _70d    dala#
 _80d    naja#
 _90d    j8re#
+// Before н + vowel 1 and 2 keep the plain stem (1-ний нэгний, 2-ны хоёрны); key _Ng.
+_1g     neg
+_2g     xOjOr
+_11g    arva#N'neg
+_12g    arva#N'xOjOr
+// Before a case ending with a vowel: the stem vowel drops (10-аас арваас), a long
+// vowel takes г (6-аас зургаагаас, 100-аад зуугаад), ь becomes й (20-оос хориос); key _Nv.
+_3v     gUrv
+_4v     d8rv
+_6v     zUrga:G2
+_7v     dOlO:G2
+_10v    arv
+_13v    arva#N'gUrv
+_14v    arva#N'd8rv
+_16v    arva#N'zUrga:G2
+_17v    arva#N'dOlO:G2
+_20v    xOrj
+_50v    tavj
+_80v    naj
+// Before an ending with и the и is the ь of хорь, тавь (20-иод хориод, 50-иас тавиас); key _Ni.
+_20i    xOr
+_50i    tav
+_1C0v   zU:G2
+_2C0v   xOjOr'zU:G2
+_3C0v   gUrva#N'zU:G2
+_4C0v   d8rv8#N'zU:G2
+_5C0v   tava#N'zU:G2
+_6C0v   zUrga:N'zU:G2
+_7C0v   dOlO:N'zU:G2
+_8C0v   naIma#N'zU:G2
+_9C0v   j8s8#N'zU:G2
+_0M1v   mjaNG
 
 // Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
 _1o     neg2dy#g2e:r
