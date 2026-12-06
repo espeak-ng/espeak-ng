@@ -1303,10 +1303,12 @@ Translator *SelectTranslator(const char *name)
 		static const char * const attributive_stop_mn[] = {
 			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
 			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз",
-			"гаруй", "орчим", "шахам", "хүртэл", NULL // мянга гаруй, зуу орчим: plain form before these
+			"гаруй", "орчим", "шахам", "хүртэл", // мянга гаруй, зуу орчим: plain form before these
+			"дугаар", "дүгээр", NULL // "3 дугаар" is the ordinal гуравдугаар
 		};
 		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
+		tr->langopts.ordinal_indicator = "-р"; // "3-р" is гуравдугаар (_3o)
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).

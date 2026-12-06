@@ -1727,7 +1727,11 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 					len++;
 
 				bool attributive = true;
-				if (tr->langopts.attributive_stop_words != NULL) {
+				if (wtab[thousandplex + 1].flags & FLAG_HYPHEN) {
+					// A case ending after a hyphen follows the plain number ("5-аас" таваас),
+					// except one starting with н, which the attributive н carries ("5-нд" таванд).
+					attributive = (c_next == 0x43d); // н
+				} else if (tr->langopts.attributive_stop_words != NULL) {
 					for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
 						if (((int)strlen(*w) == len) && (memcmp(p_next, *w, len) == 0)) {
 							attributive = false;

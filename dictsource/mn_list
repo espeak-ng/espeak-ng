@@ -71,6 +71,85 @@ _8e     naIma#N
 _9e     j8s8#N
 _10e    arva#N
 
+// 13-19 and the tens before a noun or scale word (арван таван км, хорин мянга);
+// a number that ends in a ten is plain (хорь, гуч).
+_13e    arva#N'gUrva#N
+_14e    arva#N'd8rv8#N
+_15e    arva#N'tava#N
+_16e    arva#N'zUrga:N
+_17e    arva#N'dOlO:N
+_18e    arva#N'naIma#N
+_19e    arva#N'j8s8#N
+_13a    arva#N'gUrva#N
+_14a    arva#N'd8rv8#N
+_15a    arva#N'tava#N
+_16a    arva#N'zUrga:N
+_17a    arva#N'dOlO:N
+_18a    arva#N'naIma#N
+_19a    arva#N'j8s8#N
+_20     xOr
+_30     gUtSh
+_40     d8tSh
+_50     tavi#
+_60     dZar
+_70     dal
+_80     naja#
+_90     j8r
+_20e    xOriN
+_30e    gUtShiN
+_40e    d8tShiN
+_50e    taviN
+_60e    dZara#N
+_70e    dala#N
+_80e    naja#N
+_90e    j8re#N
+_20a    xOriN
+_30a    gUtShiN
+_40a    d8tShiN
+_50a    taviN
+_60a    dZara#N
+_70a    dala#N
+_80a    naja#N
+_90a    j8re#N
+
+// Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
+_1o     neg2dy#g2e:r
+_2o     xOjO#rdU#G2a:r
+_3o     gUravdU#G2a:r
+_4o     d8r8vdy#g2e:r
+_5o     tavdU#G2a:r
+_6o     zUrga:dU#G2a:r
+_7o     dOlO:dU#G2a:r
+_8o     naImdU#G2a:r
+_9o     j8sdy#g2e:r
+_10o    aravdU#G2a:r
+_11o    arva#N'neg2dy#g2e:r
+_12o    arva#N'xOjO#rdU#G2a:r
+_13o    arva#N'gUravdU#G2a:r
+_14o    arva#N'd8r8vdy#g2e:r
+_15o    arva#N'tavdU#G2a:r
+_16o    arva#N'zUrga:dU#G2a:r
+_17o    arva#N'dOlO:dU#G2a:r
+_18o    arva#N'naImdU#G2a:r
+_19o    arva#N'j8sdy#g2e:r
+_20o    xOrdU#G2a:r
+_30o    gUtShdU#G2a:r
+_40o    d8tShdy#g2e:r
+_50o    tavdU#G2a:r
+_60o    dZardU#G2a:r
+_70o    daldU#G2a:r
+_80o    naja#dU#G2a:r
+_90o    j8rdy#g2e:r
+_1Co    zU:dU#G2a:r
+_2Co    xOjOr'zU:dU#G2a:r
+_3Co    gUrva#N'zU:dU#G2a:r
+_4Co    d8rv8#N'zU:dU#G2a:r
+_5Co    tava#N'zU:dU#G2a:r
+_6Co    zUrga:N'zU:dU#G2a:r
+_7Co    dOlO:N'zU:dU#G2a:r
+_8Co    naIma#N'zU:dU#G2a:r
+_9Co    j8s8#N'zU:dU#G2a:r
+
 // Hundreds: зуун before more digits (гурван зуун тавин), зуу for an exact n00.
 _0C     zU:N
 _1C0    zU:
@@ -98,6 +177,9 @@ _0MA4   ix'naja:d
 _0M4    ix'naja:d
 
 _dpt    tseg
+
+// Dative after a number, "10-нд": the attributive н carries the н (арванд).
+нд      d
 
 // Units after a number: "5 км" is таван километр.
 км      k'ilOme:tr
@@ -282,7 +364,7 @@ _,      taslal
 // ============================================================
 
 хүн     xyN
-хүмүүс  xy:my:s
+хүмүүс  xymy:s
 гэр     ger
 газар   gazar
 газарт  gazart
