@@ -493,6 +493,7 @@ typedef struct {
 #define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь": a comma before 1-2 digits and a word is a decimal point
 #define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words
 #define NUM2_DOT_THOUSANDS         0x20000000 // "192.000", "1.392.000": a dot between groups of three digits
+#define NUM2_DIGIT_ENTRY_WHOLE     0x40000000 // an entry for a digit and the next words ("(1 / 2)") matches only a one-digit number, not the end of "24/7"
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008

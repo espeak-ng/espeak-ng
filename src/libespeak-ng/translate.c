@@ -1046,8 +1046,9 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		}
 		break;
 	case L('m', 'n'):
-		// Mongolian news text uses /.../ as brackets: a slash is read only between two letters or digits (м/с, А/174)
-		if ((c == '/') && !(iswalnum(prev_in) && iswalnum(next_in)))
+		// Mongolian news text uses /.../ as brackets, and А/174 (a document number) is read without the slash:
+		// a slash is read only between two letters or two digits (м/с, 1/2)
+		if ((c == '/') && !((iswalpha(prev_in) && iswalpha(next_in)) || (iswdigit(prev_in) && iswdigit(next_in))))
 			return 8; // ignore this character
 		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
 		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
@@ -1085,9 +1086,22 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 // Used by espeak_TextToPhonemesWithTerminator.
 static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
 
+static bool BeforePercentOrScale(const char *p)
+{
+	// "4.175 хувийн", "3.305 сая": a single group of three digits before a percent or a scale word is a decimal
+	static const char * const decimal_words[] = { "%", "хув", "сая", "тэрбум", "их наяд", "мянга", NULL };
+	while (*p == ' ')
+		p++;
+	for (const char * const *w = decimal_words; *w != NULL; w++) {
+		if (memcmp(p, *w, strlen(*w)) == 0)
+			return true;
+	}
+	return false;
+}
+
 static void RemoveDotThousands(char *word)
 {
-	// NUM2_DOT_THOUSANDS: "192.000" and "1.392.000" are thousands ("4.175" may be a decimal, "2020.09.01" a date)
+	// NUM2_DOT_THOUSANDS: "192.000", "1.392.000" and "78.832 хүн" are thousands ("4.175 хувь" is a decimal, "2020.09.01" a date)
 	int n_lead = 0;
 	int n_groups = 0;
 	bool zeros = false;
@@ -1101,7 +1115,7 @@ static void RemoveDotThousands(char *word)
 		n_groups++;
 		zeros = (memcmp(&p[1], "000", 3) == 0);
 	}
-	if (IsDigit09(*p) || (*p == '.' && IsDigit09(p[1])) || (n_groups == 0) || ((n_groups == 1) && !zeros))
+	if (IsDigit09(*p) || (*p == '.' && IsDigit09(p[1])) || (n_groups == 0) || ((n_groups == 1) && !zeros && BeforePercentOrScale(p)))
 		return;
 	char *out = &word[n_lead];
 	for (char *in = out; in < p; in++) {
