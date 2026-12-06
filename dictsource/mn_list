@@ -112,11 +112,35 @@ _70a    dala#N
 _80a    naja#N
 _90a    j8re#N
 
-// Before the dative "-нд" 1 and 2 take a linking н (1-нд нэгэнд, 2-нд хоёронд); key _Nd.
-_1d     neg2e#N
-_2d     xOjO#rO#N
-_11d    arva#N'neg2e#N
-_12d    arva#N'xOjO#rO#N
+// Before the dative "-нд" a number takes its linking form, the ending нд supplies
+// the н (5-нд таванд, 1-нд нэгэнд, 2-нд хоёронд, 20-нд хоринд); key _Nd.
+_1d     neg2e#
+_2d     xOjO#rO#
+_3d     gUrva#
+_4d     d8rv8#
+_5d     tava#
+_6d     zUrga:
+_7d     dOlO:
+_8d     naIma#
+_9d     j8s8#
+_10d    arva#
+_11d    arva#N'neg2e#
+_12d    arva#N'xOjO#rO#
+_13d    arva#N'gUrva#
+_14d    arva#N'd8rv8#
+_15d    arva#N'tava#
+_16d    arva#N'zUrga:
+_17d    arva#N'dOlO:
+_18d    arva#N'naIma#
+_19d    arva#N'j8s8#
+_20d    xOri
+_30d    gUtShi
+_40d    d8tShi
+_50d    tavi
+_60d    dZara#
+_70d    dala#
+_80d    naja#
+_90d    j8re#
 
 // Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
 _1o     neg2dy#g2e:r
@@ -155,6 +179,7 @@ _6Co    zUrga:N'zU:dU#G2a:r
 _7Co    dOlO:N'zU:dU#G2a:r
 _8Co    naIma#N'zU:dU#G2a:r
 _9Co    j8s8#N'zU:dU#G2a:r
+_1M1o   mjaNGa#dU#G2a:r
 
 // Hundreds: зуун before more digits (гурван зуун тавин), зуу for an exact n00.
 _0C     zU:N
@@ -184,8 +209,8 @@ _0M4    ix'naja:d
 
 _dpt    tseg
 
-// Dative after a number, "10-нд": the attributive н carries the н (арванд).
-нд      d
+// Dative ending after a number or an acronym ("10-нд", "ЭМЯ-нд").
+нд      nd
 
 // Units after a number: "5 км" is таван километр.
 км      k'ilOme:tr

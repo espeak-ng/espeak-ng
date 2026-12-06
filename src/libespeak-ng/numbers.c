@@ -1742,7 +1742,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 					// except one starting with н, which the attributive н carries ("5-нд" таванд).
 					attributive = (c_next == 0x43d); // н
 					if ((len == 4) && (memcmp(p_next, "нд", 4) == 0))
-						number_control |= 4; // dative "1-нд": try the _1d linking form (нэгэнд)
+						number_control |= 4; // dative "5-нд": the _5d linking form (таванд)
 				} else if (tr->langopts.attributive_stop_words != NULL) {
 					for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
 						if (((int)strlen(*w) == len) && (memcmp(p_next, *w, len) == 0)) {
