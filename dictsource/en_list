@@ -3742,6 +3742,7 @@ uproot		$2
 uplift		$2
 upset		$1        $noun
 upstart		$1        $only
+ups			$abbrev $allcaps
 uptight		$2
 urdu		U@du:
 urea		ju:r'i@
