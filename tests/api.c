@@ -781,6 +781,21 @@ test_espeak_text_to_phonemes_16bit()
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
+static void
+test_espeak_set_parameter_punctuation_and_capitals()
+{
+	printf("testing espeak_SetParameter with espeakPUNCTUATION and espeakCAPITALS\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+
+	TEST_ASSERT(espeak_SetParameter(espeakPUNCTUATION, espeakPUNCT_ALL, 0) == EE_OK);
+	TEST_ASSERT(espeak_GetParameter(espeakPUNCTUATION, 1) == espeakPUNCT_ALL);
+	TEST_ASSERT(espeak_SetParameter(espeakCAPITALS, 2, 0) == EE_OK);
+	TEST_ASSERT(espeak_GetParameter(espeakCAPITALS, 1) == 2);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -796,6 +811,7 @@ main(int argc, char **argv)
 	test_espeak_terminate_without_initialize();
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
+	test_espeak_set_parameter_punctuation_and_capitals();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
