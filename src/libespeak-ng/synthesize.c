@@ -1057,6 +1057,8 @@ espeak_ng_STATUS DoVoiceChange(voice_t *v)
 	if ((v2 = (voice_t *)malloc(sizeof(voice_t))) == NULL)
 		return ENOMEM;
 	memcpy(v2, v, sizeof(voice_t));
+	if (WcmdqReplaceLastVoice(v2))
+		return ENS_OK;
 	wcmdq[wcmdq_tail][0] = WCMD_VOICE;
 	wcmdq[wcmdq_tail][2] = (intptr_t)v2;
 	WcmdqInc();
@@ -1100,9 +1102,14 @@ void DoEmbedded(int *embix, int sourceix)
 			}
 			break;
 		case EMBED_M: // named marker
+			// value is an offset into namedata; a raw \001<n>M in the text can give any value
+			if ((int)value >= namedata_ix)
+				break;
 			DoMarker(espeakEVENT_MARK, (sourceix & 0x7ff) + clause_start_char, 0, value);
 			break;
 		case EMBED_U: // play sound
+			if ((int)value >= namedata_ix)
+				break;
 			DoMarker(espeakEVENT_PLAY, count_characters+1, 0, value); // always occurs at end of clause
 			break;
 		default:
@@ -1172,16 +1179,6 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 	while ((ix < (*n_ph)) && (ix < N_PHONEME_LIST-2)) {
 		p = &phoneme_list[ix];
 
-		if(output_hooks && output_hooks->outputPhoSymbol)
-		{
-			char buf[30];
-			int dummy=0;
-			//WritePhMnemonic(buf, p->ph, p, 0, &dummy);
-			WritePhMnemonicWithStress(buf, p->ph, p, 0, &dummy);
-
-			DoPhonemeAlignment(strdup(buf),p->type);
-		}
-
 		if (p->type == phPAUSE)
 			free_min = 10;
 		else if (p->type != phVOWEL)
@@ -1191,6 +1188,15 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 
 		if (WcmdqFree() <= free_min)
 			return 1; // wait
+
+		if(output_hooks && output_hooks->outputPhoSymbol)
+		{
+			char buf[30];
+			int dummy=0;
+			WritePhMnemonicWithStress(buf, p->ph, p, 0, &dummy);
+
+			DoPhonemeAlignment(strdup(buf),p->type);
+		}
 
 		PHONEME_LIST *prev;
 		PHONEME_LIST *next;
@@ -1456,7 +1462,7 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 			pitch_env = envelope_data[p->env];
 			amp_env = NULL;
 			if (p->tone_ph != 0) {
-				InterpretPhoneme2(p->tone_ph, &phdata_tone);
+				InterpretPhoneme2WithData(p->tone_ph, TonePhoneme(p), &phdata_tone);
 				pitch_env = GetEnvelope(phdata_tone.pitch_env);
 				if (phdata_tone.amp_env > 0)
 					amp_env = GetEnvelope(phdata_tone.amp_env);

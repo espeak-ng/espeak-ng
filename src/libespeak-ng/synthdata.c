@@ -83,17 +83,18 @@ static espeak_ng_STATUS ReadPhFile(void **ptr, const char *fname, int *size, esp
 		free(*ptr);
 		*ptr = NULL;
 	}
-	
+
 	if (length == 0) {
-		*ptr = NULL;
-		return 0;
+		// Callers dereference *data without a NULL check, so an empty file is an error.
+		fclose(f_in);
+		return create_file_error_context(context, ENS_UNEXPECTED_EOF, buf);
 	}
 
 	if ((*ptr = malloc(length)) == NULL) {
 		fclose(f_in);
 		return ENOMEM;
 	}
-	if (fread(*ptr, 1, length, f_in) != length) {
+	if (fread(*ptr, 1, length, f_in) != (size_t)length) {
 		int error = errno;
 		fclose(f_in);
 		free(*ptr);
@@ -112,15 +113,18 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 	int ix;
 	int version;
 	int length = 0;
+	int phontab_size = 0;
+	int phondata_size = 0;
 	int rate;
 	unsigned char *p;
+	unsigned char *p_end;
 
 	espeak_ng_STATUS status;
-	if ((status = ReadPhFile((void **)&phoneme_tab_data, "phontab", NULL, context)) != ENS_OK)
+	if ((status = ReadPhFile((void **)&phoneme_tab_data, "phontab", &phontab_size, context)) != ENS_OK)
 		return status;
 	if ((status = ReadPhFile((void **)&phoneme_index, "phonindex", NULL, context)) != ENS_OK)
 		return status;
-	if ((status = ReadPhFile((void **)&phondata_ptr, "phondata", NULL, context)) != ENS_OK)
+	if ((status = ReadPhFile((void **)&phondata_ptr, "phondata", &phondata_size, context)) != ENS_OK)
 		return status;
 	if ((status = ReadPhFile((void **)&tunes, "intonations", &length, context)) != ENS_OK)
 		return status;
@@ -130,7 +134,7 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 	// read the version number and sample rate from the first 8 bytes of phondata
 	version = 0; // bytes 0-3, version number
 	rate = 0;    // bytes 4-7, sample rate
-	if (wavefile_data) {
+	if (wavefile_data && (phondata_size >= 8)) {
 		for (ix = 0; ix < 4; ix++) {
 			version += (wavefile_data[ix] << (ix*8));
 			rate += (wavefile_data[ix+4] << (ix*8));
@@ -141,12 +145,22 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 		return create_version_mismatch_error_context(context, path_home, version, version_phdata);
 
 	// set up phoneme tables
+	if ((phoneme_tab_data == NULL) || (phontab_size < 4))
+		return ENS_UNSUPPORTED_PHON_FORMAT;
 	p = phoneme_tab_data;
+	p_end = p + phontab_size;
 	n_phoneme_tables = p[0];
+	if (n_phoneme_tables > N_PHONEME_TABS)
+		return ENS_UNSUPPORTED_PHON_FORMAT;
 	p += 4;
 
 	for (ix = 0; ix < n_phoneme_tables; ix++) {
-		int n_phonemes = p[0];
+		int n_phonemes;
+		if (p + 4 + N_PHONEME_TAB_NAME > p_end)
+			return ENS_UNSUPPORTED_PHON_FORMAT;
+		n_phonemes = p[0];
+		if (p + 4 + N_PHONEME_TAB_NAME + (n_phonemes * sizeof(PHONEME_TAB)) > p_end)
+			return ENS_UNSUPPORTED_PHON_FORMAT;
 		phoneme_tab_list[ix].n_phonemes = p[0];
 		phoneme_tab_list[ix].includes = p[1];
 		p += 4;
@@ -174,6 +188,7 @@ void FreePhData(void)
 	phoneme_index = NULL;
 	phondata_ptr = NULL;
 	tunes = NULL;
+	n_tunes = 0;
 	current_phoneme_table = -1;
 }
 
@@ -1011,12 +1026,18 @@ void InterpretPhoneme(Translator *tr, int control, PHONEME_LIST *plist, PHONEME_
 	}
 }
 
-void InterpretPhoneme2(int phcode, PHONEME_DATA *phdata)
+void InterpretPhoneme2WithData(int phcode, PHONEME_TAB *ph, PHONEME_DATA *phdata)
 {
-	// Examine the program of a single isolated phoneme
+	// Examine the program of a single isolated phoneme. The caller may pass
+	// a resolved phoneme from an alternate table; the numeric code alone is
+	// table-local and is unsafe after the base table has been restored.
 	int ix;
 	PHONEME_LIST plist[4];
 	memset(plist, 0, sizeof(plist));
+	if (ph == NULL) {
+		memset(phdata, 0, sizeof(*phdata));
+		return;
+	}
 
 	for (ix = 0; ix < 4; ix++) {
 		plist[ix].phcode = phonPAUSE;
@@ -1024,8 +1045,23 @@ void InterpretPhoneme2(int phcode, PHONEME_DATA *phdata)
 	}
 
 	plist[1].phcode = phcode;
-	plist[1].ph = phoneme_tab[phcode];
+	plist[1].ph = ph;
 	plist[2].sourceix = 1;
 
 	InterpretPhoneme(NULL, 0, &plist[1], plist, phdata, NULL);
+}
+
+void InterpretPhoneme2(int phcode, PHONEME_DATA *phdata)
+{
+	InterpretPhoneme2WithData(phcode, phoneme_tab[phcode], phdata);
+}
+
+PHONEME_TAB *TonePhoneme(const PHONEME_LIST *plist)
+{
+	// Prefer the phoneme resolved while the word's own table was current.
+	// tone_ph on its own is table-local, so looking it up in phoneme_tab is
+	// only correct for words which did not switch language.
+	if (plist->tone_ph_data != NULL)
+		return plist->tone_ph_data;
+	return phoneme_tab[plist->tone_ph];
 }

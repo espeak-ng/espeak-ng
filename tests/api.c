@@ -31,6 +31,7 @@
 #include "voice.h"
 #include "synthesize.h"
 #include "translate.h"
+#include "wavegen.h"
 
 // region espeak_Initialize
 
@@ -322,6 +323,27 @@ test_espeak_set_voice_by_name_valid_voice()
 	TEST_ASSERT(event_list == NULL);
 	TEST_ASSERT(translator == NULL);
 	TEST_ASSERT(p_decoder == NULL);
+}
+
+static void
+test_espeak_set_voice_by_name_repeatedly_before_synthesis()
+{
+	printf("testing espeak_SetVoiceByName(\"en\") repeatedly before synthesis\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_RETRIEVAL, 0, NULL, 0) == 22050);
+
+	// Voice changes are only consumed by synthesis. Until then they must not pile up
+	// in the wave command queue, or the queued voice copies leak.
+	for (int i = 0; i < 4 * N_WCMDQ; ++i)
+		TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+	TEST_ASSERT(WcmdqUsed() <= 2);
+
+	const char *test = "One two three.";
+	TEST_ASSERT(espeak_Synth(test, strlen(test)+1, 0, POS_CHARACTER, 0, espeakCHARS_AUTO, NULL, NULL) == EE_OK);
+	TEST_ASSERT(espeak_Synchronize() == EE_OK);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+	TEST_ASSERT(WcmdqUsed() == 0);
 }
 
 static void
@@ -626,6 +648,139 @@ test_espeak_ng_phoneme_events(int enabled, int ipa) {
 
 // endregion
 
+// region word event positions
+
+static long _test_word_event_frames;
+static int _test_word_event_out_of_range;
+
+static int
+_test_word_event_positions_cb(short *samples, int num_samples, espeak_EVENT *events) {
+	if (samples == NULL)
+		return 0;
+
+	for (espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+		if (e->type != espeakEVENT_WORD)
+			continue;
+		// A word must lie within the audio its own buffer produced.
+		if ((e->sample < _test_word_event_frames) ||
+		    (e->sample > _test_word_event_frames + num_samples))
+			_test_word_event_out_of_range++;
+	}
+
+	if (num_samples > 0)
+		_test_word_event_frames += num_samples;
+	return 0;
+}
+
+static void
+test_word_event_positions(int rate) {
+	printf("testing word event positions at rate=%d\n", rate);
+
+	TEST_ASSERT(event_list == NULL);
+	TEST_ASSERT(translator == NULL);
+	TEST_ASSERT(p_decoder == NULL);
+
+	espeak_ng_InitializePath(NULL);
+	espeak_ng_ERROR_CONTEXT context = NULL;
+	TEST_ASSERT(espeak_ng_Initialize(&context) == ENS_OK);
+	TEST_ASSERT(espeak_ng_InitializeOutput(0, 0, NULL) == ENS_OK);
+	espeak_SetSynthCallback(_test_word_event_positions_cb);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakRATE, rate, 0) == ENS_OK);
+
+	_test_word_event_frames = 0;
+	_test_word_event_out_of_range = 0;
+
+	const char *test = "The quick brown fox jumps over the lazy dog.";
+	TEST_ASSERT(espeak_ng_Synthesize(test, strlen(test)+1, 0, POS_CHARACTER, 0, espeakCHARS_AUTO, NULL, NULL) == ENS_OK);
+	TEST_ASSERT(espeak_ng_Synchronize() == ENS_OK);
+
+	// Above espeakRATE_MAXIMUM libsonic compresses each buffer after the events
+	// have been recorded against the uncompressed audio, so without rescaling
+	// the positions run past the audio that was handed to this callback.
+	TEST_ASSERT(_test_word_event_frames > 0);
+	TEST_ASSERT(_test_word_event_out_of_range == 0);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+	TEST_ASSERT(event_list == NULL);
+	TEST_ASSERT(translator == NULL);
+	TEST_ASSERT(p_decoder == NULL);
+}
+
+// endregion
+
+// region mark events
+
+static int _test_mark_events_count;
+static const char *_test_mark_events_name;
+
+static int
+_test_mark_events_cb(short *samples, int num_samples, espeak_EVENT *events) {
+	(void) samples;
+	(void) num_samples;
+	for (espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+		if ((e->type != espeakEVENT_MARK) && (e->type != espeakEVENT_PLAY))
+			continue;
+		// Don't read the name here, it is only valid if it points into namedata.
+		if (_test_mark_events_count++ == 0)
+			_test_mark_events_name = e->id.name;
+	}
+	return 0;
+}
+
+static void
+test_mark_events(const char *text, unsigned int flags, const char *expected)
+{
+	printf("testing mark events (%s)\n", expected ? expected : "none");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+	espeak_SetSynthCallback(_test_mark_events_cb);
+
+	_test_mark_events_count = 0;
+	_test_mark_events_name = NULL;
+	TEST_ASSERT(espeak_Synth(text, strlen(text)+1, 0, POS_CHARACTER, 0, flags, NULL, NULL) == EE_OK);
+
+	// A \001<n>M or \001<n>U command in the text must not produce an event
+	// whose name points outside namedata.
+	if (expected == NULL) {
+		TEST_ASSERT(_test_mark_events_count == 0);
+	} else {
+		TEST_ASSERT(_test_mark_events_count == 1);
+		TEST_ASSERT(strcmp(_test_mark_events_name, expected) == 0);
+	}
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+// endregion
+
+static void
+test_espeak_text_to_phonemes_16bit()
+{
+	printf("testing espeak_TextToPhonemes with 16-bit input\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+
+	const void *input = "One two three";
+	const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+	TEST_ASSERT(phonemes != NULL);
+	TEST_ASSERT(phonemes[0] != 0);
+	TEST_ASSERT(input == NULL);
+	char *expected = strdup(phonemes);
+	TEST_ASSERT(expected != NULL);
+
+	const char text[] = "O\0n\0e\0 \0t\0w\0o\0 \0t\0h\0r\0e\0e\0\0";
+	input = text;
+	phonemes = espeak_TextToPhonemes(&input, espeakCHARS_16BIT, 0);
+	TEST_ASSERT(phonemes != NULL);
+	TEST_ASSERT(strcmp(phonemes, expected) == 0);
+	TEST_ASSERT(input == NULL);
+
+	free(expected);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -640,6 +795,7 @@ main(int argc, char **argv)
 
 	test_espeak_terminate_without_initialize();
 	test_espeak_initialize();
+	test_espeak_text_to_phonemes_16bit();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
@@ -654,6 +810,7 @@ main(int argc, char **argv)
 	test_espeak_set_voice_by_name_null_voice();
 	test_espeak_set_voice_by_name_blank_voice();
 	test_espeak_set_voice_by_name_valid_voice();
+	test_espeak_set_voice_by_name_repeatedly_before_synthesis();
 	test_espeak_set_voice_by_name_invalid_voice();
 	test_espeak_set_voice_by_name_language_variant_intonation_parameter();
 
@@ -665,6 +822,12 @@ main(int argc, char **argv)
 	test_espeak_ng_phoneme_events(0, 0);
 	test_espeak_ng_phoneme_events(1, 0);
 	test_espeak_ng_phoneme_events(1, 1);
+
+	test_word_event_positions(espeakRATE_NORMAL); // libsonic idle
+	test_word_event_positions(900);               // libsonic compressing
+
+	test_mark_events("hello \001" "99999M world \001" "99999U again", espeakCHARS_AUTO, NULL);
+	test_mark_events("<speak>hello <mark name=\"m1\"/> world \001" "4000M again</speak>", espeakCHARS_AUTO | espeakSSML, "m1");
 
 	free(progdir);
 
