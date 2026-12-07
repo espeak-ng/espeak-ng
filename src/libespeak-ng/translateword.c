@@ -482,8 +482,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 							strcpy(phonemes, phonemes2);
 							strcpy(end_phonemes, suffix_phonemes);
 							if (option_phonemes & espeakPHONEMES_TRACE) {
-								DecodePhonemes(end_phonemes, end_phonemes2, sizeof(end_phonemes2));
-								fprintf(f_trans, "  suffix [%s]\n\n", end_phonemes2);
+								DecodePhonemes(end_phonemes, suffix_phonemes, sizeof(suffix_phonemes));
+								fprintf(f_trans, "  suffix [%s]\n\n", suffix_phonemes);
 							}
 						}
 						confirm_prefix = false;
