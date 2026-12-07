@@ -1621,13 +1621,11 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		ordinal = CheckDotOrdinal(tr, word, &word[ix], wtab, wtab_remaining, 0);
 	}
 
-	if ((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
-		// remove dot unless followed by another number
+	// remove the dot unless another number follows it, or when it is the dot of a
+	// time, 14.30: then the hours and minutes are said as for 14:30
+	if (((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE)))
+	    || ((tr->langopts.numbers2 & NUM2_TIME_DOT) && IsTimeDot(word, ix, prev_thousands)))
 		word[ix] = 0;
-	} else if ((tr->langopts.numbers2 & NUM2_TIME_DOT) && IsTimeDot(word, ix, prev_thousands)) {
-		// a time written with a dot, 14.30: say the hours and minutes as for 14:30
-		word[ix] = 0;
-	}
 
 	if ((ordinal == 0) || (tr->translator_name == L('h', 'u'))) {
 		// NOTE lang=hu, allow both dot and ordinal suffix, eg. "december 21.-én"
