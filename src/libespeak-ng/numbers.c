@@ -805,12 +805,11 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 		return 0; // not '2xx'
 
 	if (word[1] == ' ') {
-		if ((tr->langopts.numbers & (NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL | NUM_ORDINAL_DOT)) && (wtab[0].flags & FLAG_HAS_DOT)) {
-			// allow single letter Roman ordinal followed by dot.
-		} else if ((tr->langopts.numbers2 & NUM2_ROMAN_SINGLE_NATIVE) && (NextWordLetter(&word[2]) > 0x24f)) {
-			// a Latin letter before a word in the language's own script is a numeral
-		} else
-			return 0; // only one letter, don't speak as a Roman Number
+		// allow a single letter Roman ordinal followed by dot, or a Latin letter before a word
+		// in the language's own script; otherwise only one letter, don't speak as a Roman Number
+		if (!(((tr->langopts.numbers & (NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL | NUM_ORDINAL_DOT)) && (wtab[0].flags & FLAG_HAS_DOT))
+		      || ((tr->langopts.numbers2 & NUM2_ROMAN_SINGLE_NATIVE) && (NextWordLetter(&word[2]) > 0x24f))))
+			return 0;
 	}
 
 	word_start = word;
@@ -1700,8 +1699,12 @@ static bool LookupClockWord(Translator *tr, const char *key_prefix, const char *
 // "10.00-19.00 цагт" арван цагаас арван есөн цагт. Words are clock words if _min_<word> exists.
 static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags)
 {
-	int hours, minutes, n_words;
-	int hours2, minutes2, n_words2;
+	int hours;
+	int minutes;
+	int n_words;
+	int hours2;
+	int minutes2;
+	int n_words2;
 	char ph_min[N_WORD_PHONEMES];
 	char ph_hour[N_WORD_PHONEMES];
 	char ph_num[N_WORD_PHONEMES];
@@ -1946,10 +1949,9 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	ph_buf2[0] = 0;
 
 	if ((word[0] == '0') && (prev_thousands == 0) && (word[1] != ' ') && (word[1] != tr->langopts.decimal_sep)) {
-		if ((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7])) {
-			// looks like a time 02:30, omit the leading zero
-		} else if ((tr->langopts.numbers2 & NUM2_NO_LEADING_ZERO) && (n_digits <= 3) && (value > 0)) {
-			// "03 дугаар", "08-ны": the leading zero is not spoken
+		if (((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7]))
+		    || ((tr->langopts.numbers2 & NUM2_NO_LEADING_ZERO) && (n_digits <= 3) && (value > 0))) {
+			// omit the leading zero: it looks like a time 02:30, or "03 дугаар", "08-ны"
 		} else {
 			if (n_digits > 3) {
 				flags[0] &= ~FLAG_SKIPWORDS;
@@ -2083,16 +2085,14 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			}
 			if ((to > from) && !((end_range[0] == ' ') && (end_range[1] == '-') && (end_range[2] == ' ') && IsDigit09(end_range[3]))) {
 				// the last spoken part decides the vowel harmony: _3fr, _20fr, then hundreds, thousands
-				if (thousandplex > 0)
-					strcpy(string, "_0Mfr");
-				else if ((value % 10) || (value == 0))
+				if ((thousandplex == 0) && ((value % 10) || (value == 0)))
 					sprintf(string, "_%ldfr", value % 10);
-				else if (value % 100)
+				else if ((thousandplex == 0) && (value % 100))
 					sprintf(string, "_%ldfr", value % 100);
-				else if (value % 1000)
+				else if ((thousandplex == 0) && (value % 1000))
 					strcpy(string, "_0Cfr");
 				else
-					strcpy(string, "_0Mfr");
+					strcpy(string, "_0Mfr"); // a scale word is the last spoken part
 				if (Lookup(tr, string, ph_range, sizeof(ph_range)))
 					number_control |= 16; // the _10v stem: арв-аас
 			}

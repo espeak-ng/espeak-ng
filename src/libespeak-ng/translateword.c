@@ -1337,7 +1337,8 @@ static bool IsOwnConsonant(Translator *tr, int c)
 static bool StartsWithConsonantPair(Translator *tr, const char *word)
 {
 	// Only for languages whose own words never start with two consonants, where such an all-capitals word is an acronym.
-	int c1, c2;
+	int c1;
+	int c2;
 
 	if (!tr->langopts.spell_caps_cluster)
 		return false;

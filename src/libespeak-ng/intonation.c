@@ -919,7 +919,7 @@ static void CalcPitches_Tone(Translator *tr)
 static void ShiftAccentToSecondMora(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int long_length)
 {
 	for (int st = 0; st < n_st - 1; st++) {
-		int stress = syllable_tab[st].stress;
+		const signed char stress = syllable_tab[st].stress;
 		if (stress < PRIMARY || stress >= PRIMARY_LAST || syllable_tab[st+1].stress >= PRIMARY)
 			continue;
 		if (phoneme_list[syl_ph[st]].ph->std_length * 2 >= long_length)
@@ -935,7 +935,8 @@ static void ShiftAccentToSecondMora(SYLLABLE *syllable_tab, const int *syl_ph, i
 
 		SYLLABLE *s1 = &syllable_tab[st];
 		SYLLABLE *s2 = &syllable_tab[st+1];
-		unsigned char p1 = s1->pitch1, p2 = s1->pitch2;
+		unsigned char p1 = s1->pitch1;
+		unsigned char p2 = s1->pitch2;
 		s1->pitch1 = s2->pitch1;
 		s1->pitch2 = s2->pitch2;
 		s2->pitch1 = p1;
@@ -965,7 +966,7 @@ void CalcPitches(Translator *tr, int clause_type)
 	PHONEME_TAB *ph;
 	int ph_end = n_phoneme_list;
 
-	SYLLABLE syllable_tab[N_PHONEME_LIST];
+	SYLLABLE syllable_tab[N_PHONEME_LIST] = { 0 }; // pitches are defined even where a tune leaves a syllable out
 	int syl_ph[N_PHONEME_LIST]; // phoneme_list index of each syllable
 	n_st = 0;
 	n_primary = 0;
