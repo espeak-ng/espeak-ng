@@ -1329,7 +1329,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.accent_mora_long_length = 110; // long vowels 136-146, diphthongs 122-133, short 76-88
 
 		tr->langopts.max_initial_consonants = 3;
-		SetLengthMods(tr, 3);
+		SetLengthMods(tr, 6); // vowels lengthen before a pause
 	}
 		break;
 	case L('m', 't'): // Maltese

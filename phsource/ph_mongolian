@@ -365,20 +365,20 @@ phoneme l
   ENDIF
 
   IF prevPh(isPause) THEN
-    FMT(l/_l, 40) addWav(ufric/l#, 14)
+    FMT(l/_l, 40) addWav(ufric/l#, 2)
   ELIF prevPh(isVStop) THEN
-    FMT(l/l@, 8) addWav(ufric/l#, 50)
+    FMT(l/l@, 4) addWav(ufric/l#, 30)
   ELIF prevPh(isNotVowel) AND NOT prevPh(isVoiced) THEN
-    FMT(l/l@, 8) addWav(ufric/l#, 50)
+    FMT(l/l@, 4) addWav(ufric/l#, 30)
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
     length 110
-    FMT(l/l_, 140) addWav(ufric/l#, 25)
+    FMT(l/l_, 115) addWav(ufric/l#, 10)
   ELIF thisPh(isWordEnd) THEN
-    FMT(l/l_, 200) addWav(ufric/l#, 30)
+    FMT(l/l_, 160) addWav(ufric/l#, 12)
   ELIF nextPh(isNotVowel) THEN
-    FMT(l/l_, 120) addWav(ufric/l#, 22)
+    FMT(l/l_, 100) addWav(ufric/l#, 9)
   ENDIF
-  FMT(l/l@, 30) addWav(ufric/l#, 15)
+  FMT(l/l@, 18) addWav(ufric/l#, 3)
 endphoneme
 
 // р: a voiced tap of about 20 ms; word-finally a short, loud, voiced trill.

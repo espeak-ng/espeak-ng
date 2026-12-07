@@ -35,7 +35,7 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 | ү | `y` | u | front |
 | и | `i` | i | neutral |
 | аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters are long; ы is long [iː] |
-| ай ой уй эй үй | `aI OI UI eI yI` | | vowel + й |
+| ай ой уй эй үй | `aI OI UI eI yI` | | vowel + й, gliding toward [i] as in the narrator's speech |
 
 - **Vowel harmony.** Back vowels carry `isFlag2`, front vowels `isFlag1`, и is neutral. The
   rules and phoneme definitions use these flags to choose consonant variants, such as the two
@@ -46,7 +46,8 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 - **Fronting before palatalised consonants.** а and о before a consonant with ь are fronted
   (`&`, `O&`), as in хань.
 - **Durations** follow the narrator: first-syllable short vowels about 60 ms, long vowels about
-  120 ms, reduced vowels about 40 ms.
+  120 ms, reduced vowels about 40 ms. A vowel directly before a pause is about 1.7 times as long
+  (`length_mods_mn` in `setlengths.c`): long vowels about 170 ms.
 
 ## Consonants
 
@@ -59,7 +60,7 @@ Stops and affricates contrast aspiration, not voicing: б д г з ж are voicel
 | з, ж | Voiceless unaspirated affricates [ts], [tʃ]; the frication is shorter in back-vowel words. |
 | ц, ч | Aspirated affricates. |
 | т | Short VOT, longer in front-vowel words. |
-| л | Lateral with frication noise; half-voiced after a voiceless consonant. |
+| л | Lateral; light frication noise word-finally, and half-voiced with stronger noise after a voiceless consonant. |
 | р | A voiced tap [ɾ] of about 20 ms; word-finally a short voiced trill. |
 | в | Labial approximant without frication. |
 | н | [ŋ] before г к х and word-finally, [m] before б м п (also across words). |
@@ -126,7 +127,7 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 - `mn`: `pitch 80 140`, a median of about 131 Hz, the narrator's. The first pitch number also
   scales the consonant–vowel formant transitions, so it is kept near the default.
 - `mn-f`: `pitch 140 245` (Common Voice female speakers, median 216 Hz), with formants scaled
-  F1 112 %, F2 117 %, F3 111 %.
+  F1 124 %, F2 117 %, F3 115 % (the median female-to-male ratios of Common Voice and FLEURS Khalkha vowels).
 - Both use `speed 76`. At that speed the synthetic sentence length matches the narrator's.
 
 ## Tests

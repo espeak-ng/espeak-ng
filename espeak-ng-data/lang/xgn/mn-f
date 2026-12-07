@@ -8,11 +8,12 @@ speed 76
 
 // Mongolian-specific female formant scaling derived from
 // acoustic analysis of Ankhmaa recordings vs Ganbaa (male).
-// Ratios: F1=112%, F2=117%, F3=111%
+// Ratios: F1=124%, F2=117%, F3=115%. F1 and F3 are the median female/male ratios of
+// Common Voice and FLEURS Khalkha vowels; у and ө differ mainly in F1 (female 521 vs 408 Hz).
 formant 0 100 100 100
-formant 1 112 100 100
+formant 1 124 100 100
 formant 2 117 100 100
-formant 3 111 100 100
+formant 3 115 100 100
 
 breath 2  3  1  1  1  1
 breathw 100 100 100 100 100 100

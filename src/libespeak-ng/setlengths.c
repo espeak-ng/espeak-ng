@@ -791,13 +791,30 @@ static const unsigned char length_mods_equal[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT
 	110, 120, 100, 110, 110, 110, 110, 110, 110, 110
 };
 
-static const unsigned char *const length_mod_tabs[6] = {
+// Mongolian: a vowel directly before a pause is about 1.6-1.8 times its length elsewhere
+// (read Khalkha narrator: long vowels 170 ms before a pause, 106 ms without the lengthening).
+static const unsigned char length_mods_mn[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT] = {
+//	a    ,    t    s    n    d    z    r    N    <- next
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // a  <- next2
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // ,
+	110, 210, 100, 110, 100, 110, 110, 110, 100, 110, // t
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // s
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // n
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // d
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // z
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // r
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // N
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110
+};
+
+static const unsigned char *const length_mod_tabs[7] = {
 	length_mods_en,
 	length_mods_en,    // 1
 	length_mods_en0,   // 2
 	length_mods_equal, // 3
 	length_mods_equal, // 4
-	length_mods_equal  // 5
+	length_mods_equal, // 5
+	length_mods_mn     // 6
 };
 
 void SetLengthMods(Translator *tr, int value)
