@@ -388,7 +388,7 @@ phoneme r
 
   IF thisPh(isWordEnd) THEN
     ipa r
-    FMT(r3/r_trill_short, 200) addWav(r3/r_trill, 50)
+    FMT(r3/r_trill_short, 200) addWav(r3/r_trill.wav, 50)
   ENDIF
 
   ipa ɾ
