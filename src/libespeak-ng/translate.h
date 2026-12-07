@@ -486,6 +486,14 @@ typedef struct {
 #define NUM2_ZERO_TENS             0x00100000 // say zero tens
 #define NUM2_FRACTION_FEMININE     0x00200000 // use feminine units in decimal fractions
 #define NUM2_ATTRIBUTIVE           0x00400000 // use the _%de form of the final unit when a word follows the number
+#define NUM2_ROMAN_SINGLE_NATIVE   0x00800000 // a single Roman letter is a number when a non-Latin word follows ("V сар")
+#define NUM2_RANGE_FROM            0x01000000 // "3-25": the first number takes the _3fr "from" ending (Mongolian гурваас)
+#define NUM2_CLOCK                 0x02000000 // "18:27" before a word with a _min_<word> entry is hours and minutes
+#define NUM2_NO_LEADING_ZERO       0x04000000 // "03" is said as 3
+#define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь": a comma before 1-2 digits and a word is a decimal point
+#define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words
+#define NUM2_DOT_THOUSANDS         0x20000000 // "192.000", "1.392.000": a dot between groups of three digits
+#define NUM2_DIGIT_ENTRY_WHOLE     0x40000000 // an entry for a digit and the next words ("(1 / 2)") matches only a one-digit number, not the end of "24/7"
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008
@@ -542,31 +550,24 @@ typedef struct {
 	int lengthen_tonic;   // lengthen the tonic syllable
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
+	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants is spelled (an acronym)
 
-	// when true, an ALL-CAPS run followed directly by lowercase letters stays
-	// ONE word. eSpeak otherwise starts a new word at the last capital, which
-	// is right for CamelCase ("McDonald") but wrong for Mongolian: an
-	// abbreviation or proper noun takes its case suffix in lowercase, written
-	// solid -- МОНГОЛын, НҮБын, ТӨРийн. Splitting gave two separately-stressed
-	// words and mangled the suffix (МОНГОЛын -> m'ONqO# l#'iN). False for every
-	// language that does not set it, leaving the CamelCase behaviour unchanged.
-	bool caps_keep_suffix;
-
-	// NULL-terminated list of words after which a numeral keeps its ISOLATED
-	// form, as UTF-8. Used with NUM2_ATTRIBUTIVE: a numeral before a noun is
-	// attributive ("5 км" is таван километр) but before a conjunction, clitic
-	// or particle it is not ("5 юм" is тав юм). Those followers are a closed
-	// class, so they are listed rather than guessed at. NULL means every
-	// following word counts as attributive.
+	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
+	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.
 	const char * const *attributive_stop_words;
 
-	// NULL-terminated list of clause-final interrogative particles, as UTF-8
-	// words. A clause ending in one of these takes the question intonation
-	// even without a question mark. Mongolian marks yes/no questions with a
-	// clitic (уу/үү) rather than with punctuation. NULL for every language
-	// that does not set it, which leaves the punctuation-only behaviour
-	// completely unchanged.
+	// UTF-8 clause-final particles that make a question without "?" (Mongolian
+	// уу/үү). NULL-terminated; NULL keeps punctuation-only intonation.
 	const char * const *question_particles;
+
+	// UTF-8 clause-final particles of content questions, which keep the statement
+	// tune even with "?" (Mongolian вэ/бэ). NULL-terminated; NULL for none.
+	const char * const *statement_tune_particles;
+
+	// The accent rises over the first two morae: a vowel with a phoneme "length" of at least
+	// this is two morae; after a shorter first vowel the pitch peak moves to the second
+	// syllable. 0 for none.
+	int accent_mora_long_length;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

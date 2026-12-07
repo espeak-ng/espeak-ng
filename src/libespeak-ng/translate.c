@@ -1045,6 +1045,15 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 			}
 		}
 		break;
+	case L('m', 'n'):
+		// Mongolian news text uses /.../ as brackets, and А/174 (a document number) is read without the slash:
+		// a slash is read only between two letters or two digits (м/с, 1/2)
+		if ((c == '/') && !((iswalpha(prev_in) && iswalpha(next_in)) || (iswdigit(prev_in) && iswdigit(next_in))))
+			return 8; // ignore this character
+		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
+		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
+			return 8;
+		break;
 	}
 	// handle .replace rule in xx_rules file
 	return SubstituteChar(tr, c, next_in, ptr, insert, wordflags);
@@ -1075,7 +1084,47 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
-static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source);
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
+
+static bool BeforePercentOrScale(const char *p)
+{
+	// "4.175 хувийн", "3.305 сая": a single group of three digits before a percent or a scale word is a decimal
+	static const char * const decimal_words[] = { "%", "хув", "сая", "тэрбум", "их наяд", "мянга", NULL };
+	while (*p == ' ')
+		p++;
+	for (const char * const *w = decimal_words; *w != NULL; w++) {
+		if (memcmp(p, *w, strlen(*w)) == 0)
+			return true;
+	}
+	return false;
+}
+
+static void RemoveDotThousands(char *word)
+{
+	// NUM2_DOT_THOUSANDS: "192.000", "1.392.000" and "78.832 хүн" are thousands ("4.175 хувь" is a decimal, "2020.09.01" a date)
+	int n_lead = 0;
+	int n_groups = 0;
+	bool zeros = false;
+	char *p;
+
+	while (IsDigit09(word[n_lead]))
+		n_lead++;
+	if ((n_lead < 1) || (n_lead > 3) || (word[0] == '0'))
+		return;
+	for (p = &word[n_lead]; (p[0] == '.') && IsDigit09(p[1]) && IsDigit09(p[2]) && IsDigit09(p[3]); p += 4) {
+		n_groups++;
+		zeros = (memcmp(&p[1], "000", 3) == 0);
+	}
+	if (IsDigit09(*p) || (*p == '.' && IsDigit09(p[1])) || (n_groups == 0) || ((n_groups == 1) && !zeros && BeforePercentOrScale(p)))
+		return;
+	char *out = &word[n_lead];
+	for (char *in = out; in < p; in++) {
+		if (*in != '.')
+			*out++ = *in;
+	}
+	while (out < p)
+		*out++ = ' ';
+}
 
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
@@ -1149,12 +1198,19 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		if (tone == 0) {
 			*tone_out = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
 
-			// A clause-final interrogative particle makes this a question
-			// even without a question mark. Only upgrade a plain full-stop
-			// clause, so an explicit "?" or "!" still wins.
-			if ((*tone_out == (CLAUSE_INTONATION_FULL_STOP >> 12)) &&
-			    ClauseEndsWithQuestionParticle(tr, (const char *)source))
+			// A final question particle makes a question, but only at the end of the
+			// text with no terminal punctuation: an explicit "." (Цай уу. "drink tea")
+			// wins. ReadClause gives "уу.\n\n" and "уу\n\n" the same terminator,
+			// so a paragraph break cannot prove the full stop was absent.
+			if ((terminator & CLAUSE_TYPE_EOF) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.question_particles))
 				*tone_out = CLAUSE_INTONATION_QUESTION >> 12;
+
+			// A content question ending in its particle falls like a statement,
+			// even with "?" (Mongolian вэ/бэ).
+			if (((terminator & CLAUSE_INTONATION_TYPE) == CLAUSE_INTONATION_QUESTION) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.statement_tune_particles))
+				*tone_out = CLAUSE_INTONATION_FULL_STOP >> 12;
 		} else
 			*tone_out = tone; // override tone type
 	}
@@ -1514,8 +1570,6 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 							if ((tr->translator_name == L('n', 'l')) && (letter_count == 2) && (c == 'j') && (prev_in == 'I')) {
 								// Dutch words may capitalise initial IJ, don't split
-							} else if (tr->langopts.caps_keep_suffix) {
-								// an ALL-CAPS stem carrying a lowercase suffix is one word
 							} else if ((prev_out != ' ') && IsAlpha(next2_in)) {
 								// changing from upper to lower case, start new word at the last uppercase, if 3 or more letters
 								c = ' ';
@@ -1747,6 +1801,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		// digits should have been converted to Latin alphabet ('0' to '9')
 		word = pw = &sbuf[words[ix].start];
 
+		if ((tr->langopts.numbers2 & NUM2_DOT_THOUSANDS) && iswdigit(word[0]))
+			RemoveDotThousands(word);
+
 		if (iswdigit(word[0]) && (tr->langopts.break_numbers != BREAK_THOUSANDS)) {
 			// Languages with 100000 numbers.  Remove thousands separators so that we can insert them again later
 			pn = number_buf;
@@ -1917,18 +1974,12 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 }
 
 
-// Does this clause end in one of the language's interrogative particles?
-//
-// Some languages mark a yes/no question with a clause-final clitic rather than
-// with a question mark: Mongolian "Та Монгол хүн үү" is a question, and writing
-// it without "?" is normal. eSpeak picks the intonation tune from punctuation
-// alone, so such a clause would otherwise get the statement contour.
-//
-// Returns false immediately unless the language defines the list, so languages
-// that do not set langopts.question_particles are unaffected.
-static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source)
+// Does the clause end in one of the words (a NULL-terminated list, or NULL)?
+// Mongolian marks questions with clause-final particles ("Та Монгол хүн үү"),
+// while the intonation tune is otherwise chosen from punctuation alone.
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words)
 {
-	if (tr->langopts.question_particles == NULL)
+	if (words == NULL)
 		return false;
 
 	int end = strlen(source);
@@ -1952,7 +2003,7 @@ static bool ClauseEndsWithQuestionParticle(Translator *tr, const char *source)
 	if (len <= 0)
 		return false;
 
-	for (const char * const *p = tr->langopts.question_particles; *p != NULL; p++) {
+	for (const char * const *p = words; *p != NULL; p++) {
 		int plen = strlen(*p);
 		if (plen == len && memcmp(source + start, *p, plen) == 0)
 			return true;

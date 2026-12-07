@@ -30,32 +30,8 @@ test_phon lv "d'esmit d'ivdesmit tR'i:sdesmit tS'etRdesmit p'ietsd,esmit s'eSdes
 test_phon lv "s'imts s'imts v'iens d'ivi s'imti d'ivi tR'i:s s'imti s'eSdesmit p'ietsi" "100 101 202 365" "hundreds"
 test_phon lv "s'imts t'u:kstuo:tis m'iljo:ns m'iljaRds tR'iljons kv'adRiljo:ns kv'intiljo:ns s'ekstiljo:ns s'eptiljo:ns 'oktiljo:ns n'oniljo:ns" "100 1000 1000000 1000000000 1000000000000 1000000000000000 1000000000000000000 1000000000000000000000 1000000000000000000000000 1000000000000000000000000000 1000000000000000000000000000000" "large" # 10^2 10^3 10^6 10^9 10^12 10^15 10^18 10^21 10^24 10^27 10^30
 test_phon lv "p'ietsi s'eSdesmit tS'etRi s'imts d'ivdesmit tR'i:s tS'etRi t'u:kstuo:Si tR'i:s s'imti p'ietsd,esmit s'eptin^i tS'etRpadsmit t'u:kstuo:Si_! s'eSi s'imti_ 'astuon^desmit tR'i:s s'eptin^i s'imti tS'etRdesmit d'ivi t'u:kstuo:Si_! tR'i:s s'imti p'ietsd,esmit d'evin^i s'eSi m'iljo:ni_! tS'etRi s'imti s'eptin^desmit p'ietsi t'u:kstuo:Si_! tR'i:s s'imti d'ivdesmit 'astuon^i" "5 64 123 4357 14683 742359 6475328" "mixed"
-
-echo "... mn (Mongolian)" # short scale
-
-test_phon mn "th'ek n'ek X'OjO#r q'Ura#w t'8r8#w th'aw ts'Urqa: t'OlO: n'aIm j'es" "0 1 2 3 4 5 6 7 8 9"
-test_phon mn "'ara#w 'arwa#Nnek 'arwa#NXOjO#r 'arwa#NqUra#w 'arwa#Nt8r8#w 'arwa#Nthaw 'arwa#NtsUrqa:_| 'arwa#NtOlO:_| 'arwa#NnaIm 'arwa#Njes" "10 11 12 13 14 15 16 17 18 19"
-test_phon mn "'ara#w X'Ori#N q'UtShi#N t'8tShi#N th'awi#N tS'ara#N t'ala#N n'aja#N j'ere#N" "10 20 30 40 50 60 70 80 90"
-# hundreds take the attributive numeral, as Mongolian requires: 300 is gurvan zuu.
-test_phon mn "ts'U:N ts'U:N nek X'OjO#rtsU: XOjO#r q'Urwa#NtsU: tS'ara#Nthaw" "100 101 202 365"
-# KNOWN DEFECT, pinned deliberately: thousands take the PLAIN numeral where
-# Mongolian wants the attributive one, so 4000 comes out doeroev myanga instead
-# of doervoen myanga and 10000 arav myanga instead of arvan myanga. Hundreds
-# above get this right. See docs/languages/xgn/mn.md, "Numbers". Fixing it means
-# setting langopts.numbers2 for mn; when that happens this line must change.
-test_phon mn "nek mj'aNq@ qUrwa#N mj'aNq@ t8rw8#N mj'aNq@_| 'arwa#N mj'aNq@ ts'U:N mj'aNq@" "1000 3000 4000 10000 100000"
-test_phon mn "nek mj'aNq@ nek s'aja nek th'erpUm" "1000 1000000 1000000000"
-test_phon mn "th'aw tS'ara#Nt8r8#w ts'U:N X'Ori#NqUra#w t8rw8#N mj'aNq@ q'Urwa#NtsU: th'awi#NtOlO:_| 'arwa#Nt8r8#w mj'aNq@_! ts'Urqa:NtsU: n'aja#NqUra#w t'OlO:NtsU: t'8tShi#NXOjO#r mj'aNq@_! q'Urwa#NtsU: th'awi#Njes tsUrqa:N s'aja_! t'8rw8#NtsU: t'ala#Nthawa#N mj'aNq@_! q'Urwa#NtsU: X'Ori#NnaIm" "5 64 123 4357 14683 742359 6475328"
-
 test_phon it "dz'E*o_| 'items" "0 items" "NUM_SINGLE_VOWEL"
 test_phon sk "dv'ana:st; t;'isi:ts_! t@-*'ist'o St'i*itsat;p'&t;" "12345" "mixed"
-
-# A hyphen directly before a digit is a minus sign. Without the rule the sign
-# is silently dropped and -30 reads as 30, which inverts the meaning in the
-# weather text where it matters most.
-test_phon mn "X'asa#X th'aw" "-5"
-test_phon mn "X'asa#X q'UtShi#N x'em" "-30 хэм"
-test_phon mn "XOjO#r mj'aNq@_| ara#w ts'Ura:s XOjO#r mj'aNq@ X'Ori#N" "2010-2020"
 
 echo "... ru (Russian decimal fractions, issue #2577)"
 
@@ -74,3 +50,67 @@ test_phon ru "n'ol _:'i_:st'o t'ys;itS; V#d;'innV_:tsVt;_m;,IlI;'onnYx" "0,10001
 test_phon ru "n'ol _:'i_:st'o t'ys;idZ; dv;'e_m;,IlI;'onnYx" "0,100002"
 test_phon ru "n'ol _:'i_: V#d;'in_ m;,Il;I;'on V#dn'A_d;is;it;im;,IlI;'onnV#ja" "0,1000001"
 test_phon ru "dv;In'A_:tsVt; _:'i_:st'o dv'A_:tsat;tR;'i t'ys;itS;i tS;it'yr;ista# p;Vd;d;Is;'jatS'Es;t;_m;,IlI;'onnYx" "12,123456"
+
+echo "... mn (Mongolian numerals: attributive forms, ordinals, case endings)"
+
+test_phon mn "t'av_|" "5" "isolated"
+test_phon mn "t'ava#N_| k'ilOme:tr_|" "5 км" "attributive before a noun"
+test_phon mn "t'av_| jUm_|" "5 юм" "isolated before a particle (attributive_stop_words)"
+test_phon mn "t'ava#N_| x'Uvi_|" "5%" "attributive before a percent sign"
+test_phon mn "x'OjOr_| mjaNGa_| arva:s_| x'OjOr_| mjaNGa_| xOr_|" "2010-2020" "range: the first number takes the ablative (арваас)"
+test_phon mn "G'Urva:s_| x'OriNtava#n'i:_|" "3-25-ны" "range with a case ending on the second number"
+test_phon mn "'arva#m_| mjaNGa:s_| arva#Nn'eg3_| mjaNGa#N_| t'8g2r8g3_|" "10000-11000 төгрөг" "range ending on the scale word"
+test_phon mn "arva#Nx'OjOr_| G'Urva#N_| 'amdZi#ltaI_|" "12-3 амжилттай" "not a range when the second number is smaller (a score)"
+test_phon mn "t'ava#m_| mjaNGa#N_| x'yN_|" "5000 хүн" "attributive thousands"
+test_phon mn "t'ava#m_| mjaNGa#N_| x'yN_|" "5 000 хүн" "attributive thousands, space-grouped"
+test_phon mn "GUrva#Nz'U:_|" "300" "exact hundreds at the end"
+test_phon mn "t'ava#NzU:m_| mjaNGa#N_| t'8g2r8g3_|" "500 000 төгрөг" "exact hundreds before a scale word"
+test_phon mn "t'ava#m_| mjaNGa_| G'arUI_| x'yN_|" "5000 гаруй хүн" "isolated before гаруй"
+test_phon mn "x'Or_|" "20" "isolated ten"
+test_phon mn "x'Orim_| mjaNGa_|" "20000" "attributive ten before a scale word"
+test_phon mn "arva#Nt'ava#N_| k'ilOme:tr_|" "15 км" "attributive teen before a noun"
+test_phon mn "G'UravdU#G2a:r_| s'ar_|" "3-р сар" "ordinal indicator -р"
+test_phon mn "G'Urav_| d'UG2a:r_|" "3 дугаар" "isolated before дугаар"
+test_phon mn "t'av'a:s_|" "5-аас" "isolated before a hyphenated case ending"
+test_phon mn "t'ava#nd_|" "5-нд" "linking form before the dative -нд"
+test_phon mn "x'yIteN_| x'asa#x_| t'av_|" "хүйтэн -5" "minus sign"
+test_phon mn "n'eg2e#nd_|" "1-нд" "linking form of 1 (нэгэнд)"
+test_phon mn "n'eg3n'i:_|" "1-ний" "plain 1 before н + vowel (нэгний)"
+test_phon mn "arva#Nt'ava#n'i:_|" "15-ны" "linking form before the genitive -ны (тавны)"
+test_phon mn "x'Orin'i:_|" "20-ны" "linking form of 20 (хорины)"
+test_phon mn "n'eg3_| mjaNGan'i:_|" "1000-ны" "linking form of 1000 (мянганы)"
+test_phon mn "z'U:nd_|" "100-нд" "linking form of 100 (зуунд)"
+test_phon mn "'arv'a:s_|" "10-аас" "stem vowel drops before a vowel ending (арваас)"
+test_phon mn "z'U:G2'a:d_|" "100-аад" "г after a long vowel (зуугаад)"
+test_phon mn "x'OjOr_| mjaNG'a:d_|" "2000-аад" "мянгаад"
+test_phon mn "x'Orj'O:s_|" "20-оос" "хориос"
+test_phon mn "t'avj'a:s_|" "50-иас" "the ending's и is the ь of тавь (тавиас)"
+test_phon mn "x'Orj'O:d_|" "20-иод" "хориод"
+test_phon mn "d'Ol'U:la:_|" "7-уулаа" "collective (долуулаа)"
+test_phon mn "x'OriNneg2e#N_| ts'axt_|" "21:00 цагт" "clock time on the hour"
+test_phon mn "x'OjOr_| mjaNGa_| xOriNneg2e#N_| 'Oni:_| t'8s8#w_|" "2021 оны төсөв" "1 at the end of a longer number before a noun is нэгэн"
+test_phon mn "z'U:N_| neg2e#N_| x'yN_|" "101 хүн" "зуун нэгэн хүн"
+test_phon mn "n'eg3_| ts'axt_|" "1 цагт" "1 alone stays нэг"
+test_phon mn "'adZi#ltShdi:N_| x'OjO#rni:_| neg3_| n^i#_|" "Ажилчдын 1/2 нь" "a fraction names the denominator first (хоёрны нэг)"
+test_phon mn "x'OriNd8r8v_| z'Ura:s_| d'OlO:N_| 'adZi#lla#n_|" "24/7 ажиллана" "a two-digit numerator is not a fraction"
+test_phon mn "arva#Nn'aIma#N_| ts'aG_| x'OriNdOlO:m_| m'inU#ta#d_|" "18:27 цагт" "clock time with minutes (минутад)"
+test_phon mn "'arva#N_| ts'aG2a:s_| arva#Nj'8s8#N_| ts'axt_|" "10.00-19.00 цагт" "clock time range (цагаас)"
+test_phon mn "G'Urav_| d'UG2a:r_|" "03 дугаар" "leading zero not spoken"
+test_phon mn "dOlO:_| 'ara#vni:_| d8rv8#N_| x'Uvi_|" "7,4%" "decimal comma: долоо аравны дөрвөн хувь"
+test_phon mn "n'eg3_| x'OjOr_| d'UG2a:r_|" "1,2 дугаар" "a comma list stays a list"
+test_phon mn "teg3_| z'U:ni:_| xOriNtava#m_| m'illi#me#tr_|" "0,25 мм" "a two-digit fraction is a number"
+test_phon mn "x'OriNd8rv8#m_| m'etr_| s'ekU#nd_|" "24 м/с" "wind speed"
+test_phon mn "z'U:N_| xOrim_| m'etr_| kv'adra#t_| t'albaI_|" "120 м2 талбай" "square metres written м2"
+test_phon mn "G'Urva#NzU:m_| m'etr_| k'Ub_| 'Us_|" "300 м3 ус" "cubic metres written м3"
+test_phon mn "'arva#N_| x'Uvja:r_|" "10%-иар" "percent with a case ending (хувиар)"
+test_phon mn "G'Urva#N_| g1'ekta#r_|" "3 га" "hectare"
+test_phon mn "x'OjOr_| mjaNGa_| xOriN_| 'Oni:_| j'8sdy#g2e:r_| s'ari:N_| n'eg3n'i:_|" "2020.09.01-ний" "dotted date"
+test_phon mn "t'avdU#G2a:r_| s'ari:N_| arva#NG'Urva#n'i:_|" "05.13-ны" "month.day before an ending"
+test_phon mn "tav_| z'U:ni:_| arva#NG'Urva#N_| k'ilO#G2ra#m_|" "5.13 кг" "month.day without an ending is a decimal"
+test_phon mn "z'U:N_| j8re#NxOjOr_| mjaNGa#N_| x'ynd_|" "192.000 хүнд" "dot as thousands separator"
+test_phon mn "d8r8v_| mj'aNGa#ni:zU:N_| dala#Ntava#N_| x'Uvi:N_|" "4.175 хувийн" "one group of three digits before хувь is a decimal"
+test_phon mn "GUrva#m_| mjaNGa_| naIma#Nz'U:_| G'arUI_| x'yN_|" "3.800 гаруй хүн" "one group of three digits before a noun is thousands"
+test_phon mn "'iO#xa#N_| G'Urav_| arva#Nz'UrG2a:_|" "Иохан 3:16" "a verse reference is not a clock time"
+test_phon mn "x'Ori#Nne#g2dy#g2e:r_| z'U:N_|" "XXI зуун" "Roman ordinal"
+test_phon mn "x'OjO#rdU#G2a:r_| s'ar_|" "II-р сар" "ordinal indicator after a Roman ordinal"
+test_phon mn "t'avdU#G2a:r_| s'ari:N_|" "V сарын" "single-letter Roman ordinal before a Mongolian word"

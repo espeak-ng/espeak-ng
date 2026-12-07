@@ -57,13 +57,8 @@ set(DICT_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dictsource)
 
 file(MAKE_DIRECTORY "${DATA_DIST_DIR}")
 file(MAKE_DIRECTORY "${DICT_TMP_DIR}")
-# NOTE: file(COPY) runs at CONFIGURE time, not build time. Editing a voice file
-# under espeak-ng-data/lang and running `cmake --build build --target data` does
-# NOT propagate the change -- the build keeps serving the previously staged copy,
-# silently and with no warning. Re-run `cmake -Bbuild` after editing anything
-# staged here. This has already invalidated a full round of voice tuning, where
-# a changed `pitch` line sat in lang/xgn/mn while every test and acoustic
-# measurement ran against the old value.
+# file(COPY) runs at configure time: after editing espeak-ng-data/lang, re-run
+# `cmake -Bbuild`, or the build silently keeps the old staged copy.
 file(COPY "${DATA_SRC_DIR}/lang" DESTINATION "${DATA_DIST_DIR}")
 file(COPY "${DATA_SRC_DIR}/voices/!v" DESTINATION "${DATA_DIST_DIR}/voices")
 file(COPY "${PHONEME_SRC_DIR}" DESTINATION "${DATA_DIST_ROOT}")
@@ -78,13 +73,9 @@ else()
   set(ESPEAK_BIN_DEP "$<TARGET_FILE:espeak-ng-bin>")
 endif()
 
-# Both --compile-intonations and --compile-phonemes resolve their source
-# directory from ESPEAK_DATA_PATH, i.e. PHONEME_TMP_DIR, and NOT from
-# WORKING_DIRECTORY. That directory is only populated by the file(COPY) above,
-# which runs at CONFIGURE time, so without refreshing it here an edit to
-# phsource/ re-triggers the rule but the compiler still reads the stale copy
-# and silently emits the previous data. Stage the sources first, the way the
-# dictionary rule below does.
+# The compilers read phsource from PHONEME_TMP_DIR (ESPEAK_DATA_PATH), not from
+# WORKING_DIRECTORY, and file(COPY) fills it only at configure time. Stage the
+# sources at build time, as the dictionary rule does, or edits are silently ignored.
 add_custom_command(
   OUTPUT "${DATA_DIST_DIR}/intonations"
   COMMAND ${CMAKE_COMMAND} -E copy_directory "${PHONEME_SRC_DIR}" "${PHONEME_TMP_DIR}"
@@ -112,10 +103,8 @@ endfunction(check_phon_deps)
 
 check_phon_deps("phonemes")
 
-# check_phon_deps only follows `include` lines, so it lists the ph_* text files
-# and nothing else. The binary spectrum and wav data that FMT()/WAV() reference
-# is invisible to it, which means editing e.g. phsource/mongolian/oe would not
-# re-trigger the phoneme compile at all. Depend on those directories too.
+# check_phon_deps follows only `include` lines; also depend on the spectrum and
+# wav files that FMT()/WAV() use, so editing one recompiles the phonemes.
 file(GLOB_RECURSE _phon_data_deps CONFIGURE_DEPENDS
   "${PHONEME_SRC_DIR}/*/*")
 list(APPEND _phon_deps ${_phon_data_deps})
