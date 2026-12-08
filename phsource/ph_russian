@@ -36,10 +36,15 @@ endphoneme
 
 
 phoneme l
- liquid rfx
+ liquid rfx flag1  // This л supplies its own soft ending before a non-vowel.
  ipa ɭ
  lengthmod 7
  length 40
+ IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+   VowelEnding(l^/l_ru_soft, -55)
+   length 60
+   FMT(l^/l_ru_soft)
+ ENDIF
  FMT(l^/l_rfx)
 endphoneme
 
@@ -552,7 +557,10 @@ phoneme ;
 
   IF nextPh(isNotVowel) THEN
     ipa ʲ
-    FMT(j2/xj2)
+    // The ru-lv table has its own л and still uses this glide.
+    IF NOT prevPhW(l) OR NOT prevPhW(isFlag1) THEN
+      FMT(j2/xj2)
+    ENDIF
   ENDIF
 
   NextVowelStarts
