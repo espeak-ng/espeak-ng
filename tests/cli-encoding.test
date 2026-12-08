@@ -1,0 +1,52 @@
+#!/bin/sh
+# Invalid -b values fall back to 8 bit, and 16 bit input is not read past its end.
+# The over-reads this covers are only reliably detected in a sanitizer build.
+ESPEAK_BIN="${ESPEAK_BIN:-src/espeak-ng}"
+
+TMP=$(mktemp -d) || exit 1
+trap 'rm -rf "$TMP"' EXIT
+
+printf 'Hello.' > "$TMP/8bit"
+printf 'Hello' > "$TMP/odd"
+printf 'H\0e\0l\0l\0o\0' > "$TMP/16bit"
+printf '%0999d' 0 > "$TMP/long"
+
+speak() {
+    "$ESPEAK_BIN" -qx -v en "$@"
+}
+
+expect_output() {
+    echo -n "testing $1 ... "
+    expected=$2
+    shift 2
+    actual=$(speak "$@") || { echo "failed (exit status $?)"; exit 1; }
+    if [ "x$actual" != "x$expected" ]; then
+        echo "failed: $actual != $expected"
+        exit 1
+    fi
+    echo "passed"
+}
+
+expect_success() {
+    echo -n "testing $1 ... "
+    shift
+    speak "$@" >/dev/null || { echo "failed (exit status $?)"; exit 1; }
+    echo "passed"
+}
+
+eight_bit=$(speak -b 2 -f "$TMP/8bit") || exit 1
+expect_output "-b 3 falls back to 8 bit" "$eight_bit" -b 3 -f "$TMP/8bit"
+expect_output "a negative -b falls back to 8 bit" "$eight_bit" -b -1 -f "$TMP/8bit"
+expect_output "a later -b replaces an earlier one" "$eight_bit" -b 1 -b 2 -f "$TMP/8bit"
+
+sixteen_bit=$(speak "Hello") || exit 1
+expect_output "16 bit text from a file" "$sixteen_bit" -b 4 -f "$TMP/16bit"
+expect_output "16 bit text from --stdin" "$sixteen_bit" -b 4 --stdin < "$TMP/16bit"
+expect_output "16 bit text from stdin lines" "$sixteen_bit" -b 4 < "$TMP/16bit"
+
+for input in 8bit odd long; do
+    expect_success "-b 4 with the $input file" -b 4 -f "$TMP/$input"
+    expect_success "-b 4 with the $input --stdin" -b 4 --stdin < "$TMP/$input"
+    expect_success "-b 4 with the $input stdin lines" -b 4 < "$TMP/$input"
+done
+expect_success "-b 4 with text from the command line" -b 4 "Hello"

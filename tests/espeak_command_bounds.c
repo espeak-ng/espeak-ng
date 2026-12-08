@@ -19,6 +19,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 
 #include <espeak-ng/speak_lib.h>
 
@@ -44,6 +45,36 @@ static void test_mark_is_terminated_when_size_excludes_nul(void)
 	delete_espeak_command(cmd);
 }
 
+static void test_wide_text_is_terminated_when_size_excludes_nul(void)
+{
+	wchar_t text[2] = { L'a', L'b' };
+	t_espeak_command *cmd = create_espeak_text(text, sizeof(text), 0, POS_CHARACTER, 0, espeakCHARS_WCHAR, NULL);
+
+	TEST_ASSERT(cmd != NULL);
+	TEST_ASSERT(wcslen((const wchar_t *)cmd->u.my_text.text) == 2);
+	delete_espeak_command(cmd);
+}
+
+static void test_wide_mark_is_terminated_when_size_excludes_nul(void)
+{
+	wchar_t text[2] = { L'a', L'b' };
+	t_espeak_command *cmd = create_espeak_mark(text, sizeof(text), "mark", 0, espeakCHARS_WCHAR, NULL);
+
+	TEST_ASSERT(cmd != NULL);
+	TEST_ASSERT(wcslen((const wchar_t *)cmd->u.my_mark.text) == 2);
+	delete_espeak_command(cmd);
+}
+
+static void test_wide_text_is_terminated_when_size_splits_a_character(void)
+{
+	wchar_t text[2] = { L'a', L'b' };
+	t_espeak_command *cmd = create_espeak_text(text, sizeof(wchar_t) - 1, 0, POS_CHARACTER, 0, espeakCHARS_WCHAR, NULL);
+
+	TEST_ASSERT(cmd != NULL);
+	TEST_ASSERT(wcslen((const wchar_t *)cmd->u.my_text.text) == 1);
+	delete_espeak_command(cmd);
+}
+
 int main(int argc, char **argv)
 {
 	(void)argc;
@@ -51,5 +82,8 @@ int main(int argc, char **argv)
 
 	test_text_is_terminated_when_size_excludes_nul();
 	test_mark_is_terminated_when_size_excludes_nul();
+	test_wide_text_is_terminated_when_size_excludes_nul();
+	test_wide_mark_is_terminated_when_size_excludes_nul();
+	test_wide_text_is_terminated_when_size_splits_a_character();
 	return 0;
 }

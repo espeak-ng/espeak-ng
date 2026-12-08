@@ -42,6 +42,9 @@
 #define PLAYBACK_MODE ENOUTPUT_MODE_SPEAK_AUDIO
 #endif
 
+// Enough zero bytes to end an odd-length 16 bit text with a zero code unit.
+#define N_TERMINATOR 4
+
 extern ESPEAK_NG_API void strncpy0(char *to, const char *from, int size);
 extern ESPEAK_NG_API int utf8_in(int *c, const char *buf);
 extern ESPEAK_NG_API int GetFileLength(const char *filename);
@@ -263,6 +266,26 @@ static void CloseWavFile()
 	f_wavfile = NULL;
 }
 
+static char *ReadTextLine(char *buffer, size_t size, FILE *f)
+{
+	memset(buffer, 0, size + N_TERMINATOR);
+	return fgets(buffer, size, f);
+}
+
+static void SpeakString(const char *string, int synth_flags)
+{
+	size_t length = strlen(string);
+	char *text = calloc(length + N_TERMINATOR, 1);
+	if (text == NULL) {
+		espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
+		exit(EXIT_FAILURE);
+	}
+
+	memcpy(text, string, length);
+	espeak_Synth(text, length+1, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
+	free(text);
+}
+
 static int SynthCallback(short *wav, int numsamples, espeak_EVENT *events)
 {
 	char fname[210];
@@ -392,11 +415,12 @@ int main(int argc, char **argv)
 		switch (c)
 		{
 		case 'b':
-			// input character encoding, 8bit, 16bit, UTF8
-			if ((sscanf(optarg2, "%d", &value) == 1) && (value <= 4))
-				synth_flags |= value;
-			else
-				synth_flags |= espeakCHARS_8BIT;
+			// input character encoding, 8bit, 16bit, UTF8: it fills the low three flag bits.
+			// The CLI reads bytes, so wchar_t is not accepted.
+			if ((sscanf(optarg2, "%d", &value) != 1) || (value < 0) ||
+			    (value > espeakCHARS_16BIT) || (value == espeakCHARS_WCHAR))
+				value = espeakCHARS_8BIT;
+			synth_flags = (synth_flags & ~7) | value;
 			break;
 		case 'd':
 			strncpy0(devicename, optarg2, sizeof(devicename));
@@ -725,19 +749,17 @@ int main(int argc, char **argv)
 	}
 
 	if (p_text != NULL) {
-		int size;
-		size = strlen(p_text);
-		espeak_Synth(p_text, size+1, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
+		SpeakString(p_text, synth_flags);
 	} else if (flag_stdin) {
 		size_t max = 1000;
-		if ((p_text = (char *)malloc(max)) == NULL) {
+		if ((p_text = (char *)malloc(max + N_TERMINATOR)) == NULL) {
 			espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
 			exit(EXIT_FAILURE);
 		}
 
 		if (flag_stdin == 2) {
 			// line by line input on stdin or from FIFO
-			while (fgets(p_text, max, f_text) != NULL) {
+			while (ReadTextLine(p_text, max, f_text) != NULL) {
 				p_text[max-1] = 0;
 				espeak_Synth(p_text, max, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
 				// Allow subprocesses to use the audio data through pipes.
@@ -753,7 +775,7 @@ int main(int argc, char **argv)
 				if ((c = fgetc(stdin)) == EOF)
 					break;
 				p_text[ix++] = (char)c;
-				if ((size_t)ix >= (max-1)) {
+				if ((size_t)ix >= (max - N_TERMINATOR)) {
 					char *new_text = NULL;
 					if (max <= SIZE_MAX - 1000) {
 						max += 1000;
@@ -768,14 +790,14 @@ int main(int argc, char **argv)
 				}
 			}
 			if (ix > 0) {
-				p_text[ix] = 0;
+				memset(p_text + ix, 0, N_TERMINATOR);
 				espeak_Synth(p_text, ix, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
 			}
 		}
 
 		free(p_text);
 	} else if (f_text != NULL) {
-		if ((p_text = (char *)malloc(filesize+1)) == NULL) {
+		if ((p_text = (char *)malloc(filesize + N_TERMINATOR)) == NULL) {
 			espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
 			exit(EXIT_FAILURE);
 		}
@@ -785,7 +807,7 @@ int main(int argc, char **argv)
 			fprintf(stderr, "Warning: expected %d bytes from input file, got %zu\n",
 			        filesize, n_read);
 		}
-		p_text[n_read] = 0;
+		memset(p_text + n_read, 0, N_TERMINATOR);
 		espeak_Synth(p_text, n_read+1, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
 		fclose(f_text);
 

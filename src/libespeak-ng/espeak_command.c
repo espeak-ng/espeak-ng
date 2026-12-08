@@ -29,7 +29,22 @@
 
 #if USE_ASYNC
 
+// Completes a character that size cuts short, then adds a whole zero wchar_t.
+#define N_TERMINATOR (2 * sizeof(wchar_t) - 1)
+
 static unsigned int my_current_text_id = 0;
+
+// The copy is terminated for every encoding: callers may pass the length without the terminator.
+static void *copy_text(const void *text, size_t size)
+{
+	char *copy = malloc(size + N_TERMINATOR);
+	if (!copy)
+		return NULL;
+
+	memcpy(copy, text, size);
+	memset(copy + size, 0, N_TERMINATOR);
+	return copy;
+}
 
 t_espeak_command *create_espeak_text(const void *text, size_t size, unsigned int position, espeak_POSITION_TYPE position_type, unsigned int end_position, unsigned int flags, void *user_data)
 {
@@ -43,13 +58,11 @@ t_espeak_command *create_espeak_text(const void *text, size_t size, unsigned int
 	if (!a_command)
 		return NULL;
 
-	a_text = malloc(size+1);
+	a_text = copy_text(text, size);
 	if (!a_text) {
 		free(a_command);
 		return NULL;
 	}
-	memcpy(a_text, text, size);
-	((char *)a_text)[size] = 0; // callers may pass the length without the terminator
 
 	a_command->type = ET_TEXT;
 	a_command->state = CS_UNDEFINED;
@@ -94,13 +107,11 @@ t_espeak_command *create_espeak_mark(const void *text, size_t size, const char *
 	if (!a_command)
 		return NULL;
 
-	a_text = malloc(size+1);
+	a_text = copy_text(text, size);
 	if (!a_text) {
 		free(a_command);
 		return NULL;
 	}
-	memcpy(a_text, text, size);
-	((char *)a_text)[size] = 0;
 
 	a_index_mark = strdup(index_mark);
 	if (!a_index_mark) {
