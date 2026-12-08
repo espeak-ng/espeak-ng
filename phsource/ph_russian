@@ -71,6 +71,20 @@ phoneme s;
 endphoneme
 
 
+// Shape нь before ш in the nasal and its incoming vowel transition.
+phoneme n
+  vcd alv nas
+  lengthmod 4
+  IF nextPhW(;) AND next2PhW(S) THEN
+    Vowelout f1=2 f2=2000 100 350 f3=0 80 rms=20 brk
+    IF KlattSynth THEN
+      FMT(klatt/n)
+    ENDIF
+    FMT(n/n_)
+  ENDIF
+  CALL base1/n
+endphoneme
+
 phoneme n_
   import_phoneme en/n
 endphoneme
@@ -559,7 +573,9 @@ phoneme ;
     ipa ʲ
     // The ru-lv table has its own л and still uses this glide.
     IF NOT prevPhW(l) OR NOT prevPhW(isFlag1) THEN
-      FMT(j2/xj2)
+      IF NOT prevPhW(n) OR NOT nextPhW(S) THEN
+        FMT(j2/xj2)
+      ENDIF
     ENDIF
   ENDIF
 

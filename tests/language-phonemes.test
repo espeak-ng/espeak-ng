@@ -132,6 +132,7 @@ test_phwav qya e8482f662625ce24c7036cb78694b65228c0a206 "ma na Na pa ta ka ba da
 test_phwav ro 1d4a597446e9c02da47af76ba08bb3b067d55c44 "ma na n^a pa ta ka ba da ga fa Ta sa Sa J^a xa Da tSa la l^a *a Ra ra v#a _:_ ma ma/ me me/ mE mi mo mo/ mu moI"
 test_phwav ru 4fa971f03b58d68a26130f33ff0d0dfda44e7a4a "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_wav ru f447dc35d2094573873ac6bcd3d75446d795c0ce "0.0" "soft l at 450 WPM" 450
+test_wav ru 350b06f3e1ebe626d786e3918eaa73e5b8c176c9 "меньше" "soft n before sh at 450 WPM" 450
 test_phwav ru-cl 4fa971f03b58d68a26130f33ff0d0dfda44e7a4a "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav ru-LV d9e3e425268d7ed140d1bf0e883e4dacc25d7749 "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav rup 2a8948972abcbde742ac95008cb05e807a6611ce "ma na n^a pa ta ka ba da ga fa Ta sa Sa J^a xa Da tSa la l^a *a Ra ra v#a _:_ ma me mE mi mo mu moI"
