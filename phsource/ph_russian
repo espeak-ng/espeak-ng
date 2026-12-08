@@ -16,8 +16,43 @@ phoneme g
 endphoneme
 
 
+// Palatalized labials pull the preceding vowel toward a more fronted
+// articulation. Keep the consonant release free of a separate glide.
+procedure ru_soft_labial
+  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+    Vowelout f1=0 f2=2000 100 350 f3=0 80 rms=30
+  ENDIF
+endprocedure
+
 phoneme p
-  import_phoneme consonants/p-
+  vls blb stp
+  lengthmod 2
+  CALL consonants/p-
+  CALL ru_soft_labial
+endphoneme
+
+phoneme b
+  vcd blb stp
+  lengthmod 5
+  voicingswitch p
+  CALL base1/b
+  CALL ru_soft_labial
+endphoneme
+
+phoneme f
+  vls lbd frc
+  lengthmod 3
+  voicingswitch v
+  CALL base1/f
+  CALL ru_soft_labial
+endphoneme
+
+phoneme v
+  vcd lbd frc
+  lengthmod 6
+  voicingswitch f
+  CALL base1/v
+  CALL ru_soft_labial
 endphoneme
 
 
@@ -71,16 +106,32 @@ phoneme s;
 endphoneme
 
 
-// Shape нь before ш in the nasal and its incoming vowel transition.
+// Shape soft н in the nasal and its incoming vowel transition.
 phoneme n
   vcd alv nas
   lengthmod 4
-  IF nextPhW(;) AND next2PhW(S) THEN
+  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
     Vowelout f1=2 f2=2000 100 350 f3=0 80 rms=20 brk
-    IF KlattSynth THEN
-      FMT(klatt/n)
+    IF next2PhW(k) AND next3PhW(;) THEN
+      CALL base1/n
+      Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
+      RETURN
     ENDIF
-    FMT(n/n_)
+    IF prevPhW(e) AND nextPh(isWordEnd) THEN
+      CALL base1/n
+      Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
+      RETURN
+    ENDIF
+    IF next2PhW(S) THEN
+      IF KlattSynth THEN
+        FMT(klatt/n)
+      ENDIF
+      FMT(n/n_)
+    ENDIF
+    IF KlattSynth THEN
+      FMT(klatt/n^)
+    ENDIF
+    FMT(n^/n^_)
   ENDIF
   CALL base1/n
 endphoneme
@@ -572,10 +623,8 @@ phoneme ;
   IF nextPh(isNotVowel) THEN
     ipa ʲ
     // The ru-lv table has its own л and still uses this glide.
-    IF NOT prevPhW(l) OR NOT prevPhW(isFlag1) THEN
-      IF NOT prevPhW(n) OR NOT nextPhW(S) THEN
-        FMT(j2/xj2)
-      ENDIF
+    IF prevPhW(l) AND NOT prevPhW(isFlag1) THEN
+      FMT(j2/xj2)
     ENDIF
   ENDIF
 
