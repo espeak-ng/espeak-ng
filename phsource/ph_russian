@@ -24,9 +24,13 @@ procedure ru_soft_labial
   ENDIF
 endprocedure
 
+// Without a preceding vowel, use a fronted release in the п or ф itself.
 phoneme p
   vls blb stp
   lengthmod 2
+  IF prevPhW(isNotVowel) AND nextPhW(;) AND next2Ph(isNotVowel) THEN
+    WAV(ustop/p_ru_soft)
+  ENDIF
   CALL consonants/p-
   CALL ru_soft_labial
 endphoneme
@@ -43,6 +47,9 @@ phoneme f
   vls lbd frc
   lengthmod 3
   voicingswitch v
+  IF prevPhW(isNotVowel) AND nextPhW(;) AND next2Ph(isNotVowel) THEN
+    WAV(ufric/f_ru_soft)
+  ENDIF
   CALL base1/f
   CALL ru_soft_labial
 endphoneme

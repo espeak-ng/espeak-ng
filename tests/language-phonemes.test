@@ -134,6 +134,7 @@ test_phwav ru 4fa971f03b58d68a26130f33ff0d0dfda44e7a4a "ma na pa ba ta da tSa dZ
 test_wav ru f447dc35d2094573873ac6bcd3d75446d795c0ce "0.0" "soft l at 450 WPM" 450
 test_wav ru 350b06f3e1ebe626d786e3918eaa73e5b8c176c9 "меньше" "soft n before sh at 450 WPM" 450
 test_wav ru 2a09a095d025c04297f3fe607b1975a2cc3dc29c "День. Коньки." "soft n at 450 WPM" 450
+test_wav ru 68b626da01d8eb4320b9326f40a50720a77cbb41 "Верфь. Скорбь." "soft labials after a consonant at 450 WPM" 450
 test_phwav ru-cl 4fa971f03b58d68a26130f33ff0d0dfda44e7a4a "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav ru-LV d9e3e425268d7ed140d1bf0e883e4dacc25d7749 "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav rup 2a8948972abcbde742ac95008cb05e807a6611ce "ma na n^a pa ta ka ba da ga fa Ta sa Sa J^a xa Da tSa la l^a *a Ra ra v#a _:_ ma me mE mi mo mu moI"
