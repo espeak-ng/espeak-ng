@@ -6,6 +6,15 @@
 
 # A vowel before shadda is reordered to shadda + vowel (two characters replaced by two):
 # the vowel must stay, not a second shadda.
+test_replace ar "عَلَیْھِمْ کِتٰبُ رَحْمَۃُ بِہٖ" "Translate 'عَلَيْهِمْ'
+Translate 'كِتٰبُ'
+Translate 'رَحْمَةُ'
+Translate 'بِهِي'"
+test_replace ar "أُمِرُوٓا۟ لَهُۥ بِهِۦ فِى" "Translate 'أُمِرُوٓ'
+Translate '۟'
+Translate 'لَهُو'
+Translate 'بِهِي'
+Translate 'فِي'"
 test_replace ar "مُحَمَّدٌ رَسُولُ اللَّهِ. إِنَّ الْمُتَّقِينَ" "Translate 'مُحَمَّدٌ'
 Translate 'مُحَمَّد'
 Translate 'رَسُولُ'
