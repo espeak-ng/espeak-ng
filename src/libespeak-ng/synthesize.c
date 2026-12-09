@@ -33,6 +33,7 @@
 #include <espeak-ng/encoding.h>
 
 #include "synthesize.h"
+#include "common.h"               // for strncpy0
 #include "dictionary.h"           // for WritePhMnemonic, GetTranslatedPhone...
 #include "intonation.h"           // for CalcPitches
 #include "mbrola.h"               // for MbrolaGenerate, mbrola_name
@@ -66,7 +67,7 @@ static int syllable_start;
 static int syllable_end;
 static int syllable_centre;
 
-static voice_t *new_voice = NULL;
+static char pending_voice_change[40] = "";
 
 static int (*phoneme_callback)(const char *) = NULL;
 
@@ -1539,6 +1540,17 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 	return 0; // finished the phoneme list
 }
 
+void ApplyPendingVoiceChange(void)
+{
+	if (pending_voice_change[0] == 0)
+		return;
+
+	voice_t *new_voice = LoadVoiceVariant(pending_voice_change, 0);
+	pending_voice_change[0] = 0;
+	if (new_voice)
+		DoVoiceChange(voice);
+}
+
 int SpeakNextClause(int control)
 {
 	// Speak text from memory (text_in)
@@ -1556,9 +1568,17 @@ int SpeakNextClause(int control)
 		// stop speaking
 		n_phoneme_list = 0;
 		WcmdqStop();
-
+		// after the stop, so that the queued voice command is kept
+		ApplyPendingVoiceChange();
 		return 0;
 	}
+
+	// A new text (control 0) discards a change left by the previous text:
+	// the caller may have set a voice since, which the change must not override.
+	if (control == 0)
+		pending_voice_change[0] = 0;
+	else
+		ApplyPendingVoiceChange();
 
 	if (text_decoder_eof(p_decoder)) {
 		skipping_text = false;
@@ -1590,17 +1610,10 @@ int SpeakNextClause(int control)
 
 	Generate(phoneme_list, &n_phoneme_list, 0);
 
-	if (voice_change != NULL) {
-		// voice change at the end of the clause (i.e. clause was terminated by a voice change)
-		new_voice = LoadVoiceVariant(voice_change, 0); // add a Voice instruction to wavegen at the end of the clause
-	}
-
-	if (new_voice) {
-		// finished the current clause, now change the voice if there was an embedded
-		// change voice command at the end of it (i.e. clause was broken at the change voice command)
-		DoVoiceChange(voice);
-		new_voice = NULL;
-	}
+	// The clause is still being generated and played with the current voice,
+	// so a voice change at its end waits for the next call.
+	if (voice_change != NULL)
+		strncpy0(pending_voice_change, voice_change, sizeof(pending_voice_change));
 
 	return 1;
 }
