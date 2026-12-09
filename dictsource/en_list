@@ -5355,7 +5355,7 @@ was              %w0z		$pastf $only
 wasn't           w,0zn-t	$pastf $only
 ?3 wasn't        wVzn-t		$pastf $only
 (was a)          w%@za#
-(was the)        w%VzD@2
+(was the)        w%@zD@2
 wast             %w0st		$only $pastf $only
 were             %w3:		$pastf $only
 isn't            ,Iz@nt		$pastf $strend2

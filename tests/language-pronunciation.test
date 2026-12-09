@@ -100,6 +100,7 @@ test_phon el "ks,escep'azo t'im bz,ixofT'ora vD,eliQm'i;a" "Ξεσκεπάζω �
 test_phon en "D@ kw'Ik br'aUn f'0ks dZ'Vmps ,oUv3 D@ l'eIzi d'0g" "The quick brown fox jumps over the lazy dog" "Latn"
 test_phon en "It w@za# T'IN" "It was a thing" "Latn"
 test_phon en "Its fr@mD@ T'IN" "It's from the thing" "Latn"
+test_phon en "It w@zD@ T'IN" "It was the thing" "Latn"
 test_phon en "z,Edz'Edm@kb'VgIN" "zzmcbugging" "spelled letters with a prefix and suffix retain the stem"
 test_phon en ",Ef'Efm@kw'O:kIN" "ffmcwalking" "different spelled letters retain another stem"
 test_phon en "z,Edz,Edz'Edm@kb'VgIN" "zzzmcbugging" "doubled spelled letters do not match as the stem"
