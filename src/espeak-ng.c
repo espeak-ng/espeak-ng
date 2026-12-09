@@ -30,6 +30,11 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <time.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 
 #include <espeak-ng/espeak_ng.h>
 #include <espeak-ng/speak_lib.h>
@@ -51,7 +56,8 @@ static const char *help_text =
     "-f <text file>   Text file to speak\n"
     "--stdin    Read text input from stdin at once till to the end of a stream.\n\n"
     "If neither -f nor --stdin are provided, then <words> from arguments are spoken,\n"
-	"or text is spoken from stdin, read separately one line by line at a time.\n\n"
+	"or text is spoken from stdin, read separately one line by line at a time.\n"
+	"With -m, stdin that is not a terminal is read at once, as with --stdin.\n\n"
     "-a <integer>\n"
     "\t   Amplitude, 0 to 200, default is 100\n"
     "-d <device>\n"
@@ -307,6 +313,15 @@ static void PrintVersion()
 	espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, espeakINITIALIZE_DONT_EXIT);
 	version = espeak_Info(&path_data);
 	printf("eSpeak NG text-to-speech: %s  Data at: %s\n", version, path_data);
+}
+
+static bool StdinIsTerminal(void)
+{
+#ifdef _WIN32
+	return _isatty(_fileno(stdin)) != 0;
+#else
+	return isatty(fileno(stdin)) != 0;
+#endif
 }
 
 int main(int argc, char **argv)
@@ -704,8 +719,9 @@ int main(int argc, char **argv)
 			p_text = argv[optind];
 		} else {
 			f_text = stdin;
+			// SSML tags and paragraphs span lines, so piped SSML is read whole.
 			if (flag_stdin == 0)
-				flag_stdin = 2;
+				flag_stdin = ((synth_flags & espeakSSML) && !StdinIsTerminal()) ? 1 : 2;
 		}
 	} else {
 		struct stat st;
