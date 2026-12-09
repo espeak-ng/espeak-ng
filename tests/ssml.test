@@ -52,9 +52,7 @@ for i in `dirname $0`/ssml/*.ssml ; do test_ssml $i; done
 for i in `dirname $0`/ssml/*.ssml2 ; do test_ssml $i punct; done
 
 test_ssml_audio "<prosody>" 88fccb35536158f25f4ae44a03fb005fef95c99b "<speak><prosody rate=\"x-slow\" pitch=\"low\"> Slow and low </prosody><prosody rate=\"x-fast\" pitch=\"x-high\"> Fast and high.</prosody></speak>"
-# #410 is a bug in SSML. Sentence termination causes prosody stack to misfunction. 
-# Hash 8d3bace is the buggy version and should fail:
-test_ssml_audio "<prosody> bug #410" 8d3bace9548ae73c4770a73c88c6f65e848b45cf "<speak><prosody rate=\"x-slow\" pitch=\"low\"> Slow and low. </prosody><prosody rate=\"x-fast\" pitch=\"x-high\"> Fast and high.</prosody></speak>"
+test_ssml_audio "<prosody> right after a sentence-final dot (#410)" 4878579398773e6cd4f6f6bc7c8cbcb6f312674d "<speak><prosody rate=\"x-slow\" pitch=\"low\"> Slow and low. </prosody><prosody rate=\"x-fast\" pitch=\"x-high\"> Fast and high.</prosody></speak>"
 test_ssml_audio "<audio>" 5134c1db757b2d6b8d1f3f2416124462e401b4c6 "<speak>ha: <audio src=\"$PWD/phsource/h/ha.wav\"></audio></speak>"
 
 # The sound icon loader must stay inside the buffer it read, whatever the
@@ -133,6 +131,9 @@ a#g'En
 k'0m@
 h'i@3"
 test_phon en "$STYLE_NONE_EXPECTED" 'Hello, world. <tts:style field="punctuation" mode="none">Hi, you.</tts:style> Again, here.' "tts:style punctuation none" "-m --punct"
+SUB_AFTER_DOT_EXPECTED="h@l'oU w'3:ld f'u:
+n'Ekst w,0n"
+test_phon en "$SUB_AFTER_DOT_EXPECTED" '<speak>Hello world.<sub alias="foo">x</sub> Next one.</speak>' "<sub> stays in the clause after a sentence-final dot (#920)" "-m"
 ssml_audio_sha1() {
 	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
 		$VALGRIND src/espeak-ng --stdout -m "$1" | $sha1sum | awk '{ print $1 }'
