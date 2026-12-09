@@ -20,7 +20,8 @@ if (MINGW)
   target_link_options(espeak-ng-bin PRIVATE "-static-libstdc++" "-static")
 endif()
 if (MSVC)
-  target_sources(espeak-ng-bin PRIVATE compat/getopt.c)
+  # Without the manifest, Windows converts argv to the ANSI code page.
+  target_sources(espeak-ng-bin PRIVATE compat/getopt.c windows/espeak-ng.manifest)
 endif()
 if (NOT WIN32)
   add_custom_target(
