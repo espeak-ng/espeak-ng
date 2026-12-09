@@ -1,6 +1,6 @@
 # Languages
 
-Development version of eSpeak NG supports 136 languages and accents,
+Development version of eSpeak NG supports 138 languages and accents,
 which are listed in table below.
 
 To check, what languages are supported by distributed version, run `espeak-ng --voices` command.
@@ -32,6 +32,8 @@ To check, what languages are supported by distributed version, run `espeak-ng --
 | `sit`       | `hak`             | Sino-Tibetan          | Chinese                     | Hakka\[8\]             |
 | `map`       | `haw`             | Austronesian          | Hawaiian                    |                        |
 | `sit`       | `cmn`             | Sino-Tibetan          | Chinese                     | Mandarin               |
+| `egx`       | `cop-x-b`         | Egyptian              | Coptic                      | Bohairic               |
+| `egx`       | `cop`             | Egyptian              | Coptic                      | Sahidic                |
 | `trk`       | `crh`             | Turkic                | Crimean Tatar               |                        |
 | `zls`       | `hr`              | South Slavic          | Croatian<sup>\[1,2\]</sup>  |                        |
 | `zlw`       | `cs`              | West Slavic           | Czech                       |                        |

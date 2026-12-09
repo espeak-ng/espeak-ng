@@ -1,0 +1,6 @@
+name Coptic (Bohairic)
+language cop-x-b
+
+phonemes cop-x-b
+dictrules 1
+lowercaseSentence
