@@ -1383,7 +1383,6 @@
           @) e (spel_     @ //gebarespel/kleurespel/klokkespel/parespel/poppespel/samespel/snarespel
          ar) e (sse_     'E // bibliotekaresse/sekretaresse
          Ks) e (na        @ //senator and friends/watsenaam
-          p) e (talje     @ // fix stress and 1st e sound: petalje and compounds
     interpr) e (tA        @' //stress and e sound interpreteer/interpretasie
           _) e (ks        %E //move default stress in words starting with eks
          _C) e (on_ 'i //Leon, Deon etc.
@@ -3517,8 +3516,7 @@
           _) opaal        %o@pA:l // fix o sound, remove break: opaal and compounds
              opaat        up'A:t // homeopaat/psigopaat and similar
              opatie       upat'i // homeopatie/neuropatie and similar
-             opaties      up'A:tis // psigopaties/osteopaties and similar
-             opaties      up'A:tis // allopaties/homopaties and similar
+             opaties      up'A:tis // psigopaties/osteopaties/allopaties/homeopaties and similar
           K) opeen        _%Op_e@n
           _) ope (K       o@p@ //opehart opestelling etc./ope
              ope (l       o@p@ // dopeling/hopelik/opelug/opelyf
@@ -3723,7 +3721,6 @@
           _) pedo (m      pEd%u // restore default stress: pedometer/-s
              pele (ton    p%&l@ // fix stress and e sounds: (vuur)peleton and similar compounds
           _) peli (ka     p%El%i // move default stress: pelikaan/pelikane
-             pele (ton    p%&l@ // fix stress and e sounds: (vuur)peleton and similar compounds
              pe (nali     p%E // fix e sound: penalisasie/-seer/-sering/-teit
              pe (narie    p@ // fix e sound: penarie/-s and compounds
              pen (dule    p%En // move defaul;t stress: pendule/-s
@@ -4076,7 +4073,7 @@
              siliko (n    sIl%ik%O // fix 1st i sound: silikon and compounds
              silikoon     s@l%iko@n_ // fix stress, pause: silikoon(inplanting, etc.)
              sili (nd     s@lI // silinder(s)/silinderkoppe
-             si (llabA    s@
+             si (llabA    s@ // move default stress: sillabe/-s/sillabus
              si (napK     s@ // fix stress and i sound: sinaps/-esinapties
           _) sin (dro     s@n // move default stress: sindroom/sindrome
              sin (ja      s@n // move default stress: sinjaal/sinjale
@@ -4228,7 +4225,6 @@
           @) siewe (_     s'iv@ // massiewe/aggressiewe/passiewe/intensiewe
           @) siewer (_    s'iv@r // massiewer/aggressiewer/passiewer/intensiewer
           _) sieke        sik@ // siekeboeg/-fonds/-lys/-lokaal/-loon
-             si (llabA    s@ // move default stress: sillabe/-s/sillabus
              silwer        sIlv@r // silwerskoon/silwerware/compounds of silwer
           _) sim (bA      s@m // move default stress: simbool/simbole/simbolies/-e/simbaal/simbale
              simbo (liek  s@mb%u // fix stress and vowel sounds: simboliek and compounds
