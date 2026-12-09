@@ -324,6 +324,11 @@ static bool StdinIsTerminal(void)
 #endif
 }
 
+static bool ShouldReadStdinWhole(int synth_flags)
+{
+	return (synth_flags & espeakSSML) && !StdinIsTerminal();
+}
+
 int main(int argc, char **argv)
 {
 	static const struct option long_options[] = {
@@ -719,9 +724,8 @@ int main(int argc, char **argv)
 			p_text = argv[optind];
 		} else {
 			f_text = stdin;
-			// SSML tags and paragraphs span lines, so piped SSML is read whole.
 			if (flag_stdin == 0)
-				flag_stdin = ((synth_flags & espeakSSML) && !StdinIsTerminal()) ? 1 : 2;
+				flag_stdin = ShouldReadStdinWhole(synth_flags) ? 1 : 2;
 		}
 	} else {
 		struct stat st;
