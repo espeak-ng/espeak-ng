@@ -173,6 +173,12 @@ static void UngetC(int c)
 	ungot_char = c;
 }
 
+static void DiscardRemainingInput(void)
+{
+	while (!Eof())
+		GetC();
+}
+
 const char *WordToString2(char buf[5], unsigned int word)
 {
 	// Convert a language mnemonic word into a string
@@ -546,11 +552,16 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 
 	while (!Eof() || (ungot_char != 0) || (ungot_char2 != 0) || (ungot_string_ix >= 0)) {
 		if (!iswalnum(c1)) {
-			if ((end_character_position > 0) && (count_characters > end_character_position)) {
-				return CLAUSE_EOF;
+			// The positions count from 1, and count_characters counts from 0.
+			if ((end_character_position > 0) && (count_characters + 1 > end_character_position)) {
+				// The text ends only when the input is used up; with input left, the clause is read again.
+				DiscardRemainingInput();
+				ungot_char2 = 0;
+				ungot_string_ix = -1;
+				break;
 			}
 
-			if ((skip_characters > 0) && (count_characters >= skip_characters)) {
+			if ((skip_characters > 0) && (count_characters + 1 >= skip_characters)) {
 				// reached the specified start position
 				// don't break a word
 				clear_skipping_text = true;
