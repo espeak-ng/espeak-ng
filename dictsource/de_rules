@@ -1136,6 +1136,7 @@ formal) ie         =I@
         sph        sf
         sp (iel    Sp
         sp (r      Sp
+ _arbeit) sp (r    sp
     &C) st (_S2    st
     &C) ste (_S3   st@
     &C) stem (_S4  st@m
@@ -1437,6 +1438,7 @@ formal) ie         =I@
 
      @) wert (_    ve:rt
      _) wh         _^_EN
+     s) ware (_    vA:r@
      &) ware (_    _^_EN
      _) wasch (@P5 v'aS
      _) wasser (@P6 v'as@r
