@@ -1,0 +1,66 @@
+name: Pronunciation problem
+description: A word, number or sentence sounds wrong in one language.
+title: "[Pronunciation] "
+labels: ["languages/pronunciation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Give the exact text and say how it should sound. The reply is much faster when the text can be pasted into a command.
+
+        See the [contribution guide](https://github.com/espeak-ng/espeak-ng/blob/master/docs/contributing.md) for how to propose the fix yourself.
+
+  - type: input
+    id: lang
+    attributes:
+      label: Language code
+      description: The voice name you passed to `-v`, such as `en`, `en-us`, `ru` or `cmn`. List them with `espeak-ng --voices`.
+      placeholder: e.g. de
+    validations:
+      required: true
+
+  - type: textarea
+    id: text
+    attributes:
+      label: Text
+      description: The exact text, pasted. Add a few words of context if the pronunciation depends on the neighbouring words.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you hear and the phonemes
+      description: Output of `espeak-ng -v <lang> -q -x "<text>"`, or `--ipa` for IPA.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: How it should sound
+      description: IPA, a respelling, or a link to a dictionary entry that shows the pronunciation.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: speaker
+    attributes:
+      label: Do you speak this language?
+      options:
+        - Native speaker
+        - Fluent
+        - Learner
+        - No
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `espeak-ng --version`, or the commit hash.
+    validations:
+      required: true

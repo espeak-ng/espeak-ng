@@ -1,0 +1,54 @@
+name: Triage new issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Label from the issue form
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+
+          section() {
+            printf '%s\n' "$ISSUE_BODY" | tr -d '\r' \
+              | awk -v h="### $1" '$0 == h {f = 1; next} /^### / {f = 0} f && NF {print; exit}'
+          }
+
+          existing=$(gh label list --limit 200 --json name --jq '.[].name')
+          wanted=()
+
+          case "$(section 'Area')" in
+            'Text translation')               wanted+=(area/translation) ;;
+            'Dictionary or language rules')   wanted+=(area/dictionary) ;;
+            'Sound synthesis')                wanted+=(area/synthesis) ;;
+            'Phoneme tables')                 wanted+=(area/phonemes) ;;
+            'Voices')                         wanted+=(area/voices) ;;
+            'Library API or command line')    wanted+=(area/api) ;;
+            'Build or install')               wanted+=(area/build) ;;
+          esac
+
+          # Input is lowercased and `_` becomes `-` first. A code is two or three letters, optionally followed by `-` and a region.
+          lang=$(section 'Language code' | tr 'A-Z_' 'a-z-')
+          if [[ "$lang" =~ ^([a-z]{2,3})(-[a-z0-9]+)?$ ]]; then
+            wanted+=("lang/${BASH_REMATCH[1]}")
+          fi
+
+          for label in "${wanted[@]}"; do
+            if grep -qxF -- "$label" <<< "$existing"; then
+              gh issue edit "$NUMBER" --add-label "$label"
+            else
+              echo "::notice::Label $label does not exist; skipped."
+            fi
+          done
