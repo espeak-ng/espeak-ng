@@ -59,12 +59,16 @@
 #define OFFSET_GEORGIAN 0x10a0
 #define OFFSET_KOREAN   0x1100
 #define OFFSET_ETHIOPIC 0x1200
+#define OFFSET_COPTIC   0x2c80
 #define OFFSET_CJK      0x3100
 #define OFFSET_SHAVIAN  0x10450
 
 // character ranges must be listed in ascending unicode order
 static const ALPHABET alphabets[] = {
-	{ "_el",    OFFSET_GREEK,    0x380, 0x3ff,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
+	{ "_el",    OFFSET_GREEK,    0x380, 0x3e1,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
+	// the coptic letters of the Greek and Coptic block, so they stay joined to U+2C80.. in a word
+	{ "_cop",   OFFSET_COPTIC,   0x3e2, 0x3ef,  0, 0 },
+	{ "_el",    OFFSET_GREEK,    0x3f0, 0x3ff,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
 	{ "_cyr",   OFFSET_CYRILLIC, 0x400, 0x52f,  0, 0 },
 	{ "_hy",    OFFSET_ARMENIAN, 0x530, 0x58f,  L('h', 'y'), AL_WORDS },
 	{ "_he",    OFFSET_HEBREW,   0x590, 0x5ff,  L('h', 'e'), 0 },
