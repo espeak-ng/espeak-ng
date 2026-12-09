@@ -386,7 +386,7 @@ void CalcLengths(Translator *tr)
 	int len;
 	int env2;
 	int end_of_clause;
-	int embedded_ix = 0;
+	int embedded_ix = embedded_start;
 	int min_drop;
 	int pitch1;
 

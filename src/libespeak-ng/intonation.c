@@ -764,6 +764,27 @@ static int calc_pitches(SYLLABLE *syllable_tab, int control, int start, int end,
 	return tone_pitch_env;
 }
 
+// tone sandhi state, which continues into the next piece of a clause
+typedef struct {
+	bool pause;
+	bool tone_promoted;
+	PHONEME_TAB *prevw_tph; // remember across word boundary
+} TONE_CARRY;
+
+static TONE_CARRY tone_carry;
+
+static void MarkClauseEnd(Translator *tr, int final_stressed)
+{
+	phoneme_list[final_stressed].stresslevel = 7;
+
+	// language specific, changes to tones
+	if (tr->translator_name == L('v', 'i')) {
+		PHONEME_LIST *p = &phoneme_list[final_stressed];
+		if (p->tone_ph == 0)
+			p->tone_ph = PhonemeCode('7'); // change default tone (tone 1) to falling tone at end of clause
+	}
+}
+
 static void CalcPitches_Tone(Translator *tr)
 {
 	PHONEME_LIST *p;
@@ -791,21 +812,17 @@ static void CalcPitches_Tone(Translator *tr)
 		}
 	}
 
-	phoneme_list[final_stressed].stresslevel = 7;
+	if (ClauseIsPending())
+		final_stressed = -1; // the clause does not end in this piece
+	else
+		MarkClauseEnd(tr, final_stressed);
 
-	// language specific, changes to tones
-	if (tr->translator_name == L('v', 'i')) {
-		// LANG=vi
-		p = &phoneme_list[final_stressed];
-		if (p->tone_ph == 0)
-			p->tone_ph = PhonemeCode('7'); // change default tone (tone 1) to falling tone at end of clause
-	}
-
-	pause = true;
-	tone_promoted = false;
+	pause = tone_carry.pause;
+	tone_promoted = tone_carry.tone_promoted;
 
 	prev_p = p = &phoneme_list[0];
-	prev_tph = prevw_tph = phoneme_tab[phonPAUSE];
+	prev_tph = phoneme_tab[phonPAUSE];
+	prevw_tph = tone_carry.prevw_tph;
 
 	// perform tone sandhi
 	for (ix = 0; ix < n_phoneme_list; ix++, p++) {
@@ -884,6 +901,8 @@ static void CalcPitches_Tone(Translator *tr)
 		}
 	}
 
+	tone_carry = (TONE_CARRY) { pause, tone_promoted, prevw_tph };
+
 	// convert tone numbers to pitch
 	p = &phoneme_list[0];
 	for (ix = 0; ix < n_phoneme_list; ix++, p++) {
@@ -950,6 +969,10 @@ void CalcPitches(Translator *tr, int clause_type)
 			syllable_tab[n_st-1].flags |= SYL_END_CLAUSE;
 	}
 	syllable_tab[n_st].stress = 0; // extra 0 entry at the end
+
+	// a new clause starts from a pause, not from the previous clause's sandhi state
+	if (!ClauseIsContinued())
+		tone_carry = (TONE_CARRY) { true, false, phoneme_tab[phonPAUSE] };
 
 	if (n_st == 0)
 		return; // nothing to do
