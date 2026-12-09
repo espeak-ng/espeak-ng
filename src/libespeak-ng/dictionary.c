@@ -2141,7 +2141,7 @@ static void MatchRule(Translator *tr, char *word[], char *word_start, int group_
 					if (group_length > 1)
 						pts += 35; // to account for an extra letter matching
 					DecodePhonemes(match.phonemes, decoded_phonemes, sizeof(decoded_phonemes));
-					fprintf(f_trans, "%3d\t%s [%s]\n", pts, DecodeRule(group_chars, group_length, rule_start, word_flags, output), decoded_phonemes);
+					fprintf(f_trans, "%3d\t%s [%s]\n", pts, DecodeRule(group_chars, group_length, rule_start, word_flags, output, sizeof(output)), decoded_phonemes);
 				}
 			}
 		}

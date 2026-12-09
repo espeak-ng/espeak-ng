@@ -232,7 +232,7 @@ void print_dictionary_flags(unsigned int *flags, char *buf, int buf_len)
 	}
 }
 
-char *DecodeRule(const char *group_chars, int group_length, char *rule, int control, char *output)
+char *DecodeRule(const char *group_chars, int group_length, char *rule, int control, char *output, size_t output_size)
 {
 	// Convert compiled match template to ascii
 
@@ -362,17 +362,18 @@ char *DecodeRule(const char *group_chars, int group_length, char *rule, int cont
 	*p = 0;
 
 	p = output;
-	p_end = p + sizeof(output) - 1;
+	p_end = p + output_size - 1;
 
-	if (linenum > 0) {
+	if ((linenum > 0) && (p_end - p > 7)) {
 		sprintf(p, "%5d:\t", linenum);
 		p += 7;
 	}
-	if (condition_num > 0) {
+	if ((condition_num > 0) && (p_end - p > 5)) {
 		sprintf(p, "?%d ", condition_num);
 		p = &p[strlen(p)];
 	}
-	if (((ix = strlen(buf_pre)) > 0) || at_start) {
+	ix = strlen(buf_pre);
+	if (((ix > 0) || at_start) && (p_end - p > 3)) {
 		if (at_start)
 			*p++ = '_';
 		while ((--ix >= 0) && (p < p_end-3))
@@ -382,10 +383,13 @@ char *DecodeRule(const char *group_chars, int group_length, char *rule, int cont
 	}
 	*p = 0;
 
-	buf[p_end - p] = 0; // prevent overflow in output[]
+	ix = p_end - p;
+	if (ix > (int)sizeof(buf) - 1)
+		ix = sizeof(buf) - 1;
+	buf[ix] = 0; // prevent overflow in output[]
 	strcat(p, buf);
 	ix = strlen(output);
-	while (ix < 8)
+	while ((ix < 8) && (ix < (int)output_size - 1))
 		output[ix++] = ' ';
 	output[ix] = 0;
 	return output;
