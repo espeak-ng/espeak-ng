@@ -579,13 +579,15 @@ ftaa	$abbrev
 fyi	$abbrev
 ghz	gIg@h3:ts	$only
 gnupg	g@'nu:pi:dZ'i:
-guid	g'u:Id $only
+(grubx 64)	grub x 64 $text
+guidg'u:Id $only
 hmm	h@m
 hiv	$abbrev
 (http ://)   eItSt2i:t2i:'pi:_
 ibm	$abbrev
 ibmtts	$abbrev
 icmp	$abbrev
+(idv 3)	id v 3 $text
 ietf	$abbrev
 iidc	$abbrev
 iis	$abbrev
@@ -598,12 +600,10 @@ inlb	$abbrev
 ios	$abbrev
 ip	$abbrev $only
 ipa	$abbrev
-(ipv 4)	ip v 4 $text
-(ipv 6)	ip v 6 $text
-(idv 3)	id v 3 $text
-(grubx 64)	grub x 64 $text
 ipcc	$abbrev
 iptv	$abbrev
+(ipv 4)	ip v 4 $text
+(ipv 6)	ip v 6 $text
 irc	$abbrev
 irs	$abbrev
 isbn	$abbrev
