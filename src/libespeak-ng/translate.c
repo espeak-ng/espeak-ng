@@ -547,8 +547,14 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 					break;
 			}
 
-			if (p[0] == phonSWITCH)
+			if (p[0] == phonSWITCH) {
+				// Neither translator could handle the word. SetTranslator2() has changed the
+				// global phoneme table and dictionary name, so restore them before giving up,
+				// otherwise all later text is decoded with the wrong phoneme table.
+				strcpy(dictionary_name, old_dictionary_name);
+				SelectPhonemeTable(voice->phoneme_tab_ix);
 				return FLAG_SPELLWORD;
+			}
 
 			if (switch_phonemes < 0) {
 				// language code is not recognised or 2nd translator won't translate it
