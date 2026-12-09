@@ -83,8 +83,8 @@ phoneme l
  lengthmod 7
  length 40
  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
-   // After an e-type vowel the soft lateral needs no extra length.
-   IF prevPhW(#e) THEN
+   // Use the ordinary lateral duration after e-type vowels and in clusters.
+   IF prevPhW(#e) OR prevPhW(isNotVowel) THEN
      FMT(l^/l_ru_soft)
    ENDIF
    VowelEnding(l^/l_ru_soft, -55)
@@ -130,7 +130,10 @@ phoneme n
       FMT(n/n_)
     ENDIF
     // After a consonant, put the cue in the release of the nasal itself.
-    IF prevPhW(isNotVowel) AND NOT KlattSynth THEN
+    IF prevPhW(isNotVowel) THEN
+      IF KlattSynth THEN
+        FMT(klatt/n^)
+      ENDIF
       FMT(n/n_ru_cluster)
     ENDIF
     CALL base1/n

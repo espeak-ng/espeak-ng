@@ -138,6 +138,7 @@ test_wav ru 68b626da01d8eb4320b9326f40a50720a77cbb41 "Верфь. Скорбь."
 test_wav ru+max 8f9eaa0dd8da61b3ee108d0a7448bad19cb8ea63 "л" "letter name at 450 WPM" 450
 test_wav ru+max 6b31698e16010401e8a6987850452049a6a6e9c7 "деньги" "soft n before g at 450 WPM" 450
 test_wav ru+max 17473f78e4e95e1172f3ce65470dffd0e231761c "казнь" "soft n after a sibilant at 450 WPM" 450
+test_wav ru+max a0a8bb7f28ab3def6c32781e5478f582a6f347cc "Рубль. Мысль." "soft l after a consonant at 450 WPM" 450
 test_phwav ru-cl 4fa971f03b58d68a26130f33ff0d0dfda44e7a4a "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav ru-LV d9e3e425268d7ed140d1bf0e883e4dacc25d7749 "ma na pa ba ta da tSa dZa tsa dza ca Ja Ca ka ga fa va sa za Sa Za xa Qa ha la ja wa Ra *a _:_ mi me m& my mW mu mo ma m@"
 test_phwav rup 2a8948972abcbde742ac95008cb05e807a6611ce "ma na n^a pa ta ka ba da ga fa Ta sa Sa J^a xa Da tSa la l^a *a Ra ra v#a _:_ ma me mE mi mo mu moI"
