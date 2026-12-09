@@ -598,6 +598,10 @@ inlb	$abbrev
 ios	$abbrev
 ip	$abbrev $only
 ipa	$abbrev
+(ipv 4)	ip v 4 $text
+(ipv 6)	ip v 6 $text
+(idv 3)	id v 3 $text
+(grubx 64)	grub x 64 $text
 ipcc	$abbrev
 iptv	$abbrev
 irc	$abbrev
