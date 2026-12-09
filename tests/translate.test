@@ -391,3 +391,9 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+
+# bug: https://github.com/espeak-ng/espeak-ng/issues/2748
+# a clause keeps every word below N_CLAUSE_WORDS
+LONG_TEXT=$(printf 'b %.0s' $(seq 350))
+LONG_PHON=$(printf "b'i: %.0s" $(seq 350))
+test_phon en "${LONG_PHON% }" "${LONG_TEXT% }" "350 words in one clause"
