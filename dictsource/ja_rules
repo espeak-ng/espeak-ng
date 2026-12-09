@@ -243,6 +243,27 @@
 
 // Hiragana Combining Characters
 
+// A small vowel or the long vowel mark that the longer rules did not consume,
+// for example the ぃ left over when るう takes the う of るうぃ
+
+.group ぁ
+	ぁ	a		// a
+
+.group ぃ
+	ぃ	i		// i
+
+.group ぅ
+	ぅ	u		// u
+
+.group ぇ
+	ぇ	e		// e
+
+.group ぉ
+	ぉ	o		// o
+
+.group ー
+	ー	:		// lengthen the vowel
+
 .group ゃ
 	ゃ	a		// ya
 	ゃぁ	a:		// yā
@@ -718,6 +739,7 @@
 
 .group る
 	る	r`u		// ru
+	る	(ゔ	r`u		// ru (not rū), the う starts ゔ
 	るう	r`u:		// rū
 	るぅ	r`u:		// rū
 	るー	r`u:		// rū
