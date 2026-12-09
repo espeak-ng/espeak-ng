@@ -83,6 +83,10 @@ phoneme l
  lengthmod 7
  length 40
  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+   // Use the ordinary lateral duration after e-type vowels and in clusters.
+   IF prevPhW(#e) OR prevPhW(isNotVowel) THEN
+     FMT(l^/l_ru_soft)
+   ENDIF
    VowelEnding(l^/l_ru_soft, -55)
    length 60
    FMT(l^/l_ru_soft)
@@ -113,32 +117,28 @@ phoneme s;
 endphoneme
 
 
-// Shape soft н in the nasal and its incoming vowel transition.
+// Use the preceding vowel to cue soft н before a consonant or pause.
 phoneme n
   vcd alv nas
   lengthmod 4
   IF nextPhW(;) AND next2Ph(isNotVowel) THEN
-    Vowelout f1=2 f2=2000 100 350 f3=0 80 rms=20 brk
-    IF next2PhW(k) AND next3PhW(;) THEN
-      CALL base1/n
-      Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
-      RETURN
-    ENDIF
-    IF prevPhW(e) AND nextPh(isWordEnd) THEN
-      CALL base1/n
-      Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
-      RETURN
-    ENDIF
-    IF next2PhW(S) THEN
+    IF next2PhW(isSibilant) THEN
+      Vowelout f1=2 f2=2000 100 350 f3=0 80 rms=20 brk
       IF KlattSynth THEN
         FMT(klatt/n)
       ENDIF
       FMT(n/n_)
     ENDIF
-    IF KlattSynth THEN
-      FMT(klatt/n^)
+    // After a consonant, put the cue in the release of the nasal itself.
+    IF prevPhW(isNotVowel) THEN
+      IF KlattSynth THEN
+        FMT(klatt/n^)
+      ENDIF
+      FMT(n/n_ru_cluster)
     ENDIF
-    FMT(n^/n^_)
+    CALL base1/n
+    Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
+    RETURN
   ENDIF
   CALL base1/n
 endphoneme
