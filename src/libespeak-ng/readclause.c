@@ -714,8 +714,11 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 
 		linelength++;
 
-		 if (IgnoreOrReplaceChar(tr, &c1) == true)
-		    continue;
+		// [[phonemes]] are not text, so a language that ignores brackets (lang-cop) must keep
+		// them; phoneme_mode 1 is the character after ]], which is text again
+		bool phonemes_start = option_phoneme_input && (c1 == '[') && (c2 == '[');
+		if (((phoneme_mode == 0) || (phoneme_mode == 1)) && !phonemes_start && IgnoreOrReplaceChar(tr, &c1))
+			continue;
 
 
 		if (iswalnum(c1))
