@@ -391,3 +391,9 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+
+# A letter that neither the voice nor the alphabet's language can translate (U+A730 is in the
+# range assigned to Korean, which the ko translator rejects) must not leave the phoneme table
+# switched, otherwise the vowels of all following words are decoded with the wrong table.
+test_phon en "hi: f'Elt a#n 'Inst@ns 0v rI2gr'Et" "ꜰ He felt an instance of regret." "untranslatable letter does not corrupt the phoneme table"
+test_phon en-US "hi: f'Elt a#n 'Inst@ns Vv rI#gr'Et" "ꜰ He felt an instance of regret." "untranslatable letter does not corrupt the phoneme table"
