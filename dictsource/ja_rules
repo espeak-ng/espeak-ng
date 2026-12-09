@@ -305,6 +305,7 @@
 
 .group う
 	う	u		// u
+	う	(ゔ	u		// u (not ū), the う starts ゔ
 	うう	u:		// ū
 	うぅ	u:		// ū
 	うー	u:		// ū
@@ -373,6 +374,7 @@
 
 .group く
 	く	ku		// ku
+	く	(ゔ	ku		// ku (not kū), the う starts ゔ
 	くう	ku:		// kū
 	くぅ	ku:		// kū
 	くー	ku:		// kū
@@ -445,6 +447,7 @@
 
 .group す
 	す	su		// su
+	す	(ゔ	su	// su (not sū), the う starts ゔ
 	すう	su:		// sū
 	すぅ	su:		// sū
 	すー	su:		// sū
@@ -501,6 +504,7 @@
 
 .group つ
 	つ	t_su		// tsu
+	つ	(ゔ	t_su	// tsu (not tsū), the う starts ゔ
 	つう	t_su:	// tsū
 	つぅ	t_su:	// tsū
 	つー	t_su:	// tsū
@@ -572,6 +576,7 @@
 
 .group ぬ
 	ぬ	nu		// nu
+	ぬ	(ゔ	nu	// nu (not nū), the う starts ゔ
 	ぬう	nu:		// nū
 	ぬぅ	nu:		// nū
 	ぬー	nu:		// nū
@@ -621,6 +626,7 @@
 
 .group ふ
 	ふ	p\\u		// fu
+	ふ	(ゔ	p\\u	// fu (not fū), the う starts ゔ
 	ふう	p\\u:	// fū
 	ふぅ	p\\u:	// fū
 	ふー	p\\u:	// fū
@@ -684,6 +690,7 @@
 
 .group む
 	む	mu		// mu
+	む	(ゔ	mu	// mu (not mū), the う starts ゔ
 	むう	mu:		// mū
 	むぅ	mu:		// mū
 	むー	mu:		// mū
@@ -708,6 +715,7 @@
 
 .group ゆ
 	ゆ	ju		// yu
+	ゆ	(ゔ	ju	// yu (not yū), the う starts ゔ
 	ゆう	ju:		// yū
 	ゆぅ	ju:		// yū
 	ゆー	ju:		// yū
