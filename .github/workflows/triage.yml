@@ -8,6 +8,7 @@ permissions: {}
 
 jobs:
   label:
+    if: github.repository == 'espeak-ng/espeak-ng'
     runs-on: ubuntu-latest
     permissions:
       issues: write
