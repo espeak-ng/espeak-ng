@@ -378,6 +378,7 @@
 	くう	ku:		// kū
 	くぅ	ku:		// kū
 	くー	ku:		// kū
+	ぐ	(ゔ	gu		// gu (not gū), the う starts ゔ
 	ぐ	gu		// gu
 	ぐう	gu:		// gū
 	ぐぅ	gu:		// gū
@@ -451,6 +452,7 @@
 	すう	su:		// sū
 	すぅ	su:		// sū
 	すー	su:		// sū
+	ず	(ゔ	zu		// zu (not zū), the う starts ゔ
 	ず	zu		// zu
 	ずう	zu:		// zū
 	ずぅ	zu:		// zū
@@ -508,6 +510,7 @@
 	つう	t_su:	// tsū
 	つぅ	t_su:	// tsū
 	つー	t_su:	// tsū
+	づ	(ゔ	zu		// zu (not zū), the う starts ゔ
 	づ	zu		// zu
 	づう	zu:		// zū
 	づぅ	zu:		// zū
@@ -630,6 +633,8 @@
 	ふう	p\\u:	// fū
 	ふぅ	p\\u:	// fū
 	ふー	p\\u:	// fū
+	ぶ	(ゔ	bu		// bu (not bū), the う starts ゔ
+	ぷ	(ゔ	pu		// pu (not pū), the う starts ゔ
 	ぶ	bu		// bu
 	ぶう	bu:		// bū
 	ぶぅ	bu:		// bū
