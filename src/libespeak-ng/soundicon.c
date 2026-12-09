@@ -73,6 +73,8 @@ static int IsNativeFormat(const char *fname)
 }
 
 #if USE_LIBSNDFILE
+#define MAX_CONVERTED_FRAMES ((INT_MAX - 44) / (2 * sizeof(float)))
+
 static float *DecodeMono(const char *fname, sf_count_t *frames, int *rate)
 {
 	SF_INFO info = { 0 };
@@ -80,7 +82,7 @@ static float *DecodeMono(const char *fname, sf_count_t *frames, int *rate)
 
 	if (sf == NULL)
 		return NULL;
-	if (info.frames <= 0 || info.channels <= 0 || info.frames > INT_MAX / 2 / info.channels) {
+	if (info.frames <= 0 || info.channels <= 0 || (uint64_t)info.frames > MAX_CONVERTED_FRAMES) {
 		sf_close(sf);
 		return NULL;
 	}
@@ -111,11 +113,12 @@ static float *ResampleMono(float *in, sf_count_t frames, int rate, sf_count_t *o
 		return in;
 	}
 	double ratio = (double)samplerate / rate;
-	long capacity = (long)(frames * ratio) + 16;
-	if (capacity > (INT_MAX - 44) / 2) {
+	double wanted = frames * ratio + 16;
+	if (wanted > MAX_CONVERTED_FRAMES) {
 		free(in);
 		return NULL;
 	}
+	long capacity = (long)wanted;
 	float *out = malloc(capacity * sizeof(float));
 	SRC_DATA data = { .data_in = in, .input_frames = frames, .data_out = out,
 	                  .output_frames = capacity, .src_ratio = ratio };
