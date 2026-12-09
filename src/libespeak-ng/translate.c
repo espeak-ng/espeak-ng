@@ -1548,7 +1548,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					} else {
 						// '-' between two letters is a hyphen, treat as a space.
 						// After other punctuation it joins nothing, so the next word keeps its word boundary.
-						if (iswalnum(prev_in)) {
+						if (IsAlpha(prev_in) || iswalnum(prev_in)) {
 							word_flags |= FLAG_HYPHEN;
 							if (word_count > 0)
 								words[word_count-1].flags |= FLAG_HYPHEN_AFTER;
