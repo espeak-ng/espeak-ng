@@ -689,7 +689,7 @@ const char *GetTranslatedPhonemeString(int phoneme_mode)
 			*buf++ = ' ';
 
 		if ((!plist->newword) || (separate_phonemes == ' ')) {
-			if ((separate_phonemes != 0) && (ix > 1)) {
+			if ((separate_phonemes != 0) && (ix > 1) && (phon_buf2[0] != 0)) {
 				utf8_in(&c, phon_buf2);
 				if ((c < 0x2b0) || (c > 0x36f)) // not if the phoneme starts with a superscript letter
 					buf += utf8_out(separate_phonemes, buf);
