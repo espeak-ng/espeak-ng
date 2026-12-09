@@ -156,5 +156,41 @@ while [ $XMLBASE_I -lt 60 ] ; do
 done
 test_ssml_audio_nocrash "xml:base after namedata growth" "${XMLBASE_MARKS}<audio src=\"rel.wav\"></audio></speak>"
 
+# SSML read from a pipe gives the same output as the same file given with -f,
+# also when a tag spans lines or a blank line ends a paragraph (#1918).
+test_ssml_stdin_matches_file() {
+	TEST_NAME=$1
+	TEST_TEXT=$2
+	OPTS=$3
+
+	echo "testing ${TEST_NAME}"
+	STDIN_INPUT=$(mktemp) || exit 1
+	trap 'rm -f "$STDIN_INPUT" "$STDIN_INPUT.file" "$STDIN_INPUT.stdin"' EXIT
+	printf '%s\n' "$TEST_TEXT" > "$STDIN_INPUT"
+	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
+		$VALGRIND src/espeak-ng -m $OPTS -f "$STDIN_INPUT" > "$STDIN_INPUT.file" || exit 1
+	cat "$STDIN_INPUT" | ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
+		$VALGRIND src/espeak-ng -m $OPTS > "$STDIN_INPUT.stdin" || exit 1
+	if [ ! -s "$STDIN_INPUT.file" ] ; then
+		echo "no output from -f"
+		exit 1
+	fi
+	FROM_FILE=$($sha1sum < "$STDIN_INPUT.file" | awk '{ print $1 }')
+	FROM_STDIN=$($sha1sum < "$STDIN_INPUT.stdin" | awk '{ print $1 }')
+	rm -f "$STDIN_INPUT" "$STDIN_INPUT.file" "$STDIN_INPUT.stdin"
+	trap - EXIT
+	if [ "x$FROM_STDIN" != "x$FROM_FILE" ] ; then
+		echo "stdin $FROM_STDIN != file $FROM_FILE"
+		exit 1
+	fi
+}
+
+test_ssml_stdin_matches_file "stdin: <break> split over two lines" 'One <break
+time="2000ms"/> two.' "-q -x"
+test_ssml_stdin_matches_file "stdin: <break> before a blank line" 'This is a sentence.
+<break time="1234ms" />
+
+This is a 2nd sentence.' "--stdout"
+
 # Test break multiplier
 test_ssml_audio "<break 1000ms> mul=10" 9f3b0f34eb605fcecfc573fc215626f634b46756 "<speak>Break<break time=\"1000ms\"/>test</speak>" "--ssml-break=10"
