@@ -155,6 +155,12 @@ int Eof(void)
 	return text_decoder_eof(p_decoder);
 }
 
+/* True while a character split off the previous clause is still unread, so input remains after Eof(). */
+bool SplitCharPending(void)
+{
+	return ungot_char2 != 0;
+}
+
 static int GetC(void)
 {
 	int c1;
