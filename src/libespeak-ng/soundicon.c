@@ -112,6 +112,10 @@ static float *ResampleMono(float *in, sf_count_t frames, int rate, sf_count_t *o
 	}
 	double ratio = (double)samplerate / rate;
 	long capacity = (long)(frames * ratio) + 16;
+	if (capacity > (INT_MAX - 44) / 2) {
+		free(in);
+		return NULL;
+	}
 	float *out = malloc(capacity * sizeof(float));
 	SRC_DATA data = { .data_in = in, .input_frames = frames, .data_out = out,
 	                  .output_frames = capacity, .src_ratio = ratio };
