@@ -391,3 +391,11 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+
+# de: titles are expanded and their dot gets only a short pause; the clause still splits (#2340)
+test_phon de "d'Okto:r
+m'yl3" "Dr. Müller"
+test_phon de "fr'aU d'Okto:r
+m'yl3" "Frau Dr. Müller"
+test_phon de "pro:f'Eso:r
+m'yl3" "Prof. Müller"
