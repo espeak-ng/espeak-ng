@@ -1521,6 +1521,24 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+static bool OrdinalSuffixFitsNumber(Translator *tr, const char *digits, int n_digits, const char *suffix)
+{
+	// 1st 2nd 3rd 4th 11th 12th 13th 21st
+	if (!(tr->langopts.numbers2 & NUM2_ENGLISH_ORDINAL_SUFFIX))
+		return true;
+
+	char tens = (n_digits > 1) ? digits[n_digits-2] : '0';
+	const char *expected = "th";
+	if (tens != '1') {
+		switch (digits[n_digits-1]) {
+		case '1': expected = "st"; break;
+		case '2': expected = "nd"; break;
+		case '3': expected = "rd"; break;
+		}
+	}
+	return strcmp(suffix, expected) == 0;
+}
+
 static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
 	//  Number translation with various options
@@ -1624,7 +1642,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 				ordinal = 2;
 				flags[0] |= FLAG_SKIPWORDS;
 				skipwords = 1;
-			} else if (!IsDigit09(suffix[0])) { // not _#9 (tab)
+			} else if (!IsDigit09(suffix[0]) && OrdinalSuffixFitsNumber(tr, word, n_digits, suffix)) { // not _#9 (tab)
 				sprintf(string, "_#%s", suffix);
 				if (Lookup(tr, string, ph_ordinal2, sizeof(ph_ordinal2))) {
 					// this is an ordinal suffix
