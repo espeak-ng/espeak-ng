@@ -52,7 +52,7 @@ static int CheckDottedAbbrev(char *word1);
 static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining);
 static int NonAsciiNumber(int letter);
 static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[]);
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet);
+static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits);
 static int Unpronouncable(Translator *tr, char *word, int posn);
 static int Unpronouncable2(Translator *tr, char *word);
 
@@ -410,7 +410,10 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if (posn > 0)
 				non_initial = true;
 
-			wordx += TranslateLetter(tr, wordx, unpron_phonemes, non_initial, current_alphabet);
+			bool fits;
+			wordx += TranslateLetter(tr, wordx, unpron_phonemes, non_initial, current_alphabet, &fits);
+			if (!fits)
+				return FLAG_SPELLWORD; // too long for one word, speak the letters separately
 			posn++;
 			if (unpron_phonemes[0] == phonSWITCH) {
 				// change to another language in order to translate this word
@@ -891,7 +894,10 @@ static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, 
 		capitals |= 4; // speak character code for unknown letters
 
 	while ((*word != ' ') && (*word != 0)) {
-		word += TranslateLetter(tr, word, phonemes, capitals | non_initial, current_alphabet);
+		bool fits;
+		word += TranslateLetter(tr, word, phonemes, capitals | non_initial, current_alphabet, &fits);
+		if (!fits)
+			return NULL; // too long for one word, the caller retranslates it as separate letters
 		posn++;
 		non_initial = true;
 		if (phonemes[0] == phonSWITCH) {
@@ -916,10 +922,11 @@ static const int number_ranges[] = {
 };
 
 
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet)
+static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits)
 {
 	// get pronunciation for an isolated letter
 	// return number of bytes used by the letter
+	// *fits is false if there was no room for the letter's phonemes in the word
 	// control bit 0:  a non-initial letter in a word
 	//         bit 1:  say 'capital'
 	//         bit 2:  say character code for unknown letters
@@ -939,6 +946,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 	char hexbuf[12];
 	static const char pause_string[] = { phonPAUSE, 0 };
 
+	*fits = true;
 	ph_buf[0] = 0;
 	ph_alphabet[0] = 0;
 	capital[0] = 0;
@@ -1152,7 +1160,8 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, ph_buf, capital);
 	else
 		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, capital, ph_buf); // the 0xff marker will be removed or replaced in SetSpellingStress()
-	if ((len + strlen(ph_buf2)) < N_WORD_PHONEMES)
+	*fits = (len + strlen(ph_buf2)) < N_WORD_PHONEMES;
+	if (*fits)
 		strcpy(&phonemes[len], ph_buf2);
 	return n_bytes;
 }

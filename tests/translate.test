@@ -391,3 +391,4 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+test_phon en "s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: s'i: d'i:" "cccccccccccccccccccccccccccccccccccccccccccccccccd" "a word of 50 letters keeps its last letter"
