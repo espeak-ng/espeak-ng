@@ -1890,7 +1890,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	}
 	n_ph_list2 += 2;
 
-	if (Eof() && ((word_count == 0) || (option_endpause == 0)))
+	if (Eof() && !SplitCharPending() && ((word_count == 0) || (option_endpause == 0)))
 		clause_pause = 10;
 
 	MakePhonemeList(tr, clause_pause, new_sentence2);
