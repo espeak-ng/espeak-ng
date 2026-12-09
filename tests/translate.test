@@ -389,5 +389,9 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 
 # kn: ೞ is read as ಳ, ೠ and ೄ as [ru:]
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
+# a hyphen that follows punctuation, not a letter, does not join the next word to the previous one
+test_phon en "'Eks_:_: 'En f'3:st" "x (-n first)" "hyphen after a bracket keeps the word boundary"
+test_phon en "an_:_: 'oUldi" "an ---oldie" "hyphen after a pause keeps the word boundary"
+
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
