@@ -268,6 +268,7 @@ test_phon en "gr'Vb 'Eks s'Iksti f'o@" "grubx64"
 test_phon en "aId'i: v'i: Tr'i:" "idv3"
 test_phon en ",aIp'i: v'i: f'o@" "ipv4"
 test_phon en ",aIp'i: v'i: s'Iks" "ipv6"
+test_phon en "g'u:Id" "guid"
 
 # note 0xad between "ignoring" and "u+ad" there's a 0xad. It is not a whitespace
 test_phon en "Ign'o@rINg,u: pl'Vs 'ad" "Ignoring­u+ad"
