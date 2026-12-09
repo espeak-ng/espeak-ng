@@ -47,6 +47,7 @@ bug fixes:
 *  fixed %x format specifier type mismatch in SSML parsing -- Rudi Heitbaum
 *  fixed character classification to handle ZWJ and variation selectors -- Tamas Geczy
 *  fixed silently dropped emoji descriptions in Chinese, Cantonese and Thai: dictionary replacement text is now word-segmented like normal input, with nested text replacements (hanzi to pinyin) -- Alexander Epaneshnikov
+*  fixed dictionary replacement text that contains a word in another language being dropped or read as garbage (e.g. French "℗ 2020"); the word is now read in that language -- austek
 *  fixed PATH_ESPEAK_DATA macro type -- Anthony DePasquale
 *  added different voice identifier for Windows -- Charley3d
 *  increased Sonic synthesis activation threshold -- Danstiv

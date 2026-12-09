@@ -55,6 +55,8 @@ Translator *translator2 = NULL; // secondary translator for certain words
 static char translator2_language[20] = { 0 };
 Translator *translator3 = NULL; // tertiary translator for certain words
 static char translator3_language[20] = { 0 };
+Translator *translator4 = NULL; // for a word of a $text replacement that switches language
+static char translator4_language[20] = { 0 };
 
 FILE *f_trans = NULL; // phoneme output text
 int option_tone_flags = 0; // bit 8=emphasize allcaps, bit 9=emphasize penultimate stress
@@ -219,6 +221,75 @@ static void SegmentReplacement(Translator *tr, const char *text, char *out, int 
 	out[out_ix] = 0;
 }
 
+static void SpellWordInTranslator4(const char *word, WORD_TAB *wtab, int wtab_remaining, char *ph_buf, size_t size)
+{
+	// as TranslateClause() does for FLAG_SPELLWORD; a letter whose phonemes start with phonSWITCH is skipped
+	ph_buf[0] = 0;
+	for (const char *pw = word; (*pw != ' ') && (*pw != 0);) {
+		char letter[16] = { 0 };
+		char letter_phonemes[N_WORD_PHONEMES];
+		int c;
+		int nbytes = utf8_in(&c, pw);
+		memset(&letter[1], ' ', 9);
+		memcpy(&letter[3], pw, nbytes);
+		letter_phonemes[0] = 0;
+		// TranslateLetter() selects the voice's table after a letter in another language
+		SelectPhonemeTable(translator4->phoneme_tab_ix);
+		TranslateWord3(translator4, &letter[3], wtab, wtab_remaining, NULL, &any_stressed_words, current_alphabet, letter_phonemes, sizeof(letter_phonemes));
+		size_t len = strlen(ph_buf);
+		if ((letter_phonemes[0] != 0) && (letter_phonemes[0] != phonSWITCH) && (len + strlen(letter_phonemes) + 1 < size)) {
+			// each letter is a word, as in TranslateClause()
+			if (len > 0)
+				ph_buf[len++] = phonEND_WORD;
+			strcpy(&ph_buf[len], letter_phonemes);
+		}
+		pw += nbytes;
+	}
+}
+
+static void TranslateWordInOtherLanguage(Translator *tr, char *word, WORD_TAB *wtab, int wtab_remaining, int depth)
+{
+	// word_phonemes holds phonSWITCH and a language name (empty for the default voice).
+	// Replace it with the word's phonemes in that language, enclosed by phoneme table switches.
+	// translator4 is used because TranslateLetter() replaces translator3, and tr may be translator2.
+	char ph_buf[N_WORD_PHONEMES];
+	int new_phoneme_tab = -1;
+	bool spell = false;
+
+	// As in TranslateWord2(), a second language switch is followed once.
+	for (int attempt = 0; (attempt < 2) && !spell && (word_phonemes[0] == phonSWITCH); attempt++) {
+		strcpy(ph_buf, word_phonemes);
+		new_phoneme_tab = SetTranslator4((ph_buf[1] == 0) ? ESPEAKNG_DEFAULT_VOICE : &ph_buf[1]);
+		word_phonemes[0] = 0;
+		if (new_phoneme_tab < 0)
+			break;
+		// through TranslateWordWithBounds(), so that a $text entry of that language is expanded
+		char replaced[N_WORD_BYTES+1] = { 0 };
+		spell = (TranslateWordWithBounds(translator4, word, wtab, wtab_remaining, replaced, depth+1) & FLAG_SPELLWORD) != 0;
+	}
+
+	if (new_phoneme_tab < 0) {
+		SelectPhonemeTable(tr->phoneme_tab_ix);
+		// as TranslateWord2() does when the language does not load: say something
+		snprintf(word_phonemes, sizeof(word_phonemes), "%c%c", phonSCHWA, phonSCHWA);
+		return;
+	}
+
+	if (spell || (word_phonemes[0] == phonSWITCH)) {
+		// The switches loop, or the language asks to spell the word: spell it, as TranslateWord2() does.
+		SpellWordInTranslator4(word, wtab, wtab_remaining, ph_buf, sizeof(ph_buf));
+	} else
+		strcpy(ph_buf, word_phonemes);
+	SelectPhonemeTable(tr->phoneme_tab_ix);
+
+	// The switches add 4 bytes; a word that does not fit is dropped,
+	// because a cut phonSWITCH makes later readers run past the string.
+	if ((ph_buf[0] == 0) || (strlen(ph_buf) + 4 >= sizeof(word_phonemes)))
+		word_phonemes[0] = 0;
+	else
+		snprintf(word_phonemes, sizeof(word_phonemes), "%c%c%s%c%c", phonSWITCH, new_phoneme_tab, ph_buf, phonSWITCH, tr->phoneme_tab_ix);
+}
+
 static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_remaining, char *word_out, int depth)
 {
 	char words_phonemes[N_WORD_PHONEMES]; // a word translated into phoneme codes
@@ -263,6 +334,7 @@ static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *w
 			// However, dictionary_skipwords value is still needed outside this scope.
 			// So we backup and restore it at the end of this scope.
 			int skipwords = dictionary_skipwords;
+			int word_flags;
 			if (depth < 3) {
 				// translate through TranslateWordWithBounds so that a replacement
 				// word which itself has a $textmode entry is expanded too: eg. an
@@ -271,9 +343,25 @@ static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *w
 				// entry cycle in the dictionary (a $textmode b, b $textmode a).
 				char word_replacement2[N_WORD_BYTES+1];
 				word_replacement2[0] = 0;
-				TranslateWordWithBounds(tr, word_out, wtab, wtab_remaining, word_replacement2, depth+1);
+				word_flags = TranslateWordWithBounds(tr, word_out, wtab, wtab_remaining, word_replacement2, depth+1);
 			} else
-				TranslateWord3(tr, word_out, wtab, wtab_remaining, NULL, &any_stressed_words, current_alphabet, word_phonemes, sizeof(word_phonemes));
+				word_flags = TranslateWord3(tr, word_out, wtab, wtab_remaining, NULL, &any_stressed_words, current_alphabet, word_phonemes, sizeof(word_phonemes));
+
+			if ((word_phonemes[0] == phonSWITCH) && !(word_flags & FLAG_TEXTMODE)) {
+				if (tr != translator4)
+					TranslateWordInOtherLanguage(tr, word_out, wtab, wtab_remaining, depth);
+				else {
+					// a switch to another language inside translator4 would delete it while in use, so spell the word
+					char ph_buf[N_WORD_PHONEMES];
+					SpellWordInTranslator4(word_out, wtab, wtab_remaining, ph_buf, sizeof(ph_buf));
+					strcpy(word_phonemes, ph_buf);
+				}
+			}
+
+			// drop a word that, with its phonEND_WORD, does not fit in the space left:
+			// a cut phonSWITCH makes later readers run past the string
+			if ((int)strlen(word_phonemes) + 1 >= available)
+				word_phonemes[0] = 0;
 
 			int n;
 			if (first_word) {
@@ -404,6 +492,11 @@ int SetTranslator3(const char *new_language)
 	return SetAlternateTranslator(new_language, &translator3, translator3_language);
 }
 
+int SetTranslator4(const char *new_language)
+{
+	return SetAlternateTranslator(new_language, &translator4, translator4_language);
+}
+
 static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_remaining, int pre_pause)
 {
 	int flags = 0;
@@ -518,7 +611,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 			CombineFlag(tr, wtab, wtab_remaining, word, &flags, p, word_phonemes);
 		}
 
-		if (p[0] == phonSWITCH) {
+		if ((p[0] == phonSWITCH) && !(flags & FLAG_TEXTMODE)) {
 			int switch_attempt;
 			strcpy(old_dictionary_name, dictionary_name);
 			for (switch_attempt = 0; switch_attempt < 2; switch_attempt++) {
