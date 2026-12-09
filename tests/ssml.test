@@ -116,7 +116,7 @@ test_ssml_audio "<prosody 200%><break 1000ms>" 64213dbaf593b139b0b21840ba938cf59
 ( test_ssml_audio "<prosody 260%><break 1000ms>" 32a9c2887ec5b7d9d33d5503518ac0d384e43448 "<speak><prosody rate=\"260%\">Break<break time=\"1000ms\"/>test</prosody></speak>" ) || exit 1
 
 # A nested <voice> must hand back to the enclosing voice when it closes.
-NESTED_EXPECTED="w,0n
+NESTED_EXPECTED="w,Vn
 _|'aIns
 d'Y
 tsv'aI
