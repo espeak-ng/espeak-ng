@@ -165,6 +165,7 @@ test_ssml_stdin_matches_file() {
 
 	echo "testing ${TEST_NAME}"
 	STDIN_INPUT=$(mktemp) || exit 1
+	trap 'rm -f "$STDIN_INPUT" "$STDIN_INPUT.file" "$STDIN_INPUT.stdin"' EXIT
 	printf '%s\n' "$TEST_TEXT" > "$STDIN_INPUT"
 	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
 		$VALGRIND src/espeak-ng -m $OPTS -f "$STDIN_INPUT" > "$STDIN_INPUT.file" || exit 1
@@ -172,12 +173,12 @@ test_ssml_stdin_matches_file() {
 		$VALGRIND src/espeak-ng -m $OPTS > "$STDIN_INPUT.stdin" || exit 1
 	if [ ! -s "$STDIN_INPUT.file" ] ; then
 		echo "no output from -f"
-		rm -f "$STDIN_INPUT" "$STDIN_INPUT.file" "$STDIN_INPUT.stdin"
 		exit 1
 	fi
 	FROM_FILE=$($sha1sum < "$STDIN_INPUT.file" | awk '{ print $1 }')
 	FROM_STDIN=$($sha1sum < "$STDIN_INPUT.stdin" | awk '{ print $1 }')
 	rm -f "$STDIN_INPUT" "$STDIN_INPUT.file" "$STDIN_INPUT.stdin"
+	trap - EXIT
 	if [ "x$FROM_STDIN" != "x$FROM_FILE" ] ; then
 		echo "stdin $FROM_STDIN != file $FROM_FILE"
 		exit 1
