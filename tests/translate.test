@@ -391,3 +391,7 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+
+# he: he_rules .replace reorders vowel+dagesh (canonical order) to dagesh+vowel; a shva left unmatched after a yod rule is silent
+test_phon he "g'i" "גִּיְּ" "he gimel hiriq dagesh yod shva dagesh"
+test_phon he "g'iboR" "גִּבּוֹר" "he gimel hiriq dagesh, bet dagesh, vav holam"
