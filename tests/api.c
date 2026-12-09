@@ -828,6 +828,10 @@ main(int argc, char **argv)
 
 	test_mark_events("hello \001" "99999M world \001" "99999U again", espeakCHARS_AUTO, NULL);
 	test_mark_events("<speak>hello <mark name=\"m1\"/> world \001" "4000M again</speak>", espeakCHARS_AUTO | espeakSSML, "m1");
+	test_mark_events("<speak>Hello world.<mark name=\"m2\"/> And again.</speak>", espeakCHARS_AUTO | espeakSSML, "m2");
+	test_mark_events("<speak>Hello world. <mark name=\"m3\"/> And again.</speak>", espeakCHARS_AUTO | espeakSSML, "m3");
+	test_mark_events("<speak>Hello world.<mark name=\"m4\"/> and again.</speak>", espeakCHARS_AUTO | espeakSSML, "m4");
+	test_mark_events("<speak>Hello world.<mark name=\"m5\"/> 42 again.</speak>", espeakCHARS_AUTO | espeakSSML, "m5");
 
 	free(progdir);
 
