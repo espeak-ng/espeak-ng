@@ -952,7 +952,7 @@ void CalcPitches(Translator *tr, int clause_type)
 	PHONEME_TAB *ph;
 	int ph_end = n_phoneme_list;
 
-	SYLLABLE syllable_tab[N_PHONEME_LIST];
+	SYLLABLE syllable_tab[N_PHONEME_LIST] = { 0 };
 	n_st = 0;
 	n_primary = 0;
 	for (ix = 0; ix < (n_phoneme_list-1); ix++) {
