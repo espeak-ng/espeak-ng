@@ -224,6 +224,15 @@ test_phon fr "drap'o rwaj'om yn'i" "🇬🇧"
 # ASCII text without a hyphen keeps its existing single-word segmentation
 test_phon en "t'i: r'Eks" "🦖"
 
+# #1844: a hyphenated entry replaces the whole hyphenated word, and its parts are not read again
+test_phon hu "d'AR2AboS" "db-os"
+test_phon hu "d'e:ve:de:n" "dvd-n"
+# #1844: a // after the closing ) of an entry starts a comment
+test_phon hu "_!'oER2te:te:tY:l" "ORTT-től"
+# a // inside the parentheses is part of the entry, in its first or a later word
+test_phon hu "k'Et:Y:SpontpER2pER2" "://"
+test_phon en ",eItSti:ti:p'i:_" "http://"
+
 # ED-13 - emoji modifier sequence: a sequence with skin tone modifiers
 # (U+1F3FB..U+1F3FF) is spoken as the base sequence followed by the
 # modifier names
