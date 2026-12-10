@@ -272,6 +272,35 @@ static char *ReadTextLine(char *buffer, size_t size, FILE *f)
 	return fgets(buffer, size, f);
 }
 
+// Exits when the buffer cannot grow.
+static char *GrowTextBuffer(char *text, size_t *size)
+{
+	char *new_text = NULL;
+	if (*size <= SIZE_MAX - 1000) {
+		*size += 1000;
+		new_text = (char *)realloc(text, *size);
+	}
+	if (new_text == NULL) {
+		free(text);
+		espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
+		exit(EXIT_FAILURE);
+	}
+	return new_text;
+}
+
+// Leaves at least N_TERMINATOR free bytes after the returned length.
+static size_t ReadAllStdin(char **text, size_t *size)
+{
+	size_t length = 0;
+	int c;
+	while ((c = fgetc(stdin)) != EOF) {
+		(*text)[length++] = (char)c;
+		if (length >= (*size - N_TERMINATOR))
+			*text = GrowTextBuffer(*text, size);
+	}
+	return length;
+}
+
 static void SpeakString(const char *string, int synth_flags)
 {
 	size_t length = strlen(string);
@@ -770,28 +799,10 @@ int main(int argc, char **argv)
 			}
 		} else {
 			// bulk input on stdin
-			ix = 0;
-			while (true) {
-				if ((c = fgetc(stdin)) == EOF)
-					break;
-				p_text[ix++] = (char)c;
-				if ((size_t)ix >= (max - N_TERMINATOR)) {
-					char *new_text = NULL;
-					if (max <= SIZE_MAX - 1000) {
-						max += 1000;
-						new_text = (char *)realloc(p_text, max);
-					}
-					if (new_text == NULL) {
-						free(p_text);
-						espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
-						exit(EXIT_FAILURE);
-					}
-					p_text = new_text;
-				}
-			}
-			if (ix > 0) {
-				memset(p_text + ix, 0, N_TERMINATOR);
-				espeak_Synth(p_text, ix, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
+			size_t length = ReadAllStdin(&p_text, &max);
+			if (length > 0) {
+				memset(p_text + length, 0, N_TERMINATOR);
+				espeak_Synth(p_text, length, 0, POS_CHARACTER, 0, synth_flags, NULL, NULL);
 			}
 		}
 
