@@ -202,8 +202,7 @@ static const char *LookupSpecial(Translator *tr, const char *string, char *text_
 	return NULL;
 }
 
-// Copies the last word of buf[0..end) in lower case, without leading punctuation, followed by a space.
-static void LastWordLowerCase(Translator *tr, const char *buf, int end, char word[N_WORD_BYTES])
+static void LastWordAsDictionaryKey(Translator *tr, const char *buf, int end, char word[N_WORD_BYTES])
 {
 	int start = end;
 	int len = 0;
@@ -220,7 +219,6 @@ static void LastWordLowerCase(Translator *tr, const char *buf, int end, char wor
 	word[len+1] = 0;
 }
 
-// True if the word that ends at buf[end] is a dictionary abbreviation ($dot or $hasdot).
 static bool IsDotAbbreviation(Translator *tr, const char *buf, int end)
 {
 	char word[N_WORD_BYTES];
@@ -229,7 +227,7 @@ static bool IsDotAbbreviation(Translator *tr, const char *buf, int end)
 	unsigned int flags[2] = { 0, 0 };
 	WORD_TAB wtab = { .flags = FLAG_HAS_DOT };
 
-	LastWordLowerCase(tr, buf, end, word);
+	LastWordAsDictionaryKey(tr, buf, end, word);
 	if (word[0] == ' ')
 		return false;
 	LookupDictList(tr, &word1, phonemes, flags, 0, &wtab, 1);
@@ -958,7 +956,6 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 							is_end_clause = false;
 						}
 						if (is_end_clause && iswupper(c_next) && IsDotAbbreviation(tr, buf, ix)) {
-							// "Mr. Smith" reads as "Mr Smith", as it does before a lower-case word
 							is_end_clause = false;
 						}
 						if (any_alnum == false) {

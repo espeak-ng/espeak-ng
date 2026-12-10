@@ -103,11 +103,10 @@ test_phon nl "m@vr'VU d@ vr'is" "mw. de Vries"
 test_phon nl "b'EIf" "bijv"
 test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
-# A dot after a $dot abbreviation does not end the clause before a capital (#735)
+# English abbreviations with a dot before a capital
 test_phon en "m'Ist3 sm'IT" "Mr. Smith."
 test_phon en "aI T'aNk d'0kt3 sm'IT fO@ hIz h'Elp" "I thank Dr. Smith for his help."
 test_phon en "'aask pr'0f dZ'oUnz" "Ask Prof. Jones."
-# ... but a dot after any other word still does
 test_phon en "aI s'O: h,Im
 sm'IT l'Eft" "I saw him. Smith left."
 
