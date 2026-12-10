@@ -303,7 +303,7 @@ static size_t ReadAllStdin(char **text, size_t *size)
 
 static void SpeakString(const char *string, int synth_flags)
 {
-	size_t length = strlen(string);
+	size_t length = strnlen(string, (size_t)PTRDIFF_MAX - N_TERMINATOR);
 	char *text = calloc(length + N_TERMINATOR, 1);
 	if (text == NULL) {
 		espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
