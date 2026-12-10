@@ -1521,7 +1521,7 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
-static bool OrdinalSuffixFitsNumber(Translator *tr, const char *digits, int n_digits, const char *suffix)
+static bool OrdinalSuffixFitsNumber(const Translator *tr, const char *digits, int n_digits, const char *suffix)
 {
 	// 1st 2nd 3rd 4th 11th 12th 13th 21st
 	if (!(tr->langopts.numbers2 & NUM2_ENGLISH_ORDINAL_SUFFIX))
@@ -1534,6 +1534,7 @@ static bool OrdinalSuffixFitsNumber(Translator *tr, const char *digits, int n_di
 		case '1': expected = "st"; break;
 		case '2': expected = "nd"; break;
 		case '3': expected = "rd"; break;
+		default: break;
 		}
 	}
 	return strcmp(suffix, expected) == 0;
