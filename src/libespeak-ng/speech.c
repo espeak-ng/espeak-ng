@@ -579,15 +579,14 @@ void RescaleEventSamples(int length_pre, int length_post)
 #else
 	const int sample_delay = 0;
 #endif
-	int base;
 
 	if ((event_list == NULL) || (length_pre <= 0) || (length_pre == length_post))
 		return;
 
 	// count_samples is not advanced for this buffer until WavegenFill() has
 	// returned, so it still holds the total emitted by preceding buffers --
-	// the same base MarkerEvent() used.
-	base = count_samples + sample_delay;
+	// the same base MarkerEvent() used, truncated the same way as ep->sample.
+	const int base = (int)(count_samples + sample_delay);
 
 	for (int ix = 0; ix < event_list_ix; ix++) {
 		espeak_EVENT *ep = &event_list[ix];

@@ -884,7 +884,7 @@ static const char *FindReplacementChars(const Translator *tr, const char **pfrom
 }
 
 // handle .replace rule in xx_rules file
-static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, const char *next, int *insert, int *wordflags)
+static int SubstituteChar(const Translator *tr, unsigned int c, unsigned int next_in, const char *next, int *insert, int *wordflags)
 {
 	unsigned int new_c, c2 = ' ', c_lower;
 	int upper_case = 0;
@@ -2018,10 +2018,11 @@ static void SwitchLanguage(const char *word, char *phonemes_out) {
 	}
 	lang_name[ix] = 0;
 
-	if ((ix = LookupPhonemeTable(lang_name)) > 0) {
-		SelectPhonemeTable(ix);
+	const int table = LookupPhonemeTable(lang_name);
+	if (table > 0) {
+		SelectPhonemeTable(table);
 		phonemes_out[0] = phonSWITCH;
-		phonemes_out[1] = ix;
+		phonemes_out[1] = (char)table;
 		phonemes_out[2] = 0;
 	}
 }
