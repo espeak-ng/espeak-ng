@@ -809,8 +809,12 @@ int main(int argc, char **argv)
 
 		free(p_text);
 	} else if (f_text != NULL) {
+		if (filesize < 0) {
+			espeak_ng_PrintStatusCodeMessage(-filesize, stderr, NULL);
+			exit(EXIT_FAILURE);
+		}
 		// zero filled, so the text ends with N_TERMINATOR null bytes even after a short read
-		if ((p_text = (char *)calloc(filesize + N_TERMINATOR, 1)) == NULL) {
+		if ((p_text = (char *)calloc((size_t)filesize + N_TERMINATOR, 1)) == NULL) {
 			espeak_ng_PrintStatusCodeMessage(ENOMEM, stderr, NULL);
 			exit(EXIT_FAILURE);
 		}

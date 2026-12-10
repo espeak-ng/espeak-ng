@@ -19,6 +19,7 @@
 #include "config.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -37,6 +38,8 @@ static unsigned int my_current_text_id = 0;
 // The copy is terminated for every encoding: callers may pass the length without the terminator.
 static void *copy_text(const void *text, size_t size)
 {
+	if (size > SIZE_MAX - N_TERMINATOR)
+		return NULL;
 	char *copy = malloc(size + N_TERMINATOR);
 	if (!copy)
 		return NULL;
