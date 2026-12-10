@@ -1137,10 +1137,16 @@ static bool IsRangeHyphen(const char *word)
 	return (word[0] == '-') && (word[1] == ' ') && IsDigit09(word[-2]) && IsDigit09(word[2]);
 }
 
+// IsRangeHyphen(&word[-2]) reads back to word[-4].
+#define CONTINUES_NUMBER_LOOKBACK 4
+
 // The clause parser splits 1.000,50 into "1. 000,50", so a digit group that
 // follows a separator directly, or a range hyphen, continues the number before it.
-static bool ContinuesNumber(const Translator *tr, const char *word)
+static bool ContinuesNumber(const Translator *tr, const char *sbuf, unsigned int start)
 {
+	if (start < CONTINUES_NUMBER_LOOKBACK)
+		return false;
+	const char *word = &sbuf[start];
 	if (IsRangeHyphen(word) || IsRangeHyphen(&word[-2]))
 		return true;
 	return IsDigit09(word[0]) && IsDigit09(word[-3])
@@ -1156,7 +1162,7 @@ static void MoveCurrencyAfterNumber(const Translator *tr, const char *sbuf, WORD
 		do {
 			SwapWords(&words[ix], &words[ix+1]);
 			ix++;
-		} while ((ix < word_count-1) && ContinuesNumber(tr, &sbuf[words[ix+1].start]));
+		} while ((ix < word_count-1) && ContinuesNumber(tr, sbuf, words[ix+1].start));
 	}
 }
 
