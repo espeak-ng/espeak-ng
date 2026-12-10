@@ -1940,7 +1940,7 @@ static int TableAt(const Translator *tr, int end)
 
 static void AddSwitch(int table)
 {
-	ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonSWITCH, .tone_ph = table };
+	ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonSWITCH, .tone_ph = (unsigned char)table };
 }
 
 // A temporary language switch which spans a cut is closed, then reopened in the next piece.
@@ -1959,7 +1959,7 @@ static void LoadPiece(const Translator *tr, int start, int end)
 
 	// terminate the piece with 2 PAUSE phonemes
 	for (int ix = 0; ix < 2; ix++)
-		ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonPAUSE, .sourceix = clause.source_index };
+		ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonPAUSE, .sourceix = (unsigned short)clause.source_index };
 }
 
 static int CountWordEvents(void)
