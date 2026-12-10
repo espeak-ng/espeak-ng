@@ -229,7 +229,7 @@ static bool IsNoBreakAbbreviation(Translator *tr, const char *buf, int end)
 	char phonemes[N_PHONEME_BYTES];
 	char *word1 = word;
 	unsigned int flags[2] = { 0, 0 };
-	WORD_TAB wtab = { .flags = FLAG_HAS_DOT };
+	WORD_TAB wtab = { .flags = FLAG_HAS_DOT | FLAG_NO_TRACE };
 
 	wtab.flags |= LastWordAsDictionaryKey(tr, buf, end, word);
 	if (word[0] == ' ')

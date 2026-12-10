@@ -2739,7 +2739,7 @@ static const char *LookupDict2(Translator *tr, const char *word, const char *wor
 		}
 
 		if (phoneme_len == 0) {
-			if (option_phonemes & espeakPHONEMES_TRACE) {
+			if ((option_phonemes & espeakPHONEMES_TRACE) && ((wflags & FLAG_NO_TRACE) == 0)) {
 				print_dictionary_flags(flags, dict_flags_buf, sizeof(dict_flags_buf));
 				fprintf(f_trans, "Flags:  %s  %s\n", word1, dict_flags_buf);
 			}
@@ -2749,7 +2749,7 @@ static const char *LookupDict2(Translator *tr, const char *word, const char *wor
 		if (flags != NULL)
 			flags[0] |= FLAG_FOUND; // this flag indicates word was found in dictionary
 
-		if (option_phonemes & espeakPHONEMES_TRACE) {
+		if ((option_phonemes & espeakPHONEMES_TRACE) && ((wflags & FLAG_NO_TRACE) == 0)) {
 			char ph_decoded[N_WORD_PHONEMES];
 			bool textmode;
 
