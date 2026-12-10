@@ -1009,7 +1009,7 @@ static int ApostropheSchwa(const Translator *tr, char *chr_ptr, int prev_in, uns
 	return 0;
 }
 
-static int TranslateChar(Translator *tr, char *chr_ptr, int prev_in, unsigned int c, unsigned int next_in, int *insert, int *wordflags)
+static int TranslateChar(const Translator *tr, char *chr_ptr, int prev_in, unsigned int c, unsigned int next_in, int *insert, int *wordflags)
 {
 	// To allow language specific examination and replacement of characters
 
