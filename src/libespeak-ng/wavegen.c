@@ -1162,7 +1162,7 @@ static void SetAmplitude(int length, unsigned char *amp_env, int value)
 	amplitude_env = amp_env;
 }
 
-void SetPitch2(voice_t *v, int pitch1, int pitch2, int *pitch_base, int *pitch_range)
+void SetPitch2(const voice_t *v, int pitch1, int pitch2, int *pitch_base, int *pitch_range)
 {
 	int base;
 	int range;

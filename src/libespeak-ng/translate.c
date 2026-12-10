@@ -47,7 +47,7 @@
 
 static int CalcWordLength(int source_index, int charix_top, short int *charix, WORD_TAB *words, int word_count);
 static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char *word, int *flags, unsigned char *p, char *word_phonemes);
-static void SwitchLanguage(char *word, char *word_phonemes);
+static void SwitchLanguage(const char *word, char *word_phonemes);
 static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_remaining, char *word_out, int depth);
 
 Translator *translator = NULL; // the main translator
@@ -568,13 +568,11 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 		}
 
 		if (!(word_flags & FLAG_HYPHEN)) {
-			if (flags & FLAG_PAUSE1) {
-				if (pause_before < 1)
-					pause_before = 1;
-			}
+			if ((flags & FLAG_PAUSE1) && (pause_before < 1))
+				pause_before = 1;
 			if ((flags & FLAG_PREPAUSE) && !(word_flags & (FLAG_LAST_WORD | FLAG_FIRST_WORD)) && !(wtab[-1].flags & FLAG_FIRST_WORD) && (tr->prepause_timeout == 0)) {
 				// the word is marked in the dictionary list with $pause
-				if (pause_before < 4) pause_before = 4;
+				pause_before = (pause_before < 4) ? 4 : pause_before;
 				tr->prepause_timeout = 3;
 			}
 		}
@@ -990,12 +988,32 @@ static int NormalizeStyledLatin(unsigned int c)
 	return 0;
 }
 
+// Afrikaans and Dutch: an apostrophe before a separate 'n or 't becomes a schwa (U+0259).
+// Returns 0 when the apostrophe stays.
+static int ApostropheSchwa(const Translator *tr, char *chr_ptr, int prev_in, unsigned int c, unsigned int next_in)
+{
+	int next2;
+
+	if ((c != '\'') || iswalpha(prev_in))
+		return 0;
+	utf8_in(&next2, &chr_ptr[1]);
+	if (!IsSpace(next2))
+		return 0;
+	if ((next_in == 'n') && (tr->translator_name == L('a', 'f'))) {
+		// n preceded by either apostrophe or U2019 "right single quotation mark"
+		chr_ptr[0] = ' '; // delete the n
+		return 0x0259;
+	}
+	if ((next_in == 'n') || (next_in == 't'))
+		return 0x0259; // Dutch, [@n] and [@t]
+	return 0;
+}
+
 static int TranslateChar(Translator *tr, char *chr_ptr, int prev_in, unsigned int c, unsigned int next_in, int *insert, int *wordflags)
 {
 	// To allow language specific examination and replacement of characters
 
 	int code;
-	int next2;
 
 	int styled = NormalizeStyledLatin(c);
 	if (styled != 0)
@@ -1034,28 +1052,10 @@ static int TranslateChar(Translator *tr, char *chr_ptr, int prev_in, unsigned in
 		return hangul_compatibility[code] + 0x1100;
 	}
 
-	switch (tr->translator_name)
-	{
-	case L('a', 'f'):
-	case L('n', 'l'):
-		// look for 'n  and replace by a special character (unicode: schwa)
-
-		if ((c == '\'') && !iswalpha(prev_in)) {
-			utf8_in(&next2, &chr_ptr[1]);
-
-			if (IsSpace(next2)) {
-				if ((next_in == 'n') && (tr->translator_name == L('a', 'f'))) {
-					// n preceded by either apostrophe or U2019 "right single quotation mark"
-					chr_ptr[0] = ' '; // delete the n
-					return 0x0259; // replace  '  by  unicode schwa character
-				}
-				if ((next_in == 'n') || (next_in == 't')) {
-					// Dutch, [@n] and [@t]
-					return 0x0259; // replace  '  by  unicode schwa character
-				}
-			}
-		}
-		break;
+	if ((tr->translator_name == L('a', 'f')) || (tr->translator_name == L('n', 'l'))) {
+		int schwa = ApostropheSchwa(tr, chr_ptr, prev_in, c, next_in);
+		if (schwa != 0)
+			return schwa;
 	}
 	// handle .replace rule in xx_rules file
 	return SubstituteChar(tr, c, next_in, chr_ptr, insert, wordflags);
@@ -2002,7 +2002,7 @@ static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char
 	}
 }
 
-static void SwitchLanguage(char *word, char *phonemes_out) {
+static void SwitchLanguage(const char *word, char *phonemes_out) {
 	char lang_name[12];
 	int ix;
 

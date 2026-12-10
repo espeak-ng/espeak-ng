@@ -1833,7 +1833,7 @@ static void MatchRule(Translator *tr, char *word[], char *word_start, int group_
 				case RULE_SYLLABLE:
 				{
 					// more than specified number of vowel letters to the right
-					char *scan_ptr = post_ptr + letter_xbytes;
+					const char *scan_ptr = post_ptr + letter_xbytes;
 					int vowel_count = 0;
 
 					syllable_count = 1;
@@ -1858,7 +1858,7 @@ static void MatchRule(Translator *tr, char *word[], char *word_start, int group_
 					break;
 				case RULE_NOVOWELS:
 				{
-					char *scan_ptr = post_ptr + letter_xbytes;
+					const char *scan_ptr = post_ptr + letter_xbytes;
 					while (letter_w != RULE_SPACE && letter_w != 0) {
 						if (IsLetter(tr, letter_w, LETTERGP_VOWEL2)) {
 							failed = 1;
@@ -2033,7 +2033,7 @@ static void MatchRule(Translator *tr, char *word[], char *word_start, int group_
 					break;
 				case RULE_NOVOWELS:
 				{
-					char *scan_ptr = pre_ptr - letter_xbytes;
+					const char *scan_ptr = pre_ptr - letter_xbytes;
 					while (letter_w != RULE_SPACE) {
 						if (IsLetter(tr, letter_w, LETTERGP_VOWEL2)) {
 							failed = 1;

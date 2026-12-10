@@ -1921,8 +1921,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 stop:
 	if ((ph_out[0] != 0) && (ph_out[0] != phonSWITCH)) {
 		int next_char;
-		char *next_ptr;
-		next_ptr = &word[n_digits+1];
+		const char *next_ptr = &word[n_digits+1];
 
 		next_ptr += utf8_in(&next_char, next_ptr);
 		if ((tr->langopts.numbers & NUM_NOPAUSE) && (next_char == ' '))

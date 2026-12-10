@@ -171,6 +171,19 @@ static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int
 	return true;
 }
 
+// Every primary stress after the first becomes phonSTRESS_3.
+static void ReduceLaterPrimaryStresses(char *phonemes)
+{
+	bool seen_primary = false;
+	for (char *ph_ptr = phonemes; *ph_ptr != 0; ph_ptr++) {
+		if (*ph_ptr != phonSTRESS_P)
+			continue;
+		if (seen_primary)
+			*ph_ptr = phonSTRESS_3;
+		seen_primary = true;
+	}
+}
+
 int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_remaining, char *word_out, bool *any_stressed_words, ALPHABET *current_alphabet, char word_phonemes[], size_t size_word_phonemes)
 {
 	// word1 is terminated by space (0x20) character
@@ -683,20 +696,10 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 	}
 	if (prefix_flags || (prefix_stress != 0)) {
 		if ((tr->langopts.param[LOPT_PREFIXES]) || (prefix_type & SUFX_T)) {
-			char *ph_ptr;
 			// German, keep a secondary stress on the stem
 			SetWordStress(tr, phonemes, dictionary_flags, 3, 0);
 
-			// reduce all but the first primary stress
-			ix = 0;
-			for (ph_ptr = prefix_phonemes; *ph_ptr != 0; ph_ptr++) {
-				if (*ph_ptr == phonSTRESS_P) {
-					if (ix == 0)
-						ix = 1;
-					else
-						*ph_ptr = phonSTRESS_3;
-				}
-			}
+			ReduceLaterPrimaryStresses(prefix_phonemes);
 			snprintf(word_phonemes, size_word_phonemes, "%s%s%s", unpron_phonemes, prefix_phonemes, phonemes);
 
 			word_phonemes[N_WORD_PHONEMES-1] = 0;
