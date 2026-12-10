@@ -308,7 +308,7 @@ endphoneme
 
 phoneme oi
   vwl starttype #o endtype #i
-  ipa ɔːy
+  ipa ɔːi
   length 200
   FMT(vdiph/ooi)
 endphoneme
@@ -348,7 +348,7 @@ endphoneme
 
 phoneme ui
   vwl starttype #u endtype #i
-  ipa uːy
+  ipa uːi
   length 220
   FMT(vdiph/ui)
 endphoneme
