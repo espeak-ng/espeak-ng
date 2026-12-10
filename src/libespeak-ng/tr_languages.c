@@ -1510,6 +1510,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.stress_rule = STRESSPOSN_1L;
 		SetLetterVowel(tr, 'y');
 		tr->langopts.numbers = NUM_SINGLE_STRESS | NUM_DECIMAL_COMMA | NUM_ALLOW_SPACE | NUM_1900;
+		tr->langopts.numbers2 = NUM2_TIME_DOT;
 		tr->langopts.accents = 1;
 	}
 		break;
