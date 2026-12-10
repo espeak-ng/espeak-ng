@@ -59,12 +59,16 @@
 #define OFFSET_GEORGIAN 0x10a0
 #define OFFSET_KOREAN   0x1100
 #define OFFSET_ETHIOPIC 0x1200
+#define OFFSET_COPTIC   0x2c80
 #define OFFSET_CJK      0x3100
 #define OFFSET_SHAVIAN  0x10450
 
 // character ranges must be listed in ascending unicode order
 static const ALPHABET alphabets[] = {
-	{ "_el",    OFFSET_GREEK,    0x380, 0x3ff,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
+	{ "_el",    OFFSET_GREEK,    0x380, 0x3e1,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
+	// the coptic letters of the Greek and Coptic block, so they stay joined to U+2C80.. in a word
+	{ "_cop",   OFFSET_COPTIC,   0x3e2, 0x3ef,  0, 0 },
+	{ "_el",    OFFSET_GREEK,    0x3f0, 0x3ff,  L('e', 'l'), AL_DONT_NAME | AL_NOT_LETTERS | AL_WORDS },
 	{ "_cyr",   OFFSET_CYRILLIC, 0x400, 0x52f,  0, 0 },
 	{ "_hy",    OFFSET_ARMENIAN, 0x530, 0x58f,  L('h', 'y'), AL_WORDS },
 	{ "_he",    OFFSET_HEBREW,   0x590, 0x5ff,  L('h', 'e'), 0 },
@@ -203,6 +207,55 @@ static const unsigned short chars_ignore_zwnj_hyphen[] = {
 	//     and Emoji.
 //	0x200d, 1, // Not ignored.
 	// End of the ignored character list.
+	0,      0
+};
+
+// lang-cop: normalise the ways editions write supralinear strokes, jinkim and punctuation
+static const unsigned short chars_ignore_cop[] = {
+	0xad,   1,
+	0x200c, 1,
+	// every form of the supralinear stroke
+	0x0304, 0x0305,
+	0x033f, 0x0305,
+	0xfe24, 0x0305,
+	0xfe25, 0x0305,
+	0xfe26, 0x0305,
+	// bohairic jinkim written as a dot
+	0x0307, 0x0300,
+	// marks without a sound: combining coptic and cyrillic marks, dividers, fractions
+	0x2cef, 1,
+	0x2cf0, 1,
+	0x2cf1, 1,
+	0x0483, 1,
+	0x0484, 1,
+	0x0485, 1,
+	0x0486, 1,
+	0x0487, 1,
+	0x2cff, 1,
+	0x2cfd, 1,
+	// editorial brackets and marks; their content is read
+	'[',    1,
+	']',    1,
+	'<',    1,
+	'>',    1,
+	0x27e8, 1,
+	0x27e9, 1,
+	0x2e02, 1,
+	0x2e03, 1,
+	0x2e0c, 1,
+	0x2e0d, 1,
+	0x00b6, 1,
+	0x2020, 1,
+	0x0323, 1, // dot below an uncertain letter
+	// punctuation
+	0x00b7, '.',
+	0x0387, '.',
+	0x2cf9, '.',
+	0x2cfa, '.',
+	0x2cfb, '.',
+	0x2cfc, '.',
+	0x2cfe, '.',
+	0x037e, '?',
 	0,      0
 };
 
@@ -655,6 +708,28 @@ Translator *SelectTranslator(const char *name)
 
 		SetLetterVowel(tr, 'w'); // add letter to vowels and remove from consonants
 		SetLetterVowel(tr, 'y');
+	}
+		break;
+	case L3('c', 'o', 'p'): // Coptic
+	{
+		// ⲁ ⲉ ⲏ ⲓ ⲟ ⲩ ⲱ
+		static const wchar_t cop_vowels[] = { 0x2c81, 0x2c89, 0x2c8f, 0x2c93, 0x2c9f, 0x2ca9, 0x2cb1, 0 };
+		// the same plus ϯ, which carries the nucleus i: used by X (no vowel to the end of the word)
+		static const wchar_t cop_nuclei[] = { 0x2c81, 0x2c89, 0x2c8f, 0x2c93, 0x2c9f, 0x2ca9, 0x2cb1, 0x3ef, 0 };
+		// ⲃ ⲅ ⲇ ⲍ ⲑ ⲕ ⲗ ⲙ ⲛ ⲝ ⲡ ⲣ ⲥ ⲧ ⲫ ⲭ ⲯ ϣ ϥ ϧ ϩ ϫ ϭ ⳉ
+		static const wchar_t cop_consonants[] = { 0x2c83, 0x2c85, 0x2c87, 0x2c8d, 0x2c91, 0x2c95, 0x2c97, 0x2c99, 0x2c9b, 0x2c9d, 0x2ca1, 0x2ca3, 0x2ca5, 0x2ca7, 0x2cab, 0x2cad, 0x2caf, 0x3e3, 0x3e5, 0x3e7, 0x3e9, 0x3eb, 0x3ed, 0x2cc9, 0 };
+
+		tr->letter_bits_offset = OFFSET_COPTIC;
+		tr->letter_groups[LETTERGP_A] = cop_vowels;
+		tr->letter_groups[LETTERGP_VOWEL2] = cop_nuclei;
+		tr->letter_groups[LETTERGP_C] = cop_consonants;
+		tr->chars_ignore = chars_ignore_cop;
+
+		tr->langopts.stress_rule = STRESSPOSN_1RL;
+		tr->langopts.stress_flags = S_NO_AUTO_2;
+		tr->langopts.unstressed_wd1 = 1;
+		tr->langopts.unstressed_wd2 = 1; // clitics carry no stress mark
+		tr->langopts.param[LOPT_UNPRONOUNCABLE] = 1; // vowelless words (ϩⲛ, ⲙⲛ) are normal
 	}
 		break;
 	case L('d', 'a'): // Danish
