@@ -487,8 +487,11 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 
 		if ((my_mode & ENOUTPUT_MODE_SPEAK_AUDIO) == ENOUTPUT_MODE_SPEAK_AUDIO) {
 			finished = create_events((short *)outbuf, length, event_list);
-			if (finished < 0)
+			if (finished < 0) {
+				// apply the voice change from the last clause, which the next text discards
+				ApplyPendingVoiceChange();
 				return ENS_AUDIO_ERROR;
+			}
 		} else if (synth_callback)
 			finished = synth_callback((short *)outbuf, length, event_list);
 		if (finished) {
