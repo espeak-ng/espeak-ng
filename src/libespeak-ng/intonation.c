@@ -773,7 +773,7 @@ typedef struct {
 
 static TONE_CARRY tone_carry;
 
-static void MarkClauseEnd(Translator *tr, int final_stressed)
+static void MarkClauseEnd(const Translator *tr, int final_stressed)
 {
 	phoneme_list[final_stressed].stresslevel = 7;
 

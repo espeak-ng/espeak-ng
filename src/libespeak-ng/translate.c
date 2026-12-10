@@ -111,7 +111,7 @@ typedef struct {
 	int pause;
 	int embedded_count;
 	unsigned int source_index;
-	bool new_sentence;
+	bool starts_sentence;
 	bool continued; // the current piece is not the first
 	int word_events; // start-of-word count of the previous piece, continues word numbering
 	int next_embedded_start;
@@ -1902,7 +1902,7 @@ static void TranslateWholeClause(Translator *tr)
 	clause.pause = clause_pause;
 	clause.embedded_count = embedded_count;
 	clause.source_index = source_index;
-	clause.new_sentence = new_sentence2;
+	clause.starts_sentence = new_sentence2;
 
 	new_sentence = false;
 	if (terminator & CLAUSE_TYPE_SENTENCE)
@@ -1924,7 +1924,7 @@ static int FindPieceEnd(int start, int room)
 }
 
 // The phoneme table which is in effect before ph_list2[end].
-static int TableAt(Translator *tr, int end)
+static int TableAt(const Translator *tr, int end)
 {
 	for (int ix = end - 1; ix > 0; ix--) {
 		if (ph_list2[ix].phcode == phonSWITCH)
@@ -1965,14 +1965,25 @@ static int CountWordEvents(void)
 	return count;
 }
 
-// Each flagged phoneme consumes one group of commands, which ends with bit 7.
+// A group of embedded commands ends with bit 7.
+static int SkipEmbeddedGroup(int used)
+{
+	while (used < embedded_ix) {
+		unsigned int command = embedded_list[used];
+		used++;
+		if (command & 0x80)
+			break;
+	}
+	return used;
+}
+
+// Each flagged phoneme consumes one group of commands.
 static int FindNextEmbeddedStart(void)
 {
 	int used = embedded_start;
 	for (int ix = 1; ix < n_phoneme_list; ix++) {
-		if (!(phoneme_list[ix].synthflags & SFLAG_EMBEDDED))
-			continue;
-		while ((used < embedded_ix) && !(embedded_list[used++] & 0x80)) ;
+		if (phoneme_list[ix].synthflags & SFLAG_EMBEDDED)
+			used = SkipEmbeddedGroup(used);
 	}
 	return used;
 }
@@ -1983,7 +1994,7 @@ static bool TryPiece(Translator *tr, int end)
 	bool last = end == n_ph_list2;
 	tr->clause_terminator = last ? clause.terminator : CLAUSE_NONE;
 	LoadPiece(tr, clause.next, end);
-	return MakePhonemeList(tr, last ? clause.pause : 0, (clause.next == 1) && clause.new_sentence);
+	return MakePhonemeList(tr, last ? clause.pause : 0, (clause.next == 1) && clause.starts_sentence);
 }
 
 // Retries with a shorter piece if the phonemes of this one do not all fit in phoneme_list.
