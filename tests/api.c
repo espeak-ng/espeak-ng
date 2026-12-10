@@ -754,6 +754,75 @@ test_mark_events(const char *text, unsigned int flags, const char *expected)
 
 // endregion
 
+// region synth position
+
+static char _test_synth_position_words[64];
+static long _test_synth_position_samples;
+
+static int
+_test_synth_position_cb(short *samples, int num_samples, espeak_EVENT *events) {
+	(void) samples;
+	_test_synth_position_samples += num_samples;
+	for (const espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+		if (e->type != espeakEVENT_WORD)
+			continue;
+		size_t len = strlen(_test_synth_position_words);
+		snprintf(_test_synth_position_words + len, sizeof(_test_synth_position_words) - len,
+		         "%s%d", len ? " " : "", e->text_position);
+	}
+	return 0;
+}
+
+static void
+_test_synth_position_run(const char *test, unsigned int position, espeak_POSITION_TYPE position_type,
+                         unsigned int end_position, unsigned int flags)
+{
+	_test_synth_position_words[0] = 0;
+	_test_synth_position_samples = 0;
+	TEST_ASSERT(espeak_Synth(test, strlen(test)+1, position, position_type, end_position, flags, NULL, NULL) == EE_OK);
+}
+
+static void
+_test_synth_position_init(void)
+{
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+	espeak_SetSynthCallback(_test_synth_position_cb);
+}
+
+// expected_words lists the text_position of each word event, e.g. "1 7".
+static void
+test_synth_end_position(const char *test, unsigned int flags, unsigned int end_position, const char *expected_words)
+{
+	printf("testing espeak_Synth end position %u of \"%s\"\n", end_position, test);
+
+	_test_synth_position_init();
+	_test_synth_position_run(test, 0, POS_CHARACTER, 0, flags | espeakCHARS_AUTO);
+	long full_text_samples = _test_synth_position_samples;
+
+	_test_synth_position_run(test, 0, POS_CHARACTER, end_position, flags | espeakCHARS_AUTO);
+	TEST_ASSERT(strcmp(_test_synth_position_words, expected_words) == 0);
+	// The cut text ends with a different pause and intonation, so it may be a little
+	// longer than the whole text. A repeated clause goes over the margin.
+	TEST_ASSERT(_test_synth_position_samples <= full_text_samples + full_text_samples / 10);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+static void
+test_synth_start_position(unsigned int position, espeak_POSITION_TYPE position_type, const char *expected_words)
+{
+	printf("testing espeak_Synth start position %u (type %d)\n", position, position_type);
+
+	_test_synth_position_init();
+	_test_synth_position_run("hello there", position, position_type, 0, espeakCHARS_AUTO);
+	TEST_ASSERT(strcmp(_test_synth_position_words, expected_words) == 0);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+// endregion
+
 static void
 test_espeak_text_to_phonemes_16bit()
 {
@@ -828,6 +897,19 @@ main(int argc, char **argv)
 
 	test_mark_events("hello \001" "99999M world \001" "99999U again", espeakCHARS_AUTO, NULL);
 	test_mark_events("<speak>hello <mark name=\"m1\"/> world \001" "4000M again</speak>", espeakCHARS_AUTO | espeakSSML, "m1");
+
+	test_synth_start_position(0, POS_CHARACTER, "1 7");
+	test_synth_start_position(1, POS_CHARACTER, "1 7");
+	test_synth_start_position(2, POS_CHARACTER, "7");
+	test_synth_start_position(7, POS_CHARACTER, "7");
+	test_synth_start_position(2, POS_WORD, "7");
+	test_synth_end_position("hello there", 0, 6, "1");
+	test_synth_end_position("hello there", 0, 7, "1 7");
+	test_synth_end_position("hello, there", 0, 7, "1");
+	test_synth_end_position("hello, there", 0, 8, "1 8");
+	test_synth_end_position("h\xc3\xa9llo there", 0, 6, "1");
+	test_synth_end_position("h\xc3\xa9llo there", 0, 7, "1 7");
+	test_synth_end_position("<speak>hello.<break/> There again</speak>", espeakSSML, 22, "8");
 
 	free(progdir);
 
