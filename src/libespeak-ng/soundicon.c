@@ -159,7 +159,10 @@ static unsigned char *BuildWav(const float *samples, sf_count_t frames, int *len
 	PutLE(p + 40, data_size, 4);
 	for (sf_count_t ix = 0; ix < frames; ix++) {
 		float v = samples[ix] * 32767.0f;
-		v = v > 32767.0f ? 32767.0f : (v < -32768.0f ? -32768.0f : v);
+		if (v > 32767.0f)
+			v = 32767.0f;
+		else if (v < -32768.0f)
+			v = -32768.0f;
 		PutLE(p + 44 + 2 * ix, (uint32_t)(int16_t)lrintf(v), 2);
 	}
 	*length = 44 + data_size;
@@ -169,7 +172,8 @@ static unsigned char *BuildWav(const float *samples, sf_count_t frames, int *len
 static espeak_ng_STATUS ConvertSoundFile(const char *fname, unsigned char **data, int *length)
 {
 	// Decode a file with a known frame count to mono 16 bit WAV at the synthesis sample rate.
-	sf_count_t frames = 0, out_frames = 0;
+	sf_count_t frames = 0;
+	sf_count_t out_frames = 0;
 	int rate = 0;
 	float *mono = DecodeMono(fname, &frames, &rate);
 
