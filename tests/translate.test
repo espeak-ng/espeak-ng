@@ -391,3 +391,5 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+test_phon en "f'3:st s'Ek@nd T'3:d f'o@T Il'Ev@nT tw'ElfT T'3:ti:nT tw'Enti f'3:st tw'Enti s'Ek@nd tw'Enti T'3:d" "1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd" "en ordinal suffix that fits the number"
+test_phon en "t'u: s@nt Tr'i: s@nt w'0n ,End'i: f'o@r- ,A@d'i:" "2st 3st 1nd 4rd" "en ordinal suffix that does not fit the number is not an ordinal"
