@@ -125,6 +125,7 @@ tests/*.check
 !tests/windows-installer.test
 !tests/voices.test
 !tests/truncated-data.test
+!tests/default-voice.test
 
 espeak-ng.pc
 

@@ -83,6 +83,7 @@ shell_test(ssml)
 shell_test(translate)
 shell_test(variants)
 shell_test(voices)
+shell_test(default-voice)
 shell_test(crash)
 
 # shell_test(windows-data)
