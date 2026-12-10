@@ -1256,6 +1256,23 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 	return used_and;
 }
 
+static void LookupTensPrefix(Translator *tr, int tensunits, int hundreds_digit, bool higher_digits, char *ph_out, size_t size)
+{
+	// LANG=yue: 1010 is "one thousand zero one ten", 110 is "one hundred one ten"
+	char ph_one[N_PHONEME_BYTES];
+
+	ph_out[0] = 0;
+	if (!higher_digits || (tensunits < 10))
+		return;
+	if ((tr->langopts.numbers2 & NUM2_ZERO_TENS) && (hundreds_digit == 0))
+		Lookup(tr, "_0", ph_out, size);
+	if ((tr->langopts.numbers2 & NUM2_ONE_TEN) && (tensunits / 10 == 1)) {
+		Lookup(tr, "_1", ph_one, sizeof(ph_one));
+		if (strlen(ph_out) + strlen(ph_one) < size)
+			strcat(ph_out, ph_one);
+	}
+}
+
 static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_null, int thousandplex, int control)
 {
 	// Translate a 3 digit number
@@ -1273,6 +1290,7 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 	int exact;
 	int ordinal;
 	int tplex;
+	const bool prev_groups = control & 1;
 	bool say_zero_hundred = false;
 	bool say_one_hundred;
 	char string[14]; // for looking up entries in **_list
@@ -1284,6 +1302,7 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 	char ph_thousands[211];
 	char ph_hundred_and[12];
 	char ph_thousand_and[12];
+	char ph_tens_prefix[30];
 
 	ordinal = control & 0x22;
 	hundreds = value / 100;
@@ -1350,6 +1369,8 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 		if ((hundreds > 0) || say_zero_hundred) {
 			if ((tr->langopts.numbers & NUM_AND_HUNDRED) && ((control & 1) || (ph_thousands[0] != 0)))
 				Lookup(tr, "_0and", ph_thousand_and, sizeof(ph_thousand_and));
+			else if ((tr->langopts.numbers2 & NUM2_ZERO_TENS) && prev_groups && (value < 1000) && (hundreds > 0))
+				Lookup(tr, "_0", ph_thousand_and, sizeof(ph_thousand_and)); // the group's thousands place is empty
 
 			suppress_null = true;
 
@@ -1418,6 +1439,7 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 	}
 
 	buf2[0] = 0;
+	LookupTensPrefix(tr, tensunits, hundreds, (control & 1) || (hundreds > 0), ph_tens_prefix, sizeof(ph_tens_prefix));
 
 	if ((tensunits != 0) || (suppress_null == false)) {
 		x = 0;
@@ -1455,7 +1477,7 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 		}
 	}
 
-	sprintf(ph_out, "%s%s%c%s", buf1, ph_hundred_and, phonEND_WORD, buf2);
+	sprintf(ph_out, "%s%s%c%s%s", buf1, ph_hundred_and, phonEND_WORD, ph_tens_prefix, buf2);
 
 	return 0;
 }
