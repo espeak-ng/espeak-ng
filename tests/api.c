@@ -763,7 +763,7 @@ static int
 _test_synth_position_cb(short *samples, int num_samples, espeak_EVENT *events) {
 	(void) samples;
 	_test_synth_position_samples += num_samples;
-	for (espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+	for (const espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
 		if (e->type != espeakEVENT_WORD)
 			continue;
 		size_t len = strlen(_test_synth_position_words);
