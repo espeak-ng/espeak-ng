@@ -73,6 +73,8 @@ test_phon ku "hEz'ar ,EU*'o" "€  1.000" "currency symbol and two spaces before
 test_phon ku "d'U hEz'ar _u b'Ist h'Eta b'Ist_up'endZ" "2020-25" "year range"
 test_phon ku "d'U hEz'ar _u b'Ist_utS'ar s'Ifr j'Ek s'Ifr p'endZ" "2024-01-05" "date"
 test_phon ku "d'U hEz'ar _u b'Ist_utS'ar s'Ifr j'Ek" "2024-01" "year and month"
+test_phon ku "d'U hEz'ar _u d'Eh danzd'E#" "2010-12" "year and month"
+test_phon ku "d'U hEz'ar _u d'Eh h'Eta d'U hEz'ar _u danzd'E#" "2010-2012" "year range"
 test_phon ku "s'Ifrh'Eft_!p'endZs'Ifr_! s'Ed_u b'Ist_us'e tS'ar hEz'ar _up'endZs'Ed_u S'est_uh'Eft" "0750-123-4567" "three digit groups"
 test_phon ku "hEz'ar ,EU*'o" "€1.000." "amount at the end of a sentence"
 test_phon en "d'0l3 f'aIv" "\$5" "en keeps the currency word first"
