@@ -189,7 +189,9 @@ static espeak_ng_STATUS ConvertSoundFile(const char *fname, unsigned char **data
 #else
 static espeak_ng_STATUS ConvertSoundFile(const char *fname, unsigned char **data, int *length)
 {
-	(void)fname; (void)data; (void)length;
+	(void)fname;
+	*data = NULL;
+	*length = 0;
 	return ENS_NOT_SUPPORTED;
 }
 #endif
