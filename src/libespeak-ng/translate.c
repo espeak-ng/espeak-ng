@@ -1112,7 +1112,7 @@ static void DetachBrackets(const Translator *tr, const char *sbuf, WORD_TAB *wor
 		word->start += utf8_in(&c, &sbuf[word->start]);
 	} while (StartsWithBracket(&sbuf[word->start]));
 	if (word->pre_pause < tr->langopts.param[LOPT_BRACKET_PAUSE])
-		word->pre_pause = tr->langopts.param[LOPT_BRACKET_PAUSE];
+		word->pre_pause = (unsigned char)tr->langopts.param[LOPT_BRACKET_PAUSE];
 }
 
 #define WORD_POSITION_FLAGS (FLAG_FIRST_WORD | FLAG_LAST_WORD | FLAG_EMBEDDED | FLAG_HAS_DOT | FLAG_COMMA_AFTER)
