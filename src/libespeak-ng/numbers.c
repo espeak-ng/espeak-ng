@@ -1550,7 +1550,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	// "words" of 3 digits may be preceded by another number "word" for thousands or millions
 
 	int n_digits;
-	long value;
+	int value;
 	int ix;
 	int digix;
 	unsigned char c;
@@ -1597,7 +1597,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	this_value = strtol(word, &end, 10);
 	if (errno || end == word || this_value > INT_MAX)
 		return 0; // long number, speak as individual digits
-	value = this_value;
+	value = (int)this_value;
 
 	group_len = 3;
 	if (tr->langopts.numbers2 & NUM2_MYRIADS)
@@ -1766,7 +1766,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		if (prev_thousands == 0) {
 			if ((decimal_point == 0) && (ordinal == 0)) {
 				// Look for special pronunciation for this number in isolation (LANG=kl)
-				sprintf(string, "_%ldn", value);
+				sprintf(string, "_%dn", value);
 				if (Lookup(tr, string, ph_out, (size_t)(ph_out_end - ph_out)))
 					return 1;
 			}
