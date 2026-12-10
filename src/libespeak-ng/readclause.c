@@ -207,14 +207,16 @@ static unsigned int LastWordAsDictionaryKey(Translator *tr, const char *buf, int
 	int start = end;
 	int len = 0;
 	int c;
-	unsigned int word_flags = 0;
+	unsigned int word_flags = FLAG_ALL_UPPER;
 
 	while ((start > 0) && !isspace((unsigned char)buf[start-1]))
 		start--;
 	while ((start < end) && (len < N_WORD_BYTES - 6)) {
 		start += utf8_in(&c, &buf[start]);
 		if ((len == 0) && iswupper(c))
-			word_flags = FLAG_FIRST_UPPER;
+			word_flags |= FLAG_FIRST_UPPER;
+		if (iswlower(c))
+			word_flags &= ~FLAG_ALL_UPPER;
 		if ((len > 0) || iswalpha(c))
 			len += utf8_out(towlower2(c, tr), &word[len]);
 	}

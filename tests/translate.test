@@ -110,6 +110,8 @@ test_phon en "'aask pr'0f dZ'oUnz" "Ask Prof. Jones."
 test_phon en "_:_:d'0kt3 sm'IT_:_: l'Eft" "(Dr. Smith) left."
 test_phon en "hi: l'Ivz ,0n 'Elm s@nt
 hi:; Iz h'api" "He lives on Elm St. He is happy."
+test_phon en "En'eIb@L d,i:;'A@
+n'Ekst st'Ep" "Enable DR. Next step."
 test_phon pl "gR'uSki; ,i tag d'alEj
 p'OtEm_ 'idE" "gruszki itd. Potem idę."
 test_phon en "aI s'O: h,Im
