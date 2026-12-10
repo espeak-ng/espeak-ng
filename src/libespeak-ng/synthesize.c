@@ -1545,7 +1545,7 @@ void ApplyPendingVoiceChange(void)
 	if (pending_voice_change[0] == 0)
 		return;
 
-	voice_t *new_voice = LoadVoiceVariant(pending_voice_change, 0);
+	const voice_t *new_voice = LoadVoiceVariant(pending_voice_change, 0);
 	pending_voice_change[0] = 0;
 	if (new_voice)
 		DoVoiceChange(voice);
