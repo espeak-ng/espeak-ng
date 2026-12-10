@@ -217,8 +217,12 @@ static unsigned int LastWordAsDictionaryKey(Translator *tr, const char *buf, int
 			word_flags |= FLAG_FIRST_UPPER;
 		if (iswlower(c))
 			word_flags &= ~FLAG_ALL_UPPER;
-		if ((len > 0) || iswalpha(c))
-			len += utf8_out(towlower2(c, tr), &word[len]);
+		if ((len > 0) || iswalpha(c)) {
+			int n_bytes = utf8_out(towlower2(c, tr), &word[len]);
+			if (n_bytes < 1)
+				break;
+			len += n_bytes;
+		}
 	}
 	word[len] = ' ';
 	word[len+1] = 0;
