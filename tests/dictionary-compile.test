@@ -7,17 +7,29 @@ WORK=`mktemp -d "${TMPDIR:-/tmp}/espeak-dict-compile.XXXXXX"` || exit 1
 trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$WORK/data/espeak-ng-data" "$WORK/src" || exit 1
-for f in phontab phonindex phondata intonations; do
+# fr, ru and de dictionaries are the targets of the language switches below.
+for f in phontab phonindex phondata intonations fr_dict ru_dict de_dict; do
     cp "$DATA_ROOT/espeak-ng-data/$f" "$WORK/data/espeak-ng-data/" || exit 1
 done
 cp -R "$DATA_ROOT/espeak-ng-data/lang" "$DATA_ROOT/espeak-ng-data/voices" "$WORK/data/espeak-ng-data/" || exit 1
 
 printf '.group a\n\ta  a\n.group z\n\tz  z\n' > "$WORK/src/en_rules"
-printf 'zazaz  z@z\n' > "$WORK/src/en_list"
+printf 'zazaz  z@z\nzoz  _^_fr\n' > "$WORK/src/en_list"
+# The 30 French words together exceed one word's phoneme buffer, N_WORD_PHONEMES (#874).
+printf 'zozo  zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz zoz  $text\n' >> "$WORK/src/en_list"
+# en switches zuz to ru, and ru switches the Latin word back to en: a loop.
+printf 'zuz  _^_ru\nzuzu  zuz $text\n' >> "$WORK/src/en_list"
+# fr spells a word that mixes Latin and Cyrillic letters.
+printf 'zakж  _^_fr\nzaka  zakж $text\n' >> "$WORK/src/en_list"
+# fr has a $text entry for bd.
+printf 'bd  _^_fr\nzobd  bd $text\n' >> "$WORK/src/en_list"
+# de_dict is removed after compiling, so switching to de fails.
+printf 'zix  _^_de\nzixi  zix $text\n' >> "$WORK/src/en_list"
 
 echo -n "compiling en dictionary ... "
 (cd "$WORK/src" && ESPEAK_DATA_PATH="$WORK/data" "$ESPEAK_BIN" --compile=en >/dev/null 2>&1) || { echo "failed"; exit 1; }
 echo "done"
+rm "$WORK/data/espeak-ng-data/de_dict"
 
 check() {
     echo -n "checking '$1' ... "
@@ -34,6 +46,29 @@ check() {
 check zazaz "z'@z"
 # Word not in the list falls back to the compiled letter rules.
 check zaz "z'az"
+
+check_quiet() {
+    echo -n "checking '$1' ... "
+    RESULT=`ESPEAK_DATA_PATH="$WORK/data" "$ESPEAK_BIN" -q -x -v en "$1" 2>/dev/null`
+    if [ "$RESULT" = "$2" ]; then
+        echo "passed"
+    else
+        echo "failed (expected '$2', got '$RESULT')"
+        exit 1
+    fi
+}
+
+# A replacement too long for the phoneme buffer is read in French up to the
+# words that do not fit, and the next word is read in English again.
+check_quiet "zozo zazaz" "(fr)z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz z'Oz(en) z@z"
+check_quiet "zaka zazaz" "(fr)z'Ed a k'a l'et@_|_|_|_:(en) z@z"
+# A $text entry of the target language is expanded in that language.
+check_quiet "zobd zazaz" "(fr)bulv'ar(en) z@z"
+
+# A replacement word whose language switches loop is spelled, as outside a replacement.
+check_quiet "zuzu zazaz" "z l'et@_|_|_: z z@z"
+# A replacement word in a language that does not load is said as schwas, not dropped.
+check_quiet "zixi zazaz" "@r-@ z'@z"
 
 # A rule whose match string is shorter than its group name used to make the
 # compiler read past the end of the rule (heap-buffer-overflow, found by

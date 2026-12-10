@@ -260,6 +260,13 @@ test_phon fr "profEs'Wr" "PR"
 # https://github.com/espeak-ng/espeak-ng/pull/1148
 test_phon fr "dY mil v'E~" "2020"
 
+# bug: https://github.com/espeak-ng/espeak-ng/issues/874
+# Replacement words in English are read in English, then French resumes.
+test_phon fr "(en)k'0pIr,aIt(fr) fonOgraf'ik dY mil v'E~" "℗ 2020"
+test_phon fr "(en)h'0t(fr) d'Og" "🌭"
+test_phon fr "viz'aZ d@-(en) g'i:k(fr)" "🤓"
+test_phon fr "p'ik(en) 'Vp(fr)" "🛻"
+
 # https://github.com/espeak-ng/espeak-ng/issues/1271
 test_phon en "f'u:" "foo.."
 
