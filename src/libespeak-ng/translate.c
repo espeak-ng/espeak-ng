@@ -1084,8 +1084,8 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 	return 0;
 }
 
-// The clause parser keeps an opening bracket or quote on the word, as in "(€".
-static bool StartsWithOpeningBracket(const char *word)
+// The clause parser keeps a bracket or quote on the word, as in "(€".
+static bool StartsWithBracket(const char *word)
 {
 	int c;
 	int len = utf8_in(&c, word);
@@ -1095,36 +1095,40 @@ static bool StartsWithOpeningBracket(const char *word)
 static bool IsCurrencySymbolWord(const char *word)
 {
 	int c;
-	while (StartsWithOpeningBracket(word))
+	while (StartsWithBracket(word))
 		word += utf8_in(&c, word);
 	int len = utf8_in(&c, word);
 	return (ucd_lookup_category(c) == UCD_CATEGORY_Sc) && (word[len] == ' ');
 }
 
+// sourceix and length already exclude brackets, which have no source index.
 // The bracket's pause stays at this position, before the amount that moves here.
-static void DetachOpeningBrackets(const Translator *tr, const char *sbuf, WORD_TAB *word)
+static void DetachBrackets(const Translator *tr, const char *sbuf, WORD_TAB *word)
 {
 	int c;
-	if (!StartsWithOpeningBracket(&sbuf[word->start]))
+	if (!StartsWithBracket(&sbuf[word->start]))
 		return;
 	do {
 		word->start += utf8_in(&c, &sbuf[word->start]);
-		word->sourceix++;
-		word->length--;
-	} while (StartsWithOpeningBracket(&sbuf[word->start]));
+	} while (StartsWithBracket(&sbuf[word->start]));
 	if (word->pre_pause < tr->langopts.param[LOPT_BRACKET_PAUSE])
 		word->pre_pause = tr->langopts.param[LOPT_BRACKET_PAUSE];
 }
 
-static void SwapWordText(WORD_TAB *a, WORD_TAB *b)
+#define WORD_POSITION_FLAGS (FLAG_FIRST_WORD | FLAG_LAST_WORD | FLAG_EMBEDDED | FLAG_HAS_DOT | FLAG_COMMA_AFTER)
+
+static WORD_TAB MovedWord(WORD_TAB text, const WORD_TAB *position)
 {
-	WORD_TAB tmp = *a;
-	a->start = b->start;
-	a->sourceix = b->sourceix;
-	a->length = b->length;
-	b->start = tmp.start;
-	b->sourceix = tmp.sourceix;
-	b->length = tmp.length;
+	text.flags = (text.flags & ~WORD_POSITION_FLAGS) | (position->flags & WORD_POSITION_FLAGS);
+	text.pre_pause = position->pre_pause;
+	return text;
+}
+
+static void SwapWords(WORD_TAB *a, WORD_TAB *b)
+{
+	const WORD_TAB old_a = *a;
+	*a = MovedWord(*b, a);
+	*b = MovedWord(old_a, b);
 }
 
 // The clause parser splits the range 5-10 into "5 - 10".
@@ -1133,8 +1137,8 @@ static bool IsRangeHyphen(const char *word)
 	return (word[0] == '-') && (word[1] == ' ') && IsDigit09(word[-2]) && IsDigit09(word[2]);
 }
 
-// The clause parser splits 1.000,50 into "1. 000,50", so a digit group
-// that follows a separator directly continues the number before it.
+// The clause parser splits 1.000,50 into "1. 000,50", so a digit group that
+// follows a separator directly, or a range hyphen, continues the number before it.
 static bool ContinuesNumber(const Translator *tr, const char *word)
 {
 	if (IsRangeHyphen(word) || IsRangeHyphen(&word[-2]))
@@ -1143,15 +1147,14 @@ static bool ContinuesNumber(const Translator *tr, const char *word)
 	       && ((word[-2] == tr->langopts.thousands_sep) || (word[-2] == tr->langopts.decimal_sep));
 }
 
-// Only the word text moves. Flags and pauses belong to the word position.
 static void MoveCurrencyAfterNumber(const Translator *tr, const char *sbuf, WORD_TAB *words, int word_count)
 {
 	for (int ix = 0; ix < word_count-1; ix++) {
 		if (!IsCurrencySymbolWord(&sbuf[words[ix].start]) || !IsDigit09(sbuf[words[ix+1].start]))
 			continue;
-		DetachOpeningBrackets(tr, sbuf, &words[ix]);
+		DetachBrackets(tr, sbuf, &words[ix]);
 		do {
-			SwapWordText(&words[ix], &words[ix+1]);
+			SwapWords(&words[ix], &words[ix+1]);
 			ix++;
 		} while ((ix < word_count-1) && ContinuesNumber(tr, &sbuf[words[ix+1].start]));
 	}

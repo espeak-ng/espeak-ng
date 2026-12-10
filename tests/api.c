@@ -754,6 +754,48 @@ test_mark_events(const char *text, unsigned int flags, const char *expected)
 
 // endregion
 
+// region currency word events
+
+#define N_CURRENCY_WORD_EVENTS 4
+
+static int _test_currency_word_events_count;
+static espeak_EVENT _test_currency_word_events[N_CURRENCY_WORD_EVENTS];
+
+static int
+_test_currency_word_events_cb(short *samples, int num_samples, espeak_EVENT *events) {
+	(void) samples;
+	(void) num_samples;
+	for (espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+		if ((e->type == espeakEVENT_WORD) && (_test_currency_word_events_count < N_CURRENCY_WORD_EVENTS))
+			_test_currency_word_events[_test_currency_word_events_count++] = *e;
+	}
+	return 0;
+}
+
+static void
+test_currency_word_events()
+{
+	printf("testing word events for a currency symbol moved after its amount\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("ku") == EE_OK);
+	espeak_SetSynthCallback(_test_currency_word_events_cb);
+
+	_test_currency_word_events_count = 0;
+	const char *text = "((€5))";
+	TEST_ASSERT(espeak_Synth(text, strlen(text)+1, 0, POS_CHARACTER, 0, espeakCHARS_UTF8, NULL, NULL) == EE_OK);
+
+	TEST_ASSERT(_test_currency_word_events_count == 2);
+	TEST_ASSERT(_test_currency_word_events[0].text_position == 4);
+	TEST_ASSERT(_test_currency_word_events[0].length == 1);
+	TEST_ASSERT(_test_currency_word_events[1].text_position == 3);
+	TEST_ASSERT(_test_currency_word_events[1].length == 1);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+// endregion
+
 static void
 test_espeak_text_to_phonemes_16bit()
 {
@@ -828,6 +870,8 @@ main(int argc, char **argv)
 
 	test_mark_events("hello \001" "99999M world \001" "99999U again", espeakCHARS_AUTO, NULL);
 	test_mark_events("<speak>hello <mark name=\"m1\"/> world \001" "4000M again</speak>", espeakCHARS_AUTO | espeakSSML, "m1");
+
+	test_currency_word_events();
 
 	free(progdir);
 
