@@ -64,8 +64,11 @@ test_phon ku "hEz'ar _behn'ok p'endZ s'Ifr ,EU*'o" "€1.000,50" "amount with a 
 test_phon ku "mIlj'on ,EU*'o" "€1.000.000" "amount with two thousands separators"
 test_phon ku "bIh'aje we danzd'E# ,EU*'o 'E#" "Bihayê wê €12 e" "amount inside a sentence"
 test_phon ku ",EU*'o 'abdZ" "€abc" "currency symbol before a word"
-test_phon ku "p'endZ ,EU*'o_:_:" "(€5)" "amount in brackets"
-test_phon ku "p'endZ ,EU*'o_:_:" "\"€5\"" "amount in quotes"
+test_phon ku "_:_:p'endZ ,EU*'o" "(€5)" "amount in brackets"
+test_phon ku "_:_:p'endZ ,EU*'o" "\"€5\"" "amount in quotes"
+test_phon ku "bIh'aje_:_: p'endZ ,EU*'o_:_: 'E#" "bihayê (€5) e" "amount in brackets inside a sentence"
+test_phon ku "p'endZ h'Eta d'Eh" "5-10" "range"
+test_phon ku "p'endZ h'Eta d'Eh ,EU*'o" "€5-10" "currency symbol before a range"
 test_phon ku "hEz'ar ,EU*'o" "€1.000." "amount at the end of a sentence"
 test_phon en "d'0l3 f'aIv" "\$5" "en keeps the currency word first"
 

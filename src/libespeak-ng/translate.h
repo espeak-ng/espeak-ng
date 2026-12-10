@@ -486,6 +486,7 @@ typedef struct {
 #define NUM2_ZERO_TENS             0x00100000 // say zero tens
 #define NUM2_FRACTION_FEMININE     0x00200000 // use feminine units in decimal fractions
 #define NUM2_CURRENCY_AFTER        0x00400000 // say a currency symbol after the number that follows it
+
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008
 #define NUM2_THOUSANDPLEX_VAR_ALL       0x0000001e

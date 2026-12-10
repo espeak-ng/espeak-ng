@@ -1085,15 +1085,35 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 }
 
 // The clause parser keeps an opening bracket or quote on the word, as in "(€".
-static bool IsCurrencySymbolWord(const char *word)
+static bool StartsWithOpeningBracket(const char *word)
 {
 	int c;
 	int len = utf8_in(&c, word);
-	while (IsBracket(c) && (word[len] != ' ')) {
-		word += len;
-		len = utf8_in(&c, word);
-	}
+	return IsBracket(c) && (word[len] != ' ');
+}
+
+static bool IsCurrencySymbolWord(const char *word)
+{
+	int c;
+	while (StartsWithOpeningBracket(word))
+		word += utf8_in(&c, word);
+	int len = utf8_in(&c, word);
 	return (ucd_lookup_category(c) == UCD_CATEGORY_Sc) && (word[len] == ' ');
+}
+
+// The bracket's pause stays at this position, before the amount that moves here.
+static void DetachOpeningBrackets(const Translator *tr, const char *sbuf, WORD_TAB *word)
+{
+	int c;
+	if (!StartsWithOpeningBracket(&sbuf[word->start]))
+		return;
+	do {
+		word->start += utf8_in(&c, &sbuf[word->start]);
+		word->sourceix++;
+		word->length--;
+	} while (StartsWithOpeningBracket(&sbuf[word->start]));
+	if (word->pre_pause < tr->langopts.param[LOPT_BRACKET_PAUSE])
+		word->pre_pause = tr->langopts.param[LOPT_BRACKET_PAUSE];
 }
 
 static void SwapWordText(WORD_TAB *a, WORD_TAB *b)
@@ -1107,10 +1127,18 @@ static void SwapWordText(WORD_TAB *a, WORD_TAB *b)
 	b->length = tmp.length;
 }
 
+// The clause parser splits the range 5-10 into "5 - 10".
+static bool IsRangeHyphen(const char *word)
+{
+	return (word[0] == '-') && (word[1] == ' ') && IsDigit09(word[-2]) && IsDigit09(word[2]);
+}
+
 // The clause parser splits 1.000,50 into "1. 000,50", so a digit group
 // that follows a separator directly continues the number before it.
 static bool ContinuesNumber(const Translator *tr, const char *word)
 {
+	if (IsRangeHyphen(word) || IsRangeHyphen(&word[-2]))
+		return true;
 	return IsDigit09(word[0]) && IsDigit09(word[-3])
 	       && ((word[-2] == tr->langopts.thousands_sep) || (word[-2] == tr->langopts.decimal_sep));
 }
@@ -1121,6 +1149,7 @@ static void MoveCurrencyAfterNumber(const Translator *tr, const char *sbuf, WORD
 	for (int ix = 0; ix < word_count-1; ix++) {
 		if (!IsCurrencySymbolWord(&sbuf[words[ix].start]) || !IsDigit09(sbuf[words[ix+1].start]))
 			continue;
+		DetachOpeningBrackets(tr, sbuf, &words[ix]);
 		do {
 			SwapWordText(&words[ix], &words[ix+1]);
 			ix++;
