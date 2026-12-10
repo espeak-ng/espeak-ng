@@ -347,8 +347,7 @@ test_phon pl ",agj,Ed'E
 ,Em,Em'Es
 p,Ek,ap'E" "AGD, RTV, SMS, MMS, PKP"
 test_phon pl "t,EmpERat'uRa#_ m'inus tS'y" "temperatura -3"
-test_phon pl "ul'itsa
-kf;at'Ova#_
+test_phon pl "ul'itsa kf;at'Ova#_
 tEl'EfOn dOm'Ovy
 n'umER p;'En^ts;
 Ok'Ej j'utRO" "ul. Kwiatowa, tel. domowy, nr pięć, ok jutro"
