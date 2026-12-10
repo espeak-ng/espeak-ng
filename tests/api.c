@@ -765,7 +765,7 @@ static int
 _test_currency_word_events_cb(short *samples, int num_samples, espeak_EVENT *events) {
 	(void) samples;
 	(void) num_samples;
-	for (espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
+	for (const espeak_EVENT *e = events; e->type != espeakEVENT_LIST_TERMINATED; e++) {
 		if ((e->type == espeakEVENT_WORD) && (_test_currency_word_events_count < N_CURRENCY_WORD_EVENTS))
 			_test_currency_word_events[_test_currency_word_events_count++] = *e;
 	}

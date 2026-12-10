@@ -1153,16 +1153,25 @@ static bool ContinuesNumber(const Translator *tr, const char *sbuf, unsigned int
 	       && ((word[-2] == tr->langopts.thousands_sep) || (word[-2] == tr->langopts.decimal_sep));
 }
 
+// Returns the index the symbol moved to.
+static int MoveSymbolAfterNumber(const Translator *tr, const char *sbuf, WORD_TAB *words, int word_count, int symbol)
+{
+	int ix = symbol;
+	DetachBrackets(tr, sbuf, &words[ix]);
+	do {
+		SwapWords(&words[ix], &words[ix+1]);
+		ix++;
+	} while ((ix < word_count-1) && ContinuesNumber(tr, sbuf, words[ix+1].start));
+	return ix;
+}
+
 static void MoveCurrencyAfterNumber(const Translator *tr, const char *sbuf, WORD_TAB *words, int word_count)
 {
-	for (int ix = 0; ix < word_count-1; ix++) {
-		if (!IsCurrencySymbolWord(&sbuf[words[ix].start]) || !IsDigit09(sbuf[words[ix+1].start]))
-			continue;
-		DetachBrackets(tr, sbuf, &words[ix]);
-		do {
-			SwapWords(&words[ix], &words[ix+1]);
-			ix++;
-		} while ((ix < word_count-1) && ContinuesNumber(tr, sbuf, words[ix+1].start));
+	int ix = 0;
+	while (ix < word_count-1) {
+		if (IsCurrencySymbolWord(&sbuf[words[ix].start]) && IsDigit09(sbuf[words[ix+1].start]))
+			ix = MoveSymbolAfterNumber(tr, sbuf, words, word_count, ix);
+		ix++;
 	}
 }
 
