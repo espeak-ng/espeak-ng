@@ -23,8 +23,9 @@ jobs:
           set -euo pipefail
 
           section() {
+            local heading="$1"
             printf '%s\n' "$ISSUE_BODY" | tr -d '\r' \
-              | awk -v h="### $1" '$0 == h {f = 1; next} /^### / {f = 0} f && NF {print; exit}'
+              | awk -v h="### $heading" '$0 == h {f = 1; next} /^### / {f = 0} f && NF {print; exit}'
           }
 
           existing=$(gh label list --limit 200 --json name --jq '.[].name')
@@ -38,6 +39,7 @@ jobs:
             'Voices')                         wanted+=(area/voices) ;;
             'Library API or command line')    wanted+=(area/api) ;;
             'Build or install')               wanted+=(area/build) ;;
+            *)                                ;;
           esac
 
           # Input is lowercased and `_` becomes `-` first. A code is two or three letters, optionally followed by `-` and a region.
