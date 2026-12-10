@@ -1739,7 +1739,9 @@ static void TranslateWholeClause(Translator *tr)
 
 	// Each TranslateWord2 may require up to 7 phonemes
 	// and after this loop we require 2 phonemes
-	for (ix = 0; ix < word_count && (n_ph_list2 < N_PH_LIST2-7-2); ix++) {
+	// a number word can absorb the words after it, so the body also advances ix
+	ix = 0;
+	while ((ix < word_count) && (n_ph_list2 < N_PH_LIST2-7-2)) {
 		int nx;
 		int c_temp;
 		char *pn;
@@ -1754,8 +1756,10 @@ static void TranslateWholeClause(Translator *tr)
 			if (skip_words == 0)
 				skipping_text = false;
 		}
-		if (skipping_text)
+		if (skipping_text) {
+			ix++;
 			continue;
+		}
 
 		current_alphabet = NULL;
 
@@ -1886,6 +1890,7 @@ static void TranslateWholeClause(Translator *tr)
 				dictionary_skipwords--;
 			}
 		}
+		ix++;
 	}
 
 	if (embedded_read < embedded_ix) {
