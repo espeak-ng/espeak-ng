@@ -1084,6 +1084,50 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 	return 0;
 }
 
+// The clause parser keeps an opening bracket or quote on the word, as in "(€".
+static bool IsCurrencySymbolWord(const char *word)
+{
+	int c;
+	int len = utf8_in(&c, word);
+	while (IsBracket(c) && (word[len] != ' ')) {
+		word += len;
+		len = utf8_in(&c, word);
+	}
+	return (ucd_lookup_category(c) == UCD_CATEGORY_Sc) && (word[len] == ' ');
+}
+
+static void SwapWordText(WORD_TAB *a, WORD_TAB *b)
+{
+	WORD_TAB tmp = *a;
+	a->start = b->start;
+	a->sourceix = b->sourceix;
+	a->length = b->length;
+	b->start = tmp.start;
+	b->sourceix = tmp.sourceix;
+	b->length = tmp.length;
+}
+
+// The clause parser splits 1.000,50 into "1. 000,50", so a digit group
+// that follows a separator directly continues the number before it.
+static bool ContinuesNumber(const Translator *tr, const char *word)
+{
+	return IsDigit09(word[0]) && IsDigit09(word[-3])
+	       && ((word[-2] == tr->langopts.thousands_sep) || (word[-2] == tr->langopts.decimal_sep));
+}
+
+// Only the word text moves. Flags and pauses belong to the word position.
+static void MoveCurrencyAfterNumber(const Translator *tr, const char *sbuf, WORD_TAB *words, int word_count)
+{
+	for (int ix = 0; ix < word_count-1; ix++) {
+		if (!IsCurrencySymbolWord(&sbuf[words[ix].start]) || !IsDigit09(sbuf[words[ix+1].start]))
+			continue;
+		do {
+			SwapWordText(&words[ix], &words[ix+1]);
+			ix++;
+		} while ((ix < word_count-1) && ContinuesNumber(tr, &sbuf[words[ix+1].start]));
+	}
+}
+
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
@@ -1721,6 +1765,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			words[word_count-1].flags |= FLAG_HAS_DOT;
 	}
 	words[0].flags |= FLAG_FIRST_WORD;
+
+	if (tr->langopts.numbers2 & NUM2_CURRENCY_AFTER)
+		MoveCurrencyAfterNumber(tr, sbuf, words, word_count);
 
 	// Each TranslateWord2 may require up to 7 phonemes
 	// and after this loop we require 2 phonemes
