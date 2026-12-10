@@ -406,7 +406,8 @@ instead of, or as well as, the phonetic translation.
 | `$double`            | Cause a doubling of the initial consonant of the following word (used e.g. for Italian and Finnish). |
 | `$alt $alt2 .. $alt7`| These 7 groups are language specific. Their use should be described in the language's `*_list` file. `$alt` and `$alt1` are synonyms.|
 | `$combine`           | This word is treated as though it is combined with the following word with a hyphen. This may be subject to further conditions for certain languages. |
-| `$dot`               | Ignore a `.` after this word even when followed by a capital letter (e.g. `Mr.` and `Dr.`). |
+| `$dot`               | Ignore a `.` after this word: the word is an abbreviation. Before a capital letter the `.` still ends the clause, unless the word also has `$nobreak`. |
+| `$nobreak`           | A `.` after this word does not end the clause, even before a capital letter. Use it for titles such as `Mr.` and `Dr.`, which do not end a sentence. |
 | `$hasdot`            | Use this pronunciation if the word is followed by a dot. (This attribute also implies `$dot`). |
 | `$max3`              | Limit to 3 repetitions in pronunciation.|
 | `$text`              | Word translates to replacement text, not phonemes.|

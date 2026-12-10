@@ -57,7 +57,7 @@ bug fixes:
 *  fixed Sinhala ZWJ conjunct clusters being read as separate letters instead of one conjunct -- Ramees Muhammed
 *  fixed Arabic text being spelled letter-by-letter under non-Arabic voices -- Ramees Muhammed
 *  fixed Russian decimal fractions to use feminine unit forms and numerators (e.g. "одна сотая", "две тысячных") -- Danil Kostenkov
-*  fixed a dot after a dictionary abbreviation ending the clause before a capital letter: "Mr. Smith" now sounds like "Mr Smith" -- austek
+*  added the `$nobreak` dictionary attribute: a dot after the word does not end the clause. English Mr, Mrs, Dr and Prof use it, so "Mr. Smith" now sounds like "Mr Smith" -- austek
 *  fixed Kurdish (ku) word stress for the oblique plural suffix and for negated/imperative/preverb-prefixed verbs and subject pronouns -- austek
 *  fixed Kurdish (ku) numbers from one billion up being read as "thousand million"; they now use milyar (10^9) and trilyon (10^12) -- austek
 *  fixed the Kurdish (ku) number four being read "car" (dZ) instead of "çar" (tS) -- austek

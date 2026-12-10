@@ -120,6 +120,7 @@ static const MNEM_TAB mnem_flags[] = {
 	{ "$verb",       0x24 }, // use this pronunciation when its a verb
 	{ "$noun",       0x25 }, // use this pronunciation when its a noun
 	{ "$past",       0x26 }, // use this pronunciation when its past tense
+	{ "$nobreak",    0x27 }, // a '.' after this word does not end the clause
 	{ "$verbextend", 0x28 }, // extend influence of 'verb follows'
 	{ "$capital",    0x29 }, // use this pronunciation if initial letter is upper case
 	{ "$allcaps",    0x2a }, // use this pronunciation if initial letter is upper case
