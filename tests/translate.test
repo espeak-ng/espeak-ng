@@ -387,6 +387,13 @@ test_phon ab ",avan'@za" "аваныза"
 test_phon ar "d,i:na:r dZaz'a:?ir,ij" "د.ج" "Arabic abbreviation د.ج at the end of a clause"
 test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end of a clause"
 
+# ar: spelled letter names, the الخ abbreviation and the Japanese button emoji
+test_phon ar "Q'ajn_!" '<say-as interpret-as="characters">غ</say-as>' "Arabic letter name غ" "-m"
+test_phon ar "h'amza A'ala: ?al?'alif_!" '<say-as interpret-as="characters">أ</say-as>' "Arabic letter name أ" "-m"
+test_phon ar "?,ila ?'a:Xir,ih" "الخ."
+test_phon ar "?azz'iRR th'a:ni:n,a: bilj,a:ba:n'ijjah" "㊗"
+test_phon ar "?azz'iRR Q'ajR m'adZdZa:n,i:j bilj,a:ba:n'ijjah" "🈶"
+
 # kn: ೞ is read as ಳ, ೠ and ೄ as [ru:]
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5

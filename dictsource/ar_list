@@ -48,7 +48,7 @@ _ض       dH'a.:d
 _ط       t['a.:?
 _ظ       Z'a.:?
 _ع       A-a:jn
-_غ       gH:ajn
+_غ       Q'ajn
 _ف       f'a:?
 _ق       q'a.:f
 _ك       k'a:f
@@ -73,12 +73,11 @@ _ـ       tat[w'i:l
 _ئ       h'amza||A'ala:||?alj'a:?
 _ؤ       h'amza||A'ala:||?alw'a:w
 _إ       h'amza||t'aHta||?al?'alif
-_أ       h'amza||A'ala:?al?'alif
+_أ       h'amza||A'ala:||?al?'alif
 _ء       h'amza
 _ة       t'a:?||maRb'u:t[a.
 _ى       ?'alif||maqs[-'u:Ra.
 _ةً       tan
-_
 
 // When letters entered one by one
 آ       'alif mamd'u:da              $atend
@@ -254,7 +253,7 @@ th      _^_en
 أنا     ?nba?ana:       $hasdot
 اه      ?intaha:        $hasdot
 ثنا     Had'daTana:     $hasdot
-الخ     ?ila||?a:_Xirih $hasdot
+الخ     ?ila||?a:Xirih  $hasdot
 إلخ     ?ila||?a:Xirih  $hasdot
 رحه     raHimahullah    $hasdot
 رضه     radHijallahu||Anhu      $hasdot
