@@ -1766,7 +1766,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		if (prev_thousands == 0) {
 			if ((decimal_point == 0) && (ordinal == 0)) {
 				// Look for special pronunciation for this number in isolation (LANG=kl)
-				sprintf(string, "_%dn", value);
+				snprintf(string, sizeof(string), "_%dn", value);
 				if (Lookup(tr, string, ph_out, (size_t)(ph_out_end - ph_out)))
 					return 1;
 			}
