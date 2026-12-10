@@ -32,7 +32,6 @@ name abkhazian
 
 
 .group ҕь
-ҕь      Rj @
 ҕь      Rj
 
 .group ӷә
@@ -151,7 +150,7 @@ name abkhazian
 .group х
 х        x
 
-.group хj
+.group хь
 хь        xj
 
 .group хә
