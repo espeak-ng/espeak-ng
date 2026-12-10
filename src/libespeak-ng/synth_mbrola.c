@@ -394,7 +394,7 @@ int MbrolaTranslate(PHONEME_LIST *plist, int n_phonemes, bool resume, FILE *f_mb
 
 	if (!resume) {
 		phix = 1;
-		embedded_ix = 0;
+		embedded_ix = embedded_start;
 		word_count = 0;
 	}
 

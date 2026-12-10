@@ -91,8 +91,33 @@ int pre_pause;
 static ALPHABET *current_alphabet;
 
 char word_phonemes[N_WORD_PHONEMES]; // a word translated into phoneme codes
-int n_ph_list2;
-PHONEME_LIST2 ph_list2[N_PHONEME_LIST]; // first stage of text->phonemes
+// first stage of text->phonemes, holds a whole clause
+#define N_PH_LIST2 (N_TR_SOURCE * 30)
+static int n_ph_list2;
+static PHONEME_LIST2 ph_list2[N_PH_LIST2];
+
+// copy of a range of ph_list2, built by LoadPiece()
+int n_ph_piece;
+PHONEME_LIST2 ph_piece[N_PHONEME_LIST];
+// MakePhonemeList() inserts phonemes, so the pieces of a split clause leave room for them
+#define N_PIECE_LIMIT (N_PHONEME_LIST - 200)
+
+typedef struct {
+	char voice_change_name[40];
+	int next; // first entry of ph_list2 which is not in a piece yet
+	int reported_terminator;
+	int terminator;
+	int tone;
+	int pause;
+	int embedded_count;
+	unsigned int source_index;
+	bool starts_sentence;
+	bool continued; // the current piece is not the first
+	int word_events; // start-of-word count of the previous piece, continues word numbering
+	int next_embedded_start;
+} CLAUSE;
+
+static CLAUSE clause;
 
 wchar_t option_punctlist[N_PUNCTLIST] = { 0 };
 
@@ -103,6 +128,7 @@ int option_linelength = 0;
 static int embedded_ix;
 static int embedded_read;
 unsigned int embedded_list[N_EMBEDDED_LIST];
+int embedded_start; // where the current piece starts reading embedded_list
 
 // the source text of a single clause (UTF8 bytes)
 static char source[N_TR_SOURCE+40]; // extra space for embedded command & voice change info at end
@@ -442,7 +468,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 		Word_EmbeddedCmd();
 	}
 
-	if (n_ph_list2 >= N_PHONEME_LIST-2) {
+	if (n_ph_list2 >= N_PH_LIST2-2) {
 		// No room, can't translate anything
 		return 0;
 	}
@@ -459,7 +485,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 		return 0;
 	}
 
-	if (n_ph_list2 >= N_PHONEME_LIST-7-2) {
+	if (n_ph_list2 >= N_PH_LIST2-7-2) {
 		// We may require up to 7 phonemes, plus the 2 phonemes from the caller, can't translate safely
 		return 0;
 	}
@@ -595,7 +621,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 	// Each iteration may require up to 1 phoneme
 	// and after this loop we may require up to 7 phonemes
 	// and our caller requires 2 phonemes
-	while ((pre_pause > 0) && (n_ph_list2 < N_PHONEME_LIST-7-2)) {
+	while ((pre_pause > 0) && (n_ph_list2 < N_PH_LIST2-7-2)) {
 		// add pause phonemes here. Either because of punctuation (brackets or quotes) in the
 		// text, or because the word is marked in the dictionary lookup as a conjunction
 		if (pre_pause > 1) {
@@ -655,7 +681,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 	// Each iteration may require up to 1 phoneme
 	// and after this loop we may require up to 3 phonemes
 	// and our caller requires 2 phonemes
-	while (((ph_code = *p++) != 0) && (n_ph_list2 < N_PHONEME_LIST-3-2)) {
+	while (((ph_code = *p++) != 0) && (n_ph_list2 < N_PH_LIST2-3-2)) {
 		if (ph_code == 255)
 			continue; // unknown phoneme
 
@@ -1084,9 +1110,8 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 	return 0;
 }
 
-// Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
-// Used by espeak_TextToPhonemesWithTerminator.
-void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
+// Translate the next clause of the input into ph_list2.
+static void TranslateWholeClause(Translator *tr)
 {
 	int ix;
 	int c;
@@ -1123,7 +1148,6 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 	short charix[N_TR_SOURCE+4];
 	WORD_TAB words[N_CLAUSE_WORDS];
-	static char voice_change_name[40];
 	int word_count = 0; // index into words
 
 	char sbuf[N_TR_SOURCE];
@@ -1131,13 +1155,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	int terminator;
 	int tone;
 
-	if (tr == NULL)
-		return;
-
-	MAKE_MEM_UNDEFINED(&voice_change_name, sizeof(voice_change_name));
+	MAKE_MEM_UNDEFINED(&clause.voice_change_name, sizeof(clause.voice_change_name));
 
 	embedded_ix = 0;
 	embedded_read = 0;
+	embedded_start = 0;
 	pre_pause = 0;
 	any_stressed_words = false;
 
@@ -1148,18 +1170,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	for (ix = 0; ix < N_TR_SOURCE; ix++)
 		charix[ix] = 0;
 	MAKE_MEM_UNDEFINED(&source, sizeof(source));
-	terminator = ReadClause(tr, source, charix, &charix_top, N_TR_SOURCE, &tone, voice_change_name);
+	terminator = ReadClause(tr, source, charix, &charix_top, N_TR_SOURCE, &tone, clause.voice_change_name);
+	clause.reported_terminator = terminator;
 
-	if (terminator_out != NULL) {
-		*terminator_out = terminator;
-	}
-
-	if (tone_out != NULL) {
-		if (tone == 0)
-			*tone_out = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
-		else
-			*tone_out = tone; // override tone type
-	}
+	if (tone == 0)
+		tone = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
 
 	charix[charix_top+1] = 0;
 	charix[charix_top+2] = 0x7fff;
@@ -1724,7 +1739,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 	// Each TranslateWord2 may require up to 7 phonemes
 	// and after this loop we require 2 phonemes
-	for (ix = 0; ix < word_count && (n_ph_list2 < N_PHONEME_LIST-7-2); ix++) {
+	// a number word can absorb the words after it, so the body also advances ix
+	ix = 0;
+	while ((ix < word_count) && (n_ph_list2 < N_PH_LIST2-7-2)) {
 		int nx;
 		int c_temp;
 		char *pn;
@@ -1739,8 +1756,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			if (skip_words == 0)
 				skipping_text = false;
 		}
-		if (skipping_text)
+		if (skipping_text) {
+			ix++;
 			continue;
+		}
 
 		current_alphabet = NULL;
 
@@ -1856,8 +1875,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			if ((dict_flags & (FLAG_ALLOW_DOT | FLAG_NEEDS_DOT)) && (ix == word_count - 1 - dictionary_skipwords) && (terminator & CLAUSE_DOT_AFTER_LAST_WORD)) {
 				// probably an abbreviation such as Mr. or B. rather than end of sentence
 				clause_pause = 10;
-				if (tone_out != NULL)
-					*tone_out = 4;
+				tone = 4;
 			}
 		}
 
@@ -1872,6 +1890,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				dictionary_skipwords--;
 			}
 		}
+		ix++;
 	}
 
 	if (embedded_read < embedded_ix) {
@@ -1879,38 +1898,182 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		Word_EmbeddedCmd();
 	}
 
-	for (ix = 0; ix < 2; ix++) {
-		// terminate the clause with 2 PAUSE phonemes
-		PHONEME_LIST2 *p2;
-		p2 = &ph_list2[n_ph_list2 + ix];
-		p2->phcode = phonPAUSE;
-		p2->stresslevel = 0;
-		p2->sourceix = source_index;
-		p2->synthflags = 0;
-	}
-	n_ph_list2 += 2;
-
 	if (Eof() && ((word_count == 0) || (option_endpause == 0)))
 		clause_pause = 10;
 
-	MakePhonemeList(tr, clause_pause, new_sentence2);
-	phoneme_list[N_PHONEME_LIST].ph = NULL; // recognize end of phoneme_list array, in Generate()
+	clause.next = 1;
+	clause.terminator = terminator;
+	clause.tone = tone;
+	clause.pause = clause_pause;
+	clause.embedded_count = embedded_count;
+	clause.source_index = source_index;
+	clause.starts_sentence = new_sentence2;
+
+	new_sentence = false;
+	if (terminator & CLAUSE_TYPE_SENTENCE)
+		new_sentence = true;
+}
+
+// A piece ends before a word, if one starts within the limit.
+static int FindPieceEnd(int start, int room)
+{
+	if (n_ph_list2 - start <= room)
+		return n_ph_list2;
+
+	int limit = (room < N_PIECE_LIMIT) ? room : N_PIECE_LIMIT;
+	for (int end = start + limit - 1; end > start; end--) {
+		if (ph_list2[end].sourceix)
+			return end;
+	}
+	return start + limit;
+}
+
+// The phoneme table which is in effect before ph_list2[end].
+static int TableAt(const Translator *tr, int end)
+{
+	for (int ix = end - 1; ix > 0; ix--) {
+		if (ph_list2[ix].phcode == phonSWITCH)
+			return ph_list2[ix].tone_ph;
+	}
+	return tr->phoneme_tab_ix;
+}
+
+static void AddSwitch(int table)
+{
+	ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonSWITCH, .tone_ph = (unsigned char)table };
+}
+
+// A temporary language switch which spans a cut is closed, then reopened in the next piece.
+static void LoadPiece(const Translator *tr, int start, int end)
+{
+	MAKE_MEM_UNDEFINED(&ph_piece, sizeof(ph_piece));
+	ph_piece[0] = ph_list2[0];
+	n_ph_piece = 1;
+	if (TableAt(tr, start) != tr->phoneme_tab_ix)
+		AddSwitch(TableAt(tr, start));
+
+	memcpy(&ph_piece[n_ph_piece], &ph_list2[start], (end - start) * sizeof(ph_piece[0]));
+	n_ph_piece += end - start;
+	if ((end < n_ph_list2) && (TableAt(tr, end) != tr->phoneme_tab_ix))
+		AddSwitch(tr->phoneme_tab_ix);
+
+	// terminate the piece with 2 PAUSE phonemes
+	for (int ix = 0; ix < 2; ix++)
+		ph_piece[n_ph_piece++] = (PHONEME_LIST2) { .phcode = phonPAUSE, .sourceix = (unsigned short)clause.source_index };
+}
+
+static int CountWordEvents(void)
+{
+	int count = 0;
+	for (int ix = 1; ix < n_phoneme_list; ix++)
+		count += (phoneme_list[ix].newword & PHLIST_START_OF_WORD) != 0;
+	return count;
+}
+
+// A group of embedded commands ends with bit 7.
+static int SkipEmbeddedGroup(int used)
+{
+	while (used < embedded_ix) {
+		unsigned int command = embedded_list[used];
+		used++;
+		if (command & 0x80)
+			break;
+	}
+	return used;
+}
+
+// Each flagged phoneme consumes one group of commands.
+static int FindNextEmbeddedStart(void)
+{
+	int used = embedded_start;
+	for (int ix = 1; ix < n_phoneme_list; ix++) {
+		if (phoneme_list[ix].synthflags & SFLAG_EMBEDDED)
+			used = SkipEmbeddedGroup(used);
+	}
+	return used;
+}
+
+// An earlier piece ends as a clause which ReadClause() cut short: no pause or intonation.
+static bool TryPiece(Translator *tr, int end)
+{
+	bool last = end == n_ph_list2;
+	tr->clause_terminator = last ? clause.terminator : CLAUSE_NONE;
+	LoadPiece(tr, clause.next, end);
+	return MakePhonemeList(tr, last ? clause.pause : 0, (clause.next == 1) && clause.starts_sentence);
+}
+
+// Retries with a shorter piece if the phonemes of this one do not all fit in phoneme_list.
+static void ListNextPiece(Translator *tr)
+{
+	// a whole clause may fill the piece, apart from its first and 2 last pauses
+	int room = (clause.next == 1) ? N_PHONEME_LIST - 3 : N_PIECE_LIMIT;
+	int end = FindPieceEnd(clause.next, room);
+	while (!TryPiece(tr, end) && (end - clause.next > 1))
+		end = FindPieceEnd(clause.next, (end - clause.next) * 3 / 4);
+	clause.next = end;
+}
+
+static void MakeNextPiece(Translator *tr)
+{
+	clause.continued = clause.next != 1;
+	if (clause.continued) {
+		embedded_start = clause.next_embedded_start;
+		clause_start_word += clause.word_events;
+	}
+
+	ListNextPiece(tr);
+	bool last = clause.next == n_ph_list2;
+	phoneme_list[N_PHONEME_LIST].ph = NULL;// recognize end of phoneme_list array, in Generate()
 	phoneme_list[N_PHONEME_LIST].sourceix = 1;
 
-	if (embedded_count) { // ???? is this needed
+	if (last && clause.embedded_count) { // ???? is this needed
 		phoneme_list[n_phoneme_list-2].synthflags = SFLAG_EMBEDDED;
 		embedded_list[embedded_ix-1] |= 0x80;
 		embedded_list[embedded_ix] = 0x80;
 	}
+	clause.word_events = CountWordEvents();
+	clause.next_embedded_start = FindNextEmbeddedStart();
+}
 
-	new_sentence = false;
-	if (terminator & CLAUSE_TYPE_SENTENCE)
-		new_sentence = true; // next clause is a new sentence
+bool ClauseIsPending(void)
+{
+	return clause.next < n_ph_list2;
+}
+
+bool ClauseIsContinued(void)
+{
+	return clause.continued;
+}
+
+void DiscardPendingClause(void)
+{
+	clause.next = n_ph_list2;
+}
+
+// Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
+// Used by espeak_TextToPhonemesWithTerminator.
+// A clause too long for phoneme_list is returned in several pieces, see ClauseIsPending().
+void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
+{
+	if (tr == NULL)
+		return;
+
+	if (!ClauseIsPending())
+		TranslateWholeClause(tr);
+
+	MakeNextPiece(tr);
+	bool last = clause.next == n_ph_list2;
+	int terminator = tr->clause_terminator;
+
+	if (terminator_out != NULL)
+		*terminator_out = last ? clause.reported_terminator : CLAUSE_NONE;
+	if (tone_out != NULL)
+		*tone_out = last ? clause.tone : (CLAUSE_NONE & CLAUSE_INTONATION_TYPE) >> 12;
 
 	if (voice_change != NULL) {
 		// return new voice name if an embedded voice change command terminated the clause
 		if (terminator & CLAUSE_TYPE_VOICE_CHANGE)
-			*voice_change = voice_change_name;
+			*voice_change = clause.voice_change_name;
 		else
 			*voice_change = NULL;
 	}

@@ -47,8 +47,8 @@ static const unsigned char pause_phonemes[8] = {
 	0, phonPAUSE_VSHORT, phonPAUSE_SHORT, phonPAUSE, phonPAUSE_LONG, phonGLOTTALSTOP, phonPAUSE_LONG, phonPAUSE_LONG
 };
 
-extern int n_ph_list2;
-extern PHONEME_LIST2 ph_list2[N_PHONEME_LIST]; // first stage of text->phonemes
+extern int n_ph_piece;
+extern PHONEME_LIST2 ph_piece[N_PHONEME_LIST]; // the piece MakePhonemeList() works on
 
 static int SubstitutePhonemes(PHONEME_LIST *plist_out)
 {
@@ -63,8 +63,8 @@ static int SubstitutePhonemes(PHONEME_LIST *plist_out)
 	PHONEME_TAB *next = NULL;
 	int deleted_sourceix = -1;
 
-	for (ix = 0; (ix < n_ph_list2) && (n_plist_out < N_PHONEME_LIST); ix++) {
-		plist2 = &ph_list2[ix];
+	for (ix = 0; (ix < n_ph_piece) && (n_plist_out < N_PHONEME_LIST); ix++) {
+		plist2 = &ph_piece[ix];
 		if (deleted_sourceix != -1) {
 			plist2->sourceix = deleted_sourceix;
 			deleted_sourceix = -1;
@@ -75,11 +75,11 @@ static int SubstitutePhonemes(PHONEME_LIST *plist_out)
 
 		// don't do any substitution if the language has been temporarily changed
 		if (!(plist2->synthflags & SFLAG_SWITCHED_LANG)) {
-			if (ix < (n_ph_list2 -1))
-				next = phoneme_tab[ph_list2[ix+1].phcode];
+			if (ix < (n_ph_piece -1))
+				next = phoneme_tab[ph_piece[ix+1].phcode];
 
 			word_end = false;
-			if (ix == n_ph_list2 -1 || (plist2+1)->sourceix || ((next != 0) && (next->type == phPAUSE)))
+			if (ix == n_ph_piece -1 || (plist2+1)->sourceix || ((next != 0) && (next->type == phPAUSE)))
 				word_end = true; // this phoneme is the end of a word
 
 			// check whether a Voice has specified that we should replace this phoneme
@@ -130,7 +130,7 @@ static int SubstitutePhonemes(PHONEME_LIST *plist_out)
 	return n_plist_out;
 }
 
-void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
+bool MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
 {
 	int ix = 0;
 	int j;
@@ -158,14 +158,14 @@ void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
 	WORD_PH_DATA worddata;
 
 	memset(&worddata, 0, sizeof(worddata));
-	plist2 = ph_list2;
+	plist2 = ph_piece;
 	phlist = phoneme_list;
-	end_sourceix = plist2[n_ph_list2-1].sourceix;
+	end_sourceix = plist2[n_ph_piece-1].sourceix;
 	MAKE_MEM_UNDEFINED(&phoneme_list, sizeof(phoneme_list));
 
 	// is the last word of the clause unstressed ?
 	max_stress = 0;
-	for (j = n_ph_list2-3; j >= 0; j--) {
+	for (j = n_ph_piece-3; j >= 0; j--) {
 		// start with the last phoneme (before the terminating pauses) and move backwards
 		if ((plist2[j].stresslevel & 0x7f) > max_stress)
 			max_stress = plist2[j].stresslevel & 0x7f;
@@ -190,7 +190,7 @@ void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
 	delete_count = 0;
 	current_phoneme_tab = tr->phoneme_tab_ix;
 	int deleted_sourceix = -1;
-	for (j = 0; j < n_ph_list2; j++) {
+	for (j = 0; j < n_ph_piece; j++) {
 		if (current_phoneme_tab != tr->phoneme_tab_ix)
 			plist2[j].synthflags |= SFLAG_SWITCHED_LANG;
 
@@ -218,7 +218,7 @@ void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
 		}
 
 	}
-	n_ph_list2 -= delete_count;
+	n_ph_piece -= delete_count;
 
 	SelectPhonemeTable(current_phoneme_tab);
 
@@ -512,6 +512,7 @@ void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence)
 	n_phoneme_list = ix;
 
 	SelectPhonemeTable(tr->phoneme_tab_ix);
+	return j >= n_ph_list3;
 }
 
 static void SetRegressiveVoicing(int regression, PHONEME_LIST2 *plist2, PHONEME_TAB *ph, Translator *tr) {
@@ -521,7 +522,7 @@ static void SetRegressiveVoicing(int regression, PHONEME_LIST2 *plist2, PHONEME_
 		bool stop_propagation = false;
 		int voicing = 0;
 
-		for (int j = n_ph_list2-1; j >= 0; j--) {
+		for (int j = n_ph_piece-1; j >= 0; j--) {
 			if (plist2[j].phcode == phonSWITCH) {
 				/* Find previous phonSWITCH to determine language we're switching back to */
 				int k;
