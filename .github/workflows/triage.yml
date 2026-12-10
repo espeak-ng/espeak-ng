@@ -25,7 +25,7 @@ jobs:
           section() {
             local heading="$1"
             printf '%s\n' "$ISSUE_BODY" | tr -d '\r' \
-              | awk -v h="### $heading" '$0 == h {f = 1; next} /^### / {f = 0} f && NF {print; exit}'
+              | awk -v h="### $heading" '$0 == h {f = 1; next} /^### / {f = 0} f && NF && !done {print; done = 1}'
           }
 
           existing=$(gh label list --limit 200 --json name --jq '.[].name')
@@ -42,9 +42,9 @@ jobs:
             *)                                ;;
           esac
 
-          # Input is lowercased and `_` becomes `-` first. A code is two or three letters, optionally followed by `-` and a region.
+          # Input is lowercased and `_` becomes `-` first. A code is two or three letters, then any `-` segments (`en-gb-x-rp`).
           lang=$(section 'Language code' | tr 'A-Z_' 'a-z-')
-          if [[ "$lang" =~ ^([a-z]{2,3})(-[a-z0-9]+)?$ ]]; then
+          if [[ "$lang" =~ ^([a-z]{2,3})(-[a-z0-9]+)*$ ]]; then
             wanted+=("lang/${BASH_REMATCH[1]}")
           fi
 

@@ -53,7 +53,7 @@ body:
         - Native speaker
         - Fluent
         - Learner
-        - No
+        - "No"
     validations:
       required: true
 
