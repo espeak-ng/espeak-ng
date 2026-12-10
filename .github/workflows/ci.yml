@@ -80,7 +80,7 @@ jobs:
           - config: "msan"
             configenv: "CC=clang CXX=clang++"
             config_cflags: "-fsanitize=memory -fsanitize-memory-track-origins=2"
-            settings: "-DUSE_LIBPCAUDIO:BOOL=OFF -DUSE_LIBSONIC:BOOL=OFF"
+            settings: "-DUSE_LIBPCAUDIO:BOOL=OFF -DUSE_LIBSONIC:BOOL=OFF -DUSE_LIBSNDFILE:BOOL=OFF"
             config_env: "MSAN_OPTIONS=exitcode=42"
 
           - config: "tsan"
