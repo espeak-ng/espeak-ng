@@ -52,7 +52,7 @@ static int CheckDottedAbbrev(char *word1);
 static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining);
 static int NonAsciiNumber(int letter);
 static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[]);
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits);
+static int TranslateLetter(Translator *tr, const char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits);
 static int Unpronouncable(Translator *tr, char *word, int posn);
 static int Unpronouncable2(Translator *tr, char *word);
 
@@ -895,7 +895,7 @@ static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, 
 
 	while ((*word != ' ') && (*word != 0)) {
 		bool fits;
-		word += TranslateLetter(tr, word, phonemes, capitals | non_initial, current_alphabet, &fits);
+		word += TranslateLetter(tr, word, phonemes, capitals | (non_initial ? 1 : 0), current_alphabet, &fits);
 		if (!fits)
 			return NULL; // too long for one word, the caller retranslates it as separate letters
 		posn++;
@@ -922,7 +922,7 @@ static const int number_ranges[] = {
 };
 
 
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits)
+static int TranslateLetter(Translator *tr, const char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *fits)
 {
 	// get pronunciation for an isolated letter
 	// return number of bytes used by the letter
