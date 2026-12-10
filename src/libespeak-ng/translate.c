@@ -1939,7 +1939,7 @@ static void AddSwitch(int table)
 }
 
 // A temporary language switch which spans a cut is closed, then reopened in the next piece.
-static void LoadPiece(Translator *tr, int start, int end)
+static void LoadPiece(const Translator *tr, int start, int end)
 {
 	MAKE_MEM_UNDEFINED(&ph_piece, sizeof(ph_piece));
 	ph_piece[0] = ph_list2[0];
