@@ -2682,7 +2682,7 @@ static const char *LookupDict2(Translator *tr, const char *word, const char *wor
 				continue;
 		}
 
-		if ((dictionary_flags2 & FLAG_ATEND) && (word_end < translator->clause_end) && (lookup_symbol == 0)) {
+		if ((dictionary_flags2 & FLAG_ATEND) && (lookup_symbol == 0) && (word_end < translator->clause_end)) {
 			// only use this pronunciation if it's the last word of the clause, or called from Lookup()
 			continue;
 		}
