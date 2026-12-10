@@ -95,9 +95,10 @@ static float *DecodeMono(const char *fname, sf_count_t *frames, int *rate)
 			sum += frame[ch];
 		mixed[n++] = sum / info.channels;
 	}
+	int error = sf_error(sf);
 	sf_close(sf);
 	free(frame);
-	if (mixed == NULL || n == 0) {
+	if (mixed == NULL || n == 0 || error != SF_ERR_NO_ERROR) {
 		free(mixed);
 		return NULL;
 	}
