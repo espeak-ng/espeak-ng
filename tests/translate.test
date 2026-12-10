@@ -286,6 +286,16 @@ test_phon nl "tv#'e:d@kl'As" "2e-klas"
 # Mandarin and Cantonese Chinese with different Latin character fallback
 test_phon yue "n'ei5_| h'ou2_| m'aa5_| (en)h@1l'oU1_| D'e@1(yue)_|" "你好馬 hello there"
 test_phon yue-latn-jyutping "n'ei5_| h'ou2_| m'aa5_| n'ei5_| h'ou2_| m'aa5_|" "你好馬 nei5 hou2 maa5"
+
+# yue and yue-latn-jyutping --ipa write IPA and Chao tone letters, not Jyutping (#1831)
+test_phon yue "nˈei˩˧ hˈou˧˥ mˈaː˩˧" "你好馬" "" "--ipa"
+test_phon yue-latn-jyutping "sˈiː˥˥ sˈiː˧˥ sˈiː˧˧ sˈiː˨˩ sˈiː˩˧ sˈiː˨˨ sˈiː˥˧" "si1 si2 si3 si4 si5 si6 si7" "" "--ipa"
+test_phon yue-latn-jyutping "pˈaː˥˥ pʰˈaː˥˥ tˈaː˥˥ tʰˈaː˥˥ kˈaː˥˥ kʰˈaː˥˥ tsˈaː˥˥ tsʰˈaː˥˥ kwˈaː˥˥ kʰwˈaː˥˥" "baa1 paa1 daa1 taa1 gaa1 kaa1 zaa1 caa1 gwaa1 kwaa1" "" "--ipa"
+test_phon yue-latn-jyutping "sˈɐ˥˥p̚ sˈɐ˥˥t̚ sˈɪ˥˥k̚ sˈʊ˥˥k̚" "sap1 sat1 sik1 suk1" "" "--ipa"
+test_phon yue-latn-jyutping "ˈaː˥˥ ˈaːi˥˥ ˈaːu˥˥ ˈaːŋ˥˥ ˈɐ˥˥ ˈɐi˥˥ ˈɐu˥˥ ˈɛː˥˥ ˈɛːu˥˥ ˈiː˥˥ ˈiːu˥˥ ˈɔː˥˥ ˈɔːi˥˥ ˈɔːŋ˥˥" "aa1 aai1 aau1 aang1 a1 ai1 au1 e1 eu1 i1 iu1 o1 oi1 ong1" "" "--ipa"
+test_phon yue-latn-jyutping "ˈuː˥˥ ˈuːi˥˥ ˈœː˥˥ ˈɵ˥˥ ˈɵy˥˥ ˈyː˥˥" "u1 ui1 oe1 eo1 eoi1 yu1" "" "--ipa"
+test_phon yue-latn-jyutping "ˈɐ˥˥ŋ ˈei˥˥ ˈou˥˥ ˈɪ˥˥ŋ ˈʊ˥˥ŋ ˈɛː˥˥ŋ" "ang1 ei1 ou1 ing1 ung1 eng1" "" "--ipa"
+test_phon yue "tsˈɔːi˧˧ tʰˈɐi˧˥ lˈœːŋ˩˧ kʰˈɵy˩˧ tsˈʊŋ˥˥ ˈŋ̍˨˩ sˈaːŋ˥˧ kˈɪŋ˧˧" "再睇兩佢鍾唔生敬" "" "--ipa"
 test_phon cmn "ni35X'Au35_| m'A21_| (en)h@44loU11_| De@11(cmn)_|" "你好馬 hello there"
 test_phon cmn-latn-pinyin "ni35X'Au35_| m'A35_| n'i35_| X'Au35_| m'A214_|" "你好馬 ni3 hao3 ma3"
 

@@ -5,42 +5,49 @@
 
 
 phoneme 1   //  tone: high level
+  ipa ˥˥
   stress
   Tone(50, 50, envelope/p_level, NULL)
 endphoneme
 
 
 phoneme 2   //  tone: rise
+  ipa ˧˥
   stress
   Tone(30, 50, envelope/p_rise, NULL)
 endphoneme
 
 
 phoneme 3   //  tone: mid level
+  ipa ˧˧
   stress
   Tone(30, 30, envelope/p_level, NULL)
 endphoneme
 
 
 phoneme 4   //  tone: low fall
+  ipa ˨˩
   stress
   Tone(20, 10, envelope/p_fall, NULL)
 endphoneme
 
 
 phoneme 5   //  tone: low rise
+  ipa ˩˧
   stress
   Tone(10, 30, envelope/p_rise, NULL)
 endphoneme
 
 
 phoneme 6   //  tone: low level
+  ipa ˨˨
   stress
   Tone(20, 20, envelope/p_level, NULL)
 endphoneme
 
 
 phoneme 7   //  tone: high fall
+  ipa ˥˧
   stress
   Tone(50, 30, envelope/p_fall, NULL)
 endphoneme
@@ -51,8 +58,34 @@ endphoneme
 //====================================================
 
 
+// Jyutping b, d, g are unaspirated voiceless stops.
+phoneme b
+  import_phoneme base1/b
+  voicingswitch p
+  ipa p
+  CALL base1/b
+endphoneme
+
+
+phoneme d
+  import_phoneme base1/d
+  voicingswitch t
+  ipa t
+  CALL base1/d
+endphoneme
+
+
+phoneme g
+  import_phoneme base1/g
+  voicingswitch k
+  ipa k
+  CALL base1/g
+endphoneme
+
+
 phoneme z  // [ts]
   vls alv afr sib
+  ipa ts
   lengthmod 2
   Vowelin f1=0  f2=1700 -300 300  f3=-100 80
   Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
@@ -62,6 +95,7 @@ endphoneme
 
 phoneme c  // [tS]
   vls pla afr sib
+  ipa tsʰ
   lengthmod 2
   Vowelin f1=0  f2=2300 200 400  f3=-100 80
   IF nextPh(isPause2) THEN
@@ -76,6 +110,10 @@ phoneme k
   lengthmod 2
   Vowelin f1=0  f2=2300 200 300  f3=-200 80
   Vowelout f1=1 f2=2300 300 400  f3=-200 80  rms=20
+  ipa k̚
+  IF nextPh(isVowel) OR nextPh(w) THEN
+    ipa kʰ
+  ENDIF
 
   IF nextPh(isPause2) THEN
     WAV(NULL)
@@ -102,6 +140,10 @@ phoneme p
   lengthmod 2
   Vowelin  f1=0  f2=1000 -50 -100  f3=-200 80 rms=30
   Vowelout f1=1  f2=1000 -500 -350  f3=-300 80 rms=22
+  ipa p̚
+  IF nextPh(isVowel) THEN
+    ipa pʰ
+  ENDIF
   IF nextPh(isPause2) THEN
     WAV(NULL)
   ENDIF
@@ -113,6 +155,10 @@ phoneme t
   lengthmod 2
   Vowelin f1=0  f2=1700 -300 300  f3=100 80
   Vowelout f1=1 f2=1700 -300 250  f3=-100 80  rms=20
+  ipa t̚
+  IF nextPh(isVowel) THEN
+    ipa tʰ
+  ENDIF
   IF nextPh(isPause2) THEN
     WAV(NULL)
   ENDIF
@@ -126,54 +172,63 @@ endphoneme
 
 phoneme aa
   vwl starttype #a endtype #a
+  ipa aː
   length 230
   FMT(vowel/aa)
 endphoneme
 
 phoneme aai
   vwl starttype #a endtype #i
+  ipa aːi
   length 270
   FMT(vdiph/aai)
 endphoneme
 
 phoneme aau
   vwl starttype #a endtype #u
+  ipa aːu
   length 260
   FMT(vdiph/aau_2)
 endphoneme
 
 phoneme ang
   vwl starttype #a endtype #a
+  ipa ɐŋ
   length 220
   FMT(vwl_zh/ang)
 endphoneme
 
 phoneme aang
   vwl starttype #a endtype #a
+  ipa aːŋ
   length 270
   FMT(vwl_zh/aang)
 endphoneme
 
 phoneme a
   vwl  starttype #@  endtype #@
+  ipa ɐ
   length 150
   FMT(vowel/a#_3)
 endphoneme
 
 phoneme ai
   vwl starttype #@ endtype #i
+  ipa ɐi
   length 200
   FMT(vdiph/@i_3)
 endphoneme
 
 phoneme au
   vwl starttype #a endtype #u
+  ipa ɐu
   length 200
   FMT(vdiph/au_2)
 endphoneme
 
 phoneme e
   vwl starttype #e endtype #e
+  ipa ɛː
   length 220
   FMT(vowel/ee_1)
 endphoneme
@@ -186,12 +241,14 @@ endphoneme
 
 phoneme eng
   vwl starttype #e endtype #e
+  ipa ɛːŋ
   length 220
   FMT(vwl_zh/eng)
 endphoneme
 
 phoneme eu
   vwl starttype #e endtype #u
+  ipa ɛːu
   length 260
   FMT(vdiph/eeu)
 endphoneme
@@ -200,8 +257,10 @@ phoneme i
   vwl  starttype #i  endtype #i
   length 190
   IfNextVowelAppend(;)
+  ipa iː
 
   IF nextPhW(k) OR nextPhW(N) THEN
+    ipa ɪ
     length 150
     FMT(vowel/ii)
   ENDIF
@@ -211,18 +270,21 @@ endphoneme
 
 phoneme ing
   vwl starttype #i endtype #i
+  ipa ɪŋ
   length 220
   FMT(vwl_zh/ing)
 endphoneme
 
 phoneme iu
   vwl starttype #i endtype #u
+  ipa iːu
   length 200
   FMT(vdiph2/iu)
 endphoneme
 
 phoneme ng   // synonym for [N]
   vwl //  starttype ng  endtype ng
+  ipa ŋ̍
   length 350
   IF nextPh(isVowel) THEN
     ChangePhoneme(N)
@@ -232,18 +294,21 @@ endphoneme
 
 phoneme o
   vwl starttype #o endtype #o
+  ipa ɔː
   length 170
   FMT(vowel/oo)
 endphoneme
 
 phoneme oeng
   vwl starttype #o endtype #e
+  ipa œːŋ
   length 280
   FMT(vwl_zh/oeng)
 endphoneme
 
 phoneme oi
   vwl starttype #o endtype #i
+  ipa ɔːi
   length 200
   FMT(vdiph/ooi)
 endphoneme
@@ -255,7 +320,8 @@ phoneme ou
 endphoneme
 
 phoneme ong
-  vwl starttype #o endtype #o 
+  vwl starttype #o endtype #o
+  ipa ɔːŋ
   length 220
   FMT(vwl_zh/ong)
 endphoneme
@@ -264,7 +330,9 @@ endphoneme
 phoneme u
   vwl starttype #u endtype #u
   length 170
+  ipa uː
   IF nextPhW(k) OR nextPhW(N) THEN
+    ipa ʊ
     FMT(vowel/uu_bck)
   ENDIF
 
@@ -273,12 +341,14 @@ endphoneme
 
 phoneme ung
   vwl starttype #u endtype #u
+  ipa ʊŋ
   length 200
   FMT(vwl_zh/ung)
 endphoneme
 
 phoneme ui
   vwl starttype #u endtype #i
+  ipa uːi
   length 220
   FMT(vdiph/ui)
 endphoneme
@@ -286,6 +356,7 @@ endphoneme
 
 phoneme oe
   vwl  starttype #@  endtype #@
+  ipa œː
   length 230
   FMT(vowel/y#)
 endphoneme
@@ -293,18 +364,21 @@ endphoneme
 
 phoneme eo
   vwl  starttype #@  endtype #@
+  ipa ɵ
   length 170
   FMT(vowel/8_3)
 endphoneme
 
 phoneme eoi
   vwl  starttype #@  endtype #i
+  ipa ɵy
   length 220
   FMT(vdiph/y#y_2)
 endphoneme
 
 phoneme yu
   vwl  starttype #u  endtype #u
+  ipa yː
   length 220
   FMT(vowel/y)
 endphoneme
