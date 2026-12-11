@@ -182,7 +182,7 @@ test_phon en "f'IS k,aza#khst'A:n" "fish🇰🇿"
 test_phon en "k,aza#khst'A:n f'IS" "🇰🇿fish"
 # an unpaired trailing indicator is not a flag, and must not pull the
 # preceding pair out of its flag reading
-test_phon en "k,aza#khst'A:n sImb@L_|w'0n_|'Ef_|w'0n_|'Ef_|'eI_:" "🇰🇿🇺"
+test_phon en "k,aza#khst'A:n sImb@L_|w'Vn_|'Ef_|w'Vn_|'Ef_|'eI_:" "🇰🇿🇺"
 
 # ED-14a - emoji tag sequence: the tag characters (U+E0020..U+E007F) spelling
 # out a subdivision code must stay in the word, or only the base emoji matches
