@@ -398,3 +398,6 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+test_phon ky "(en)h@l'oU(ky)" "hello" "ky reads Latin words with the English voice, not letter by letter"
+test_phon ky "q,IrGIzst'an (en)h@l'oU(ky)" "Кыргызстан hello" "ky keeps Cyrillic words and switches for Latin ones"
+test_phon ky "'I" "ы" "ky single Cyrillic letter, no script name"
