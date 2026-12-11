@@ -58,3 +58,12 @@ test_phon kn "'en.t.u 'ombat:u h'at:u hat:'ombat:u" "8 9 10 19" "units and teens
 test_phon kn "'ip:at:u ,ip:at:'aIdu m'u:vat:u n'alav,at:e:l.u t'ombat:u t'ombat:,ombat:u" "20 25 30 47 90 99" "tens"
 test_phon kn "n'a:nu:ru 'ondu s'a:vir,ada ,omba,inu:ra: n'alav,at:e:l.u" "400 1947" "hundreds and thousands"
 test_phon kn "'ondu l'aks.a 'ondu k'o:t.i" "100000 10000000" "lakh and crore"
+
+# Chinese style (myriads, zero for skipped places)
+
+echo "... yue (Cantonese, issue #778)"
+test_phon yue "s'a6p_| sa6p_| j'a1t_| ji6s'a6p_| ja1t_| b'aa3k_| j,a1t_| baa3k_| ling4_| j'a1t_| j,a1t_| baa3k_| ja1t_| s'a6p_| j,a1t_| baa3k_| j,a1t_| sa6p_| j'a1t_|" "10 11 20 100 101 110 111" "tens and hundreds"
+test_phon yue "ja1t_| c'i1n_| j,a1t_| ci1n_| ling4_| j'a1t_| j,a1t_| ci1n_| l,ing4_| ja1t_| s'a6p_| loeng5c'i1n_| l,oeng5ci1n_| l,ing4_| ja1t_| sa6p_| g'au2_|" "1000 1001 1010 2000 2019" "thousands"
+test_phon yue "ja1t_| m'aa6n_| ja1t_| m'aa6n_| _!_| l,ing4_| ja1t_| s'a6p_| ja1t_| m'aa6n_| _!_| l,ing4_| ja1t_| b'aa3k_| ja1t_| m'aa6n_| _!_| l,oeng5ci1n_| s,aa7m_| baa3k_| s,ei3sa6p_| 'ng5_| loeng5m'aa6n_| _!_| l,ing4_| ja1t_| sa6p_| g'au2_| sa6p_| m'aa6n_|" "10000 10010 10100 12345 20019 100000" "myriads"
+test_phon yue "ja1t_| j'i1k_| ja1t_| j'i1k_| _!_| _!_| ling4_| j'a1t_| ja1t_| j'i1k_| _!_| l,ing4_| ja1t_| m'aa6n_|" "100000000 100000001 100010000" "hundred millions"
+test_phon yue "l,ing4_| di2m_| ji6_| 'ng5_| s,aa7m_| di2m_| 'ng5_| j,a1t_| ci1n_| l,ing4_| ja1t_| s,a6p_| di2m_| 'ng5_|" "0.25 3.5 1010.5" "decimals"
