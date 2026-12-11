@@ -106,6 +106,18 @@ test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
 
+# Amharic punctuation names with --punct; the Ethiopic word space stays silent without it
+test_phon am "h'a h'a" "ሀ፡ሀ"
+test_phon am "h'a h'ul@t n'@t\`yb h'a" "ሀ፡ሀ" "ሀ፡ሀ --punct" "--punct"
+test_phon am "h'a n'@t\`@la s'@r@z h'a tS'yr@t h'a" "ሀ፥ሀ፦ሀ" "ሀ፥ሀ፦ሀ --punct" "--punct"
+test_phon am "g'yra d'yryb j'@t\`yk\`ys m'ylykyt_: h'a k\`'@n^ d'yryb j'@t\`yk\`ys m'ylykyt_: g'yra n'@t\`@la j'@t\`yk\`ys m'ylykyt_: h'a k\`'@n^ n'@t\`@la j'@t\`yk\`ys m'ylykyt" "“ሀ” ‘ሀ’" "“ሀ” ‘ሀ’ --punct" "--punct"
+test_phon am "h'a n'@t\`yb h'a" "ሀ.ሀ" "ሀ.ሀ --punct" "--punct"
+test_phon am "h'a s'@r@zh'a" "ሀ-ሀ" "ሀ-ሀ --punct" "--punct"
+test_phon am "j'@t\`yjak\`em'ylykyt" "?" "? --punct" "--punct"
+test_phon am "j'@k\`al@?'agano m'ylykyt" "!" "! --punct" "--punct"
+test_phon am "j'@sylak\`m'ylykyt" "¡" "¡ --punct" "--punct"
+test_phon am "n'@t\`@Byt\`ab" "…" "… --punct" "--punct"
+
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 
 # ED-3 - emoji_character
