@@ -169,6 +169,15 @@ static void DoPitch(const unsigned char *env, int pitch1, int pitch2)
 	WcmdqInc();
 }
 
+static int ScaleNativeSamples(int length)
+{
+	if (speed.native_rate <= espeakRATE_MAXIMUM || length <= 0)
+		return length;
+
+	int scaled = ((int64_t)length * espeakRATE_MAXIMUM + speed.native_rate / 2) / speed.native_rate;
+	return scaled > 0 ? scaled : 1;
+}
+
 int PauseLength(int pause, int control)
 {
 	unsigned int len;
@@ -206,6 +215,7 @@ static void DoPause(int length, int control)
 		}
 	}
 
+	len = ScaleNativeSamples(len);
 	EndPitch(1);
 	wcmdq[wcmdq_tail][0] = WCMD_PAUSE;
 	wcmdq[wcmdq_tail][1] = len;
@@ -283,6 +293,10 @@ static int DoSample2(int index, int which, int std_length, int control, int leng
 		wav_length /= 2;
 	}
 
+	// Keep the first 10 ms of recorded stop bursts at their original duration.
+	int attack = (control & pd_DONTLENGTHEN) ? samplerate / 100 : 0;
+	if (length > attack)
+		length = attack + ScaleNativeSamples(length - attack);
 	if (amp < 0)
 		return length;
 
@@ -980,7 +994,10 @@ int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_L
 				modulation |= modn_flags; // before or after a glottal stop
 		}
 
-		len = frame_lengths[frameix];
+		len = ScaleNativeSamples(frame_lengths[frameix]);
+		// Keep half the time saved on transitions marked for gentler shortening.
+		if (frames[frameix-1].frflags & (FRFLAG_LEN_MOD | FRFLAG_LEN_MOD2))
+			len += (frame_lengths[frameix] - len) / 2;
 		pitch_length += len;
 		amp_length += len;
 

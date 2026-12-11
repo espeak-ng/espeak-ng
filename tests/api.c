@@ -19,6 +19,7 @@
 #include "config.h"
 #include "test_assert.h"
 
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -672,7 +673,7 @@ _test_word_event_positions_cb(short *samples, int num_samples, espeak_EVENT *eve
 	return 0;
 }
 
-static void
+static long
 test_word_event_positions(int rate) {
 	printf("testing word event positions at rate=%d\n", rate);
 
@@ -704,6 +705,68 @@ test_word_event_positions(int rate) {
 	TEST_ASSERT(event_list == NULL);
 	TEST_ASSERT(translator == NULL);
 	TEST_ASSERT(p_decoder == NULL);
+	return _test_word_event_frames;
+}
+
+static void test_speed_method(void)
+{
+	int sample_rate = espeak_Initialize(AUDIO_OUTPUT_RETRIEVAL, 0, NULL, 0);
+	TEST_ASSERT(sample_rate > 0);
+	TEST_ASSERT(espeak_GetParameter(espeakUSE_SONIC, 1) == espeak_GetParameter(espeakUSE_SONIC, 0));
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUSE_SONIC, 2, 0) == EINVAL);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUSE_SONIC, 0, 1) == EINVAL);
+#if USE_LIBSONIC
+	TEST_ASSERT(espeak_GetParameter(espeakUSE_SONIC, 0) == 1);
+	TEST_ASSERT(espeak_SetVoiceByName("en+max") == EE_OK);
+	TEST_ASSERT(espeak_SetParameter(espeakRATE, 900, 0) == EE_OK);
+	espeak_SetSynthCallback(_test_word_event_positions_cb);
+
+	const char text[] = "Open the list of files and move down to the next item.";
+	const int methods[] = { 0, 1, 0 };
+	long frames[3];
+	for (int i = 0; i < 3; i++) {
+		TEST_ASSERT(espeak_ng_SetParameter(espeakUSE_SONIC, methods[i], 0) == ENS_OK);
+		_test_word_event_frames = 0;
+		_test_word_event_out_of_range = 0;
+		TEST_ASSERT(espeak_Synth(text, sizeof(text), 0, POS_CHARACTER, 0, espeakCHARS_UTF8, NULL, NULL) == EE_OK);
+		TEST_ASSERT(espeak_Synchronize() == EE_OK);
+		TEST_ASSERT(espeak_GetParameter(espeakUSE_SONIC, 1) == methods[i]);
+		TEST_ASSERT(_test_word_event_out_of_range == 0);
+		frames[i] = _test_word_event_frames;
+	}
+	TEST_ASSERT(frames[1] > 0 && frames[1] < frames[0]);
+	TEST_ASSERT(labs(frames[0] - frames[2]) < sample_rate / 50);
+#else
+	TEST_ASSERT(espeak_GetParameter(espeakUSE_SONIC, 0) == 0);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUSE_SONIC, 1, 0) == ENS_NOT_SUPPORTED);
+#endif
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+static void test_native_rate_break(void)
+{
+	int sample_rate = espeak_Initialize(AUDIO_OUTPUT_RETRIEVAL, 0, NULL, 0);
+	TEST_ASSERT(sample_rate > 0);
+	espeak_SetSynthCallback(_test_word_event_positions_cb);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUSE_SONIC, 0, 0) == ENS_OK);
+	TEST_ASSERT(espeak_SetParameter(espeakRATE, espeakRATE_NORMAL, 0) == EE_OK);
+
+	const char *text[] = {
+		"<speak><prosody rate='500%'>One<break time='50ms'/>two.</prosody></speak>",
+		"<speak><prosody rate='500%'>One<break time='1050ms'/>two.</prosody></speak>"
+	};
+	long frames[2];
+	for (int i = 0; i < 2; i++) {
+		_test_word_event_frames = 0;
+		TEST_ASSERT(espeak_Synth(text[i], strlen(text[i]) + 1, 0, POS_CHARACTER, 0,
+		                         espeakCHARS_UTF8 | espeakSSML, NULL, NULL) == EE_OK);
+		TEST_ASSERT(espeak_Synchronize() == EE_OK);
+		TEST_ASSERT(espeak_GetParameter(espeakRATE, 1) == espeakRATE_NORMAL);
+		frames[i] = _test_word_event_frames;
+	}
+	// The longer break adds one second, within the pause encoding's resolution.
+	TEST_ASSERT(labs(frames[1] - frames[0] - sample_rate) < sample_rate / 100);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
 // endregion
@@ -823,8 +886,13 @@ main(int argc, char **argv)
 	test_espeak_ng_phoneme_events(1, 0);
 	test_espeak_ng_phoneme_events(1, 1);
 
-	test_word_event_positions(espeakRATE_NORMAL); // libsonic idle
-	test_word_event_positions(900);               // libsonic compressing
+	test_word_event_positions(espeakRATE_NORMAL);
+	long frames_450 = test_word_event_positions(espeakRATE_MAXIMUM);
+	long frames_600 = test_word_event_positions(600);
+	long frames_900 = test_word_event_positions(900);
+	TEST_ASSERT(frames_450 > frames_600 && frames_600 > frames_900);
+	test_speed_method();
+	test_native_rate_break();
 
 	test_mark_events("hello \001" "99999M world \001" "99999U again", espeakCHARS_AUTO, NULL);
 	test_mark_events("<speak>hello <mark name=\"m1\"/> world \001" "4000M again</speak>", espeakCHARS_AUTO | espeakSSML, "m1");
