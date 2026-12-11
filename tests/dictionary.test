@@ -49,3 +49,7 @@ test_phon en "Ikl,i:zi;'asti:z" "Ecclesiastes" "English exception: Ecclesiastes 
 # rather than stopping dead at the first byte it can't match.
 test_phon en-us "mbackgro'und" "[[m9background]]" "\$badmnemonic_ascii"
 test_phon en-us "mbackgro'und" "[[mʊbackground]]" "\$badmnemonic_utf8"
+test_phon en "h@l'oU a" "[[h@l'oU _^_bogus a]]" "_^_ unknown table"
+test_phon en "a(fr) 'a" "[[a_^_fr a]]" "_^_ inside a word"
+test_phon en "a 'a" "[[a_^_ipa a]]" "_^_ inside a word, unknown table"
+test_phon en "a 'a" "[[a_^_é a]]" "_^_ inside a word, non-ASCII name"
