@@ -845,7 +845,10 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 		ph_out_end -= strlen(ph_roman);
 	}
 
-	sprintf(number_chars, "  %d %s    ", acc, tr->langopts.roman_suffix);
+	// the number is translated as a word, so give it the heading \0 and
+	// the two spaces that TranslateNumber_1() reads in front of it
+	number_chars[0] = 0;
+	sprintf(&number_chars[1], "  %d %s    ", acc, tr->langopts.roman_suffix);
 
 	if (word[0] == '.') {
 		// dot has not been removed.  This implies that there was no space after it
@@ -870,7 +873,7 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 
 	tr->prev_dict_flags[0] = 0;
 	tr->prev_dict_flags[1] = 0;
-	TranslateNumber(tr, &number_chars[2], p, ph_out_end, flags, wtab, wtab_remaining, num_control);
+	TranslateNumber(tr, &number_chars[3], p, ph_out_end, flags, wtab, wtab_remaining, num_control);
 
 	if (tr->langopts.numbers & NUM_ROMAN_AFTER)
 		strcat(ph_out, ph_roman);
