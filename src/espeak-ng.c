@@ -764,7 +764,10 @@ int main(int argc, char **argv)
 	} else {
 		struct stat st;
 		if (stat(filename, &st) != 0) {
-			fprintf(stderr, "Failed to stat() file '%s'\n", filename);
+			if (errno == EOVERFLOW)
+				espeak_ng_PrintStatusCodeMessage(EFBIG, stderr, NULL);
+			else
+				fprintf(stderr, "Failed to stat() file '%s'\n", filename);
 			exit(EXIT_FAILURE);
 		}
 		filesize = GetFileLength(filename);
