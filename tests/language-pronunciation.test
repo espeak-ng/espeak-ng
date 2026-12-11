@@ -444,7 +444,7 @@ test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
 test_phon de "z'antStrA:l@n f'A:rStraIf@n l'amStE2t" "Sandstrahlen Fahrstreifen Lamstedt" "de compound st"
 test_phon de "b'Und@sStr,A:s@n z'u:t@lStr,A:s@ k'UnstStOf h'aUptStat" "Bundesstraßen Sutelstraße Kunststoff Hauptstadt" "de compound st"
 test_phon de "z'antStURm v'IntSto:s v'antSpi:g@l" "Sandsturm Windstoß Wandspiegel" "de compound st"
-test_phon de "v,EstOfEnz'i:v@ _|,OstOfEnz'i:v@ t'EstraIf@n" "Westoffensive Ostoffensive Testreifen" "de st before a second word"
+test_phon de "v,EstOfEnz'i:v@ r,EstOfEnz'i:v@ g,astOfi:ts'i:r t'EstraIf@n" "Westoffensive Restoffensive Gastoffizier Testreifen" "de st before a second word"
 test_phon de "_|,IndUstr'i: _|,Instru:m'Ent _|apstr'akt" "Industrie Instrument abstrakt" "de loanword st"
 test_phon de "ko:m'e:t ko:m'e:t@n" "Komet Kometen" "de Komet"
 
