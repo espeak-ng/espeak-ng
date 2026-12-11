@@ -916,6 +916,203 @@ static const int number_ranges[] = {
 };
 
 
+// Turns the phonemes at buf[3], in the table named by buf[2], into a
+// pause, a switch to that table, the phonemes and a switch back to return_table.
+static void WrapInTableSwitch(char *buf, int return_table)
+{
+	size_t len = strlen(&buf[3]) + 3;
+
+	buf[0] = phonPAUSE;
+	buf[1] = phonSWITCH;
+	buf[len] = phonSWITCH;
+	buf[len+1] = return_table;
+	buf[len+2] = 0;
+}
+
+static void LookupModifierName(Translator *tr, const char *modifier, char *capital, size_t capital_size, int return_table)
+{
+	Lookup(tr, modifier, capital, capital_size);
+	if (capital[0] != 0)
+		return;
+
+	capital[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
+	Lookup(translator3, modifier, &capital[3], capital_size - 3);
+	if (capital[3] != 0)
+		WrapInTableSwitch(capital, return_table);
+}
+
+// Returns the base letter of a subscript or superscript letter, else the letter itself.
+// With control bit 2, also puts the "superscript" or "subscript" name in capital.
+static int SuperscriptBaseLetter(Translator *tr, int letter, int control, char *capital, size_t capital_size, int return_table)
+{
+	int c = IsSuperscript(letter);
+	if (c == 0)
+		return letter;
+
+	if (control & 4) {
+		const char *modifier = modifiers[c >> 14];
+		if (modifier != NULL)
+			LookupModifierName(tr, modifier, capital, capital_size, return_table);
+	}
+	return c & 0x3fff;
+}
+
+static bool SaysAlphabetName(const ALPHABET *alphabet)
+{
+	if ((alphabet == NULL) || (alphabet->flags & AL_DONT_NAME))
+		return false;
+
+	int al_offset = alphabet->offset;
+	return (al_offset != translator->letter_bits_offset)
+	    && (al_offset != translator->langopts.alt_alphabet)
+	    && (al_offset != translator->langopts.our_alphabet);
+}
+
+static void LookupAlphabetName(Translator *tr, const ALPHABET *alphabet, char *ph_alphabet, size_t ph_alphabet_size, int current_table)
+{
+	char other_language[80];
+	int return_table = current_table;
+
+	other_language[0] = 0;
+	if (Lookup(translator, alphabet->name, ph_alphabet, ph_alphabet_size) == 0) {
+		// no local name for this alphabet: use the English name
+		ph_alphabet[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
+		Lookup(translator3, alphabet->name, other_language, sizeof(other_language));
+	} else if (translator != tr) {
+		return_table = tr->phoneme_tab_ix;
+		strcpy(other_language, ph_alphabet);
+		ph_alphabet[2] = translator->phoneme_tab_ix;
+	}
+
+	if (other_language[0] != 0) {
+		strcpy(&ph_alphabet[3], other_language);
+		WrapInTableSwitch(ph_alphabet, return_table);
+	}
+}
+
+static int AlphabetLanguage(const ALPHABET *alphabet)
+{
+	if (alphabet == NULL)
+		return L('e', 'n');
+	if ((alphabet->offset != 0) && (alphabet->offset == translator->langopts.alt_alphabet))
+		return translator->langopts.alt_alphabet_lang;
+	if ((alphabet->language != 0) && !(alphabet->flags & AL_NOT_LETTERS))
+		return alphabet->language;
+	return L('e', 'n');
+}
+
+// Writes the phonemes of a Hangul syllable, split into its jamo, using translator3.
+static void TranslateHangulSyllable(int code, char *ph_out, size_t ph_out_size)
+{
+	char hangul_buf[13];
+	char *p3 = &hangul_buf[2];
+	int initial = (code/28)/21;
+
+	hangul_buf[0] = 0;
+	hangul_buf[1] = ' ';
+	if (initial != 11)
+		p3 += utf8_out(initial + 0x1100, p3);
+	utf8_out(((code/28) % 21) + 0x1161, p3); // medial
+	utf8_out((code % 28) + 0x11a7, &p3[3]); // final
+	p3[6] = ' ';
+	p3[7] = 0;
+	ph_out[0] = 0;
+	TranslateRules(translator3, &hangul_buf[2], ph_out, ph_out_size, NULL, 0, NULL);
+	SetWordStress(translator3, ph_out, NULL, -1, 0);
+}
+
+static void LookupLetterInLanguage(Translator *tr, int letter, int next_byte, int language, int control, char *ph_buf, size_t ph_buf_size)
+{
+	char word_buf[5];
+	int code = letter - 0xac00;
+
+	ph_buf[2] = SetTranslator3(WordToString2(word_buf, language));
+	if (translator3 == NULL)
+		return;
+
+	if ((code >= 0) && (letter <= 0xd7af))
+		TranslateHangulSyllable(code, &ph_buf[3], ph_buf_size - 3);
+	else
+		LookupLetter(translator3, letter, next_byte, &ph_buf[3], ph_buf_size - 3, control & 1);
+
+	if (ph_buf[3] == phonSWITCH) {
+		// another level of language change
+		ph_buf[2] = SetTranslator3(&ph_buf[4]);
+		LookupLetter(translator3, letter, next_byte, &ph_buf[3], ph_buf_size - 3, control & 1);
+	}
+
+	SelectPhonemeTable(voice->phoneme_tab_ix); // revert to original phoneme table
+	if (ph_buf[3] != 0)
+		WrapInTableSwitch(ph_buf, tr->phoneme_tab_ix);
+}
+
+// Writes the Braille dot numbers or the hexadecimal code of the letter to digits.
+static void CharacterCodeDigits(int letter, int al_offset, char *digits, size_t digits_size)
+{
+	if (al_offset != 0x2800) {
+		snprintf(digits, digits_size, "%x", letter);
+		return;
+	}
+
+	char *p = digits;
+	for (int ix = 0; ix < 8; ix++) {
+		if (letter & (1 << ix))
+			*p++ = '1'+ix;
+	}
+	*p = 0;
+}
+
+static void SpeakCharacterCode(int letter, int al_offset, char *ph_buf, size_t ph_buf_size)
+{
+	static const char pause_string[] = { phonPAUSE, 0 };
+	char digits[12];
+	char *pbuf = ph_buf;
+
+	CharacterCodeDigits(letter, al_offset, digits, sizeof(digits));
+	for (const char *p2 = digits; *p2 != 0; p2++) {
+		pbuf += strlen(pbuf);
+		*pbuf++ = phonPAUSE_VSHORT;
+		LookupLetter(translator, *p2, 0, pbuf, ph_buf_size - (pbuf - ph_buf), 1);
+		if (((pbuf[0] == 0) || (pbuf[0] == phonSWITCH)) && (*p2 >= 'a')) {
+			// This language has no translation for 'a' to 'f', speak English names using base phonemes
+			EncodePhonemes(hex_letters[*p2 - 'a'], pbuf, NULL);
+		}
+	}
+	strcat(pbuf, pause_string);
+}
+
+static void LookupUnknownCharacter(int letter, const ALPHABET *alphabet, int control, char *ph_buf, size_t ph_buf_size)
+{
+	int al_flags = (alphabet == NULL) ? 0 : alphabet->flags;
+
+	if (!(al_flags & AL_NO_SYMBOL)) {
+		if (iswalpha(letter))
+			Lookup(translator, "_?A", ph_buf, ph_buf_size);
+		if ((ph_buf[0] == 0) && !iswspace(letter))
+			Lookup(translator, "_??", ph_buf, ph_buf_size);
+		if (ph_buf[0] == 0)
+			EncodePhonemes("l'et@", ph_buf, NULL);
+	}
+
+	// AL_NOT_CODE alphabets say the character code only when full details are asked for
+	if ((control & 4) || !(al_flags & AL_NOT_CODE))
+		SpeakCharacterCode(letter, (alphabet == NULL) ? 0 : alphabet->offset, ph_buf, ph_buf_size);
+}
+
+static void AppendLetterPhonemes(const Translator *tr, char *phonemes, const char *ph_alphabet, const char *capital, const char *ph_buf)
+{
+	char ph_buf2[80];
+	size_t len = strlen(phonemes);
+
+	// the 0xff marker will be removed or replaced in SetSpellingStress()
+	if (tr->langopts.accents & 2)  // 'capital' before or after the word ?
+		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, ph_buf, capital);
+	else
+		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, capital, ph_buf);
+	if ((len + strlen(ph_buf2)) < N_WORD_PHONEMES)
+		strcpy(&phonemes[len], ph_buf2);
+}
+
 static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet)
 {
 	// get pronunciation for an isolated letter
@@ -924,63 +1121,28 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 	//         bit 1:  say 'capital'
 	//         bit 2:  say character code for unknown letters
 
-	int n_bytes;
 	int letter;
-	int len;
-	const ALPHABET *alphabet;
-	int al_offset;
-	int al_flags;
 	int number;
-	int phontab_1;
+	int phontab_1 = translator->phoneme_tab_ix;
 	char capital[30];
 	char ph_buf[80];
-	char ph_buf2[80];
 	char ph_alphabet[80];
-	char hexbuf[12];
-	static const char pause_string[] = { phonPAUSE, 0 };
 
 	ph_buf[0] = 0;
 	ph_alphabet[0] = 0;
 	capital[0] = 0;
-	phontab_1 = translator->phoneme_tab_ix;
 
-	n_bytes = utf8_in(&letter, word);
-
+	int n_bytes = utf8_in(&letter, word);
 	if ((letter & 0xfff00) == 0x0e000)
 		letter &= 0xff; // uncode private usage area
 
-	if (control & 2) {
-		// include CAPITAL information
-		if (iswupper(letter))
-			Lookup(tr, "_cap", capital, sizeof(capital));
-	}
+	if ((control & 2) && iswupper(letter))
+		Lookup(tr, "_cap", capital, sizeof(capital));
 	letter = towlower2(letter, tr);
 	LookupLetter(tr, letter, word[n_bytes], ph_buf, sizeof(ph_buf), control & 1);
 
 	if (ph_buf[0] == 0) {
-		// is this a subscript or superscript letter ?
-		int c;
-		if ((c = IsSuperscript(letter)) != 0) {
-			letter = c & 0x3fff;
-
-			const char *modifier;
-			if ((control & 4 ) && ((modifier = modifiers[c >> 14]) != NULL)) {
-				// don't say "superscript" during normal text reading
-				Lookup(tr, modifier, capital, sizeof(capital));
-				if (capital[0] == 0) {
-					capital[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
-					Lookup(translator3, modifier, &capital[3], sizeof(capital) - 3);
-					if (capital[3] != 0) {
-						capital[0] = phonPAUSE;
-						capital[1] = phonSWITCH;
-						len = strlen(&capital[3]);
-						capital[len+3] = phonSWITCH;
-						capital[len+4] = phontab_1;
-						capital[len+5] = 0;
-					}
-				}
-			}
-		}
+		letter = SuperscriptBaseLetter(tr, letter, control, capital, sizeof(capital), phontab_1);
 		LookupLetter(tr, letter, word[n_bytes], ph_buf, sizeof(ph_buf), control & 1);
 	}
 
@@ -989,171 +1151,24 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 		return 0;
 	}
 
+	if ((ph_buf[0] == 0) && ((number = NonAsciiNumber(letter)) > 0))
+		LookupLetter(tr, number, 0, ph_buf, sizeof(ph_buf), control & 1); // convert a non-ascii number to 0-9
 
-	if ((ph_buf[0] == 0) && ((number = NonAsciiNumber(letter)) > 0)) {
-		// convert a non-ascii number to 0-9
-		LookupLetter(tr, number, 0, ph_buf, sizeof(ph_buf), control & 1);
-	}
-
-	al_offset = 0;
-	al_flags = 0;
-	if ((alphabet = AlphabetFromChar(letter)) != NULL) {
-		al_offset = alphabet->offset;
-		al_flags = alphabet->flags;
-	}
-
-	if (alphabet != current_alphabet) {
-		// speak the name of the alphabet
-		current_alphabet = alphabet;
-		if ((alphabet != NULL) && !(al_flags & AL_DONT_NAME) && (al_offset != translator->letter_bits_offset)) {
-			if ((al_flags & AL_DONT_NAME) || (al_offset == translator->langopts.alt_alphabet) || (al_offset == translator->langopts.our_alphabet)) {
-				// don't say the alphabet name
-			} else {
-				ph_buf2[0] = 0;
-				if (Lookup(translator, alphabet->name, ph_alphabet, sizeof(ph_alphabet)) == 0) { // the original language for the current voice
-					// Can't find the local name for this alphabet, use the English name
-					ph_alphabet[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
-					Lookup(translator3, alphabet->name, ph_buf2, sizeof(ph_buf2));
-				} else if (translator != tr) {
-					phontab_1 = tr->phoneme_tab_ix;
-					strcpy(ph_buf2, ph_alphabet);
-					ph_alphabet[2] = translator->phoneme_tab_ix;
-				}
-
-				if (ph_buf2[0] != 0) {
-					// we used a different language for the alphabet name (now in ph_buf2)
-					ph_alphabet[0] = phonPAUSE;
-					ph_alphabet[1] = phonSWITCH;
-					strcpy(&ph_alphabet[3], ph_buf2);
-					len = strlen(ph_buf2) + 3;
-					ph_alphabet[len] = phonSWITCH;
-					ph_alphabet[len+1] = phontab_1;
-					ph_alphabet[len+2] = 0;
-				}
-			}
-		}
-	}
+	const ALPHABET *alphabet = AlphabetFromChar(letter);
+	if ((alphabet != current_alphabet) && SaysAlphabetName(alphabet))
+		LookupAlphabetName(tr, alphabet, ph_alphabet, sizeof(ph_alphabet), phontab_1);
 
 	// caution: SetWordStress() etc don't expect phonSWITCH + phoneme table number
-
 	if (ph_buf[0] == 0) {
-		int language;
-		if ((al_offset != 0) && (al_offset == translator->langopts.alt_alphabet))
-			language = translator->langopts.alt_alphabet_lang;
-		else if ((alphabet != NULL) && (alphabet->language != 0) && !(al_flags & AL_NOT_LETTERS))
-			language = alphabet->language;
-		else
-			language = L('e', 'n');
-
-		if ((language != tr->translator_name) || (language == L('k', 'o'))) {
-			char *p3;
-			//int initial, code;
-			char hangul_buf[13];
-
-			// speak in the language for this alphabet (or English)
-			char word_buf[5];
-			ph_buf[2] = SetTranslator3(WordToString2(word_buf, language));
-
-			if (translator3 != NULL) {
-				int code;
-				if (((code = letter - 0xac00) >= 0) && (letter <= 0xd7af)) {
-					// Special case for Korean letters.
-					// break a syllable hangul into 2 or 3 individual jamo
-
-					hangul_buf[0] = 0;
-					hangul_buf[1] = ' ';
-					p3 = &hangul_buf[2];
-					int initial;
-					if ((initial = (code/28)/21) != 11) {
-						p3 += utf8_out(initial + 0x1100, p3);
-					}
-					utf8_out(((code/28) % 21) + 0x1161, p3); // medial
-					utf8_out((code % 28) + 0x11a7, &p3[3]); // final
-					p3[6] = ' ';
-					p3[7] = 0;
-					ph_buf[3] = 0;
-					TranslateRules(translator3, &hangul_buf[2], &ph_buf[3], sizeof(ph_buf)-3, NULL, 0, NULL);
-					SetWordStress(translator3, &ph_buf[3], NULL, -1, 0);
-				} else
-					LookupLetter(translator3, letter, word[n_bytes], &ph_buf[3], sizeof(ph_buf) - 3, control & 1);
-
-				if (ph_buf[3] == phonSWITCH) {
-					// another level of language change
-					ph_buf[2] = SetTranslator3(&ph_buf[4]);
-					LookupLetter(translator3, letter, word[n_bytes], &ph_buf[3], sizeof(ph_buf) - 3, control & 1);
-				}
-
-				SelectPhonemeTable(voice->phoneme_tab_ix); // revert to original phoneme table
-
-				if (ph_buf[3] != 0) {
-					ph_buf[0] = phonPAUSE;
-					ph_buf[1] = phonSWITCH;
-					len = strlen(&ph_buf[3]) + 3;
-					ph_buf[len] = phonSWITCH; // switch back
-					ph_buf[len+1] = tr->phoneme_tab_ix;
-					ph_buf[len+2] = 0;
-				}
-			}
-		}
+		int language = AlphabetLanguage(alphabet);
+		if ((language != tr->translator_name) || (language == L('k', 'o')))
+			LookupLetterInLanguage(tr, letter, word[n_bytes], language, control, ph_buf, sizeof(ph_buf));
 	}
 
-	if (ph_buf[0] == 0) {
-		// character name not found
-		int speak_letter_number = 1;
-		if (!(al_flags & AL_NO_SYMBOL)) {
-			if (iswalpha(letter))
-				Lookup(translator, "_?A", ph_buf, sizeof(ph_buf));
+	if (ph_buf[0] == 0)
+		LookupUnknownCharacter(letter, alphabet, control, ph_buf, sizeof(ph_buf));
 
-			if ((ph_buf[0] == 0) && !iswspace(letter))
-				Lookup(translator, "_??", ph_buf, sizeof(ph_buf));
-
-			if (ph_buf[0] == 0)
-				EncodePhonemes("l'et@", ph_buf, NULL);
-		}
-
-		if (!(control & 4) && (al_flags & AL_NOT_CODE)) {
-			// don't speak the character code number, unless we want full details of this character
-			speak_letter_number = 0;
-		}
-
-		if (speak_letter_number) {
-			char *p2;
-			if (al_offset == 0x2800) {
-				// braille dots symbol, list the numbered dots
-				p2 = hexbuf;
-				for (int ix = 0; ix < 8; ix++) {
-					if (letter & (1 << ix))
-						*p2++ = '1'+ix;
-				}
-				*p2 = 0;
-			} else {
-				// speak the hexadecimal number of the character code
-				sprintf(hexbuf, "%x", letter);
-			}
-
-			char *pbuf;
-			pbuf = ph_buf;
-			for (p2 = hexbuf; *p2 != 0; p2++) {
-				pbuf += strlen(pbuf);
-				*pbuf++ = phonPAUSE_VSHORT;
-				LookupLetter(translator, *p2, 0, pbuf, sizeof(ph_buf) - (pbuf - ph_buf), 1);
-				if (((pbuf[0] == 0) || (pbuf[0] == phonSWITCH)) && (*p2 >= 'a')) {
-					// This language has no translation for 'a' to 'f', speak English names using base phonemes
-					EncodePhonemes(hex_letters[*p2 - 'a'], pbuf, NULL);
-				}
-			}
-			strcat(pbuf, pause_string);
-		}
-	}
-
-	len = strlen(phonemes);
-
-	if (tr->langopts.accents & 2)  // 'capital' before or after the word ?
-		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, ph_buf, capital);
-	else
-		snprintf(ph_buf2, sizeof(ph_buf2), "%c%s%s%s", 0xff, ph_alphabet, capital, ph_buf); // the 0xff marker will be removed or replaced in SetSpellingStress()
-	if ((len + strlen(ph_buf2)) < N_WORD_PHONEMES)
-		strcpy(&phonemes[len], ph_buf2);
+	AppendLetterPhonemes(tr, phonemes, ph_alphabet, capital, ph_buf);
 	return n_bytes;
 }
 
