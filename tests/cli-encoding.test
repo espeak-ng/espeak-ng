@@ -53,10 +53,13 @@ expect_success "-b 4 with text from the command line" -b 4 "Hello"
 
 # A sparse file 5 bytes over 4 GiB: its size must not wrap to 5 when stored in an int.
 if dd if=/dev/null of="$TMP/huge" bs=1 seek=4294967301 2>/dev/null; then
-    echo -n "testing a file over 2 GiB is rejected ... "
-    if speak -f "$TMP/huge" >/dev/null 2>&1; then
+    echo -n "testing a file over 2 GiB is rejected as too large ... "
+    if error=$(speak -f "$TMP/huge" 2>&1 >/dev/null); then
         echo "failed (exit status 0)"
         exit 1
     fi
-    echo "passed"
+    case "$error" in
+    *"File too large"*) echo "passed" ;;
+    *) echo "failed: $error"; exit 1 ;;
+    esac
 fi
