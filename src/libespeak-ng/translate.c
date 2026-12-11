@@ -47,7 +47,7 @@
 
 static int CalcWordLength(int source_index, int charix_top, short int *charix, WORD_TAB *words, int word_count);
 static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char *word, int *flags, unsigned char *p, char *word_phonemes);
-static void SwitchLanguage(const char *word, char *word_phonemes);
+static void SwitchLanguage(const char *word, char *out);
 static void ReplaceSwitchNameWithTableNumber(char *phonemes);
 static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_remaining, char *word_out, int depth);
 
@@ -2007,7 +2007,6 @@ static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char
 static void EncodeTableSwitch(char *out, const char *name, size_t len)
 {
 	char lang_name[12];
-	size_t ix;
 	int table = -1;
 
 	if (len == 0) {
@@ -2015,25 +2014,26 @@ static void EncodeTableSwitch(char *out, const char *name, size_t len)
 		len = strlen(name);
 	}
 	if (len < sizeof(lang_name)) {
-		for (ix = 0; ix < len; ix++)
-			lang_name[ix] = tolower((unsigned char)name[ix]);
+		for (size_t ix = 0; ix < len; ix++)
+			lang_name[ix] = (char)tolower((unsigned char)name[ix]);
 		lang_name[len] = 0;
 		table = LookupPhonemeTable(lang_name);
 	}
 
 	out[0] = 0;
 	if (table > 0) {
-		SelectPhonemeTable(table);
 		out[0] = phonSWITCH;
-		out[1] = table;
+		out[1] = (char)table;
 		out[2] = 0;
 	}
 }
 
-static void SwitchLanguage(const char *word, char *word_phonemes)
+static void SwitchLanguage(const char *word, char *out)
 {
 	const char *name = word + 3;
-	EncodeTableSwitch(word_phonemes, name, strcspn(name, " |"));
+	EncodeTableSwitch(out, name, strcspn(name, " |"));
+	if (out[0] == phonSWITCH)
+		SelectPhonemeTable((unsigned char)out[1]);
 }
 
 static void ReplaceSwitchNameWithTableNumber(char *phonemes)
