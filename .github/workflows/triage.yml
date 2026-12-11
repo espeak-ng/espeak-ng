@@ -42,9 +42,10 @@ jobs:
             *)                                ;;
           esac
 
-          # Input is lowercased and `_` becomes `-` first. A code is two or three letters, then any `-` segments (`en-gb-x-rp`).
+          # Input is lowercased and `_` becomes `-` first. A code is two or three letters, then any `-` segments
+          # (`en-gb-x-rp`), then an optional voice variant (`en+adam`).
           lang=$(section 'Language code' | tr 'A-Z_' 'a-z-')
-          if [[ "$lang" =~ ^([a-z]{2,3})(-[a-z0-9]+)*$ ]]; then
+          if [[ "$lang" =~ ^([a-z]{2,3})(-[a-z0-9]+)*(\+[a-z0-9-]+)?$ ]]; then
             wanted+=("lang/${BASH_REMATCH[1]}")
           fi
 
