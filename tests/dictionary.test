@@ -49,3 +49,7 @@ test_phon en "Ikl,i:zi;'asti:z" "Ecclesiastes" "English exception: Ecclesiastes 
 # rather than stopping dead at the first byte it can't match.
 test_phon en-us "mbackgro'und" "[[m9background]]" "\$badmnemonic_ascii"
 test_phon en-us "mbackgro'und" "[[mʊbackground]]" "\$badmnemonic_utf8"
+# A _^_ language switch inside [[ ]] ends with the phoneme input
+test_phon en "t'Est (de) paso:(en) f'asSoU_:_: and m'o@" 'test [[_^_DE p\as\o:]] fassho and more.' "_^_ switch ends after ]]"
+test_phon en "w'0n (es) ma:(en) m'o@" 'one [[_^_ES ma:]] more.' "_^_ switch ends before the next word"
+test_phon en "w'0n (de) a (en) b f'asSoU" 'one [[_^_DE a _^_EN b]] fassho' "_^_ switch back to the voice inside [[ ]]"
