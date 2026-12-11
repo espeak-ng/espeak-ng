@@ -21,6 +21,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -49,6 +50,9 @@ int GetFileLength(const char *filename)
 
 	if (S_ISDIR(statbuf.st_mode))
 		return -EISDIR;
+
+	if (statbuf.st_size > INT_MAX)
+		return -EFBIG;
 
 	return statbuf.st_size;
 }

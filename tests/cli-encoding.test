@@ -50,3 +50,13 @@ for input in 8bit odd long; do
     expect_success "-b 4 with the $input stdin lines" -b 4 < "$TMP/$input"
 done
 expect_success "-b 4 with text from the command line" -b 4 "Hello"
+
+# A sparse file 5 bytes over 4 GiB: its size must not wrap to 5 when stored in an int.
+if dd if=/dev/null of="$TMP/huge" bs=1 seek=4294967301 2>/dev/null; then
+    echo -n "testing a file over 2 GiB is rejected ... "
+    if speak -f "$TMP/huge" >/dev/null 2>&1; then
+        echo "failed (exit status 0)"
+        exit 1
+    fi
+    echo "passed"
+fi
