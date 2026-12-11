@@ -150,6 +150,11 @@ test_phon he "S'iR" "שִׁיר" "he shin hiriq in canonical order"
 test_phon he "S'em" "שֵׁם" "he shin tsere in canonical order"
 test_phon he "s'am" "שָׂם" "he sin with the vowel before the sin dot"
 test_phon he "s'aR" "שַׂר" "he sin patah in canonical order"
+test_phon he "S'ija" "שִׁיָּ" "he shin yod qamats with the vowel before dagesh"
+# Escapes keep dagesh before the vowel; editors often reorder the marks into canonical order.
+test_phon he "S'ija" "$(printf '\327\251\326\264\327\201\327\231\326\274\326\270')" "he shin yod qamats with dagesh before the vowel"
+test_phon he "S'eje" "שִׁיְּ" "he shin yod sheva with the vowel before dagesh"
+test_phon he "S'eje" "$(printf '\327\251\326\264\327\201\327\231\326\274\326\260')" "he shin yod sheva with dagesh before the vowel"
 test_phon hi "r'Is.Ij,o~ ko: s@t'a:ne: v'a:le: d'Us.t. r'a:kS@s,o~ ke: r'a:Ja: r'a:v@n. ka: s,@rv@n'a:S k'Vrn,e: v'a:le: v,Is.n.Uvt'a:r b#,@gv'a:n Sri*'a:m
 Vj'o:d#ja: ke: m,aha:*'a:J d'VS@*,@t# ke: b'Vr.e: s@p'Utr@- t#e:" "ऋषियों को सताने वाले दुष्ट राक्षसों के राजा रावण का सर्वनाश करने वाले विष्णुवतार भगवान श्रीराम, अयोध्या के महाराज दशरथ के बड़े सपुत्र थे।" "Deva"
 test_phon hi "n'e:tr@2H,i:n" "नेत्रहीन" "hi netraheen"
