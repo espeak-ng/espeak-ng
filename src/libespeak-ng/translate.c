@@ -2010,6 +2010,10 @@ static void EncodeTableSwitch(char *out, const char *name, size_t len)
 	size_t ix;
 	int table = -1;
 
+	if (len == 0) {
+		name = ESPEAKNG_DEFAULT_VOICE;
+		len = strlen(name);
+	}
 	if (len < sizeof(lang_name)) {
 		for (ix = 0; ix < len; ix++)
 			lang_name[ix] = tolower((unsigned char)name[ix]);
@@ -2029,24 +2033,15 @@ static void EncodeTableSwitch(char *out, const char *name, size_t len)
 static void SwitchLanguage(const char *word, char *word_phonemes)
 {
 	const char *name = word + 3;
-	EncodeTableSwitch(word_phonemes, name, strcspn(name, " "));
+	EncodeTableSwitch(word_phonemes, name, strcspn(name, " |"));
 }
 
 static void ReplaceSwitchNameWithTableNumber(char *phonemes)
 {
 	char *sw = strchr(phonemes, phonSWITCH);
-	const char *name;
-	size_t len;
 
-	if (sw == NULL)
-		return;
-	name = sw + 1;
-	len = strcspn(name, "|");
-	if (len == 0) {
-		name = ESPEAKNG_DEFAULT_VOICE;
-		len = strlen(name);
-	}
-	EncodeTableSwitch(sw, name, len);
+	if (sw != NULL)
+		EncodeTableSwitch(sw, sw + 1, strcspn(sw + 1, "|"));
 }
 
 void InitText(int control)
