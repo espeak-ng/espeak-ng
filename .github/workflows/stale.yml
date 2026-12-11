@@ -1,0 +1,43 @@
+name: Mark stale issues
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stale:
+    if: github.repository == 'espeak-ng/espeak-ng'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      issues: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          # Only issues that wait for the reporter are touched. Everything else stays open until someone acts.
+          any-of-issue-labels: needs/repro,needs/info
+          exempt-issue-labels: security,in-progress
+          days-before-issue-stale: 30
+          days-before-issue-close: 14
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: status/stale
+          remove-stale-when-updated: true
+          close-issue-reason: not_planned
+          stale-issue-message: |
+            This issue has waited 30 days for a reproducer or more information, so it is marked `status/stale`.
+
+            If it still happens with the latest version, please reply with:
+            - the output of `espeak-ng --version`
+            - the exact command line or API calls
+            - the input text and the output you get
+
+            Any reply removes the `status/stale` label. Otherwise this issue closes in 14 days.
+            Closing is not a verdict: it means there is not enough information to act on it.
+          close-issue-message: |
+            Closing: no reply arrived within 44 days.
+
+            If it still happens with a recent version, please open a new issue with the template, which collects the details first.
