@@ -79,7 +79,7 @@ test_phon() {
     fi
 }
 
-# Check generated wav file from processed text
+# Check generated wav file from processed text, optionally at a given speed ($5).
 test_wav () {
     VOICE=$1
     EXPECTED=$2
@@ -94,7 +94,7 @@ test_wav () {
     echo "testing ${VOICE} ${MESSAGE}"
     RESULT=$(
         ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
-        $VALGRIND src/espeak-ng -D --stdout -v ${VOICE} "${TEST_TEXT}" | $sha1sum | awk '{ print $1 }' || exit 1
+        $VALGRIND src/espeak-ng -D --stdout -v ${VOICE} ${5:+"-s$5"} "${TEST_TEXT}" | $sha1sum | awk '{ print $1 }' || exit 1
     )
     if [ "x$RESULT" != "x$EXPECTED" ] ; then
         echo "$RESULT != $EXPECTED"
