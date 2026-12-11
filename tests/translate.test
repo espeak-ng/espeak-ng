@@ -399,3 +399,5 @@ test_phon de "fr'aU d'Okto:r
 m'yl3" "Frau Dr. Müller"
 test_phon de "pro:f'Eso:r
 m'yl3" "Prof. Müller"
+test_phon de "h'Er
+m'yl3" "Hr. Müller"
