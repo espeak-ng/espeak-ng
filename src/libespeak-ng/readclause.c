@@ -202,7 +202,7 @@ static const char *LookupSpecial(Translator *tr, const char *string, char *text_
 	return NULL;
 }
 
-static unsigned int LastWordAsDictionaryKey(Translator *tr, const char *buf, int end, char word[N_WORD_BYTES])
+static unsigned int LastWordAsDictionaryKey(const Translator *tr,const char *buf, int end, char word[N_WORD_BYTES])
 {
 	int start = end;
 	int len = 0;
