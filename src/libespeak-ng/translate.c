@@ -1056,6 +1056,15 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 			}
 		}
 		break;
+	case L('m', 'n'):
+		// Mongolian news text uses /.../ as brackets, and А/174 (a document number) is read without the slash:
+		// a slash is read only between two letters or two digits (м/с, 1/2)
+		if ((c == '/') && !((iswalpha(prev_in) && iswalpha(next_in)) || (iswdigit(prev_in) && iswdigit(next_in))))
+			return 8; // ignore this character
+		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
+		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
+			return 8;
+		break;
 	}
 	// handle .replace rule in xx_rules file
 	return SubstituteChar(tr, c, next_in, ptr, insert, wordflags);
@@ -1086,6 +1095,48 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
+
+static bool BeforePercentOrScale(const char *p)
+{
+	// "4.175 хувийн", "3.305 сая": a single group of three digits before a percent or a scale word is a decimal
+	static const char * const decimal_words[] = { "%", "хув", "сая", "тэрбум", "их наяд", "мянга", NULL };
+	while (*p == ' ')
+		p++;
+	for (const char * const *w = decimal_words; *w != NULL; w++) {
+		if (memcmp(p, *w, strlen(*w)) == 0)
+			return true;
+	}
+	return false;
+}
+
+static void RemoveDotThousands(char *word)
+{
+	// NUM2_DOT_THOUSANDS: "192.000", "1.392.000" and "78.832 хүн" are thousands ("4.175 хувь" is a decimal, "2020.09.01" a date)
+	int n_lead = 0;
+	int n_groups = 0;
+	bool zeros = false;
+	char *p;
+
+	while (IsDigit09(word[n_lead]))
+		n_lead++;
+	if ((n_lead < 1) || (n_lead > 3) || (word[0] == '0'))
+		return;
+	for (p = &word[n_lead]; (p[0] == '.') && IsDigit09(p[1]) && IsDigit09(p[2]) && IsDigit09(p[3]); p += 4) {
+		n_groups++;
+		zeros = (memcmp(&p[1], "000", 3) == 0);
+	}
+	if (IsDigit09(*p) || (*p == '.' && IsDigit09(p[1])) || (n_groups == 0) || ((n_groups == 1) && !zeros && BeforePercentOrScale(p)))
+		return;
+	char *out = &word[n_lead];
+	for (char *in = out; in < p; in++) {
+		if (*in != '.')
+			*out++ = *in;
+	}
+	while (out < p)
+		*out++ = ' ';
+}
+
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
 	int ix;
@@ -1155,9 +1206,23 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	}
 
 	if (tone_out != NULL) {
-		if (tone == 0)
+		if (tone == 0) {
 			*tone_out = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
-		else
+
+			// A final question particle makes a question, but only at the end of the
+			// text with no terminal punctuation: an explicit "." (Цай уу. "drink tea")
+			// wins. ReadClause gives "уу.\n\n" and "уу\n\n" the same terminator,
+			// so a paragraph break cannot prove the full stop was absent.
+			if ((terminator & CLAUSE_TYPE_EOF) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.question_particles))
+				*tone_out = CLAUSE_INTONATION_QUESTION >> 12;
+
+			// A content question ending in its particle falls like a statement,
+			// even with "?" (Mongolian вэ/бэ).
+			if (((terminator & CLAUSE_INTONATION_TYPE) == CLAUSE_INTONATION_QUESTION) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.statement_tune_particles))
+				*tone_out = CLAUSE_INTONATION_FULL_STOP >> 12;
+		} else
 			*tone_out = tone; // override tone type
 	}
 
@@ -1747,6 +1812,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		// digits should have been converted to Latin alphabet ('0' to '9')
 		word = pw = &sbuf[words[ix].start];
 
+		if ((tr->langopts.numbers2 & NUM2_DOT_THOUSANDS) && iswdigit(word[0]))
+			RemoveDotThousands(word);
+
 		if (iswdigit(word[0]) && (tr->langopts.break_numbers != BREAK_THOUSANDS)) {
 			// Languages with 100000 numbers.  Remove thousands separators so that we can insert them again later
 			pn = number_buf;
@@ -1914,6 +1982,44 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		else
 			*voice_change = NULL;
 	}
+}
+
+
+// Does the clause end in one of the words (a NULL-terminated list, or NULL)?
+// Mongolian marks questions with clause-final particles ("Та Монгол хүн үү"),
+// while the intonation tune is otherwise chosen from punctuation alone.
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words)
+{
+	if (words == NULL)
+		return false;
+
+	int end = strlen(source);
+
+	// step back over trailing whitespace and punctuation
+	while (end > 0) {
+		unsigned char c = (unsigned char)source[end-1];
+		if (c > ' ' && !strchr(".,;:!?()[]{}\"'", c))
+			break;
+		end--;
+	}
+	if (end == 0)
+		return false;
+
+	// find the start of the final word
+	int start = end;
+	while (start > 0 && (unsigned char)source[start-1] > ' ')
+		start--;
+
+	int len = end - start;
+	if (len <= 0)
+		return false;
+
+	for (const char * const *p = words; *p != NULL; p++) {
+		int plen = strlen(*p);
+		if (plen == len && memcmp(source + start, *p, plen) == 0)
+			return true;
+	}
+	return false;
 }
 
 void TranslateClause(Translator *tr, int *tone_out, char **voice_change)

@@ -1,0 +1,148 @@
+# Mongolian (Khalkha)
+
+The `mn` voice reads Khalkha Mongolian, the standard language of Mongolia, written in
+the Mongolian Cyrillic alphabet (а–я plus ө ү). `mn-f` (Ankhmaa) is a female variant with
+the same pronunciation. Inner Mongolian varieties and the traditional script are not covered.
+
+Pronunciation was fitted to measurements of Khalkha read speech (vowel formants, segment
+durations, consonant levels and pitch contours of the mbspeech narrator and Common Voice
+speakers) and checked by a native Khalkha speaker in blind listening rounds. Where a
+measurement and the listener disagreed, the listener decided.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `espeak-ng-data/lang/xgn/mn`, `mn-f` | voices: pitch, speed, formant scaling |
+| `src/libespeak-ng/tr_languages.c` | translator options (`case L('m', 'n')`) |
+| `dictsource/mn_rules` | spelling-to-phoneme rules |
+| `dictsource/mn_list` | numbers, symbols, frequent words, abbreviations, acronyms |
+| `dictsource/mn_emoji` | emoji and symbol names |
+| `phsource/ph_mongolian`, `phsource/mongolian/` | phoneme definitions and their spectra |
+| `phsource/intonation` | uses the standard tunes; the question tune is table entry 13 in `intonation.c` |
+
+## Vowels
+
+Khalkha has seven short vowels, their long counterparts, and diphthongs.
+
+| Letter | Phoneme | IPA | Notes |
+|---|---|---|---|
+| а | `a` | a | back |
+| о | `O` | ɔ | back |
+| у | `U` | ʊ | back |
+| э | `e` | e | front |
+| ө | `8` | o | front |
+| ү | `y` | u | front |
+| и | `i` | i | neutral |
+| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters are long; ы is long [iː] |
+| ай ой уй эй үй | `aI OI UI eI yI` | | vowel + й, gliding toward [i] as in the narrator's speech |
+
+- **Vowel harmony.** Back vowels carry `isFlag2`, front vowels `isFlag1`, и is neutral. The
+  rules and phoneme definitions use these flags to choose consonant variants, such as the two
+  kinds of г.
+- **Reduced vowels.** Unstressed short vowels after the first syllable become the shorter,
+  centralised `#` forms (`a#`, `e#`, …). A written final short vowel after н or г is not
+  pronounced (дарга [daɾɢ]).
+- **Fronting before palatalised consonants.** а and о before a consonant with ь are fronted
+  (`&`, `O&`), as in хань.
+- **Durations** follow the narrator: first-syllable short vowels about 60 ms, long vowels about
+  120 ms, reduced vowels about 40 ms. A vowel directly before a pause is about 1.7 times as long
+  (`length_mods_mn` in `setlengths.c`): long vowels about 170 ms.
+
+## Consonants
+
+Stops and affricates contrast aspiration, not voicing: б д г з ж are voiceless unaspirated
+(or weakly voiced between vowels), п т к ц ч are aspirated.
+
+| Letter | Realisation in the voice |
+|---|---|
+| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels, a short fricative before a voiceless consonant. Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
+| з, ж | Voiceless unaspirated affricates [ts], [tʃ]; the frication is shorter in back-vowel words. |
+| ц, ч | Aspirated affricates. |
+| т | Short VOT, longer in front-vowel words. |
+| л | Lateral; light frication noise word-finally, and half-voiced with stronger noise after a voiceless consonant. |
+| р | A voiced tap [ɾ] of about 20 ms; word-finally a short voiced trill. |
+| в | Labial approximant without frication. |
+| н | [ŋ] before г к х and word-finally, [m] before б м п (also across words). |
+| х | Velar fricative [x]. |
+| с, ш | With the narrator's noise peaks (about 6.3 kHz and 5.4 kHz). |
+| й | Darker and shorter than the base palatal glide, fitted to the narrator. |
+| ь | Palatalises the consonant before it; a silent final и does the same. |
+
+Doubled consonants in loanwords are single. Loanwords keep [je] for е (Европ), while native
+word-initial е is [jɵ].
+
+## Stress and intonation
+
+Khalkha has no lexical stress. espeak's stress marks the first syllable of each word
+(`STRESSPOSN_1L`), and the accent is a rise over the first two morae: after a short first vowel
+the pitch peak moves to the second syllable (`accent_mora_long_length`). A long first vowel
+holds both morae and keeps its own rise.
+
+- Statements fall.
+- Yes/no questions rise at the end, also without "?" when the clause ends with уу, үү, юу or
+  юү (`question_particles`).
+- Content questions with вэ or бэ fall like statements, even with "?"
+  (`statement_tune_particles`).
+
+## Numbers
+
+Number reading uses several options that only `mn` sets (see `translate.h`).
+
+| Input | Reading | Mechanism |
+|---|---|---|
+| 5 км, 21 цагт | таван километр, хорин нэгэн цагт | `NUM2_ATTRIBUTIVE`: the last unit takes its attributive form (`_Ne`) before a noun; `_1ex` keeps a lone 1 as нэг |
+| 5 юм, 3 дугаар | тав юм, гурав дугаар | `attributive_stop_words`: particles keep the plain form |
+| 5-аас, 10-нд, 20-иод | таваас, арванд, хориод | case endings after a hyphen pick the stem (`_Nv`, `_Nd`, `_Ni`, `_Nu`) |
+| 3-р, XXI зуун | гуравдугаар, хорин нэгдүгээр | `ordinal_indicator`, Roman ordinals; `NUM2_ROMAN_SINGLE_NATIVE` for V сар |
+| 10-15 хоног | арваас арван таван хоног | `NUM2_RANGE_FROM` (`_Nfr`) |
+| 18:27 цагт | арван найман цаг хорин долоон минутад | `NUM2_CLOCK` with `_min_<word>` entries |
+| 7,4 хувь | долоо аравны дөрвөн хувь | `NUM2_COMMA_DECIMAL`, `NUM_DFRACTION_6` with `_0Z1`–`_0Z5` |
+| 2020.09.01-ний | хоёр мянга хорин оны есдүгээр сарын нэгний | `NUM2_DATE_DOTS` |
+| 192.000, 3.800 гаруй | зуун ерэн хоёр мянга, гурван мянга найман зуу гаруй | `NUM2_DOT_THOUSANDS`; one group before хувь or a scale word stays a decimal |
+| 03 дугаар | гурав дугаар | `NUM2_NO_LEADING_ZERO` |
+| 1/2 | хоёрны нэг | `(1 / 2)` list entries; `NUM2_DIGIT_ENTRY_WHOLE` keeps them off 24/7 |
+| 120 м2 | зуун хорин метр квадрат | unit entries in `mn_list` |
+
+## Text conventions
+
+- **Acronyms.** The most frequent acronyms in Mongolian news are read as their full names
+  (УИХ → Улсын Их Хурал). A written case ending agrees with the full name's last word, so it
+  is read after the name. Where the ending changes that word's stem, a two-word entry gives
+  the inflected name: `(уих ын)` Улсын Их Хурлын, `(ану д)` Америкийн Нэгдсэн Улсад. The
+  phonemes of these entries are the voice's own reading of the full name. Regenerate them
+  after changing phonemes or rules.
+- Acronyms said as words (МАН, АН, НӨАТ, МИАТ) need no expansion. Other all-capital words are
+  spelled with the letter names when short, or when they start with two consonants
+  (`spell_caps_cluster`), since no native word does. Latin capitals (COVID) are read as English.
+- **Slashes.** A slash between two letters or two digits is read (м/с, 1/2). At a word edge it is
+  a bracket and is silent (/2020.10.15/). Between a letter and a digit, as in document numbers
+  (А/174), it is silent too.
+- **Quotes and brackets** before a hyphenated ending ("коронавирус"-ийн, (АНУ)-ыг) do not cause a pause.
+- **Variant letters.** й and ё typed with combining marks, and the Cyrillic fita ѳ typed for ө,
+  are normalised in the `.replace` section of `mn_rules`.
+
+## Voices
+
+- `mn`: `pitch 80 140`, a median of about 131 Hz, the narrator's. The first pitch number also
+  scales the consonant–vowel formant transitions, so it is kept near the default.
+- `mn-f`: `pitch 140 245` (Common Voice female speakers, median 216 Hz), with formants scaled
+  F1 124 %, F2 117 %, F3 115 % (the median female-to-male ratios of Common Voice and FLEURS Khalkha vowels).
+- Both use `speed 76`. At that speed the synthetic sentence length matches the narrator's.
+
+## Tests
+
+- `tests/language-numbers-cardinal.test`: number readings.
+- `tests/language-pronunciation.test`: words, loanwords, acronyms and text conventions.
+- `tests/language-phonemes.test`: audio hashes of the phoneme inventory and of question
+  intonation, for `mn` and `mn-f`.
+
+When changing Mongolian, also check that no other language's output changes. The engine
+options above are only enabled for `mn`.
+
+## References
+
+- Svantesson, Tsendina, Karlsson, Franzén (2005). *The Phonology of Mongolian*. Oxford University Press.
+- Ueta (2018, 2024): VOT of Khalkha stops and affricates; devoicing of short vowels.
+- Leipzig Corpora Collection, Mongolian news 2020 (100K sentences): the frequency counts behind
+  the number, acronym and text rules.

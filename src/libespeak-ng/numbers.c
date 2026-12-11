@@ -760,6 +760,21 @@ static int hu_number_e(const char *word, int thousandplex, int value)
 	return 0;
 }
 
+static const char *NextWord(const char *p)
+{
+	// skip spaces and a hyphen ("I-р")
+	while ((*p == ' ') || (*p == '-'))
+		p++;
+	return p;
+}
+
+static int NextWordLetter(const char *p)
+{
+	int c;
+	utf8_in(&c, NextWord(p));
+	return iswalpha(c) ? c : 0;
+}
+
 int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, WORD_TAB *wtab, int wtab_remaining)
 {
 	int c;
@@ -790,10 +805,11 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 		return 0; // not '2xx'
 
 	if (word[1] == ' ') {
-		if ((tr->langopts.numbers & (NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL | NUM_ORDINAL_DOT)) && (wtab[0].flags & FLAG_HAS_DOT)) {
-			// allow single letter Roman ordinal followed by dot.
-		} else
-			return 0; // only one letter, don't speak as a Roman Number
+		// allow a single letter Roman ordinal followed by dot, or a Latin letter before a word
+		// in the language's own script; otherwise only one letter, don't speak as a Roman Number
+		if (!(((tr->langopts.numbers & (NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL | NUM_ORDINAL_DOT)) && (wtab[0].flags & FLAG_HAS_DOT))
+		      || ((tr->langopts.numbers2 & NUM2_ROMAN_SINGLE_NATIVE) && (NextWordLetter(&word[2]) > 0x24f))))
+			return 0;
 	}
 
 	word_start = word;
@@ -875,6 +891,15 @@ int TranslateRoman(Translator *tr, char *word, char *ph_out, char *ph_out_end, W
 	if (tr->langopts.numbers & NUM_ROMAN_AFTER)
 		strcat(ph_out, ph_roman);
 
+	if ((wtab[0].flags & FLAG_HYPHEN_AFTER) && (tr->langopts.ordinal_indicator != NULL) && (tr->langopts.ordinal_indicator[0] == '-')) {
+		// "XX-р": the Roman number is already ordinal, don't speak the indicator
+		const char *next = NextWord(word);
+		size_t len = strlen(tr->langopts.ordinal_indicator) - 1;
+		if ((strncmp(next, tr->langopts.ordinal_indicator + 1, len) == 0) && ((next[len] == ' ') || (next[len] == 0))) {
+			dictionary_skipwords = 1;
+			return 2;
+		}
+	}
 	return 1;
 }
 
@@ -943,8 +968,8 @@ static int LookupThousands(Translator *tr, int value, int thousandplex, int thou
 				sprintf(string, "_%dM%do", value, thousandplex);
 				found_value = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
-			if (!found_value && (number_control & 1)) {
-				// look for the 'e' variant
+			if (!found_value && (number_control & 1) && !(number_control & 4)) {
+				// look for the 'e' variant, not before an ending with н ("1000-ны" мянганы)
 				sprintf(string, "_%dM%de", value, thousandplex);
 				found_value = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
@@ -971,8 +996,12 @@ static int LookupThousands(Translator *tr, int value, int thousandplex, int thou
 				sprintf(string, "_%s%do", M_Variant(value), thousandplex);
 				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
-			if (!found && (number_control & 1)) {
-				// look for the 'e' variant
+			if (!found && (number_control & 16)) {
+				sprintf(string, "_%s%dv", M_Variant(value), thousandplex); // "1000-аас" мянгаас
+				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
+			}
+			if (!found && (number_control & 1) && !(number_control & 4)) {
+				// look for the 'e' variant, not before an ending with н ("1000-ны" мянганы)
 				sprintf(string, "_%s%de", M_Variant(value), thousandplex);
 				found = Lookup(tr, string, ph_thousands, sizeof(ph_thousands));
 			}
@@ -1086,7 +1115,32 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 			if (found == 0) {
 				if (control & 2) {
 					// the final tens and units of a number
-					if (number_control & 1) {
+					if (number_control & 32) {
+						sprintf(string, "_%di", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if (number_control & 64) {
+						sprintf(string, "_%du", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 16) && !found) {
+						sprintf(string, "_%dv", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if (number_control & 8) {
+						sprintf(string, "_%dg", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 4) && !found) {
+						sprintf(string, "_%dd", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 1) && !found && (control & 4)) {
+						// 'ex' variant for a number with no higher digits (Mongolian "1 цаг" нэг, but "21 цаг" хорин нэгэн)
+						sprintf(string, "_%dex", value);
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((number_control & 1) && !found) {
 						// look for 'e' variant
 						sprintf(string, "_%de", value);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
@@ -1168,10 +1222,28 @@ static int LookupNum2(Translator *tr, int value, int thousandplex, const int con
 								found_ordinal = 1;
 						}
 						if (found == 0) {
-							if ((number_control & 1) && (control & 2)) {
+							if ((number_control & (1 | 16)) && (control & 2)) {
 								// look for 'e' variant
-								sprintf(string, "_%de", units);
-								found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								if (number_control & 64) {
+									sprintf(string, "_%du", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if ((number_control & 16) && !found) {
+									sprintf(string, "_%dv", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if (number_control & 8) {
+									sprintf(string, "_%dg", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if ((number_control & 4) && !found) {
+									sprintf(string, "_%dd", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
+								if (!found && (number_control & 1)) {
+									sprintf(string, "_%de", units);
+									found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+								}
 							} else if (((control & 2) == 0) || ((tr->langopts.numbers & NUM_SWAP_TENS) != 0)) {
 								// followed by hundreds or thousands (or tens)
 								if ((tr->langopts.numbers2 & NUM2_ORDINAL_AND_THOUSANDS) && (thousandplex <= 1))
@@ -1373,7 +1445,15 @@ static int LookupNum3(Translator *tr, int value, char *ph_out, bool suppress_nul
 				if ((hundreds == 1) && (tr->langopts.numbers2 & NUM2_OMIT_1_HUNDRED_ONLY) && ((control & 1) == 0)) {
 					// only look for special 100 if there are previous thousands
 				} else {
-					if ((!found) && (tensunits == 0)) {
+					// NUM2_ATTRIBUTIVE: an exact n00 before a scale word or noun is attributive
+					// (Mongolian ends a number with зуу but says таван зуун мянга).
+					bool attributive_n00 = (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE)
+					    && ((thousandplex > 0) || (number_control & 1)) && !(number_control & 4); // "100-нд" зуунд
+					if ((!found) && (tensunits == 0) && (number_control & 16)) {
+						sprintf(string, "_%dC0v", hundreds); // "100-аас" зуугаас
+						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
+					}
+					if ((!found) && (tensunits == 0) && !attributive_n00) {
 						// is there a special pronunciation for exactly n00 ?
 						sprintf(string, "_%dC0", hundreds);
 						found = Lookup(tr, string, ph_digits, sizeof(ph_digits));
@@ -1521,6 +1601,210 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+// A particle that is not a noun, so a number before it keeps its plain form ("5 юм" тав юм, "1,2 дугаар").
+static bool IsAttributiveStopWord(Translator *tr, const char *word)
+{
+	int len = 0;
+	if (tr->langopts.attributive_stop_words == NULL)
+		return false;
+	while ((word[len] != 0) && (word[len] != ' '))
+		len++;
+	for (const char * const *w = tr->langopts.attributive_stop_words; *w != NULL; w++) {
+		if (((int)strlen(*w) == len) && (memcmp(word, *w, len) == 0))
+			return true;
+	}
+	return false;
+}
+
+// NUM2_COMMA_DECIMAL: "7,4%", "14,3 хувиар", "29,2 сая" have a decimal comma; "1,2 дугаар" (a list),
+// "17,18-ны" and "60,70 хувь" don't. The tokenizer has made "7, 4 %" of "7,4%".
+static bool IsCommaDecimal(Translator *tr, const char *word, int n_digits, long value, const WORD_TAB *wtab_next)
+{
+	const char *p = &word[n_digits];
+	int len_fraction = 0;
+	if ((p[0] != ',') || (p[1] != ' '))
+		return false;
+	while (IsDigit09(p[2 + len_fraction]))
+		len_fraction++;
+	if ((len_fraction < 1) || (len_fraction > 2) || (p[2 + len_fraction] != ' '))
+		return false;
+	if ((len_fraction == 2) && (value >= 10) && (atoi(&p[2]) > value))
+		return false; // "60,70 хувь"
+	if (wtab_next->flags & FLAG_HYPHEN)
+		return false; // "17,18-ны"
+	const char *next = &p[2 + len_fraction];
+	while (*next == ' ')
+		next++;
+	int c;
+	utf8_in(&c, next);
+	if (c == '%')
+		return true;
+	if (!iswalpha(c))
+		return false;
+	return !IsAttributiveStopWord(tr, next);
+}
+
+// Parse a clock time "18 : 27" (the tokenizer spaces a colon) or "18.27" at p.
+// Returns the start of the following word, or NULL; *n_words counts the words of the time after the hour.
+static const char *ParseClockTime(const char *p, int *hours, int *minutes, int *n_words)
+{
+	char *end;
+	if (!IsDigit09(p[0]))
+		return NULL;
+	*hours = strtol(p, &end, 10);
+	if ((end - p > 2) || (*hours > 24))
+		return NULL;
+	p = end;
+	if ((p[0] == ' ') && (p[1] == ':') && (p[2] == ' ')) {
+		p += 3;
+		*n_words = 2;
+	} else if (p[0] == '.') {
+		p++;
+		*n_words = 0;
+	} else
+		return NULL;
+	if (!IsDigit09(p[0]) || !IsDigit09(p[1]) || (p[2] != ' '))
+		return NULL;
+	*minutes = (p[0] - '0') * 10 + (p[1] - '0');
+	if (*minutes > 59)
+		return NULL;
+	p += 2;
+	while (*p == ' ')
+		p++;
+	return p;
+}
+
+static void LookupAttributiveWord(Translator *tr, int value, char *ph)
+{
+	// attributive (арван найман цаг, хорин оны), stressed like a word of its own unless the entry marks it (арван 'тав)
+	number_control = 1;
+	ph[0] = phonSTRESS_P;
+	LookupNum3(tr, value, &ph[1], false, 0, 0);
+	if (strchr(&ph[1], phonSTRESS_P) != NULL)
+		memmove(ph, &ph[1], strlen(ph));
+}
+
+static bool LookupClockWord(Translator *tr, const char *key_prefix, const char *word, char *ph, int size)
+{
+	// _min_цагт: the word counts hours, and the minutes take the given word (минутад)
+	char key[N_WORD_BYTES];
+	int len = 0;
+	while ((word[len] != 0) && (word[len] != ' ') && (len < N_WORD_BYTES - 10))
+		len++;
+	snprintf(key, sizeof(key), "%s%.*s", key_prefix, len, word);
+	return Lookup(tr, key, ph, size) != 0;
+}
+
+// NUM2_CLOCK: "21:00 цагт" хорин нэгэн цагт, "18:27 цагт" арван найман цаг хорин долоон минутад,
+// "10.00-19.00 цагт" арван цагаас арван есөн цагт. Words are clock words if _min_<word> exists.
+static int TranslateClockTime(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags)
+{
+	int hours;
+	int minutes;
+	int n_words;
+	int hours2;
+	int minutes2;
+	int n_words2;
+	char ph_min[N_WORD_PHONEMES];
+	char ph_hour[N_WORD_PHONEMES];
+	char ph_num[N_WORD_PHONEMES];
+	const char *next = ParseClockTime(word, &hours, &minutes, &n_words);
+	bool range_from = false;
+
+	if (next == NULL)
+		return 0;
+	if ((next[0] == '-') && (next[1] == ' ')) {
+		// a range "10.00-19.00 цагт": the second time must be followed by a clock word
+		const char *next2 = ParseClockTime(&next[2], &hours2, &minutes2, &n_words2);
+		if ((next2 == NULL) || !LookupClockWord(tr, "_min_", next2, ph_min, sizeof(ph_min)))
+			return 0;
+		range_from = true;
+		Lookup(tr, minutes ? "_hour" : "_hour_from", ph_hour, sizeof(ph_hour));
+		Lookup(tr, "_min_from", ph_min, sizeof(ph_min));
+	} else {
+		if (!LookupClockWord(tr, "_min_", next, ph_min, sizeof(ph_min)))
+			return 0;
+		Lookup(tr, "_hour", ph_hour, sizeof(ph_hour));
+	}
+
+	LookupAttributiveWord(tr, hours, ph_num);
+	if (minutes == 0) {
+		if (range_from)
+			snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD);
+		else
+			snprintf(ph_out, ph_out_end - ph_out, "%s%c", ph_num, phonEND_WORD); // the clock word follows as it is
+	} else {
+		char ph_mm[N_WORD_PHONEMES];
+		LookupAttributiveWord(tr, minutes, ph_mm);
+		snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c%s%c%s%c", ph_num, phonEND_WORD, ph_hour, phonEND_WORD, ph_mm, phonEND_WORD, ph_min, phonEND_WORD);
+		if (!range_from)
+			n_words++; // the clock word is said as the minute word
+	}
+	flags[0] |= FLAG_FOUND;
+	if (n_words > 0) {
+		flags[0] |= FLAG_SKIPWORDS;
+		dictionary_skipwords = n_words;
+	}
+	return 1;
+}
+
+static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control);
+
+// NUM2_DATE_DOTS: "2020.09.01-ний" is 2020 _date_y (оны), the ordinal month (_9o) _date_m (сарын), then the
+// day as a number of its own with its ending; "05.13-ны" (month.day) only before a hyphenated ending.
+static int TranslateDottedDate(Translator *tr, char *word, int n_digits, long value, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining)
+{
+	char *p = &word[n_digits];
+	char *end;
+	char ph_year[N_WORD_PHONEMES] = "";
+	char ph_date_y[20] = "";
+	char ph_month[N_WORD_PHONEMES];
+	char ph_date_m[20];
+	char ph_day[N_WORD_PHONEMES];
+	char string[20];
+	long month;
+
+	if ((p[0] != '.') || !IsDigit09(p[1]))
+		return 0;
+	if ((n_digits == 4) && (value >= 1900) && (value < 2100)) {
+		month = strtol(&p[1], &end, 10);
+		if ((end - p > 3) || (end[0] != '.') || !IsDigit09(end[1]))
+			return 0;
+		p = end + 1;
+		LookupAttributiveWord(tr, value, ph_year);
+		Lookup(tr, "_date_y", ph_date_y, sizeof(ph_date_y));
+	} else if ((n_digits == 2) && IsDigit09(p[1]) && IsDigit09(p[2]) && !IsDigit09(p[3])) {
+		// "05.13-ны": two-digit fields and an ending with н; "5.13" is a decimal, "3.1-д" an article
+		const char *suffix = &p[3];
+		while (*suffix == ' ')
+			suffix++;
+		if ((wtab_remaining < 2) || !(wtab[1].flags & FLAG_HYPHEN) || (memcmp(suffix, "н", 2) != 0))
+			return 0;
+		month = value;
+		p++;
+	} else
+		return 0;
+
+	long day = strtol(p, &end, 10);
+	if ((month < 1) || (month > 12) || (day < 1) || (day > 31) || (end - p > 2) || IsDigit09(*end) || (*end == '.'))
+		return 0;
+	sprintf(string, "_%ldo", month);
+	if (!Lookup(tr, string, ph_month, sizeof(ph_month)) || !Lookup(tr, "_date_m", ph_date_m, sizeof(ph_date_m)))
+		return 0;
+	ph_day[0] = phonSTRESS_P; // a word of its own
+	if (!TranslateNumber_1(tr, p, &ph_day[1], ph_day + sizeof(ph_day), flags, wtab, wtab_remaining, 0))
+		return 0;
+	if (strchr(&ph_day[1], phonSTRESS_P) != NULL)
+		memmove(ph_day, &ph_day[1], strlen(ph_day));
+	if (ph_year[0] != 0)
+		snprintf(ph_out, ph_out_end - ph_out, "%s%c%s%c%c%s%c%s%c%s", ph_year, phonEND_WORD, ph_date_y, phonEND_WORD,
+		         phonSTRESS_P, ph_month, phonEND_WORD, ph_date_m, phonEND_WORD, ph_day);
+	else
+		snprintf(ph_out, ph_out_end - ph_out, "%c%s%c%s%c%s", phonSTRESS_P, ph_month, phonEND_WORD, ph_date_m, phonEND_WORD, ph_day);
+	flags[0] |= FLAG_FOUND;
+	return 1;
+}
+
 static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
 	//  Number translation with various options
@@ -1534,6 +1818,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	unsigned char c;
 	bool suppress_null = false;
 	int decimal_point = 0;
+	bool fraction_attributive = false;
 	int thousandplex = 0;
 	int thousands_exact = 1;
 	int thousands_inc = 0;
@@ -1555,6 +1840,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	char ph_buf[200];
 	char ph_buf2[50];
 	char ph_zeros[50];
+	char ph_range[20] = "";
 	char suffix[30]; // string[] must be long enough for sizeof(suffix)+2
 	char buf_digit_lookup[50];
 	char *ph_cur;
@@ -1576,6 +1862,24 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	if (errno || end == word || this_value > INT_MAX)
 		return 0; // long number, speak as individual digits
 	value = this_value;
+
+	if ((tr->langopts.numbers2 & NUM2_DATE_DOTS) && !IsDigit09(word[-2]) && (word[-2] != '.')
+	    && TranslateDottedDate(tr, word, n_digits, value, ph_out, ph_out_end, flags, wtab, wtab_remaining))
+		return 1;
+
+	if ((tr->langopts.numbers2 & NUM2_COMMA_DECIMAL) && (wtab_remaining > 2) && IsCommaDecimal(tr, word, n_digits, value, &wtab[2])) {
+		// "7, 4 %" becomes "7.4  %"; the fraction's own word is skipped
+		int len_fraction = (IsDigit09(word[n_digits+3])) ? 2 : 1;
+		word[n_digits] = tr->langopts.decimal_sep;
+		memmove(&word[n_digits+1], &word[n_digits+2], len_fraction);
+		word[n_digits+1+len_fraction] = ' ';
+		flags[0] |= FLAG_SKIPWORDS;
+		skipwords = 1;
+	}
+
+	if ((tr->langopts.numbers2 & NUM2_CLOCK) && !IsDigit09(word[-2]) && (word[-2] != ':') && (word[-2] != '.')
+	    && TranslateClockTime(tr, word, ph_out, ph_out_end, flags))
+		return 1;
 
 	group_len = 3;
 	if (tr->langopts.numbers2 & NUM2_MYRIADS)
@@ -1645,8 +1949,9 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	ph_buf2[0] = 0;
 
 	if ((word[0] == '0') && (prev_thousands == 0) && (word[1] != ' ') && (word[1] != tr->langopts.decimal_sep)) {
-		if ((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7])) {
-			// looks like a time 02:30, omit the leading zero
+		if (((n_digits == 2) && (word[3] == ':') && IsDigit09(word[5]) && isspace(word[7]))
+		    || ((tr->langopts.numbers2 & NUM2_NO_LEADING_ZERO) && (n_digits <= 3) && (value > 0))) {
+			// omit the leading zero: it looks like a time 02:30, or "03 дугаар", "08-ны"
 		} else {
 			if (n_digits > 3) {
 				flags[0] &= ~FLAG_SKIPWORDS;
@@ -1697,6 +2002,103 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			number_control |= 1; // use _1e variant of number
 	}
 
+	if (tr->langopts.numbers2 & NUM2_ATTRIBUTIVE) {
+		// A numeral before a noun takes its attributive form: Mongolian counts "тав"
+		// but says "таван километр". Only the final unit changes (the `control & 2`
+		// test at the _%de lookup); the tens are attributive in the dictionary.
+		// The trigger is a following word, so counts ("0 1 2 3") and ranges
+		// ("2010-2020") keep the isolated form; attributive_stop_words lists the
+		// particles that are not nouns ("5 юм" is тав юм).
+		// Before a decimal fraction the integer stays plain and the fraction takes the
+		// attributive form instead ("7,4 хувь" долоо аравны дөрвөн хувь).
+		if (wtab_remaining > thousandplex + 1) {
+			// Look past the thousands groups ("5 000 хүн") and the separator,
+			// including the no-break spaces that join a number to its unit.
+			const char *p_next = &word[n_digits + thousandplex * (thousands_inc + group_len)];
+			const bool before_fraction = (p_next[0] == tr->langopts.decimal_sep) && IsDigit09(p_next[1]);
+			bool after_hyphen = false;
+			int c_next;
+			int n_bytes;
+			if (before_fraction) {
+				p_next++;
+				while (IsDigit09(*p_next))
+					p_next++;
+			}
+			while (n_bytes = utf8_in(&c_next, p_next),
+			       (c_next == ' ') || (c_next == '-') || (c_next == 0xa0) || (c_next == 0x202f)) {
+				after_hyphen |= (c_next == '-');
+				p_next += n_bytes;
+			}
+			// A letter, not merely a non-digit: end of text and punctuation must not
+			// count ("10000" alone is not мянган). "%" is read as the noun хувь.
+			// A fraction before a case ending keeps its plain form ("7,4-өөр").
+			if (before_fraction && !after_hyphen && (IsAlpha(c_next) || (c_next == '%')))
+				fraction_attributive = !IsAttributiveStopWord(tr, p_next);
+			else if (!before_fraction && (IsAlpha(c_next) || (c_next == '%'))) {
+				int len = 0;
+				while ((p_next[len] != 0) && (p_next[len] != ' '))
+					len++;
+
+				bool attributive = true;
+				if (wtab[thousandplex + 1].flags & FLAG_HYPHEN) {
+					// A case ending after a hyphen follows the plain number ("5-аас" таваас).
+					// One starting with н follows the _5d linking form, whose н it carries
+					// ("5-нд" таванд, "5-ны" тавны); before н + vowel, _1g _2g keep нэг хоёр ("1-ний" нэгний).
+					attributive = (c_next == 0x43d); // н
+					if (attributive) {
+						number_control |= 4;
+						if ((len > 2) && !((len == 4) && (memcmp(p_next, "нд", 4) == 0)))
+							number_control |= 8;
+					} else if (IsVowel(tr, c_next)) {
+						number_control |= 16; // the _10v stem before a vowel: арв-аас, зуу-гаас
+						if (c_next == 0x438) // и
+							number_control |= 32; // the и is the ь of хорь, тавь: _20i хор-иод
+						else if ((c_next == 0x443) || (c_next == 0x4af)) // у ү
+							number_control |= 64; // collective: _7u дол-уулаа, _2u хоё-улаа
+					}
+				} else
+					attributive = !IsAttributiveStopWord(tr, p_next);
+				if (attributive)
+					number_control |= 1;
+			}
+		}
+	}
+
+	if ((tr->langopts.numbers2 & NUM2_RANGE_FROM) && (prev_thousands == 0) && (word[-2] != '-') && (word[-2] != ':')
+	    && ((thousandplex == 0) || (thousands_exact & 1))) {
+		// "3-25" is a range when the second number is larger and no third follows (not 11-333-999,
+		// a score 12-3 or a phone 1800-1200): the first takes the "from" case (Mongolian гурваас).
+		// With thousands groups ("10 000-11 000") only an exact scale word can take the ending.
+		const char *p_range = &word[n_digits + thousandplex * (thousands_inc + group_len)];
+		long from = value;
+		for (ix = 0; ix < thousandplex; ix++)
+			from *= 1000;
+		if ((p_range[0] == ' ') && (p_range[1] == '-') && (p_range[2] == ' ') && IsDigit09(p_range[3])) {
+			char *end_range;
+			long to = strtol(&p_range[3], &end_range, 10);
+			while (((end_range[0] == ' ') || (end_range[0] == tr->langopts.thousands_sep)) && (to < 1000000)) {
+				// the second number's thousands groups ("15 000")
+				char *group = (end_range[1] == ' ') ? &end_range[2] : &end_range[1];
+				if (!CheckThousandsGroup(group, group_len))
+					break;
+				to = to * 1000 + strtol(group, &end_range, 10);
+			}
+			if ((to > from) && !((end_range[0] == ' ') && (end_range[1] == '-') && (end_range[2] == ' ') && IsDigit09(end_range[3]))) {
+				// the last spoken part decides the vowel harmony: _3fr, _20fr, then hundreds, thousands
+				if ((thousandplex == 0) && ((value % 10) || (value == 0)))
+					sprintf(string, "_%ldfr", value % 10);
+				else if ((thousandplex == 0) && (value % 100))
+					sprintf(string, "_%ldfr", value % 100);
+				else if ((thousandplex == 0) && (value % 1000))
+					strcpy(string, "_0Cfr");
+				else
+					strcpy(string, "_0Mfr"); // a scale word is the last spoken part
+				if (Lookup(tr, string, ph_range, sizeof(ph_range)))
+					number_control |= 16; // the _10v stem: арв-аас
+			}
+		}
+	}
+
 	if ((word[n_digits] == tr->langopts.decimal_sep) && IsDigit09(word[n_digits+1])) {
 		// this "word" ends with a decimal point
 		Lookup(tr, "_dpt", ph_append, sizeof(ph_append));
@@ -1720,8 +2122,9 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		}
 	}
 
-	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0))
-		Lookup(tr, "_.", ph_append, sizeof(ph_append));
+	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0)
+	    && !(decimal_point && ((tr->langopts.numbers & NUM_DFRACTION_BITS) == NUM_DFRACTION_6)))
+		Lookup(tr, "_.", ph_append, sizeof(ph_append)); // not when the fraction is named instead (Mongolian 7,4 долоо аравны дөрөв)
 
 	if (thousandplex == 0) {
 		char *p2;
@@ -1734,7 +2137,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 				n_digit_lookup = 2;
 		}
 
-		if ((buf_digit_lookup[0] == 0) && (*p != '0')) {
+		if ((buf_digit_lookup[0] == 0) && (*p != '0') && !((tr->langopts.numbers2 & NUM2_DIGIT_ENTRY_WHOLE) && (p != word))) {
 			// LANG=hu ?
 			// not found, lookup only the last digit (?? but not if dot-ordinal has been found)
 			if (LookupDictList(tr, &p, buf_digit_lookup, flags, FLAG_SUFX, wtab, wtab_remaining)) // don't match '0', or entries with $only
@@ -1765,12 +2168,25 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	}
 
 	LookupNum3(tr, value, ph_buf, suppress_null, thousandplex, prev_thousands | ordinal | decimal_point);
+	if (ph_range[0] != 0) {
+		// join the ending to the last word ("100-150" зуугаас, not зуу + word break + аас);
+		// after thousands groups that is the scale word in ph_append
+		char *ph_last = (thousandplex > 0) ? ph_append : ph_buf;
+		len = strlen(ph_last);
+		while ((len > 0) && (ph_last[len-1] == phonEND_WORD))
+			ph_last[--len] = 0;
+		if (len + strlen(ph_range) < ((thousandplex > 0) ? sizeof(ph_append) : sizeof(ph_buf)))
+			strcat(ph_last, ph_range);
+	}
 	if ((thousandplex > 0) && (tr->langopts.numbers2 & NUM2_SWAP_THOUSANDS))
 		len = sprintf(ph_out, "%s%s%c%s%s", ph_zeros, ph_append, phonEND_WORD, ph_buf2, ph_buf);
 	else
 		len = sprintf(ph_out, "%s%s%s%c%s", ph_zeros, ph_buf2, ph_buf, phonEND_WORD, ph_append);
 
 	ph_cur = ph_out + len;
+
+	if (fraction_attributive)
+		number_control |= 1; // the integer part is done: only the fraction's last unit turns attributive
 
 	while (decimal_point) {
 		n_digits++;

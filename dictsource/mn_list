@@ -32,40 +32,255 @@ _5      tav
 _6      zUrga:
 _7      dOlO:
 _8      naIm
-_9      jes
+_9      j8s
 _10     arav
-_11     arvan'neg
-_12     arvan'xOjOr
-_13     arvan'gUrav
-_14     arvan'd8r8v
-_15     arvan'tav
-_16     arvan'zUrga:
-_17     arvan'dOlO:
-_18     arvan'naIm
-_19     arvan'jes
-_2X     xOrin
-_3X     gUtSin
-_4X     d8tSin
-_5X     tavin
-_6X     dZaran
-_7X     dalan
-_8X     najan
-_9X     jeren
-_0C     zU:n
-_2C     xOjOr'zU:
-_3C     gUrvan'zU:
-_4C     d8rven'zU:
-_5C     tavan'zU:
-_6C     zUrga:n'zU:
-_7C     dOlO:n'zU:
-_8C     naIman'zU:
-_9C     jesen'zU:
+_11     arva#N'neg
+
+// 1 at the end of a longer number before a noun is нэгэн (хорин нэгэн цаг, 2021 он хоёр мянга хорин нэгэн);
+// 1 alone stays нэг (_1ex: нэг цаг).
+_1e     neg2e#N
+_1ex    neg
+_11e    arva#N'neg2e#N
+_12     arva#N'xOjOr
+_13     arva#N'gUrav
+_14     arva#N'd8r8v
+_15     arva#N'tav
+_16     arva#N'zUrga:
+_17     arva#N'dOlO:
+_18     arva#N'naIm
+_19     arva#N'j8s
+_2X     xOriN
+_3X     gUtShiN
+_4X     d8tShiN
+_5X     taviN
+_6X     dZara#N
+_7X     dala#N
+_8X     naja#N
+_9X     j8re#N
+
+// Attributive 3-10: _Na before a scale word (таван зуу), _Ne as the last unit before
+// a noun (таван километр, NUM2_ATTRIBUTIVE). 1 and 2 fall through to _1 and _2.
+_3a     gUrva#N
+_4a     d8rv8#N
+_5a     tava#N
+_6a     zUrga:N
+_7a     dOlO:N
+_8a     naIma#N
+_9a     j8s8#N
+_10a    arva#N
+_3e     gUrva#N
+_4e     d8rv8#N
+_5e     tava#N
+_6e     zUrga:N
+_7e     dOlO:N
+_8e     naIma#N
+_9e     j8s8#N
+_10e    arva#N
+
+// 13-19 and the tens before a noun or scale word (арван таван км, хорин мянга);
+// a number that ends in a ten is plain (хорь, гуч).
+_13e    arva#N'gUrva#N
+_14e    arva#N'd8rv8#N
+_15e    arva#N'tava#N
+_16e    arva#N'zUrga:N
+_17e    arva#N'dOlO:N
+_18e    arva#N'naIma#N
+_19e    arva#N'j8s8#N
+_13a    arva#N'gUrva#N
+_14a    arva#N'd8rv8#N
+_15a    arva#N'tava#N
+_16a    arva#N'zUrga:N
+_17a    arva#N'dOlO:N
+_18a    arva#N'naIma#N
+_19a    arva#N'j8s8#N
+_20     xOr
+_30     gUtSh
+_40     d8tSh
+_50     tavi#
+_60     dZar
+_70     dal
+_80     naja#
+_90     j8r
+_20e    xOriN
+_30e    gUtShiN
+_40e    d8tShiN
+_50e    taviN
+_60e    dZara#N
+_70e    dala#N
+_80e    naja#N
+_90e    j8re#N
+_20a    xOriN
+_30a    gUtShiN
+_40a    d8tShiN
+_50a    taviN
+_60a    dZara#N
+_70a    dala#N
+_80a    naja#N
+_90a    j8re#N
+
+// Before an ending with н a number takes its linking form and the ending supplies
+// the н (5-нд таванд, 5-ны тавны, 20-ны хорины, 1-нд нэгэнд, 2-нд хоёронд); key _Nd.
+_1d     neg2e#
+_2d     xOjO#rO#
+_3d     gUrva#
+_4d     d8rv8#
+_5d     tava#
+_6d     zUrga:
+_7d     dOlO:
+_8d     naIma#
+_9d     j8s8#
+_10d    arva#
+_11d    arva#N'neg2e#
+_12d    arva#N'xOjO#rO#
+_13d    arva#N'gUrva#
+_14d    arva#N'd8rv8#
+_15d    arva#N'tava#
+_16d    arva#N'zUrga:
+_17d    arva#N'dOlO:
+_18d    arva#N'naIma#
+_19d    arva#N'j8s8#
+_20d    xOri
+_30d    gUtShi
+_40d    d8tShi
+_50d    tavi
+_60d    dZara#
+_70d    dala#
+_80d    naja#
+_90d    j8re#
+// Before н + vowel 1 and 2 keep the plain stem (1-ний нэгний, 2-ны хоёрны); key _Ng.
+_1g     neg
+_2g     xOjOr
+_11g    arva#N'neg
+_12g    arva#N'xOjOr
+// Before a case ending with a vowel: the stem vowel drops (10-аас арваас), a long
+// vowel takes г (6-аас зургаагаас, 100-аад зуугаад), ь becomes й (20-оос хориос); key _Nv.
+_3v     gUrv
+_4v     d8rv
+_6v     zUrga:G2
+_7v     dOlO:G2
+_10v    arv
+_13v    arva#N'gUrv
+_14v    arva#N'd8rv
+_16v    arva#N'zUrga:G2
+_17v    arva#N'dOlO:G2
+_20v    xOrj
+_50v    tavj
+_80v    naj
+// Before an ending with и the и is the ь of хорь, тавь (20-иод хориод, 50-иас тавиас); key _Ni.
+_20i    xOr
+_50i    tav
+// The collective -уулаа drops a long vowel and the р of хоёр (7-уулаа долуулаа, 2-уулаа хоёулаа); key _Nu.
+_2u     xOj
+_6u     zUrG2
+_7u     dOl
+_12u    arva#N'xOj
+_16u    arva#N'zUrG2
+_17u    arva#N'dOl
+// The first number of a range takes the ablative (10-15 арваас арван тав, 2020-2021 хориос);
+// the last spoken word picks the vowel; the stem is the _Nv one; key _Nfr.
+// Clock times: "18:27 цагт" арван найман цаг хорин долоон минутад. _min_<word> marks a word that
+// counts hours and gives the minute word said instead; _hour_from and _min_from start a range.
+_date_y      'Oni:        // 2020.09.01: оны, сарын
+_date_m      s'ari:N
+_hour        ts'aG
+_hour_from   ts'aG2a:s
+_min_from    m'inU#ta:s
+_min_цаг     m'inU#t
+_min_цагт    m'inU#ta#d
+_min_цагийн  m'inU#ti:N
+_min_цагаас  m'inU#ta:s
+_min_цагаар  m'inU#ta:r
+
+_0fr    e:s
+_1fr    e:s
+_2fr    O:s
+_3fr    a:s
+_4fr    8:s
+_5fr    a:s
+_6fr    a:s
+_7fr    O:s
+_8fr    a:s
+_9fr    8:s
+_10fr   a:s
+_20fr   O:s
+_30fr   a:s
+_40fr   8:s
+_50fr   a:s
+_60fr   a:s
+_70fr   a:s
+_80fr   a:s
+_90fr   8:s
+_0Cfr   a:s
+_0Mfr   a:s
+_1C0v   zU:G2
+_2C0v   xOjOr'zU:G2
+_3C0v   gUrva#N'zU:G2
+_4C0v   d8rv8#N'zU:G2
+_5C0v   tava#N'zU:G2
+_6C0v   zUrga:N'zU:G2
+_7C0v   dOlO:N'zU:G2
+_8C0v   naIma#N'zU:G2
+_9C0v   j8s8#N'zU:G2
+_0M1v   mjaNG
+
+// Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
+_1o     neg2dy#g2e:r
+_2o     xOjO#rdU#G2a:r
+_3o     gUravdU#G2a:r
+_4o     d8r8vdy#g2e:r
+_5o     tavdU#G2a:r
+_6o     zUrga:dU#G2a:r
+_7o     dOlO:dU#G2a:r
+_8o     naImdU#G2a:r
+_9o     j8sdy#g2e:r
+_10o    aravdU#G2a:r
+_11o    arva#N'neg2dy#g2e:r
+_12o    arva#N'xOjO#rdU#G2a:r
+_13o    arva#N'gUravdU#G2a:r
+_14o    arva#N'd8r8vdy#g2e:r
+_15o    arva#N'tavdU#G2a:r
+_16o    arva#N'zUrga:dU#G2a:r
+_17o    arva#N'dOlO:dU#G2a:r
+_18o    arva#N'naImdU#G2a:r
+_19o    arva#N'j8sdy#g2e:r
+_20o    xOrdU#G2a:r
+_30o    gUtShdU#G2a:r
+_40o    d8tShdy#g2e:r
+_50o    tavdU#G2a:r
+_60o    dZardU#G2a:r
+_70o    daldU#G2a:r
+_80o    naja#dU#G2a:r
+_90o    j8rdy#g2e:r
+_1Co    zU:dU#G2a:r
+_2Co    xOjOr'zU:dU#G2a:r
+_3Co    gUrva#N'zU:dU#G2a:r
+_4Co    d8rv8#N'zU:dU#G2a:r
+_5Co    tava#N'zU:dU#G2a:r
+_6Co    zUrga:N'zU:dU#G2a:r
+_7Co    dOlO:N'zU:dU#G2a:r
+_8Co    naIma#N'zU:dU#G2a:r
+_9Co    j8s8#N'zU:dU#G2a:r
+_1M1o   mjaNGa#dU#G2a:r
+
+// Hundreds: зуун before more digits (гурван зуун тавин), зуу for an exact n00.
+_0C     zU:N
+_1C0    zU:
+_2C0    xOjOr'zU:
+_3C0    gUrva#N'zU:
+_4C0    d8rv8#N'zU:
+_5C0    tava#N'zU:
+_6C0    zUrga:N'zU:
+_7C0    dOlO:N'zU:
+_8C0    naIma#N'zU:
+_9C0    j8s8#N'zU:
+
 _1MA1   mjaNga
 _0MA1   mjaNga
 _0M1    mjaNga
-_1MA2   saja
-_0MA2   saja
-_0M2    saja
+_0M1e   mjaNga#N
+_1MA2   saj
+_0MA2   saj
+_0M2    saj
 _1MA3   terbUm
 _0MA3   terbUm
 _0M3    terbUm
@@ -73,7 +288,79 @@ _1MA4   ix'naja:d
 _0MA4   ix'naja:d
 _0M4    ix'naja:d
 
-_dpt    tseg
+// Decimal fractions name the tenths, hundredths etc. first (NUM_DFRACTION_6):
+// 7,4 is долоо аравны дөрөв, 0,25 тэг зууны хорин тав.
+_0Z1    'ara#vni:
+_0Z2    z'U:ni:
+_0Z3    mj'aNGa#ni:
+_0Z4    'arva#m||mj'aNGa#ni:
+_0Z5    z'U:m||mj'aNGa#ni:
+
+// Dative ending after a number or an acronym ("10-нд", "ЭМЯ-нд").
+нд      nd
+
+// Units after a number: "5 км" is таван километр.
+км      k'ilOme:tr
+см      s'anti#me#tr
+мм      m'illi#me#tr
+кг      k'ilO#gra#m
+мг      m'illi#gra#m
+мл      m'illi#li#tr
+тн      t'On
+га      g1'ekta#r   // hectare: 12 мянган га
+(м / с)     m'etr||s'ekU#nd     // wind speed, "м/с"
+(км / цаг)  k'ilOme:tr||ts'aG
+(м 2)       m'etr||kv'adra#t    // "120 м2": the tokenizer splits м and 2
+(км 2)      k'ilOme:tr||kv'adra#t
+(м 3)       m'etr||k'Ub
+мкв         m'etr||kv'adra#t
+
+// Fractions say the denominator first, in the genitive: 1/2 хоёрны нэг, 3/4 дөрөвний гурав.
+(1 / 2)     x'OjO#rni:||neg
+(1 / 3)     g'Ura#vni:||neg
+(2 / 3)     g'Ura#vni:||xOjOr
+(1 / 4)     d'8r8#vni:||neg
+(2 / 4)     d'8r8#vni:||xOjOr
+(3 / 4)     d'8r8#vni:||gUrav
+(1 / 5)     t'avni:||neg
+(2 / 5)     t'avni:||xOjOr
+(3 / 5)     t'avni:||gUrav
+(4 / 5)     t'avni:||d8r8v
+(1 / 6)     z'Urga:ni:||neg
+(2 / 6)     z'Urga:ni:||xOjOr
+(3 / 6)     z'Urga:ni:||gUrav
+(4 / 6)     z'Urga:ni:||d8r8v
+(5 / 6)     z'Urga:ni:||tav
+(1 / 7)     d'OlO:ni:||neg
+(2 / 7)     d'OlO:ni:||xOjOr
+(3 / 7)     d'OlO:ni:||gUrav
+(4 / 7)     d'OlO:ni:||d8r8v
+(5 / 7)     d'OlO:ni:||tav
+(6 / 7)     d'OlO:ni:||zUrga:
+(1 / 8)     n'aImni:||neg
+(2 / 8)     n'aImni:||xOjOr
+(3 / 8)     n'aImni:||gUrav
+(4 / 8)     n'aImni:||d8r8v
+(5 / 8)     n'aImni:||tav
+(6 / 8)     n'aImni:||zUrga:
+(7 / 8)     n'aImni:||dOlO:
+(1 / 9)     j'8sni:||neg
+(2 / 9)     j'8sni:||xOjOr
+(3 / 9)     j'8sni:||gUrav
+(4 / 9)     j'8sni:||d8r8v
+(5 / 9)     j'8sni:||tav
+(6 / 9)     j'8sni:||zUrga:
+(7 / 9)     j'8sni:||dOlO:
+(8 / 9)     j'8sni:||naIm
+(1 / 10)    'ara#vni:||neg
+(2 / 10)    'ara#vni:||xOjOr
+(3 / 10)    'ara#vni:||gUrav
+(4 / 10)    'ara#vni:||d8r8v
+(5 / 10)    'ara#vni:||tav
+(6 / 10)    'ara#vni:||zUrga:
+(7 / 10)    'ara#vni:||dOlO:
+(8 / 10)    'ara#vni:||naIm
+(9 / 10)    'ara#vni:||j8s
 
 
 // ============================================================
@@ -93,6 +380,15 @@ _"      xaImar'xaSilt
 _<      baga'temdeg
 +       nemex           $max3
 %       xUvi            $max3
+(% д)       x'Uvd       // "10%-д" хувьд: the ending joins хувь
+(% ийн)     x'Uvi:N
+(% ийг)     x'Uvi:g
+(% ыг)      x'Uvi:g
+(% аар)     x'Uvja:r
+(% иар)     x'Uvja:r
+(% аас)     x'Uvja:s
+(% иас)     x'Uvja:s
+(% тай)     x'UvtaI
 =       tentse:         $max3
 #       Sar
 /       zUra:s          $max3
@@ -115,8 +411,8 @@ _,      taslal
 уу      U: $u
 үү      y: $u
 вэ      ve $u
-нь      n^ $u
-ч       tSi $u
+нь      n^i# $u
+ч       tShi $u
 л       l $u
 даа     da: $u
 дээ     de: $u
@@ -132,7 +428,7 @@ _,      taslal
 дээр    de:r
 доор    dO:r
 хажууд  xadZU:d
-өмнө   8mn8
+өмнө   8mn
 ард     ard
 дотор   dOtOr
 гадна   gadna
@@ -151,13 +447,14 @@ _,      taslal
 
 ба      ba $u
 бөгөөд  b8g8:d $pause
-буюу    bUjU: $pause
+буюу    bUj'U: $pause
+зохион  zOxj'ON         // stress on the second syllable
 эсвэл   esvel $pause
-харин   xarin $pause
+харин   xariN $pause
 гэхдээ  gexde: $pause
 тийм    ti:m $u
-учраас  Utsra:s $pause
-мөн     m8n $u
+учраас  UtShra:s $pause
+мөн     m8N $u
 гэсэн   geseN $pause
 гэдэг   gedeg $pause
 гэж     gedZ $pause
@@ -176,7 +473,7 @@ _,      taslal
 яаж     ja:dZ
 хэд     xed
 хэдэн   xedeN
-хичнээн xitsne:N
+хичнээн xitShne:N
 ямар    jamar
 аль     ali
 яах     ja:x
@@ -187,7 +484,7 @@ _,      taslal
 // ============================================================
 
 би      bi
-чи      tSi
+чи      tShi
 та      ta
 тэр     ter
 бид     bid
@@ -195,7 +492,7 @@ _,      taslal
 тэд     ted
 тэдэнд  tedend
 миний   mini:
-чиний   tSini:
+чиний   tShini:
 таны    tani
 түүний  ty:ni:
 манай   manaI
@@ -206,11 +503,11 @@ _,      taslal
 //  Common Verbs
 // ============================================================
 
-байна   baIna
+байна   baIn
 байгаа  baIga:
 байх    baIx
-байсан  baIsan
-болно   bOlnO
+байсан  baIsaN
+болно   bOln
 болох   bOlOx
 болсон  bOlsON
 ирэх    irex
@@ -218,7 +515,7 @@ _,      taslal
 явах    javax
 явна    javna
 явсан   javsaN
-очих    OtSix
+очих    OtShix
 өгөх    8g8x
 авах    avax
 авна    avna
@@ -235,8 +532,8 @@ _,      taslal
 хэлэх   xelex
 мэдэх   medex
 мэднэ   medne
-чадах   tSadax
-чадна   tSadna
+чадах   tShadax
+чадна   tShadna
 амьдрах amidirax
 амьдардаг amidardag
 хүсэх   xyseX
@@ -249,7 +546,7 @@ _,      taslal
 // ============================================================
 
 хүн     xyN
-хүмүүс  xy:my:s
+хүмүүс  xymy:s
 гэр     ger
 газар   gazar
 газарт  gazart
@@ -285,22 +582,22 @@ _,      taslal
 сайхан  saIxaN
 муу     mU:
 их      ix
-бага    baga
+бага    bag
 том     tOm
 жижиг   dZidZig
-шинэ    Sine
-хуучин  xU:tSiN
+шинэ    Sin
+хуучин  xU:tShiN
 урт     Urt
 Урт     Urt
 богино  bOginO
 өндөр   8nd8r
 нам     nam
-хүйтэн xUIteN
+хүйтэн xyIteN
 халуун  xalU:N
 цэвэр   tsever
 нарийн  nari:N
 уудам   U:dam
-чанга   tSaNga
+чанга   tShaNga
 
 
 // ============================================================
@@ -313,8 +610,8 @@ _,      taslal
 хамгийн xamgi:N
 их      ix
 бас     bas
-ч       tSi $u
-мөн     m8n
+ч       tShi $u
+мөн     m8N
 
 
 // ============================================================
@@ -326,7 +623,7 @@ _,      taslal
 Монголын        mONgOliN
 Дархан          darxaN
 Эрдэнэт        erdenet
-Чойбалсан       tSOIbalsaN
+Чойбалсан       tShOIbalsaN
 Хэнтий          xenti:
 Хөвсгөл         x8vsg8l
 Хангай          xaNgaI
@@ -362,7 +659,7 @@ _,      taslal
 нохой   nOxOI
 тойрон  tOIrON
 уйлах   UIlax
-үйлдвэр UIldver
+үйлдвэр yIldver
 
 // Section 2: liquids (л/р) in words
 аль     ali
@@ -389,7 +686,7 @@ _,      taslal
 
 // Section 2: soft sign words
 амь     ami
-өмнө    8mn8
+өмнө    8mn
 ямар    jamar
 нэмэр   nemer
 умай    UmaI
@@ -445,25 +742,25 @@ _,      taslal
 // Section 4: numbers as words
 нэг     neg
 хоёр    xOjOr
-гурав   gUrav
-дөрөв   d8r8v
-тав     tav
+гурав   gUraw
+дөрөв   d8r8w
+тав     taw
 зургаа  zUrga:
 долоо   dOlO:
 найм    naIm
-ес      jes
-арав    arav
-хорин   xOrin
-гучин   gUtSin
-дөчин   d8tSin
-тавин   tavin
+ес      j8s
+арав    araw
+хорин   xOriN
+гучин   gUtShiN
+дөчин   d8tShiN
+тавин   taviN
 мянга   mjaNga
-сая     saja
+сая     saj
 тэрбум  terbUm
 
 // Section 4: greetings
 баярлалаа bajarlala:
-уучлаарай U:tSla:raI
+уучлаарай U:tShla:raI
 ойлгохгүй OIlgOxgy:j
 эрүүл   ery:l
 мэнд    mend
@@ -531,7 +828,7 @@ _ү      y:
 _ф      ef
 _х      xe
 _ц      tse
-_ч      tSe
+_ч      tShe
 _ш      Sa
 _щ      Sa
 _ъ      xatU:'temdeg
@@ -563,7 +860,7 @@ _я      ja:
 //  Additional Common Words
 // ============================================================
 
-сайн_байна_уу    saIN'baInaU:
+(сайн байна уу)  saIN'baInU:
 үгүй    ygy:j
 биш     biS
 за      za
@@ -605,3 +902,186 @@ _я      ja:
 шар     Sar
 ногоон  nOgO:N
 цэнхэр  tseNxer
+
+// Party names: МАН and АН are said as words, МАХН is spelled with the letter names above
+// ($allcaps spares lowercase homographs). Acronyms said as words (НӨАТ, МИАТ, КОВИД, -СҮТ/-МҮТ)
+// and capitalised words (ХҮН) need no entry. Other acronyms without an entry are spelled
+// when short or when they start with two consonants.
+ман             maN             $allcaps
+ан              aN              $allcaps
+махн            $abbrev $allcaps
+
+// Acronyms read as their full names (check 7). Generated by mn-lab tools/acronym_entries.py:
+// a written case ending agrees with the last word (УИХ-ын Хурлын); where its stem changes,
+// a two-word entry gives the inflected name.
+уих             'UlsiN||'ix||x'Ura#l                                         $allcaps
+(уих ын)        'UlsiN||'ix||x'Urli:N                                        $allcaps
+(уих ыг)        'UlsiN||'ix||x'Urli:g3                                       $allcaps
+(уих аас)       'UlsiN||'ix||x'Urla:s                                        $allcaps
+(уих аар)       'UlsiN||'ix||x'Urla:r                                        $allcaps
+(уих ынхан)     'UlsiN||'ix||x'Urli:Nxa#N                                    $allcaps
+ану             'ame#ri#ki:N||n'eg2dse#N||'Uls                               $allcaps
+(ану д)         'ame#ri#ki:N||n'eg2dse#N||'Ulsa#d                            $allcaps
+бнхау           b'yg3d||n'aIra#mda#x||xj'ata#d||'ard||'Uls                   $allcaps
+(бнхау д)       b'yg3d||n'aIra#mda#x||xj'ata#d||'ard||'Ulsa#d                $allcaps
+оху             'OrO#si:N||x'OlbO:ni:||'Uls                                  $allcaps
+(оху д)         'OrO#si:N||x'OlbO:ni:||'Ulsa#d                               $allcaps
+уок             'UlsiN||'OntsGOI||k'Omi#s                                    $allcaps
+(уок д)         'UlsiN||'OntsGOI||k'Omi#st                                   $allcaps
+эмя             'ery:l||m'endi:N||j'a:m                                      $allcaps
+(эмя д)         'ery:l||m'endi:N||j'a:ma#nd                                  $allcaps
+(эмя нд)        'ery:l||m'endi:N||j'a:ma#nd                                  $allcaps
+бнсу            b'yg3d||n'aIra#mda#x||s'OlO#NGO#s||'Uls                      $allcaps
+(бнсу д)        b'yg3d||n'aIra#mda#x||s'OlO#NGO#s||'Ulsa#d                   $allcaps
+дэмб            d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G                    $allcaps
+(дэмб ын)       d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2i:N                $allcaps
+(дэмб ыг)       d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2i:g3               $allcaps
+(дэмб аас)      d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a:s                $allcaps
+(дэмб аар)      d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a:r                $allcaps
+(дэмб д)        d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a#d                $allcaps
+ххк             xj'azGa:rla#G2dma#l||x'arjU:tsla#G2a#taI||k'Ompa#n^          $allcaps
+нүб             n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G                       $allcaps
+(нүб ын)        n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2i:N                   $allcaps
+(нүб ыг)        n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2i:g3                  $allcaps
+(нүб аас)       n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2a:s                   $allcaps
+(нүб аар)       n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2a:r                   $allcaps
+(нүб д)         n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2a#d                   $allcaps
+итх             'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Ura#l                      $allcaps
+(итх ын)        'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:N                     $allcaps
+(итх ыг)        'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:g3                    $allcaps
+(итх аас)       'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urla:s                     $allcaps
+(итх аар)       'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urla:r                     $allcaps
+(итх ынхан)     'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:Nxa#N                 $allcaps
+аан             'adZ||'axUIN||n'eg3dZ                                        $allcaps
+(аан д)         'adZ||'axUIN||n'eg3dZi#d                                     $allcaps
+атг             'avli#G2a#taI||t'emtse#x||G'azar                             $allcaps
+(атг ын)        'avli#G2a#taI||t'emtse#x||G'azri:N                           $allcaps
+(атг ыг)        'avli#G2a#taI||t'emtse#x||G'azri:g3                          $allcaps
+(атг аас)       'avli#G2a#taI||t'emtse#x||G'azra:s                           $allcaps
+(атг аар)       'avli#G2a#taI||t'emtse#x||G'azra:r                           $allcaps
+(атг д)         'avli#G2a#taI||t'emtse#x||G'azart                            $allcaps
+ждү             dZ'idZig3||d'Und||'yIldver                                   $allcaps
+(ждү д)         dZ'idZig3||d'Und||'yIldve#rt                                 $allcaps
+обег            'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azar                      $allcaps
+(обег ын)       'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azri:N                    $allcaps
+(обег ыг)       'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azri:g3                   $allcaps
+(обег аас)      'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azra:s                    $allcaps
+(обег аар)      'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azra:r                    $allcaps
+(обег д)        'OntsGOI||b'aIdli:N||j'8r8#Nxi:||G'azart                     $allcaps
+тбб             t'8ri:m||b'Us||b'aIG2U:lla#G                                 $allcaps
+(тбб ын)        t'8ri:m||b'Us||b'aIG2U:lla#G2i:N                             $allcaps
+(тбб ыг)        t'8ri:m||b'Us||b'aIG2U:lla#G2i:g3                            $allcaps
+(тбб аас)       t'8ri:m||b'Us||b'aIG2U:lla#G2a:s                             $allcaps
+(тбб аар)       t'8ri:m||b'Us||b'aIG2U:lla#G2a:r                             $allcaps
+(тбб д)         t'8ri:m||b'Us||b'aIG2U:lla#G2a#d                             $allcaps
+эся             'eltShi#N||s'aIdi:N||j'a:m                                   $allcaps
+(эся д)         'eltShi#N||s'aIdi:N||j'a:ma#nd                               $allcaps
+(эся нд)        'eltShi#N||s'aIdi:N||j'a:ma#nd                               $allcaps
+сех             s'ONGU:li:N||j'8r8#Nxi:||x'OrO:                              $allcaps
+(сех д)         s'ONGU:li:N||j'8r8#Nxi:||x'OrO:nd                            $allcaps
+(сех ын)        s'ONGU:li:N||j'8r8#Nxi:||x'OrO:ni:                           $allcaps
+нитх            n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Ura#l        $allcaps
+(нитх ын)       n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:N       $allcaps
+(нитх ыг)       n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:g3      $allcaps
+(нитх аас)      n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urla:s       $allcaps
+(нитх аар)      n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urla:r       $allcaps
+(нитх ынхан)    n'i:sle#li:N||'irg2e#di:N||t'8l8:l8#xtShdi:N||x'Urli:Nxa#N   $allcaps
+эеш             'else#lti:N||j'8r8#Nxi:||S'alG2a#lt                          $allcaps
+(эеш д)         'else#lti:N||j'8r8#Nxi:||S'alG2a#lta#d                       $allcaps
+муис            m'ONGOl||'UlsiN||'ix||s'UrG2U:li                             $allcaps
+(муис ийн)      m'ONGOl||'UlsiN||'ix||s'UrG2U:li:N                           $allcaps
+(муис ийг)      m'ONGOl||'UlsiN||'ix||s'UrG2U:li:g3                          $allcaps
+шез             S'y:xi:N||j'8r8#Nxi:||z'8vl8#l                               $allcaps
+цег             ts'aG2da:G2i:N||j'8r8#Nxi:||G'azar                           $allcaps
+(цег ын)        ts'aG2da:G2i:N||j'8r8#Nxi:||G'azri:N                         $allcaps
+(цег ыг)        ts'aG2da:G2i:N||j'8r8#Nxi:||G'azri:g3                        $allcaps
+(цег аас)       ts'aG2da:G2i:N||j'8r8#Nxi:||G'azra:s                         $allcaps
+(цег аар)       ts'aG2da:G2i:N||j'8r8#Nxi:||G'azra:r                         $allcaps
+(цег д)         ts'aG2da:G2i:N||j'8r8#Nxi:||G'azart                          $allcaps
+үабз            'ynde#sni:||'ajU:lg2yI||b'aIdli:N||z'8vl8#l                  $allcaps
+днб             d'OtO:di:N||n'i:t||b'yte:g2de#xy:N                           $allcaps
+гхя             G'ada:d||x'ari#ltsa:ni:||j'a:m                               $allcaps
+(гхя д)         G'ada:d||x'ari#ltsa:ni:||j'a:ma#nd                           $allcaps
+(гхя нд)        G'ada:d||x'ari#ltsa:ni:||j'a:ma#nd                           $allcaps
+нмхг            n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azar           $allcaps
+(нмхг ын)       n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azri:N         $allcaps
+(нмхг ыг)       n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azri:g3        $allcaps
+(нмхг аас)      n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azra:s         $allcaps
+(нмхг аар)      n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azra:r         $allcaps
+(нмхг д)        n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azart          $allcaps
+нобг            n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azar                    $allcaps
+(нобг ын)       n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azri:N                  $allcaps
+(нобг ыг)       n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azri:g3                 $allcaps
+(нобг аас)      n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azra:s                  $allcaps
+(нобг аар)      n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azra:r                  $allcaps
+(нобг д)        n'i:sle#li:N||'OntsGOI||b'aIdli:N||G'azart                   $allcaps
+ебс             j'8r8#Nxi:||b'OlO#vsrO#li:N||s'UrG2U:li                      $allcaps
+(ебс ийн)       j'8r8#Nxi:||b'OlO#vsrO#li:N||s'UrG2U:li:N                    $allcaps
+(ебс ийг)       j'8r8#Nxi:||b'OlO#vsrO#li:N||s'UrG2U:li:g3                   $allcaps
+хк              x'Uvtsa:t||k'Ompa#n^                                         $allcaps
+бзд             b'aja#nzy#rx||d'y:re#g3                                      $allcaps
+(бзд ийн)       b'aja#nzy#rx||d'y:rg2i:N                                     $allcaps
+(бзд ийг)       b'aja#nzy#rx||d'y:rg2i:g3                                    $allcaps
+(бзд ээс)       b'aja#nzy#rx||d'y:rg2e:s                                     $allcaps
+(бзд д)         b'aja#nzy#rx||d'y:re#xt                                      $allcaps
+тег             t'atva#ri:N||j'8r8#Nxi:||G'azar                              $allcaps
+(тег ын)        t'atva#ri:N||j'8r8#Nxi:||G'azri:N                            $allcaps
+(тег ыг)        t'atva#ri:N||j'8r8#Nxi:||G'azri:g3                           $allcaps
+(тег аас)       t'atva#ri:N||j'8r8#Nxi:||G'azra:s                            $allcaps
+(тег аар)       t'atva#ri:N||j'8r8#Nxi:||G'azra:r                            $allcaps
+(тег д)         t'atva#ri:N||j'8r8#Nxi:||G'azart                             $allcaps
+бнмау           b'yg3d||n'aIra#mda#x||m'ONGOl||'ard||'Uls                    $allcaps
+(бнмау д)       b'yg3d||n'aIra#mda#x||m'ONGOl||'ard||'Ulsa#d                 $allcaps
+шуа             S'indZle#x||'Uxa:ni:||'aka#de#m                              $allcaps
+(шуа ийн)       S'indZle#x||'Uxa:ni:||'aka#de#mi:N                           $allcaps
+зху             z'8vl8#lt||x'OlbO:t||'Uls                                    $allcaps
+(зху д)         z'8vl8#lt||x'OlbO:t||'Ulsa#d                                 $allcaps
+здтг            z'asa#G3||d'arG2i:N||t'amGi:N||G'azar                        $allcaps
+(здтг ын)       z'asa#G3||d'arG2i:N||t'amGi:N||G'azri:N                      $allcaps
+(здтг ыг)       z'asa#G3||d'arG2i:N||t'amGi:N||G'azri:g3                     $allcaps
+(здтг аас)      z'asa#G3||d'arG2i:N||t'amGi:N||G'azra:s                      $allcaps
+(здтг аар)      z'asa#G3||d'arG2i:N||t'amGi:N||G'azra:r                      $allcaps
+(здтг д)        z'asa#G3||d'arG2i:N||t'amGi:N||G'azart                       $allcaps
+нздтг           n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azar          $allcaps
+(нздтг ын)      n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azri:N        $allcaps
+(нздтг ыг)      n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azri:g3       $allcaps
+(нздтг аас)     n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azra:s        $allcaps
+(нздтг аар)     n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azra:r        $allcaps
+(нздтг д)       n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azart         $allcaps
+төхк            t'8ri:N||'8mtShi#t||x'Uvtsa:t||k'Ompa#n^                     $allcaps
+мхег            m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azar             $allcaps
+(мхег ын)       m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azri:N           $allcaps
+(мхег ыг)       m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azri:g3          $allcaps
+(мхег аас)      m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azra:s           $allcaps
+(мхег аар)      m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azra:r           $allcaps
+(мхег д)        m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azart            $allcaps
+хдхв            x'yni:||d'arxla#l||x'Omsdli:N||v'irU#s                       $allcaps
+мубис           m'ONGOl||'Ulsim||b'OlO#vsrO#li:N||'ix||s'UrG2U:li            $allcaps
+(мубис ийн)     m'ONGOl||'Ulsim||b'OlO#vsrO#li:N||'ix||s'UrG2U:li:N          $allcaps
+(мубис ийг)     m'ONGOl||'Ulsim||b'OlO#vsrO#li:N||'ix||s'UrG2U:li:g3         $allcaps
+тэзү            t'exni#k||'edi:N||z'asGi:N||'ynde#sle#l                      $allcaps
+хбнгу           x'OlbO:ni:||b'yg3d||n'aIra#mda#x||g1'erma#N||'Uls            $allcaps
+(хбнгу д)       x'OlbO:ni:||b'yg3d||n'aIra#mda#x||g1'erma#N||'Ulsa#d         $allcaps
+згхэг           z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azar                $allcaps
+(згхэг ын)      z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azri:N              $allcaps
+(згхэг ыг)      z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azri:g3             $allcaps
+(згхэг аас)     z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azra:s              $allcaps
+(згхэг аар)     z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azra:r              $allcaps
+(згхэг д)       z'asGi:N||G'azri:N||x'ereg2||'erxle#x||G'azart               $allcaps
+шөхтг           S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azar   $allcaps
+(шөхтг ын)      S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azri:N $allcaps
+(шөхтг ыг)      S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azri:g3 $allcaps
+(шөхтг аас)     S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azra:s $allcaps
+(шөхтг аар)     S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azra:r $allcaps
+(шөхтг д)       S'Uda#rG2||'8rs8#ld8:N||x'ere#g2le#xtShi:N||t'8l8:||G'azart  $allcaps
+ххаахүя         x'yns||x'8d8:||'adZ||'axUI||x'8Ng18#N||'yIldve#ri:N||j'a:m   $allcaps
+(ххаахүя д)     x'yns||x'8d8:||'adZ||'axUI||x'8Ng18#N||'yIldve#ri:N||j'a:ma#nd $allcaps
+(ххаахүя нд)    x'yns||x'8d8:||'adZ||'axUI||x'8Ng18#N||'yIldve#ri:N||j'a:ma#nd $allcaps
+бшуя            b'OlO#vsrO#l||S'indZle#x||'Uxa:ni:||j'a:m                    $allcaps
+(бшуя д)        b'OlO#vsrO#l||S'indZle#x||'Uxa:ni:||j'a:ma#nd                $allcaps
+(бшуя нд)       b'OlO#vsrO#l||S'indZle#x||'Uxa:ni:||j'a:ma#nd                $allcaps
+гссүт           g1'emte#l||s'OG2O#G3||s'Udla#li:N||'ynde#sni:||t'8w          $allcaps
+сөх             s'U:ts||'8mtShl8#xtShdi:N||x'OlbO:                           $allcaps
+(сөх д)         s'U:ts||'8mtShl8#xtShdi:N||x'OlbO:nd                         $allcaps
+уб              'Ula:mba:tar                                                 $allcaps
+(уб д)          'Ula:mba:ta#rt                                               $allcaps

@@ -57,6 +57,8 @@ set(DICT_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dictsource)
 
 file(MAKE_DIRECTORY "${DATA_DIST_DIR}")
 file(MAKE_DIRECTORY "${DICT_TMP_DIR}")
+# file(COPY) runs at configure time: after editing espeak-ng-data/lang, re-run
+# `cmake -Bbuild`, or the build silently keeps the old staged copy.
 file(COPY "${DATA_SRC_DIR}/lang" DESTINATION "${DATA_DIST_DIR}")
 file(COPY "${DATA_SRC_DIR}/voices/!v" DESTINATION "${DATA_DIST_DIR}/voices")
 file(COPY "${PHONEME_SRC_DIR}" DESTINATION "${DATA_DIST_ROOT}")
@@ -71,8 +73,12 @@ else()
   set(ESPEAK_BIN_DEP "$<TARGET_FILE:espeak-ng-bin>")
 endif()
 
+# The compilers read phsource from PHONEME_TMP_DIR (ESPEAK_DATA_PATH), not from
+# WORKING_DIRECTORY, and file(COPY) fills it only at configure time. Stage the
+# sources at build time, as the dictionary rule does, or edits are silently ignored.
 add_custom_command(
   OUTPUT "${DATA_DIST_DIR}/intonations"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${PHONEME_SRC_DIR}" "${PHONEME_TMP_DIR}"
   COMMAND ${ESPEAK_RUN_CMD} --compile-intonations
   WORKING_DIRECTORY "${PHONEME_SRC_DIR}"
   COMMENT "Compile intonations"
@@ -97,12 +103,20 @@ endfunction(check_phon_deps)
 
 check_phon_deps("phonemes")
 
+# check_phon_deps follows only `include` lines; also depend on the spectrum and
+# wav files that FMT()/WAV() use, so editing one recompiles the phonemes.
+file(GLOB_RECURSE _phon_data_deps CONFIGURE_DEPENDS
+  "${PHONEME_SRC_DIR}/*/*")
+list(APPEND _phon_deps ${_phon_data_deps})
+
 add_custom_command(
   OUTPUT
     "${DATA_DIST_DIR}/phondata"
     "${DATA_DIST_DIR}/phondata-manifest"
     "${DATA_DIST_DIR}/phonindex"
     "${DATA_DIST_DIR}/phontab"
+  # Stage the sources first; see the note on the intonations rule above.
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${PHONEME_SRC_DIR}" "${PHONEME_TMP_DIR}"
   COMMAND ${ESPEAK_RUN_CMD} --compile-phonemes
   WORKING_DIRECTORY "${PHONEME_SRC_DIR}"
   COMMENT "Compile phonemes"
