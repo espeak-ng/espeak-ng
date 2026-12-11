@@ -398,3 +398,13 @@ test_phon ar "r,ija:l s'a:u:d,i:" "ر.س" "Arabic abbreviation ر.س at the end 
 test_phon kn "p'e:l.du b'a:l. r'u: kr'u:" "ಪೇೞ್ದು ಬಾೞ್ ೠ ಕೄ"
 # note: the vowel signs below are decomposed: U+0CC6 U+0CD6, U+0CC6 U+0CC2, U+0CC6 U+0CC2 U+0CD5
 test_phon kn "k'aI k'od.u h'o:gu" "ಕೈ ಕೊಡು ಹೋಗು" "kn decomposed vowel signs"
+test_phon ja "r\`uv'iha" "るゔぃは" "ja ゔ after る is not read as the う of るう"
+test_phon ja "k'uvi" "くゔぃ" "ja ゔ after く is not read as the う of くう"
+test_phon ja "p\\'uvi" "ふゔぃ" "ja ゔ after ふ is not read as the う of ふう"
+test_phon ja "g'uvi" "ぐゔぃ" "ja ゔ after ぐ is not read as the う of ぐう"
+test_phon ja "z'uvi" "ずゔぃ" "ja ゔ after ず is not read as the う of ずう"
+test_phon ja "z'uvi" "づゔぃ" "ja ゔ after づ is not read as the う of づう"
+test_phon ja "b'uvi" "ぶゔぃ" "ja ゔ after ぶ is not read as the う of ぶう"
+test_phon ja "p'uvi" "ぷゔぃ" "ja ゔ after ぷ is not read as the う of ぷう"
+test_phon ja "r\`u:'iha" "るうぃは" "ja small kana left over after るう"
+test_phon ja "t'o:" "とおー" "ja long vowel mark left over after とお"
