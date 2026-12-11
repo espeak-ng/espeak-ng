@@ -84,6 +84,7 @@ int clause_start_word;
 static bool new_sentence;
 static int word_emphasis = 0; // set if emphasis level 3 or 4
 static int embedded_flag = 0; // there are embedded commands to be applied to the next phoneme, used in TranslateWord2()
+static bool phoneme_input_switched = false;
 
 static int max_clause_pause = 0;
 static bool any_stressed_words;
@@ -404,6 +405,27 @@ int SetTranslator3(const char *new_language)
 	return SetAlternateTranslator(new_language, &translator3, translator3_language);
 }
 
+static void RestoreVoicePhonemeTable(void)
+{
+	phoneme_input_switched = false;
+	SelectPhonemeTable(voice->phoneme_tab_ix);
+}
+
+static void StartClauseInVoicePhonemeTable(void)
+{
+	if (phoneme_input_switched)
+		RestoreVoicePhonemeTable();
+}
+
+static void EndPhonemeInputSwitch(void)
+{
+	if (!phoneme_input_switched)
+		return;
+	RestoreVoicePhonemeTable();
+	SetPlist2(&ph_list2[n_ph_list2], phonSWITCH);
+	ph_list2[n_ph_list2++].tone_ph = (unsigned char)voice->phoneme_tab_ix;
+}
+
 static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_remaining, int pre_pause)
 {
 	int flags = 0;
@@ -458,6 +480,9 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 		word_phonemes[0] = 0;
 		return 0;
 	}
+
+	if (!(word_flags & FLAG_PHONEMES))
+		EndPhonemeInputSwitch();
 
 	if (n_ph_list2 >= N_PHONEME_LIST-7-2) {
 		// We may require up to 7 phonemes, plus the 2 phonemes from the caller, can't translate safely
@@ -1140,6 +1165,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	embedded_read = 0;
 	pre_pause = 0;
 	any_stressed_words = false;
+	StartClauseInVoicePhonemeTable();
 
 	if ((clause_start_char = count_characters) < 0)
 		clause_start_char = 0;
@@ -2020,6 +2046,7 @@ static void SwitchLanguage(char *word, char *word_phonemes) {
 
 	if ((ix = LookupPhonemeTable(lang_name)) > 0) {
 		SelectPhonemeTable(ix);
+		phoneme_input_switched = (ix != voice->phoneme_tab_ix);
 		word_phonemes[0] = phonSWITCH;
 		word_phonemes[1] = ix;
 		word_phonemes[2] = 0;
