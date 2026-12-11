@@ -7,6 +7,7 @@
 #cmakedefine01 USE_ASYNC
 #cmakedefine01 USE_KLATT
 #cmakedefine01 USE_LIBPCAUDIO
+#cmakedefine01 USE_LIBSNDFILE
 #cmakedefine01 USE_LIBSONIC
 #cmakedefine01 USE_MBROLA
 #cmakedefine01 USE_SPEECHPLAYER
