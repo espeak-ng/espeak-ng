@@ -208,7 +208,7 @@ with type `virtual`.
 (C) Determines how this consonant affects the length of the previous vowel.
 
 This value is used as index into the `length_mods` table in the `CalcLengths()`
-function in the eSpeak NG program.
+function in the eSpeak NG program, so it must be in the range 0 to 9.
 
 ### voicingswitch
 

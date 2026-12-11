@@ -30,7 +30,6 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
-#include <assert.h>
 
 #include <espeak-ng/espeak_ng.h>
 #include <espeak-ng/speak_lib.h>
@@ -1919,8 +1918,7 @@ static int CompilePhoneme(CompileContext *ctx, int compile_phoneme)
 				DecThenCount(ctx);
 				break;
 			case i_LENGTH_MOD:
-				value = NextItem(ctx, tNUMBER);
-				assert(value < LENGTH_MOD_LIMIT);
+				value = NextItemMax(ctx, LENGTH_MOD_LIMIT-1);
 				ctx->phoneme_out->length_mod = value;
 				break;
 			case i_IPA_NAME:
@@ -2013,7 +2011,7 @@ static int CompilePhoneme(CompileContext *ctx, int compile_phoneme)
 					ctx->phoneme_out->end_type = phcode; // use end_type field for consonants as voicing_switch
 				break;
 			case kSTRESSTYPE:
-				value = NextItem(ctx, tNUMBER);
+				value = NextItemMax(ctx, N_STRESS_TYPES-1);
 				ctx->phoneme_out->std_length = value;
 				if (ctx->prog_out > ctx->prog_buf) {
 					error(ctx, "stress phonemes can't contain program instructions");
