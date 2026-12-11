@@ -159,7 +159,10 @@
 	க்ஷ 	ks.V
 	க்ஷ (B	ks.
 
-	க	gV   // inter-vocalic, unless there is virama before or after
+	க்க	k:V	// long stop, not two releases
+	க்க (B	k:
+
+	க	gV  // inter-vocalic, unless there is virama before or after
 	க (B	g
      _) க	kV
      _) க (B	k
@@ -1625,8 +1628,8 @@ _ஸ்விட்) ஜ (ர்லாந்த	zV
 	ட	d.V
 	ட (B	d.
      _) ட (ீ	t.
-	ட்ட	t.t.V
-	ட்ட (B	t.t.
+	ட்ட	t.:V	// long stop, not two releases
+	ட்ட (B	t.:
     ஷ்) ட	t.V
     ஷ்) ட (B	t.
     ஸ்) ட	t.V
@@ -2050,8 +2053,8 @@ _லெஃப்) ட் (ல		t.
      _) த (B	t
      _) த (T	dV	// if word has $alt attribute in ta_list
      _) த (BT+	d	// if word has $alt
-	த்த	ttV
-	த்த (B	tt
+	த்த	t:V	// long stop, not two releases
+	த்த (B	t:
     க்) த	tV
     க்) த (B	t
     ஸ்) த	tV
@@ -2805,6 +2808,8 @@ _சி) த்ரலேக (ா		trVle:k
 
 
 .group ப
+	ப்ப	p:V	// long stop, not two releases
+	ப்ப (B	p:
 	ப	bV
 	ப (B	b
      _) ப	pV
