@@ -493,7 +493,6 @@ Translator *SelectTranslator(const char *name)
 
 	switch (name2)
 	{
-	case L('m', 'i'):
 	case L('m', 'y'):
 	case L4('p', 'i', 'q', 'd'): // piqd
 	case L('p', 'y'):
@@ -1253,6 +1252,9 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers = NUM_DECIMAL_COMMA | NUM_OMIT_1_HUNDRED | NUM_DFRACTION_4 | NUM_ORDINAL_DOT;
 		tr->langopts.stress_flags = S_NO_AUTO_2 | S_FINAL_DIM | S_FINAL_DIM_ONLY | S_EO_CLAUSE1;
 	}
+		break;
+	case L('m', 'i'): // Maori
+		tr->langopts.numbers = NUM_DEFAULT | NUM_AND_UNITS;
 		break;
 	case L('m', 'k'): // Macedonian
 	{
