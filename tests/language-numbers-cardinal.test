@@ -33,6 +33,14 @@ test_phon lv "p'ietsi s'eSdesmit tS'etRi s'imts d'ivdesmit tR'i:s tS'etRi t'u:ks
 test_phon it "dz'E*o_| 'items" "0 items" "NUM_SINGLE_VOWEL"
 test_phon sk "dv'ana:st; t;'isi:ts_! t@-*'ist'o St'i*itsat;p'&t;" "12345" "mixed"
 
+echo "... ru (Russian negative numbers)"
+
+test_phon ru "m;'inus V#d;'in_" "-1" "negative integer"
+test_phon ru "m;'inus dv;In'A_:tsVt; _:'i_: p;'At;_d;Is;'AtYx" "-12,5" "negative decimal"
+test_phon ru "V#d;'in_ dv'A" "1-2" "range"
+test_phon ru "m;'inus V#d;'in_" "-1" "announce sign only once" "--punct"
+test_phon ru "V#d;'in_ (en) h,aIf@n (ru) dv'A" "1-2" "announce range hyphen only" "--punct=-"
+
 echo "... ru (Russian decimal fractions, issue #2577)"
 
 test_phon ru "n'ol; _:'i_:dv;In'A_:tsVt; t'ys;itS; t@-r;'ista# s'o@-rV#kp;'At;_stV#t'ys;itS;nYx" "0,12345"
