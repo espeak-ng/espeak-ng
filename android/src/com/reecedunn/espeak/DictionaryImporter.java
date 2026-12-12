@@ -28,6 +28,7 @@ import java.io.InputStream;
 
 public final class DictionaryImporter {
     private static final String SUFFIX = "_dict";
+    private static final String TEMPORARY_SUFFIX = ".tmp";
 
     private DictionaryImporter() {
     }
@@ -50,11 +51,20 @@ public final class DictionaryImporter {
             if (stream == null) {
                 return false;
             }
-            FileUtils.write(new File(CheckVoiceData.getDataPath(context), name),
+            return replace(new File(CheckVoiceData.getDataPath(context), name),
                     FileUtils.readBinary(new BufferedInputStream(stream)));
-            return true;
         } catch (IOException | SecurityException e) {
             return false;
+        }
+    }
+
+    private static boolean replace(File destination, byte[] data) throws IOException {
+        final File temporary = new File(destination.getPath() + TEMPORARY_SUFFIX);
+        try {
+            FileUtils.write(temporary, data);
+            return temporary.renameTo(destination);
+        } finally {
+            temporary.delete();
         }
     }
 
