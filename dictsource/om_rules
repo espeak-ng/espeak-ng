@@ -91,12 +91,12 @@
         xx         t`:
 
 .group y
-        y          y
-        yy         y:
+        y          j
+        yy         j:
 
 .group z
-        z          ts
-        zz         ts
+        z          z
+        zz         z:
 
 .group ch
         ch         tS
