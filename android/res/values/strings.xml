@@ -44,6 +44,12 @@
   <string name="espeak_deselect_all_languages">Deselect all languages</string>
   <string name="espeak_supported_languages_guard">Select at least one language.</string>
   <string name="espeak_speak_punctuation">Speak punctuation</string>
+  <string name="symbol_processing">Symbol processing</string>
+  <string name="symbol_processing_native">Native eSpeak</string>
+  <string name="symbol_processing_nvda" translatable="false">NVDA</string>
+  <string name="nvda_symbol_level">NVDA punctuation level</string>
+  <string name="punctuation_some">Some</string>
+  <string name="punctuation_most">Most</string>
   <!--
         Source: Checkbox label.
         Description: When enabled, stylized Unicode text is converted to plain

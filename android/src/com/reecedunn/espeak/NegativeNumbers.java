@@ -47,7 +47,7 @@ final class NegativeNumbers {
         }
     }
 
-    private Rule ruleFor(Locale locale) {
+    static String dictionaryKey(Locale locale) {
         String language = locale.getLanguage();
         if (language.equals("iw")) {
             language = "he";
@@ -58,11 +58,11 @@ final class NegativeNumbers {
             switch (language) {
                 case "pt": country = "PT"; break;
                 case "nb": country = "NO"; break;
+                case "nn": country = "NO"; break;
                 case "zh": country = "CN"; break;
             }
         }
-        Rule regional = rules.get(language + "_" + country);
-        return regional != null ? regional : rules.get(language);
+        return country.isEmpty() ? language : language + "_" + country;
     }
 
     /** Return null for unchanged text. Compose the offset maps in synthesis order. */
@@ -73,7 +73,11 @@ final class NegativeNumbers {
         if (ssml || (text.indexOf('-') < 0 && text.indexOf('−') < 0)) {
             return original;
         }
-        Rule rule = ruleFor(locale);
+        String key = dictionaryKey(locale);
+        Rule rule = rules.get(key);
+        if (rule == null && key.contains("_")) {
+            rule = rules.get(key.substring(0, key.indexOf('_')));
+        }
         if (rule == null) {
             return original;
         }

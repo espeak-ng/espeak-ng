@@ -43,6 +43,7 @@ import com.reecedunn.espeak.SpeechSynthesis.SynthReadyCallback;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -64,6 +65,10 @@ public class TtsService extends TextToSpeechService {
 
     private SpeechSynthesis mEngine;
     private final NegativeNumbers mNegativeNumbers = new NegativeNumbers();
+    private List<String> mSymbolFiles;
+    private NvdaSymbols mEnglishSymbols;
+    private NvdaSymbols mVoiceSymbols;
+    private String mSymbolFile;
     private SynthesisCallback mCallback;
 
     /** Text handed to eSpeak for the current request. */
@@ -405,6 +410,28 @@ public class TtsService extends TextToSpeechService {
         return mAnchorOffset;
     }
 
+    // Load only on first use. Keep English for fallback and the last
+    // selected language so repeated utterances do no asset I/O.
+    private NvdaSymbols symbolsFor(Locale locale) throws IOException {
+        if (mEnglishSymbols == null) {
+            mSymbolFiles = Arrays.asList(getAssets().list("nvda"));
+            mEnglishSymbols = new NvdaSymbols(getAssets().open("nvda/en.tsv"), null);
+        }
+        String key = NegativeNumbers.dictionaryKey(locale);
+        String file = key + ".tsv";
+        if (!mSymbolFiles.contains(file) && key.contains("_")) {
+            file = key.substring(0, key.indexOf('_')) + ".tsv";
+        }
+        if ("en.tsv".equals(file) || !mSymbolFiles.contains(file)) {
+            return mEnglishSymbols;
+        }
+        if (!file.equals(mSymbolFile)) {
+            mVoiceSymbols = new NvdaSymbols(getAssets().open("nvda/" + file), mEnglishSymbols);
+            mSymbolFile = file;
+        }
+        return mVoiceSymbols;
+    }
+
     @Override
     protected synchronized void onSynthesizeText(SynthesisRequest request, SynthesisCallback callback) {
         if (selectVoice(request) == TextToSpeech.ERROR) {
@@ -468,8 +495,18 @@ public class TtsService extends TextToSpeechService {
         // switch into SSML parsing because of that.
         final boolean isSsml = text.startsWith("<speak");
 
-        UnicodeNormalization.Result normalization = mNegativeNumbers.prepare(
-                text, voice.locale, settings.isUnicodeNormalizationEnabled(), isSsml);
+        NvdaSymbols symbols = null;
+        if (!isSsml && settings.useNvdaSymbols()) {
+            try {
+                symbols = symbolsFor(voice.locale);
+            } catch (IOException | IllegalArgumentException e) {
+                Log.w(TAG, "Cannot load NVDA symbols, using native punctuation", e);
+            }
+        }
+        boolean normalize = settings.isUnicodeNormalizationEnabled();
+        UnicodeNormalization.Result normalization = symbols == null
+                ? mNegativeNumbers.prepare(text, voice.locale, normalize, isSsml)
+                : symbols.prepare(text, settings.nvdaLevel(), normalize);
         if (normalization != null) {
             text = normalization.text;
         }
@@ -496,8 +533,13 @@ public class TtsService extends TextToSpeechService {
         mEngine.Pitch.setValue(settings.getPitch(), request.getPitch());
         mEngine.PitchRange.setValue(settings.getPitchRange());
         mEngine.Volume.setValue(settings.getVolume());
-        mEngine.Punctuation.setValue(settings.getPunctuationLevel());
-        mEngine.setPunctuationCharacters(settings.getPunctuationCharacters());
+        // Preserved punctuation still controls pauses. Announcing it again
+        // would duplicate the names already supplied by NVDA.
+        mEngine.Punctuation.setValue(symbols == null
+                ? settings.getPunctuationLevel() : SpeechSynthesis.PUNCT_NONE);
+        if (symbols == null) {
+            mEngine.setPunctuationCharacters(settings.getPunctuationCharacters());
+        }
         mEngine.synthesize(text, isSsml);
     }
 

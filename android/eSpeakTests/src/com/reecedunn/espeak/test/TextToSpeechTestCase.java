@@ -73,7 +73,7 @@ public class TextToSpeechTestCase
 
             assertThat(mInitialised, is(true));
             assertThat(mStatus, is(TextToSpeech.SUCCESS));
-            assertThat(mEngine.getDefaultEngine(), is("com.reecedunn.espeak"));
+            assertThat(mEngine.getDefaultEngine(), is(getContext().getPackageName()));
 
             // Ensure that the voice data is installed (max: 20 seconds):
 
