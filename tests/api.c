@@ -107,6 +107,27 @@ test_espeak_synth()
 }
 
 static void
+test_espeak_initialize_again_without_terminate()
+{
+	printf("testing espeak_Initialize again without espeak_Terminate\n");
+
+	// The second call reads the phoneme tables again. Selecting the same voice must
+	// not keep using the freed ones (an AddressSanitizer build reports it).
+	const char *test = "One two three.";
+	for (int i = 0; i < 2; ++i) {
+		TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+		TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+		TEST_ASSERT(espeak_Synth(test, strlen(test)+1, 0, POS_CHARACTER, 0, espeakCHARS_AUTO, NULL, NULL) == EE_OK);
+		TEST_ASSERT(espeak_Synchronize() == EE_OK);
+	}
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+	TEST_ASSERT(event_list == NULL);
+	TEST_ASSERT(translator == NULL);
+	TEST_ASSERT(p_decoder == NULL);
+}
+
+static void
 test_espeak_synth_no_voices(const char *path)
 {
 	printf("testing espeak_Synth in path with no voices\n");
@@ -799,6 +820,7 @@ main(int argc, char **argv)
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
+	test_espeak_initialize_again_without_terminate();
 	test_espeak_synth_no_voices(progdir);
 	test_espeak_synth();
 
