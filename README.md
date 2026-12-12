@@ -140,6 +140,11 @@ The `getopt.c` compatibility implementation for getopt support on Windows is
 taken from the NetBSD `getopt_long` implementation, which is licensed under a
 [2-clause BSD](COPYING.BSD2) license.
 
+The Android app's [negative-number rules](android/res/raw/nvda_negative_numbers.tsv)
+are adapted from [NVDA's symbol dictionaries](https://github.com/nvaccess/nvda/tree/fb1d37fb019a66e77ce9a6e86cb9b62c7793967f/source/locale)
+under the [GPL version 2 or later](https://github.com/nvaccess/nvda/blob/fb1d37fb019a66e77ce9a6e86cb9b62c7793967f/copying.txt).
+The [import script](android/import-nvda-symbols.py) documents how to regenerate them.
+
 Android is a trademark of Google LLC.
 
 ## Acknowledgements
