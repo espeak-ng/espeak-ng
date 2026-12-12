@@ -19,6 +19,7 @@ package com.reecedunn.espeak.test;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.preference.ListPreference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 
@@ -124,6 +125,32 @@ public class PreferenceStorageTest extends TextToSpeechTestCase
             assertThat(credentialEncrypted().getAll().keySet(), is(empty()));
             assertThat(deviceProtected().contains(VoiceSettings.PREF_UNICODE_NORMALIZATION), is(true));
         }
+    }
+
+    @Test
+    public void nvdaModeAndLevelUseDeviceProtectedStorage() throws InterruptedException
+    {
+        deviceProtected().edit().remove(VoiceSettings.PREF_SYMBOL_PROCESSING)
+                .remove(VoiceSettings.PREF_NVDA_LEVEL).commit();
+        try (ActivityScenario<TtsSettingsActivity> scenario =
+                ActivityScenario.launch(TtsSettingsActivity.class)) {
+            waitForPreference(scenario, VoiceSettings.PREF_NVDA_LEVEL);
+            scenario.onActivity(activity -> {
+                PreferenceFragment fragment = (PreferenceFragment)
+                        activity.getFragmentManager().findFragmentById(android.R.id.content);
+                ListPreference mode = (ListPreference) fragment.findPreference(VoiceSettings.PREF_SYMBOL_PROCESSING);
+                ListPreference level = (ListPreference) fragment.findPreference(VoiceSettings.PREF_NVDA_LEVEL);
+                assertThat(mode.getValue(), is("native"));
+                assertThat(level.getValue(), is("some"));
+                assertThat(level.isEnabled(), is(false));
+                assertThat(mode.getOnPreferenceChangeListener().onPreferenceChange(mode, "nvda"), is(true));
+                mode.setValue("nvda");
+                assertThat(level.isEnabled(), is(true));
+                level.setValue("most");
+            });
+        }
+        assertThat(deviceProtected().getString(VoiceSettings.PREF_SYMBOL_PROCESSING, ""), is("nvda"));
+        assertThat(deviceProtected().getString(VoiceSettings.PREF_NVDA_LEVEL, ""), is("most"));
     }
 
     @Test

@@ -62,7 +62,6 @@ import static org.hamcrest.Matchers.notNullValue;
 @RunWith(AndroidJUnit4.class)
 public class LanguageFilterSynthesisTest {
     private static final String TAG = "LangFilterTest";
-    private static final String ENGINE = "com.reecedunn.espeak";
 
     private static final long INIT_TIMEOUT_S = 60;
     private static final long UTTERANCE_TIMEOUT_S = 20;
@@ -91,7 +90,7 @@ public class LanguageFilterSynthesisTest {
                 status.set(s);
                 ready.countDown();
             }
-        }, ENGINE);
+        }, ctx.getPackageName());
 
         assertThat("TTS init timed out",
                 ready.await(INIT_TIMEOUT_S, TimeUnit.SECONDS), is(true));

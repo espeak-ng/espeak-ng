@@ -35,6 +35,8 @@ public class VoiceSettings {
     public static final String PREF_VOLUME = "espeak_volume";
     public static final String PREF_PUNCTUATION_LEVEL = "espeak_punctuation_level";
     public static final String PREF_PUNCTUATION_CHARACTERS = "espeak_punctuation_characters";
+    public static final String PREF_SYMBOL_PROCESSING = "espeak_symbol_processing";
+    public static final String PREF_NVDA_LEVEL = "espeak_nvda_level";
     public static final String PREF_RATE_BOOST = "espeak_rate_boost";
     public static final String PREF_UNICODE_NORMALIZATION = "espeak_unicode_normalization";
     public static final int RATE_BOOST_MULTIPLIER = 3;
@@ -49,6 +51,7 @@ public class VoiceSettings {
 
     public static final String PUNCTUATION_NONE = "none";
     public static final String PUNCTUATION_SOME = "some";
+    public static final String PUNCTUATION_MOST = "most";
     public static final String PUNCTUATION_ALL = "all";
 
     public VoiceSettings(SharedPreferences preferences, SpeechSynthesis engine) {
@@ -137,6 +140,19 @@ public class VoiceSettings {
 
     public String getPunctuationCharacters() {
         return mPreferences.getString(PREF_PUNCTUATION_CHARACTERS, null);
+    }
+
+    public boolean useNvdaSymbols() {
+        return "nvda".equals(mPreferences.getString(PREF_SYMBOL_PROCESSING, "native"));
+    }
+
+    NvdaSymbols.Level nvdaLevel() {
+        switch (mPreferences.getString(PREF_NVDA_LEVEL, PUNCTUATION_SOME)) {
+            case PUNCTUATION_NONE: return NvdaSymbols.Level.NONE;
+            case PUNCTUATION_MOST: return NvdaSymbols.Level.MOST;
+            case PUNCTUATION_ALL: return NvdaSymbols.Level.ALL;
+            default: return NvdaSymbols.Level.SOME;
+        }
     }
 
     private int getPreferenceValue(String preference, int defaultValue) {

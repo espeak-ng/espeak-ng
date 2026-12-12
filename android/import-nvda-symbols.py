@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Android's negative-number rules from a local NVDA checkout.
+"""Regenerate Android's symbol dictionaries from a local NVDA checkout.
 
     git clone https://github.com/nvaccess/nvda.git
     git -C nvda checkout fb1d37fb019a66e77ce9a6e86cb9b62c7793967f
@@ -20,25 +20,81 @@ from pathlib import Path
 LOCAL_MINUS = {"bn": "বিয়োগ", "kn": "ಕಳೆ", "my": "အနုတ်", "pa": "ਘਟਾਓ"}
 
 
-def read_rule(path):
+LEVELS = ("none", "some", "most", "all", "char")
+PRESERVE = ("never", "always", "norep")
+ESCAPES = dict(zip("0tnrfv#\\", "\0\t\n\r\f\v#\\", strict=True))
+
+
+def read_symbols(path):
+    patterns, symbols, notices = {}, {}, set()
     section = None
-    pattern = word = None
-    for line in path.read_text(encoding="utf-8-sig").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").split("\n"):
+        if line.lstrip("# ").lower().startswith("copyright"):
+            notices.add("# " + line.lstrip("# ").rstrip())
         if line in ("complexSymbols:", "symbols:"):
             section = line
-        if not line.startswith("negative number"):
             continue
-        # The Kurdish dictionary uses runs of spaces instead of tabs.
-        fields = re.split(r"\t| {4,}", line.partition("\t#")[0])
-        if fields[0] != "negative number":
+        if not section or not line or line.startswith("#"):
             continue
+        # The Kurdish dictionary uses four spaces for each tab.
+        if path.parent.name == "ckb":
+            line = line.replace("    ", "\t")
+        fields = line.split("\t")
         if section == "complexSymbols:":
-            pattern = fields[1]
-        elif section == "symbols:":
-            if fields[2:] not in ([], ["none", "norep"]):
-                raise ValueError(f"{path}: unexpected symbol policy: {line}")
-            word = fields[1]
-    return pattern, word
+            if len(fields) == 2:
+                patterns[fields[0]] = fields[1]
+            continue
+        if fields[-1].startswith("#"):
+            fields.pop()
+        if len(fields) < 2 or not fields[0]:
+            continue
+        key = fields[0]
+        if key.startswith("\\") and len(key) >= 2:
+            key = ESCAPES.get(key[1], key[1]) + key[2:]
+        values = [None if v == "-" else v for v in fields[1:4]]
+        word, level, preserve = values + [None] * (3 - len(values))
+        # As in NVDA, ignore malformed rows. An empty replacement is
+        # intentional and differs from an unspecified ("-") field.
+        if level not in (*LEVELS, None) or preserve not in (*PRESERVE, None):
+            continue
+        if key == "negative number" and word == "minus":
+            word = LOCAL_MINUS.get(path.parent.name, word)
+        symbols[key] = word, level, preserve
+    return patterns, symbols, notices
+
+
+def compile_rules(local, english):
+    patterns, symbols, _ = local
+    base_patterns, base_symbols, _ = english
+    # Match the local complex rules first, then any inherited English ones.
+    expressions = {**patterns}
+    for key, pattern in base_patterns.items():
+        expressions.setdefault(key, pattern)
+    defaults = (None, "all", "never")
+    # Keep English literal symbols in one file. The app overlays local
+    # literals on that table. Context rules must keep their relative order.
+    for key in dict.fromkeys([*expressions, *symbols]):
+        values = list(defaults)
+        for source in (base_symbols, symbols):
+            for i, value in enumerate(source.get(key, ())):
+                if value is not None:
+                    values[i] = value
+        word, level, preserve = values
+        if word is None:
+            continue
+        if key in expressions:
+            expr = expressions[key]
+            compiled = re.compile(expr)
+            if compiled.match(""):
+                raise ValueError(f"Empty match for {key}")
+            # The outer capture identifies the matching rule. Nested
+            # captures are indexed relative to it in NVDA replacements.
+            kind, match = str(1 + compiled.groups), expr
+        elif len(key) == 1 and ord(key) < 32:
+            kind, match = "control", str(ord(key))
+        else:
+            kind, match = "literal", key
+        yield f"{kind}\t{match}\t{word}\t{level}\t{preserve}"
 
 
 def main(root):
@@ -46,36 +102,52 @@ def main(root):
         ["git", "-C", root, "rev-parse", "HEAD"], text=True
     ).strip()
     directory = root / "source" / "locale"
-    default, _ = read_rule(directory / "en" / "symbols.dic")
-    rows = []
-    notices = set()
-    for path in sorted(directory.glob("*/symbols.dic")):
-        pattern, word = read_rule(path)
-        # Inherit NVDA's English pattern, never an English replacement.
-        if not word:
-            continue
-        pattern = pattern or default
-        if not re.fullmatch(
-            r"\(\?<!\\w\)(?:-|\[-−\]\{1\})\(\?=(?:\[[^]]+\]\?)?\\d\)", pattern
-        ):
-            raise ValueError(f"{path}: expected a single sign with context: {pattern}")
-        locale = path.parent.name
-        if word == "minus":
-            word = LOCAL_MINUS.get(locale, word)
-        rows.append(f"{locale}\t{word}\t{pattern}")
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            if line.lstrip("# ").lower().startswith("copyright"):
-                notices.add("# " + line.lstrip("# "))
+    dictionaries = {
+        path.parent.name: read_symbols(path)
+        for path in sorted(directory.glob("*/symbols.dic"))
+    }
+    english = dictionaries["en"]
+    output = Path(__file__).parent
+    assets = output / "assets/nvda"
+    assets.mkdir(parents=True, exist_ok=True)
     header = [
         "# Generated by android/import-nvda-symbols.py from NVDA symbols.dic",
         "# Localized English placeholders for bn, kn, my and pa using eSpeak terminology.",
         f"# https://github.com/nvaccess/nvda/tree/{revision}/source/locale",
         "# SPDX-License-Identifier: GPL-2.0-or-later",
-        *sorted(notices),
-        "# locale\treplacement\tnegative number pattern",
     ]
-    output = Path(__file__).parent / "res/raw/nvda_negative_numbers.tsv"
-    output.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
+    rows = []
+    notices = set()
+    for locale, local in dictionaries.items():
+        patterns, symbols, credits = local
+        lines = [
+            *header,
+            *sorted(credits | english[2]),
+            "# literal/control/capture count\tmatch\treplacement\tlevel\tpreserve",
+            *compile_rules(local, english),
+        ]
+        (assets / f"{locale}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        # Keep the native mode's lightweight rules independent of the full
+        # dictionaries. No English words for voices without a translation.
+        if "negative number" not in symbols:
+            continue
+        word, level, preserve = symbols["negative number"]
+        pattern = patterns.get("negative number", english[0]["negative number"])
+        if (
+            level not in (None, "none")
+            or preserve not in (None, "norep")
+            or not re.fullmatch(
+                r"\(\?<!\\w\)(?:-|\[-−\]\{1\})\(\?=(?:\[[^]]+\]\?)?\\d\)", pattern
+            )
+        ):
+            raise ValueError(f"{locale}: unexpected negative number rule")
+        rows.append(f"{locale}\t{word}\t{pattern}")
+        notices.update(credits)
+    header += [*sorted(notices), "# locale\treplacement\tnegative number pattern"]
+    (output / "res/raw/nvda_negative_numbers.tsv").write_text(
+        "\n".join(header + rows) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

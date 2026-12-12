@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.reecedunn.espeak.test;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.reecedunn.espeak.EspeakApp;
+import com.reecedunn.espeak.VoiceSettings;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -41,6 +46,35 @@ public class NegativeNumberSynthesisTest extends TextToSpeechTestCase {
             return wav.length();
         } finally {
             wav.delete();
+        }
+    }
+
+    @Test
+    public void switchSymbolProcessingBetweenRequests() throws Exception {
+        assertTrue(getEngine().setLanguage(new Locale("ru")) >= TextToSpeech.LANG_AVAILABLE);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(EspeakApp.getStorageContext());
+        String oldMode = prefs.getString(VoiceSettings.PREF_SYMBOL_PROCESSING, null);
+        String oldLevel = prefs.getString(VoiceSettings.PREF_NVDA_LEVEL, null);
+        try {
+            prefs.edit().putString(VoiceSettings.PREF_SYMBOL_PROCESSING, "nvda")
+                    .putString(VoiceSettings.PREF_NVDA_LEVEL, "none").commit();
+            long quiet = wavSize("1 2");
+            long spoken = wavSize("1 плюс 2");
+            assertTrue(spoken > quiet);
+            double tolerance = (spoken - quiet) / 10.0;
+            assertEquals(quiet, wavSize("1+2"), tolerance);
+            assertEquals(wavSize("минус 1"), wavSize("-1"), tolerance);
+            prefs.edit().putString(VoiceSettings.PREF_NVDA_LEVEL, "some").commit();
+            assertEquals(spoken, wavSize("1+2"), tolerance);
+            prefs.edit().putString(VoiceSettings.PREF_NVDA_LEVEL, "none").commit();
+            // The speak tag changes pauses. Compare the same markup in both modes.
+            long ssml = wavSize("<speak>1+2</speak>");
+            prefs.edit().putString(VoiceSettings.PREF_SYMBOL_PROCESSING, "native").commit();
+            assertEquals(ssml, wavSize("<speak>1+2</speak>"), tolerance);
+            assertEquals(spoken, wavSize("1+2"), tolerance);
+        } finally {
+            prefs.edit().putString(VoiceSettings.PREF_SYMBOL_PROCESSING, oldMode)
+                    .putString(VoiceSettings.PREF_NVDA_LEVEL, oldLevel).commit();
         }
     }
 

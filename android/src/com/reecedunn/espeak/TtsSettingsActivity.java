@@ -176,6 +176,46 @@ public class TtsSettingsActivity extends PreferenceActivity {
         return pref;
     }
 
+    private static void addSymbolPreferences(Context context, PreferenceGroup group, VoiceSettings settings) {
+        ListPreference mode = new ListPreference(context);
+        mode.setKey(VoiceSettings.PREF_SYMBOL_PROCESSING);
+        mode.setTitle(R.string.symbol_processing);
+        mode.setDialogTitle(R.string.symbol_processing);
+        mode.setEntries(new CharSequence[] {context.getText(R.string.symbol_processing_native),
+                context.getText(R.string.symbol_processing_nvda)});
+        mode.setEntryValues(new String[] {"native", "nvda"});
+        mode.setDefaultValue("native");
+        group.addPreference(mode);
+        mode.setSummary(mode.getEntry());
+
+        Preference nativeLevel = createSpeakPunctuationPreference(
+                context, settings, R.string.espeak_speak_punctuation);
+        group.addPreference(nativeLevel);
+
+        ListPreference level = new ListPreference(context);
+        level.setKey(VoiceSettings.PREF_NVDA_LEVEL);
+        level.setTitle(R.string.nvda_symbol_level);
+        level.setDialogTitle(R.string.nvda_symbol_level);
+        level.setEntries(new CharSequence[] {context.getText(R.string.punctuation_none),
+                context.getText(R.string.punctuation_some), context.getText(R.string.punctuation_most),
+                context.getText(R.string.punctuation_all)});
+        level.setEntryValues(new String[] {VoiceSettings.PUNCTUATION_NONE, VoiceSettings.PUNCTUATION_SOME,
+                VoiceSettings.PUNCTUATION_MOST, VoiceSettings.PUNCTUATION_ALL});
+        level.setDefaultValue(VoiceSettings.PUNCTUATION_SOME);
+        group.addPreference(level);
+        level.setSummary(level.getEntry());
+        level.setOnPreferenceChangeListener(mOnPreferenceChanged);
+
+        nativeLevel.setEnabled(!settings.useNvdaSymbols());
+        level.setEnabled(settings.useNvdaSymbols());
+        mode.setOnPreferenceChangeListener((pref, value) -> {
+            boolean nvda = "nvda".equals(value);
+            nativeLevel.setEnabled(!nvda);
+            level.setEnabled(nvda);
+            return mOnPreferenceChanged.onPreferenceChange(pref, value);
+        });
+    }
+
     private static Preference createUnicodeNormalizationPreference(Context context) {
         final CheckBoxPreference pref = new CheckBoxPreference(context);
         pref.setTitle(R.string.setting_unicode_normalization);
@@ -483,7 +523,7 @@ public class TtsSettingsActivity extends PreferenceActivity {
             group.addPreference(createImportVoicePreference(context));
         }
         group.addPreference(createVoiceVariantPreference(context, settings, R.string.espeak_variant));
-        group.addPreference(createSpeakPunctuationPreference(context, settings, R.string.espeak_speak_punctuation));
+        addSymbolPreferences(context, group, settings);
         group.addPreference(createUnicodeNormalizationPreference(context));
 
         if (isWatch) {

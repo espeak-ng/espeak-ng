@@ -34,6 +34,11 @@
   <string name="espeak_deselect_all_languages">Отменить выбор всех языков</string>
   <string name="espeak_supported_languages_guard">Пожалуйста, выберите хотя бы один язык.</string>
   <string name="espeak_speak_punctuation">Читать пунктуацию</string>
+  <string name="symbol_processing">Обработка символов</string>
+  <string name="symbol_processing_native">Встроенная в eSpeak</string>
+  <string name="nvda_symbol_level">Уровень пунктуации NVDA</string>
+  <string name="punctuation_some">Некоторую</string>
+  <string name="punctuation_most">Большую часть</string>
   <!--
         Source: Checkbox label.
         Description: When enabled, stylized Unicode text is converted to plain
