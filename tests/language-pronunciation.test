@@ -13,7 +13,7 @@ test_phon an "t'oT os 'omb**es n'aksen l'iB**es i; iQw'als_! en d,iniD'at# i_! e
 ,aDot'atos De RaT'on i De konT'enTja
 d'eBen ,apatS'as'en 'unos kon 'at**os D'una man'e**a f**,etern'al" "Toz os ombres naxen libres y iguals en dinidat y en dreitos. Adotatos de razón y de conzenzia, deben apachar-sen unos con atros d'una manera freternal." "Latn"
 test_phon ar "?'us[buR A'ala: H'ifZi. X'udHa.R,in wa:'istaS,iR fat[,u.nna:
-w'azudZ: h'ammka fi: baQd'a:d mnTml'a:" "اُصْبُرْ عَلَى حِفْظِ خُضَرٍ وَاِسْتَشِرْ فَطُنًّا، وَزُجَّ هَمِّكَ فِي بغداد منثملَا" "Arab"
+w'azudZ:,a h'ammik,a fi: baQd'a:d mnTml'a:" "اُصْبُرْ عَلَى حِفْظِ خُضَرٍ وَاِسْتَشِرْ فَطُنًّا، وَزُجَّ هَمِّكَ فِي بغداد منثملَا" "Arab"
 test_phon ar "?'iDa: (cmn)z.u35k'uo214 n'i35n j'i55n w'ei51 f'a55n j'i51(ar) ?ann'as[s[" "إذا 如果您因为翻译 النص" "Arabic switches Han ideographs to Mandarin"
 test_phon as "X'@kOl,o m'anuh,e S'ad#in,Ob#aw,Oe X'@man m'O*&d,a 'a*u 'od#ik,a*e J'OnmOgr,OhOn k'O*e
 X'ihO~t,Or b'ibek 'a*u b'udd#i 'atS#e 'a*u X'ihO~t,e p'OrOXp,Or b#atr'itbO*,e 'atSOr,On k'o*ib l'age" "সকলো মানুহে স্বাধীনভাৱে সমান মৰ্যদা আৰু অধিকাৰে জন্মগ্ৰহণ কৰে । সিহঁতৰ বিবেক আৰু বুদ্ধি আছে আৰু সিহঁতে পৰস্পৰ ভাতৃত্বৰে আচৰণ কৰিব লাগে ।" "Beng"
@@ -55,8 +55,35 @@ pol'uSvaj ts@ft;'aSti: Z'ita" "Ах чудна българска земьо, п
 test_phon bn "m'alOS,ij 'Obojd#,O Sr'omik,Oder b'i*udd#,e tS'OlOm,an_:_: m'egat#r'i_:_: 'ob#idZ,ane Se d'eSe S'Oto S'Oto 'ob#ib,aSik,e 'at.Ok k'O*etS#,e Se d'eSer 'imigr,eSOn p'uliS
 dZ'ader 'at.Ok k'O*a h'OtS#e
 t,ader pr'aj 'O*d#ek,Oi b'aNlad,eSi n'agO*,ik" "মালয়েশিয়ায় অবৈধ শ্রমিকদের বিরুদ্ধে চলমান 'মেগা-থ্রি' অভিযানে সে দেশে শত শত অভিবাসীকে আটক করেছে সে দেশের ইমিগ্রেশন পুলিশ। যাদের আটক করা হয়েছে, তাদের প্রায় অর্ধেকই বাংলাদেশী নাগরিক।" "Beng"
+test_phon bn "p'Od:O 'at:a b'iSSO 'OSSO b'id:an d'ar k#'Oma S'ik#k#a g'&n b'igg&n l'ok#k#i J'OnmO k'OrmO S'OmbOl" "পদ্ম আত্মা বিশ্ব অশ্ব বিদ্বান দ্বার ক্ষমা শিক্ষা জ্ঞান বিজ্ঞান লক্ষ্মী জন্ম কর্ম সম্বল" "Bengali conjuncts: ব-ফলা and ম-ফলা doubling, initial ক্ষ, জ্ঞ"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Љубазни фењерџија чађавог лица хоће да ми покаже штос." "Cyrl"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos." "Latn"
+# Bosnian: n+j across a morpheme boundary is not the digraph nj
+test_phon bs "k'onjUNktIv" "konjunktiv" "Latn"
+test_phon bs "k'onjUg,&tsIj&" "konjugacija" "Latn"
+test_phon bs "'injekts,Ij&" "injekcija" "Latn"
+test_phon bs "k'on^Its" "Konjic" "Latn"
+test_phon bs "k'on^Uh" "konjuh" "Latn"
+test_phon bs "t'an^IR" "tanjir" "Latn"
+test_phon bs "'injektoR" "injektor" "Latn"
+test_phon bs "'injekt,IR&tI" "injektirati" "Latn"
+test_phon bs "'injIts,IR&tI" "injicirati" "Latn"
+test_phon bs "k'onjUg,IR&tI" "konjugirati" "Latn"
+test_phon bs "k'onjUNkts,Ij&" "konjunkcija" "Latn"
+test_phon bs "k'onjUNkt,UR&" "konjunktura" "Latn"
+test_phon bs "k'onjUNkt,IvItIs" "konjunktivitis" "Latn"
+test_phon bs "k'on^" "konj" "Latn"
+test_phon bs "k'on^skI" "konjski" "Latn"
+test_phon bs "'anjon" "anjon" "Latn"
+test_phon bs "'anjon&" "anjona" "Latn"
+test_phon bs "'anjonskI" "anjonski" "Latn"
+test_phon bs "k'an^on" "kanjon" "Latn"
+test_phon bs "k'an^onI" "kanjoni" "Latn"
+test_phon bs "k'on^USAR" "konjušar" "Latn"
+test_phon bs "s'in^&k" "sinjak" "Latn"
+test_phon bs "n^'iv&" "njiva" "Latn"
+test_phon bs "kn^'ig&" "knjiga" "Latn"
+test_phon bs "v'an^skI" "vanjski" "Latn"
 test_phon ca "d'on@ @m'oR k@ s@**'as f@l'is
 si n'o @nz @nt@n'Em p@** l^@Ngw'adZ@
 @nt@Ng'Emnus p@** @m'oR" "Dóna amor que seràs feliç. Si no ens entenem per llenguatge, entenguem-nos per amor." "Latn"
@@ -177,6 +204,7 @@ test_phon kl  "inu'itS; tam'armik in,uNN'orput nammin,E:rs,inn,a:ssusEq'arl#utsi
 silaq,assus'Ermik t,arn'il#u nal,uNN'issusianik pil'ErsuQ,a:p:ut
 ,imm,inn'ul#u ili,orfiQEqatsiQ,i:t:ariaqaralu'arput qat'aNNutsiQ,i:t:ut pEqatsiQ'i:nnErup an'Ers,a:vani" "Inuit tamarmik inunngorput nammineersinnaassuseqarlutik assigiimmillu ataqqinassuseqarlutillu pisinnaatitaaffeqarlutik. Silaqassusermik tarnillu nalunngissusianik pilersugaapput, imminnullu iliorfigeqatigiittariaqaraluarput qatanngutigiittut peqatigiinnerup anersaavani." "Latn"
 test_phon kn "'onde: b#'a:s.e s'a:lalla 'at#ava: s'a:lo:d,illa" "ಒಂದೇ ಭಾಷೆ ಸಾಲಲ್ಲ ಅಥವಾ ಸಾಲೋದಿಲ್ಲ" "Knda"
+test_phon kn "'ak:a h'at:u b'ud#:a m'uc:i p'at.:i s'aJ:e k'ab:u h'ag:a v'ic#:e:d,ana" "ಅಕ್ಕ ಹತ್ತು ಬುದ್ಧ ಮುಚ್ಚಿ ಪಟ್ಟಿ ಸಜ್ಜೆ ಕಬ್ಬು ಹಗ್ಗ ವಿಚ್ಛೇದನ" "Knda long stops"
 test_phon kok ",VnUk'a:*c@h'Vl@-nt'@2c#e:k'a:*d 'e:k:1
 s,@:0b#@ik'a:r m,@nUk'a:rs.@h'Vl@-nt'@2jo:k'a:rshIr'Vw'ind'u k,@o:k'a:r g,@O:k'a:rr@2w,@ 'O:r ,Vd#Ik'a:*k@a:k'a:rr@2o:k'a:rshIr'Vw'ind'u k,@e:k'a:r m,@a:k'a:rm@le:k'a:r m,@e:k'a:rshIr'Vw'ind'u J,@3n@h'Vl@-nt'@2m@Ja:k'a:*t s@:0h'Vl@-nt'@2w:0@t,@n@h'Vl@-nt'@2t@h'Vl@-nt'@2*@ta:k'a:r 'O:r s,@:0m@a:k'a:rn@ta:k'a:r p@h'Vl@-nt'@2ra:k'a:*p@h'Vl@-nt'@2t H,@E:k'a:r
 ,Un@h'Vl@-nt'@2H@e:k'a:rshIr'Vw'ind'u b,@Uk'a:*d@h'Vl@-nt'@2d#Ik'a:r 'O:r ,Vn@h'Vl@-nt'@2t@ra:k'a:*t@h'Vl@-nt'@2ma:k'a:r k,@ik'a:r d,@e:k'a:rn p@h'Vl@-nt'@2ra:k'a:*p@h'Vl@-nt'@2t H,@E:k'a:r 'O:r p,@r@2s@:0h'Vl@-nt'@2p@r ,Un@h'Vl@-nt'@2H@e:k'a:rshIr'Vw'ind'u b#,@a:k'a:*ica:k'a:rr@2e:k'a:r k,@e:k'a:r b#,@a:k'a:rw@ s,@:0e:k'a:r b,@r@2h'Vl@-nt'@2ta:k'a:rw@ k,@r@2na:k'a:r c,@a:k'a:rH@Ik'a:*e:" "अनुच्छेद १. सभी मनुष्यों को गौरव और अधिकारों के मामले में जन्मजात स्वतन्त्रता और समानता प्राप्त है । उन्हें बुद्धि और अन्तरात्मा की देन प्राप्त है और परस्पर उन्हें भाईचारे के भाव से बर्ताव करना चाहिए ।" "Deva"
@@ -313,7 +341,17 @@ v'Emn^;E" "w domu, w ogóle, we mnie"
 test_phon pl "Ok'Ej t'aRzan" "okej Tarzan"
 test_phon pl "dzvˈɔn
 dʑvʲˈɛŋk" "dzwon, dźwięk" "" "--ipa"
+test_phon pl ",agj,Ed'E
+,ERt,Ef'aw
+,Es,Em'Es
+,Em,Em'Es
+p,Ek,ap'E" "AGD, RTV, SMS, MMS, PKP"
 test_phon pl "t,EmpERat'uRa#_ m'inus tS'y" "temperatura -3"
+test_phon pl "ul'itsa
+kf;at'Ova#_
+tEl'EfOn dOm'Ovy
+n'umER p;'En^ts;
+Ok'Ej j'utRO" "ul. Kwiatowa, tel. domowy, nr pięć, ok jutro"
 test_phon pt "lw'iz ,&*@-gu'i; ,a: Z'ulj& ky_:_: bR&s'o~js#
 f'E
 S'a
@@ -323,7 +361,9 @@ z'&~Ng&U~_:_: ,E*&U~ p,&l'avR&Z dU p,u*@-tug'es#" "Luís argüia à Júlia que �
 test_phon qya ",aInul'Indal,E ald'INga aNk'alIm,a and'u:RIl at'akwE k,alak'IRja k,uIvI;'e:nEn ,EaR'EndIl El'EndIl ,ElEnt'a:RI; El'EssaR 'ENkwI;,E E'OnwE ER'EssE,a h,ElkaR'aksE w#'Esta C'aRmEn Is'IlduR l'ap:a m'axtan nam'a:RI;,E n'at:IR,a n,u:mEn'o:RE 'OROm,E Ot'OkwE pEl'Ek:O pEl'o:RI s'aUROn tan'IkwEt,Il t,Elum'ECtaR t'ulkas tuR'ambaR und'o:mI;,El ut'umnO" "Ainulindalë aldinga ancalima Andúril ataquë Calacirya Cuiviénen Eärendil Elendil Elentári Elessar enquië Eönwe Eressëa Helcaraxë hwesta Hyarmen Isildur lappa Mahtan Namárië nattira Númenórë Orome otoquë pelecco Pelóri Sauron Taniquetil Telumehtar Tulkas Turambar Undómiel Utumno" "Quenya"
 test_phon ro "m,uzikol'og@_! yn b'eZ v'ynd wh'iski Si tekw'ila
 p@-*'ets f'iks" "Muzicologă în bej vând whisky și tequila, preț fix." "Latn"
-test_phon ru "Syr'okVja E#l;ikt@-r;if;ik'Atsyja 'juZnyx gub;'ern;ij d'Ast m'oS;nyj tVltS;'ok pVdj'8mu s;'elskVvV xVz;'Ajstva#" "Широкая электрификация южных губерний даст мощный толчок подъёму сельского хозяйства." "Cyrl"
+test_phon ru "Syr'okVja E#l;ikt@-r;if;ik'Atsyja 'juZnyx gub;'ern;ij d'Ast m'oS;nyj tVltS;'ok pVdj'8mu s;'el;skVvV xVz;'Ajstva#" "Широкая электрификация южных губерний даст мощный толчок подъёму сельского хозяйства." "Cyrl"
+test_phon ru "kat'AkVna#" "катакана"
+test_phon ru "xir'AgVna#" "хирагана"
 test_phon sd "s'Indhi b'o:li; 'Ind.o: jo:R'Vpi xa:nd'a:n s'a~: t[a:l'Vq R,@k#@nd'Vr. a:Rj'a:i b'o:li; ,a:he:
 J'Vnhn t['e: ,aRb'i: bo:l'i:;a J'o: b'I t[@m'a:m v'Vd.o: as'VR ,a:he:
 h'Ina v'aqt s'Indhi b'o:li s'Indh J'e: m'Vk# b'o:li_! 'ae~ d,@f@t['VRi z@b'a:n ,a:he:" "سنڌي ٻولي انڊو يورپي خاندان سان تعلق رکندڙ آريائي ٻولي آھي، جنھن تي عربي ٻوليءَ جو بہ تمام وڏو اثر آهي. هن وقت سنڌي ٻولي سنڌ جي مک ٻولي ۽ دفتري زبان آھي." "Arab"
@@ -333,12 +373,20 @@ test_phon sjn "'alf 'aman 'amaRT 'amOn 'aRag,ORn aRn'OIdI;,ad 'aRvEd,uI bEl'ERI;
 test_phon sk "k'r:d;el^ St;'astni:Q d;'atl^ow 'utSi: pR'i;u:st;i: v'a:hu m'l:kveho k'on^a 'ophRi:zat; k'uoRu_:_: a ZR'at; tS'eRstve: m'eso
 p'et;ti:Zdn^,ove: v'l:tSata: n'eRvo:zn^e St;'ekaju: n'amu,ojho d;'atl^a_! v_ t'r:n^i:" "Kŕdeľ šťastných ďatľov učí pri ústí Váhu mĺkveho koňa obhrýzať kôru a žrať čerstvé mäso. Päťtýždňové vĺčatá nervózne štekajú na môjho ďatľa v tŕní." "Latn"
 test_phon sl "xiSn'i:tSin bR'a:tEts uzg'a:ja p'o:wZE p'o:t fik'u:sOm" "Hišničin bratec vzgaja polže pod fikusom." "Latn"
+# Slovenian final-a stress and length, including exceptions with the same endings.
+test_phon sl "tOm'a:S" "Tomaž"
+test_phon sl "g'o:laS" "golaž"
+test_phon sl "bOjEv'a:n^" "bojevanj"
+test_phon sl "ROj'e:van^" "rojevanj"
+test_phon sl "REpREzEnt'a:nt" "reprezentant"
+test_phon sl "kOmEdij'ant" "komedijant"
 test_phon sq "Zd'O n^'eRi k'an L'e tL'iR_:_: m'E n^'aIIt din^'itEt 'EDE dR'EtA
 'atA j'an t@ paI'isun m'E m'En^e 'EDE v'Etd'ije 'EDE d'uh@n t@ vEpR'OIn kA n^'anitj'etRIn m'E n^'i Sp'iRt vllazn'imIt" "Zhdo njeri kan le t'lir mê njãjit dinjitêt edhê dreta. Ata jan të pajisun mê mênjê edhê vet-dijê edhê duhën të veprôjn ka njãni-tjetrin mê nji shpirt vllâznimit." "Latn"
 test_phon sr "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Љубазни фењерџија чађавог лица хоће да ми покаже штос." "Cyrl"
 test_phon sr "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos." "Latn"
 test_phon sv "fl'y:gandE- b,Ek:as'i:nE-R s'Y:ka hv'i:la po: mj'u-ka t'u-vu:R
 RE:ksm'WRgo:s" "Flygande bäckasiner söka hwila på mjuka tuvor. Räksmörgås." "Latn"
+test_phon sv "sx'Ema sx'yst sx'ak sx'u:t.a j'E:t.a j'u:d. j'E:n.a" "schema schysst sjack skjorta hjärta hjord gärna" "Latn"
 test_phon sw "w'atu w'ote w,amezal'iwa h'uRu
 h'aDi na h'aki z'ao ni s'awa
 w'ote w,ameJal'iwa_| ak'ili_:_: na Dam'iRi
@@ -376,6 +424,32 @@ test_phon uz "o:zb'ektS&
 test_phon vi "t['@3t[_| k'a:4_| m,O6j_| N'y@2j_| s'i1n^_| z'a:1_| d_'e2w_| d_,y@6c_| t['y6_| z'O1_| v,a:2_| _b'i2n^_| d_'a4N_| v'e2_| n^'@1n_| f'@4m_| v,a:2_| kw'iE2n_| l'@:6j_|
 m,O6j_| k,O1n_| N'y@2j_| d_'e2w_| d_,y@6c_| t['a:6w_| hw'a:3_| _b'a:1n_| tS,O1_| l'i3_| tS'i3_| v,a:2_| l'y@1N_| t['@1m_| v,a:2_| k'@2n_| f,a:4j_| d_'o3j_| s'y4_| v,@:3j_| n^'a1w_| tS'O#1N_| t['i2n^_| 'e-1n^_| 'E7m_|" "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền lợi. Mọi con người đều được tạo hóa ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình anh em." "Latn"
 
+##### Devanagari vowel signs (matras) read on their own, for example while typing.
+
+test_phon hi "'a: ki m'a:tra:" "ा" "hi vowel sign aa"
+test_phon hi "c#'o:t.i; 'I ki m'a:tra:" "ि" "hi vowel sign i"
+test_phon hi "b'Vr.i; 'i ki m'a:tra:" "ी" "hi vowel sign ii"
+test_phon hi "c#'o:t.a: 'U ki m'a:tra:" "ु" "hi vowel sign u"
+test_phon hi "b'Vr.a: 'u ki m'a:tra:" "ू" "hi vowel sign uu"
+test_phon hi "r'I ki m'a:tra:" "ृ" "hi vowel sign r"
+test_phon hi "'e: ki m'a:tra:" "े" "hi vowel sign e"
+test_phon hi "'E: ki m'a:tra:" "ै" "hi vowel sign ai"
+test_phon hi "'o: ki m'a:tra:" "ो" "hi vowel sign o"
+test_phon hi "'O: ki m'a:tra:" "ौ" "hi vowel sign au"
+test_phon hi "'O ki m'a:tra:" "ॉ" "hi vowel sign oo"
+
+test_phon mr "k'a:na:" "ा" "mr vowel sign aa"
+test_phon mr "p'VHIl,i ve:l'a~t.i" "ि" "mr vowel sign i"
+test_phon mr "d'Usr,i ve:l'a~t.i" "ी" "mr vowel sign ii"
+test_phon mr "p'VHIl,a: Uk'a:r" "ु" "mr vowel sign u"
+test_phon mr "d'Usr,a: Uk'a:r" "ू" "mr vowel sign uu"
+test_phon mr "rUk'a:r" "ृ" "mr vowel sign r"
+test_phon mr "'e: c'i m'a:tra:" "े" "mr vowel sign e"
+test_phon mr "'aI c'i m'a:tra:" "ै" "mr vowel sign ai"
+test_phon mr "'o: c'i m'a:tra:" "ो" "mr vowel sign o"
+test_phon mr "'aU c'i m'a:tra:" "ौ" "mr vowel sign au"
+test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
+
 ##### Fallback to other languages in different scripts (language switch).
 
 test_phon bg "(en)f'Ut str'Vt(bg)" "foot strut" "Latn as English"
@@ -406,3 +480,4 @@ test_phon en-GB-x-rp "k'It dr'Es tr'ap l'0t str'Vt f'Ut fl'i:s p'A:m T'O:t g'u:s
 
 test_phon en-US "k'It dr'Es tr'ap l'0t str'Vt f'Ut fl'i:s p'A:m T'O:t g'u:s n'3:s st'A@t n'O@T f'o@s kj'U@ n,i@3 skw'e@ t'3:m b'3:d h'api k'0m@ l'Et#3r- Ekspl'o@ r'oUzI#z r'abIt f'eIs pr'aIs tS'OIs g'oUt m'aUT b'aaT kl'O2T m'Ili@n dI#v'aIdI#d" \
 	"kit dress trap lot strut foot fleece palm thought goose nurse start north force cure near square term bird happy comma letter explore roses rabbit face price choice goat mouth bath cloth million divided" "Lexical Sets"
+test_phon ne "s'VbE: m'a:nIs,@h@*,u: J,@nm@J'a:t swt'Vntr@_:_: r@ s@m'a:n h'unc#@-n" "सबै मानिसहरू जन्मजात स्वतन्त्र र समान हुन्छन्।" "Deva" 
