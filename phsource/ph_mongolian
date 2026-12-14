@@ -750,6 +750,32 @@ phoneme j
   ENDIF
 endphoneme
 
+phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ]
+  ipa ʲ
+  liquid pal starttype #i
+  lengthmod 7
+
+  IF nextPhW(isVowel) THEN
+    NextVowelStarts
+      VowelStart(mongolian/j@)
+      VowelStart(mongolian/ja)
+      VowelStart(mongolian/je)
+      VowelStart(mongolian/ji)
+      VowelStart(mongolian/jo)
+      VowelStart(mongolian/ju)
+    EndSwitch
+
+    VowelEnding(mongolian/jxj, -30)
+
+    IF prevPh(isPause) THEN
+      FMT(mongolian/j_j)
+    ENDIF
+  ELSE
+    Vowelout len=70
+    FMT(mongolian/j_)
+  ENDIF
+endphoneme
+
 // б д п к are base1's sounds (copied unchanged), labelled with WikiPron's broad (phonemic) symbols:
 // б [p] (voiceless unaspirated, Ueta 2018 VOT 10 ms), д [t], п [pʰ], к [kʰ].
 phoneme b
@@ -859,4 +885,39 @@ phoneme k
     WAV(ustop/k_unasp, 70)
   ENDIF
   WAV(ustop/k)
+endphoneme
+
+phoneme w      // base1's w (word-final в), labelled as WikiPron writes в
+  ipa w̜
+  liquid
+  lengthmod 7
+  starttype #u
+  
+  IF nextPh(isVowel) THEN
+    NextVowelStarts
+      VowelStart(w/w@)
+      VowelStart(w/wa)
+      VowelStart(w/we)
+      VowelStart(w/wi)
+      VowelStart(w/wo)
+      VowelStart(w/wu)
+    EndSwitch
+
+    VowelEnding(w/xw, -30)
+
+    IF prevPhW(isNasal) THEN
+      FMT(w/w)
+    ELSEIF prevPhW(h) THEN
+      // none,  [hw]
+    ELSE
+      FMT(w/_w)
+    ENDIF
+  ELSE
+    // no vowel follows
+    Vowelout len=50
+    IF prevPh(#i) THEN
+      FMT(w/iw_)
+    ENDIF
+    FMT(w/w_)
+  ENDIF
 endphoneme

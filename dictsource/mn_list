@@ -163,8 +163,8 @@ _13v    arva#N'gUrv
 _14v    arva#N'd8rv
 _16v    arva#N'zUrga:G2
 _17v    arva#N'dOlO:G2
-_20v    xOrj
-_50v    tavj
+_20v    xOrJ
+_50v    tavJ
 _80v    naj
 // Before an ending with и the и is the ь of хорь, тавь (20-иод хориод, 50-иас тавиас); key _Ni.
 _20i    xOr
@@ -221,7 +221,7 @@ _6C0v   zUrga:N'zU:G2
 _7C0v   dOlO:N'zU:G2
 _8C0v   naIma#N'zU:G2
 _9C0v   j8s8#N'zU:G2
-_0M1v   mjaNG
+_0M1v   mJaNG
 
 // Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
 _1o     neg2dy#g2e:r
@@ -260,7 +260,7 @@ _6Co    zUrga:N'zU:dU#G2a:r
 _7Co    dOlO:N'zU:dU#G2a:r
 _8Co    naIma#N'zU:dU#G2a:r
 _9Co    j8s8#N'zU:dU#G2a:r
-_1M1o   mjaNGa#dU#G2a:r
+_1M1o   mJaNGa#dU#G2a:r
 
 // Hundreds: зуун before more digits (гурван зуун тавин), зуу for an exact n00.
 _0C     zU:N
@@ -274,10 +274,10 @@ _7C0    dOlO:N'zU:
 _8C0    naIma#N'zU:
 _9C0    j8s8#N'zU:
 
-_1MA1   mjaNga
-_0MA1   mjaNga
-_0M1    mjaNga
-_0M1e   mjaNga#N
+_1MA1   mJaNga
+_0MA1   mJaNga
+_0M1    mJaNga
+_0M1e   mJaNga#N
 _1MA2   saj
 _0MA2   saj
 _0M2    saj
@@ -292,9 +292,9 @@ _0M4    ix'naja:d
 // 7,4 is долоо аравны дөрөв, 0,25 тэг зууны хорин тав.
 _0Z1    'ara#vni:
 _0Z2    z'U:ni:
-_0Z3    mj'aNGa#ni:
-_0Z4    'arva#m||mj'aNGa#ni:
-_0Z5    z'U:m||mj'aNGa#ni:
+_0Z3    mJ'aNGa#ni:
+_0Z4    'arva#m||mJ'aNGa#ni:
+_0Z5    z'U:m||mJ'aNGa#ni:
 
 // Dative ending after a number or an acronym ("10-нд", "ЭМЯ-нд").
 нд      nd
@@ -448,7 +448,7 @@ _,      taslal
 ба      ba $u
 бөгөөд  b8g8:d $pause
 буюу    bUj'U: $pause
-зохион  zOxj'ON         // stress on the second syllable
+зохион  zOxJ'ON         // stress on the second syllable
 эсвэл   esvel $pause
 харин   xariN $pause
 гэхдээ  gexde: $pause
@@ -680,9 +680,9 @@ _,      taslal
 
 // Section 2: palatalized CV
 тюмэн   ty:meN
-нёдон   njOdON
-лёнхо   ljONxO
-нян     njaN
+нёдон   nJOdON
+лёнхо   lJONxO
+нян     nJaN
 
 // Section 2: soft sign words
 амь     ami
@@ -754,7 +754,7 @@ _,      taslal
 гучин   gUtShiN
 дөчин   d8tShiN
 тавин   taviN
-мянга   mjaNga
+мянга   mJaNga
 сая     saj
 тэрбум  terbUm
 
@@ -844,7 +844,7 @@ _я      ja:
 // ============================================================
 
 Нацагдорж       natsagdOrdZ
-дуулья          dU:lja
+дуулья          dU:lJa
 хамгаалан       xamga:laN
 хүрээлэн        xyre:leN
 жигдрэн         dZigdreN
@@ -922,7 +922,7 @@ _я      ja:
 (уих ынхан)     'UlsiN||'ix||x'Urli:Nxa#N                                    $allcaps
 ану             'ame#ri#ki:N||n'eg2dse#N||'Uls                               $allcaps
 (ану д)         'ame#ri#ki:N||n'eg2dse#N||'Ulsa#d                            $allcaps
-бнхау           b'yg3d||n'aIra#mda#x||xj'ata#d||'ard||'Uls                   $allcaps
+бнхау           b'yg3d||n'aIra#mda#x||xJ'ata#d||'ard||'Uls                   $allcaps
 (бнхау д)       b'yg3d||n'aIra#mda#x||xj'ata#d||'ard||'Ulsa#d                $allcaps
 оху             'OrO#si:N||x'OlbO:ni:||'Uls                                  $allcaps
 (оху д)         'OrO#si:N||x'OlbO:ni:||'Ulsa#d                               $allcaps
@@ -939,7 +939,7 @@ _я      ja:
 (дэмб аас)      d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a:s                $allcaps
 (дэмб аар)      d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a:r                $allcaps
 (дэмб д)        d'elxi:N||'ery:l||m'endi:m||b'aIG2U:lla#G2a#d                $allcaps
-ххк             xj'azGa:rla#G2dma#l||x'arjU:tsla#G2a#taI||k'Ompa#n^          $allcaps
+ххк             xJ'azGa:rla#G2dma#l||x'arJU:tsla#G2a#taI||k'Ompa#n^          $allcaps
 нүб             n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G                       $allcaps
 (нүб ын)        n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2i:N                   $allcaps
 (нүб ыг)        n'eg2dse#N||'ynde#stni:||b'aIG2U:lla#G2i:g3                  $allcaps
@@ -1003,7 +1003,7 @@ _я      ja:
 гхя             G'ada:d||x'ari#ltsa:ni:||j'a:m                               $allcaps
 (гхя д)         G'ada:d||x'ari#ltsa:ni:||j'a:ma#nd                           $allcaps
 (гхя нд)        G'ada:d||x'ari#ltsa:ni:||j'a:ma#nd                           $allcaps
-нмхг            n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azar           $allcaps
+нмхг            n'i:sle#li:m||m'erg2e#dZli:N||xJ'ana#lti:N||G'azar           $allcaps
 (нмхг ын)       n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azri:N         $allcaps
 (нмхг ыг)       n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azri:g3        $allcaps
 (нмхг аас)      n'i:sle#li:m||m'erg2e#dZli:N||xj'ana#lti:N||G'azra:s         $allcaps
@@ -1049,7 +1049,7 @@ _я      ja:
 (нздтг аар)     n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azra:r        $allcaps
 (нздтг д)       n'i:sle#li:N||z'asa#G3||d'arG2i:N||t'amGi:N||G'azart         $allcaps
 төхк            t'8ri:N||'8mtShi#t||x'Uvtsa:t||k'Ompa#n^                     $allcaps
-мхег            m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azar             $allcaps
+мхег            m'erg2e#dZli:N||xJ'ana#lti:N||j'8r8#Nxi:||G'azar             $allcaps
 (мхег ын)       m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azri:N           $allcaps
 (мхег ыг)       m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azri:g3          $allcaps
 (мхег аас)      m'erg2e#dZli:N||xj'ana#lti:N||j'8r8#Nxi:||G'azra:s           $allcaps
