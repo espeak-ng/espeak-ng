@@ -150,7 +150,7 @@ phoneme i:
 endphoneme
 
 phoneme O:
-  ipa ɔː
+  ipa oː
   vwl flag2 starttype #o endtype #o
   length 146
   FMT(mongolian/O_long)
@@ -180,10 +180,10 @@ endphoneme
 // Diphthongs
 
 phoneme aI
-  ipa ai
+  ipa ɛː
   vwl flag2 starttype #a endtype #i
   length 133
-  FMT(mongolian/ai)
+  FMT(mongolian/a_pal)
 endphoneme
 
 phoneme eI
@@ -211,14 +211,14 @@ endphoneme
 // throughout, long аа and о glide toward [i] like ай ой.
 
 phoneme &
-  ipa æ
+  ipa a
   vwl flag2 starttype #e endtype #e
   length 88
   FMT(mongolian/a_pal)
 endphoneme
 
 phoneme &:
-  ipa æː
+  ipa aː
   vwl flag2 starttype #a endtype #i
   length 146
   FMT(mongolian/ai)
@@ -246,7 +246,7 @@ endphoneme
 // words (about 2.3 kHz). Voiceless unaspirated stop after a pause (VOT about 20 ms), voiced
 // approximant between voiced sounds, weak and mostly unreleased before a consonant.
 phoneme G      // back stop
-  ipa ɢ
+  ipa k
   vls uvl stp
   lengthmod 2
   Vowelin  f1=0  f2=1350 -50 0  f3=-150 80
@@ -258,7 +258,7 @@ phoneme G      // back stop
 endphoneme
 
 phoneme g1     // front stop
-  ipa ɡ̊
+  ipa k
   vls vel stp
   lengthmod 2
   Vowelin  f1=0  f2=2300 0 50  f3=-100 80
@@ -270,7 +270,7 @@ phoneme g1     // front stop
 endphoneme
 
 phoneme G2     // back, between voiced sounds
-  ipa ʁ̞
+  ipa k
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
@@ -279,7 +279,7 @@ phoneme G2     // back, between voiced sounds
 endphoneme
 
 phoneme g2     // front, between voiced sounds
-  ipa ɰ
+  ipa k
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
@@ -288,7 +288,7 @@ phoneme g2     // front, between voiced sounds
 endphoneme
 
 phoneme G3     // back, before a consonant
-  ipa ɢ̚
+  ipa k
   vls uvl stp
   lengthmod 2
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
@@ -296,7 +296,7 @@ phoneme G3     // back, before a consonant
 endphoneme
 
 phoneme g3     // front, before a consonant or at the end
-  ipa ɡ̚
+  ipa k
   vls vel stp
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
@@ -387,11 +387,11 @@ phoneme r
   lengthmod 7
 
   IF thisPh(isWordEnd) THEN
-    ipa r
+    ipa r̥
     FMT(r3/r_trill_short, 200) addWav(r3/r_trill.wav, 12) // the recording, not the SPEC file (#2706); 12 matches the narrator
   ENDIF
 
-  ipa ɾ
+  ipa r
   length 20
   Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
@@ -404,7 +404,7 @@ endphoneme
 // в: labial approximant without frication, F2 about 1 kHz.
 phoneme v
   vcd lbd frc
-  ipa ʋ
+  ipa w̜
   lengthmod 6
   voicingswitch f
   Vowelin  f1=0  f2=1000 -300 -200  f3=-300 100
@@ -431,6 +431,7 @@ endphoneme
 
 // ц: about 56 ms of frication and aspiration (base1's ustop/ts plays 120 ms).
 phoneme ts
+  ipa tsʰ
   vls alv afr sib
   lengthmod 2
   Vowelin f1=0  f2=1700 -300 300  f3=-100 80
@@ -462,7 +463,7 @@ endphoneme
 // ж: voiceless unaspirated affricate [tʃ], also word-finally (Ueta 2018: VOT 44 ms).
 // Frication about 26 ms, 50 ms before a consonant, 90 ms before a pause.
 phoneme dZ
-  ipa tʃ
+  ipa tɕ
   vls pla afr sib
   lengthmod 2
   Vowelin  f1=0  f2=2300 200 400  f3=-100 80
@@ -481,6 +482,7 @@ endphoneme
 // t_back and t_front are the first 20 and 30 ms of ustop/t; 20 ms is the shortest
 // sample espeak plays without padding.
 phoneme t
+  ipa tʰ
   vls alv stp
   voicingswitch d
   lengthmod 2
@@ -509,7 +511,7 @@ endphoneme
 // ч: aspirated affricate, chosen by a native listener (base1's tS made учраас sound like утраас).
 // About 55 ms of noise (70 ms finally) peaking near 5.6 kHz.
 phoneme tSh
-  ipa tʃʰ
+  ipa tɕʰ
   vls pla afr sib
   lengthmod 2
   Vowelin  f1=0  f2=2300 200 400  f3=-100 80
@@ -661,7 +663,7 @@ endphoneme
 
 phoneme n^
   vcd pal nas pzd
-  ipa ɲ
+  ipa n
   Vowelout f1=3 f2=2500 300 500  f3=100 80  len=45 brk rate
   lengthmod 4
 
@@ -698,6 +700,7 @@ endphoneme
 
 // ш: peaks near 5.4 kHz; ufric/sh_pzd2 is close (5.0 kHz), base1's ufric/sh is not (2.6 kHz).
 phoneme S
+  ipa ɕ
   vls pla frc sib
   voicingswitch Z
   lengthmod 3
@@ -745,4 +748,26 @@ phoneme j
     Vowelout len=70
     FMT(mongolian/j_)
   ENDIF
+endphoneme
+
+// б д п к are base1's sounds, labelled with WikiPron's broad (phonemic) symbols: б [p] (voiceless
+// unaspirated, Ueta 2018 VOT 10 ms), д [t], п [pʰ], к [kʰ].
+phoneme b
+  import_phoneme base1/b
+  ipa p
+endphoneme
+
+phoneme d
+  import_phoneme base1/d
+  ipa t
+endphoneme
+
+phoneme p
+  import_phoneme base1/p
+  ipa pʰ
+endphoneme
+
+phoneme k
+  import_phoneme base1/k
+  ipa kʰ
 endphoneme

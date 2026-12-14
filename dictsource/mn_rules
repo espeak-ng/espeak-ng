@@ -56,6 +56,7 @@
         э       e
 
 .group и
+        @) ий   i       // after the first syllable ий is short, as ы
         ий      i:
         иа      ja:     // иа, иу: glide + long vowel
         иу      jU:
@@ -167,6 +168,7 @@
         я           ja
 
 .group ы
+        @) ы    i       // after the first syllable ы is short (WikiPron [i]; long vowels contrast only in the first syllable)
         ы       i:
 
 
