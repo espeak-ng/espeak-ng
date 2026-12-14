@@ -434,14 +434,18 @@ phoneme x
   WAV(ufric/x_ku, 105)
 endphoneme
 
-// г before ч ц с ш (mn_rules): a short fricative without closure, quieter and shorter than х
-// (speakers: at most 50 ms); before т г sounds like х and uses x.
+// г as a fricative (mn_rules), written [k] as WikiPron writes every г. Before т it sounds like х;
+// before ч ц с ш it is a short fricative without closure, quieter and shorter than х (speakers: at most 50 ms).
 phoneme xg
-  ipa x
+  ipa k
   vls vel frc
   lengthmod 3
   Vowelin f1=0  f2=2300 200 400  f3=-100 80
   Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
+  IF nextPh(t) THEN
+    length 85
+    WAV(ufric/x_ku, 105)
+  ENDIF
   WAV(ufric/x_hr, 23)
 endphoneme
 
