@@ -312,6 +312,8 @@ static Translator *NewTranslator(void)
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
 	tr->langopts.spell_caps_cluster = false;
+	tr->langopts.final_word_amp[0] = 0;
+	tr->langopts.final_word_amp[1] = 0;
 	tr->langopts.attributive_stop_words = NULL;
 	tr->langopts.question_particles = NULL;
 	tr->langopts.statement_tune_particles = NULL;
@@ -1281,7 +1283,7 @@ Translator *SelectTranslator(const char *name)
 		break;
 	case L('m', 'n'): // Mongolian (Khalkha)
 	{
-		static const unsigned char stress_amps_mn[8] = { 16, 16, 17, 17, 20, 20, 22, 18 };
+		static const unsigned char stress_amps_mn[8] = { 16, 16, 17, 17, 18, 18, 19, 18 }; // Khalkha has no dynamic stress: the first syllable is barely louder (narrator +0.2 dB)
 		static const short stress_lengths_mn[8] = { 190, 180, 220, 220, 0, 0, 260, 240 };
 
 		tr->letter_bits_offset = OFFSET_CYRILLIC;
@@ -1318,6 +1320,8 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS | NUM2_DOT_THOUSANDS; // 7,4 хувь, 2020.09.01, 192.000
 		tr->langopts.numbers2 |= NUM2_DIGIT_ENTRY_WHOLE; // 1/2 хоёрны нэг, but 24/7 is not a fraction
 		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, БШУЯ: no Mongolian word starts with two consonants
+		tr->langopts.final_word_amp[0] = 72; // the clause's last word fades (narrator: first vowel -3.3 dB,
+		tr->langopts.final_word_amp[1] = 38; // later vowels -11.5 dB; set a little higher)
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).

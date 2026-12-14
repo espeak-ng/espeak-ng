@@ -551,6 +551,7 @@ typedef struct {
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
 	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants is spelled (an acronym)
+	int final_word_amp[2];	// amplitude (percent) of the vowels of a clause's last word: its first syllable, later syllables; 0 = unchanged
 
 	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
 	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.

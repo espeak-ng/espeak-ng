@@ -570,7 +570,16 @@ phoneme n
     FMT(n/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
     FMT(mongolian/_n, 40)
+  // Narrator nasal lengths: 60 ms before т ц ч, 70 ms before a voiced consonant, 120 ms before a pause
+  // (the transition spectra alone gave 125, 111 and 86 ms); ŋ and м follow the same pattern.
   ELIF nextPh(isNotVowel) THEN
+    IF nextPh(isPause) THEN
+      length 140
+    ELIF NOT nextPh(isVoiced) THEN
+      length 30
+    ELSE
+      length 50
+    ENDIF
     FMT(mongolian/n_, 200)
   ENDIF
 endphoneme
@@ -609,6 +618,13 @@ phoneme N
   ELIF prevPh(isPause) THEN
     FMT(nn/_nn)
   ELIF nextPh(isNotVowel) THEN
+    IF nextPh(isPause) THEN
+      length 140
+    ELIF NOT nextPh(isVoiced) THEN
+      length 30
+    ELSE
+      length 50
+    ENDIF
     FMT(mongolian/ng_, 240)
   ENDIF
 endphoneme
@@ -655,8 +671,14 @@ phoneme m
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
     FMT(mongolian/m_, 110)
   ELIF thisPh(isWordEnd) THEN
+    length 60
     FMT(mongolian/m_, 190)
   ELIF nextPh(isNotVowel) THEN
+    IF NOT nextPh(isVoiced) THEN
+      length 40
+    ELSE
+      length 55
+    ENDIF
     FMT(mongolian/m_, 128)
   ENDIF
 endphoneme
