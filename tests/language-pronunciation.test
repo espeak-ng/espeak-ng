@@ -302,6 +302,7 @@ test_phon mn "'UlsiN_| 'ix_| x'Urli:N_| x'Ura#lda:N_|" "УИХ-ын хуралд
 test_phon mn "'ery:l_| m'endi:N_| j'a:ma#nd_| x'anda#w_|" "ЭМЯ-нд хандав" "Эрүүл мэндийн яаманд"
 test_phon mn "'UlsiN_| 'ix_| x'Ura#l_| d'e:r_|" "УИХ дээр" "an acronym without an ending"
 test_phon mn "'en_| 'a_| z'U:N_| dala#Nd8rv8#N_| t'O:t_|" "Энэ А/174 тоот" "a document number is read without the slash"
+test_phon mn+f3 "saImb'aInU:_|" "Сайн байна уу" "female through the standard variant; the phonemes are mn's"
 test_phon my "D'i1hol _| mh'a Ntsn _| kr'i2jhaN _| DN _| @tsj'u3wt dnshe2Nw'ahan _| stsk'o2 zlw'an _| ze2bk'e2btsdapN _| thk _| @d'it thtsn _| lj@k _| ggnnpht _| kh'a _| DN _|" "သီဟိုဠ်မှ ဉာဏ်ကြီးရှင်သည် အာယုဝဍ္ဎနဆေးညွှန်းစာကို ဇလွန်ဈေးဘေးဗာဒံပင်ထက် အဓိဋ္ဌာန်လျက် ဂဃနဏဖတ်ခဲ့သည်။ " "Mymr"
 test_phon mr ",a:*@kS,@n.a:s'a:t.#i; 'a:kr@2m,@k J#a:l'e:lja: m@*'a:t.#a: kr'a~ti m'o:*ca:n,e: 'a:z m'u~b,i
 n'Vvi m'u~b,i

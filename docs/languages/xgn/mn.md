@@ -1,8 +1,9 @@
 # Mongolian (Khalkha)
 
 The `mn` voice reads Khalkha Mongolian, the standard language of Mongolia, written in
-the Mongolian Cyrillic alphabet (а–я plus ө ү). `mn-f` (Ankhmaa) is a female variant with
-the same pronunciation. Inner Mongolian varieties and the traditional script are not covered.
+the Mongolian Cyrillic alphabet (а–я plus ө ү). There is one voice; for a female voice use the
+standard variants, e.g. `espeak-ng -v mn+f3` (`mn+f1` … `mn+f5`, `mn+m1` … for other male voices).
+Inner Mongolian varieties and the traditional script are not covered.
 
 Pronunciation was fitted to measurements of Khalkha read speech (vowel formants, segment
 durations, consonant levels and pitch contours of the mbspeech narrator and Common Voice
@@ -13,7 +14,7 @@ measurement and the listener disagreed, the listener decided.
 
 | File | Contents |
 |---|---|
-| `espeak-ng-data/lang/xgn/mn`, `mn-f` | voices: pitch, speed, formant scaling |
+| `espeak-ng-data/lang/xgn/mn` | voice: pitch, speed, formant scaling |
 | `src/libespeak-ng/tr_languages.c` | translator options (`case L('m', 'n')`) |
 | `dictsource/mn_rules` | spelling-to-phoneme rules |
 | `dictsource/mn_list` | numbers, symbols, frequent words, abbreviations, acronyms |
@@ -125,17 +126,17 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 ## Voices
 
 - `mn`: `pitch 80 140`, a median of about 131 Hz, the narrator's. The first pitch number also
-  scales the consonant–vowel formant transitions, so it is kept near the default.
-- `mn-f`: `pitch 140 245` (Common Voice female speakers, median 216 Hz), with formants scaled
-  F1 124 %, F2 117 %, F3 115 % (the median female-to-male ratios of Common Voice and FLEURS Khalkha vowels).
-- Both use `speed 76`. At that speed the synthetic sentence length matches the narrator's.
+  scales the consonant–vowel formant transitions, so it is kept near the default. `speed 76`: at that
+  speed the synthetic sentence length matches the narrator's.
+- Female and other male voices come from the standard variants (`mn+f1` … `mn+f5`, `mn+m1` …), as for
+  every other language.
 
 ## Tests
 
 - `tests/language-numbers-cardinal.test`: number readings.
 - `tests/language-pronunciation.test`: words, loanwords, acronyms and text conventions.
 - `tests/language-phonemes.test`: audio hashes of the phoneme inventory and of question
-  intonation, for `mn` and `mn-f`.
+  intonation, for `mn`; `language-pronunciation.test` also checks the `mn+f3` variant.
 
 When changing Mongolian, also check that no other language's output changes. The engine
 options above are only enabled for `mn`.
