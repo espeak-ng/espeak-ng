@@ -63,7 +63,7 @@ Stops and affricates contrast aspiration, not voicing: б д г з ж are voicel
 
 | Letter | Realisation in the voice |
 |---|---|
-| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels and at the end of a word, like х before т, and a short fricative without closure before ч ц с ш (`xg`). Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
+| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels and at the end of a word. Before т ч ц с ш it is a fricative (`xg`, written [k] as WikiPron writes every г): like х before т, short and without closure before ч ц с ш. Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
 | з, ж | Voiceless unaspirated affricates [ts], [tʃ]; the frication is shorter in back-vowel words. |
 | ц, ч | Aspirated affricates. |
 | т | Aspirated at the start of a word (VOT about 57 ms, Ueta 2020); inside a word a short VOT, longer in front-vowel words. |
