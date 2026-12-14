@@ -371,9 +371,9 @@ phoneme l
   IF prevPh(isPause) THEN
     FMT(l/_l, 40) addWav(ufric/l#, 2)
   ELIF prevPh(isVStop) THEN
-    FMT(l/l@, 4) addWav(ufric/l#, 30)
+    FMT(l/l@, 4) addWav(ufric/l#, 36)
   ELIF prevPh(isNotVowel) AND NOT prevPh(isVoiced) THEN
-    FMT(l/l@, 4) addWav(ufric/l#, 30)
+    FMT(l/l@, 4) addWav(ufric/l#, 36)
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
     length 110
     FMT(l/l_, 115) addWav(ufric/l#, 10)
@@ -382,7 +382,7 @@ phoneme l
   ELIF nextPh(isNotVowel) THEN
     FMT(l/l_, 100) addWav(ufric/l#, 9)
   ENDIF
-  FMT(l/l@, 18) addWav(ufric/l#, 3)
+  FMT(l/l@, 36) addWav(ufric/l#, 3)
 endphoneme
 
 // р: a voiced tap of about 20 ms; word-finally a short, loud, voiced trill.
@@ -400,9 +400,9 @@ phoneme r
   Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
   IF prevPh(#i) OR prevPh(#e) THEN
-    FMT(r3/@tap2)
+    FMT(r3/@tap2, 125)
   ENDIF
-  FMT(r3/@tap)
+  FMT(r3/@tap, 125)
 endphoneme
 
 // в: labial approximant without frication, F2 about 1 kHz.
@@ -778,14 +778,27 @@ phoneme j
   lengthmod 7
 
   IF nextPhW(isVowel) THEN
-    NextVowelStarts
-      VowelStart(mongolian/j@)
-      VowelStart(mongolian/ja)
-      VowelStart(mongolian/je)
-      VowelStart(mongolian/ji)
-      VowelStart(mongolian/jo)
-      VowelStart(mongolian/ju)
-    EndSwitch
+    // the speakers' й is about 6 dB quieter after a pause than inside an utterance;
+    // _| is the very short pause word_gap puts between words
+    IF prevPh(isPause) AND NOT prevPh(_|) THEN
+      NextVowelStarts
+        VowelStart(mongolian/jp@)
+        VowelStart(mongolian/jpa)
+        VowelStart(mongolian/jpe)
+        VowelStart(mongolian/jpi)
+        VowelStart(mongolian/jpo)
+        VowelStart(mongolian/jpu)
+      EndSwitch
+    ELSE
+      NextVowelStarts
+        VowelStart(mongolian/j@)
+        VowelStart(mongolian/ja)
+        VowelStart(mongolian/je)
+        VowelStart(mongolian/ji)
+        VowelStart(mongolian/jo)
+        VowelStart(mongolian/ju)
+      EndSwitch
+    ENDIF
 
     VowelEnding(mongolian/jxj, -30)
 
@@ -866,6 +879,17 @@ phoneme b
   FMT(b/b) addWav(x/b)
 endphoneme
 
+// д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
+// before a voiceless consonant the speakers' д stays partly voiced
+phoneme d0
+  ipa t
+  vls alv stp
+  lengthmod 2
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  WAV(ustop/t_unasp, 90)
+endphoneme
+
 phoneme d
   ipa t
   vcd alv stp
@@ -874,8 +898,14 @@ phoneme d
   Vowelin f1=1  f2=1700 -300 300  f3=-100 80
   Vowelout f1=2 f2=1700 -300 300  f3=-100 80 brk
 
+  IF prevPh(isPause) AND NOT prevPh(_|) THEN
+    ChangePhoneme(d0)
+  ELIF prevPhW(isNotVowel) AND NOT prevPhW(isVoiced) THEN
+    ChangePhoneme(d0)
+  ENDIF
+
   IF PreVoicing THEN
-    FMT(d/xd)
+    FMT(d/xd, 200)
   ENDIF
 
   IF nextPh(isPause2) THEN
