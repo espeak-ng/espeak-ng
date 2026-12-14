@@ -27,8 +27,8 @@
 	ѳ	ө	// Cyrillic fita, typed for ө by some keyboards
 
 // ---- Vowels ----
-// A written final short vowel after a consonant is not pronounced (_+ is the word end; WikiPron drops it
-// in 98 of 134 words, Ulaanbaatar reduction in Svantesson et al. 2005).
+// A written final short vowel after н or г is not pronounced (_+ is the word end). WikiPron drops it after
+// г (61 of 64) and н (42 of 46); after other consonants it mostly keeps it (loanwords: баклава, сүмо).
 .L01 а э и о ө у ү ы я е ё ю    // vowel letters
 .L02 б в г д ж з к л м н п р с т ф х ц ч ш щ  // consonant letters
 .L03 б г д ж з м н р с т х ц ч ш    // consonants that take ь (л в have their own glide)
@@ -40,16 +40,20 @@
         аа      a:
         ай      aI
         а (L03ь  &
-        L01L02) а (_+
-        L01L02L02) а (_+
+        L01н) а (_+
+        L01L02н) а (_+
+        L01г) а (_+
+        L01L02г) а (_+
         а       a
 
 .group э
         ээй     e:j
         ээ      e:
         эй      eI
-        L01L02) э (_+
-        L01L02L02) э (_+
+        L01н) э (_+
+        L01L02н) э (_+
+        L01г) э (_+
+        L01L02г) э (_+
         э       e
 
 .group и
@@ -71,31 +75,39 @@
         оо      O:
         ой      OI
         о (L03ь  O&
-        L01L02) о (_+
-        L01L02L02) о (_+
+        L01н) о (_+
+        L01L02н) о (_+
+        L01г) о (_+
+        L01L02г) о (_+
         о       O
 
 .group ө
         өөй     8:j
         өө      8:
-        L01L02) ө (_+
-        L01L02L02) ө (_+
+        L01н) ө (_+
+        L01L02н) ө (_+
+        L01г) ө (_+
+        L01L02г) ө (_+
         ө       8
 
 .group у
         ууй     U:j
         уу      U:
         уй      UI
-        L01L02) у (_+
-        L01L02L02) у (_+
+        L01н) у (_+
+        L01L02н) у (_+
+        L01г) у (_+
+        L01L02г) у (_+
         у       U
 
 .group ү
         үүй     y:j
         үү      y:
         үй      yI
-        L01L02) ү (_+
-        L01L02L02) ү (_+
+        L01н) ү (_+
+        L01L02н) ү (_+
+        L01г) ү (_+
+        L01L02г) ү (_+
         ү       y
 
 
