@@ -106,6 +106,8 @@
         _) еэ       je:
         A) еэ       je:
         ь) еэ       e:
+        ъ) е           e       // after ъ the [j] comes from the ъ
+        ъ) еэ          e:       // after ъ the [j] comes from the ъ
         еэ          e:
         // Loanwords keep [je]: a back vowel after е breaks vowel harmony (Европ, евро).
         _) е (L02а  je
@@ -126,6 +128,8 @@
         _) ёо       jO:     // ёотон: ёо is one long vowel
         A) ёо       jO:
         ь) ёо       O:
+        ъ) ё           O       // after ъ the [j] comes from the ъ
+        ъ) ёо          O:       // after ъ the [j] comes from the ъ
         ёо          JO:
         _) ё        jO
         A) ё        jO
@@ -136,10 +140,13 @@
         _) юу       jU:     // оюутан, юүлэх: юу / юү are one long vowel
         A) юу       jU:
         ь) юу       U:
+        ъ) ю           U       // after ъ the [j] comes from the ъ
+        ъ) юу          U:       // after ъ the [j] comes from the ъ
         юу          JU:
         _) юү       jy:
         A) юү       jy:
         ь) юү       y:
+        ъ) юү          y:       // after ъ the [j] comes from the ъ
         юү          Jy:
         _) ю        jU
         A) ю        jU
@@ -150,6 +157,8 @@
         _) яа       ja:
         A) яа       ja:
         ь) яа       a:
+        ъ) я           a       // after ъ the [j] comes from the ъ
+        ъ) яа          a:       // after ъ the [j] comes from the ъ
         яа          Ja:     // after a consonant the glide stays (мянган, хямд)
         _) я        ja
         A) я        ja
@@ -168,7 +177,6 @@
         б       b
 
 .group в
-        в (ь_   vi#     // хувь: "huvi"
         L01) в (_  w       // аялав: final в is [w]
         в       v
 
@@ -197,7 +205,6 @@
         к       k
 
 .group л
-        L01) л (ь_  i#l   // хууль: "Huuil"
         L01) л (и_  l^      // silent final и palatalises
         л       l
 
@@ -211,7 +218,7 @@
         н (к    N
         н (х    N
         н (_    N
-        нг (_   N
+        нг (_   Ng3     // final нг in loanwords: WikiPron ŋk (бээжинг, маркетинг)
         н       n
 
 .group п
@@ -264,7 +271,7 @@
         ь (ю    j
         ь (е    j
         ь (и    j
-        ь
+        ь       J       // otherwise palatalisation of the consonant (WikiPron Cʲ: морь mɔrʲ, онь ɔnʲ)
 
 
 .group

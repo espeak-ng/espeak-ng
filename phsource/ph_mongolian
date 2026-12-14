@@ -225,14 +225,14 @@ phoneme &:
 endphoneme
 
 phoneme O&
-  ipa ɔⁱ
+  ipa ɔ
   vwl flag2 starttype #o endtype #i
   length 88
   FMT(mongolian/oi)
 endphoneme
 
 phoneme O&:
-  ipa ɔːⁱ
+  ipa oː
   vwl flag2 starttype #o endtype #i
   length 146
   FMT(mongolian/oi)
