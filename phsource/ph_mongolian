@@ -569,16 +569,20 @@ phoneme n
   IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(n/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
+    length 30
     FMT(mongolian/_n, 40)
-  // Narrator nasal lengths: 60 ms before т ц ч, 70 ms before a voiced consonant, 120 ms before a pause
-  // (the transition spectra alone gave 125, 111 and 86 ms); ŋ and м follow the same pattern.
+  // Ueta 2020: a nasal is 42-54 ms before the aspirated т ц ч and 81-92 ms before the lenis б д г з ж
+  // (з ж г are vls here, so voicing cannot tell them apart); ŋ and м follow the same pattern.
   ELIF nextPh(isNotVowel) THEN
-    IF nextPh(isPause) THEN
+    // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
       length 140
-    ELIF NOT nextPh(isVoiced) THEN
-      length 30
+    ELIF thisPh(isWordEnd) THEN
+      length 60
+    ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 48
     ELSE
-      length 50
+      length 86
     ENDIF
     FMT(mongolian/n_, 200)
   ENDIF
@@ -618,12 +622,15 @@ phoneme N
   ELIF prevPh(isPause) THEN
     FMT(nn/_nn)
   ELIF nextPh(isNotVowel) THEN
-    IF nextPh(isPause) THEN
+    // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
       length 140
-    ELIF NOT nextPh(isVoiced) THEN
-      length 30
+    ELIF thisPh(isWordEnd) THEN
+      length 60
+    ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 48
     ELSE
-      length 50
+      length 86
     ENDIF
     FMT(mongolian/ng_, 240)
   ENDIF
@@ -666,6 +673,7 @@ phoneme m
   IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(m/mj)
   ELIF prevPh(isPause) THEN
+    length 35
     FMT(mongolian/_m, 40)
   // About 5 dB quieter before a pause than before the next word.
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
@@ -674,10 +682,10 @@ phoneme m
     length 60
     FMT(mongolian/m_, 190)
   ELIF nextPh(isNotVowel) THEN
-    IF NOT nextPh(isVoiced) THEN
-      length 40
+    IF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 48
     ELSE
-      length 55
+      length 100
     ENDIF
     FMT(mongolian/m_, 128)
   ENDIF
@@ -738,9 +746,9 @@ phoneme s
   lengthmod 3
   Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
-  length 128
+  length 90
   IF thisPh(isWordStart) THEN
-    length 160
+    length 110
   ENDIF
   WAV(ufric/s_pal, 77)
 endphoneme
