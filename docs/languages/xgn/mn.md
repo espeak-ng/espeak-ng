@@ -5,10 +5,15 @@ the Mongolian Cyrillic alphabet (а–я plus ө ү). There is one voice; for a 
 standard variants, e.g. `espeak-ng -v mn+f3` (`mn+f1` … `mn+f5`, `mn+m1` … for other male voices).
 Inner Mongolian varieties and the traditional script are not covered.
 
-Pronunciation was fitted to measurements of Khalkha read speech (vowel formants, segment
-durations, consonant levels and pitch contours of the mbspeech narrator and Common Voice
-speakers) and checked by a native Khalkha speaker in blind listening rounds. Where a
-measurement and the listener disagreed, the listener decided.
+Pronunciation follows two references. The phonemes of a word are WikiPron's Khalkha
+transcriptions: where WikiPron spells a pattern in more than one way, the voice follows the
+majority, and `--ipa` prints WikiPron's broad symbols (б [p], т [tʰ], every г [k]) even where
+the sound is more specific. The sounds are fitted to Khalkha read speech (the mbspeech narrator,
+Common Voice and FLEURS speakers), measured in context: the speakers' recordings and the voice's
+output are segmented by the same forced aligner, and each sound's duration, level, spectrum
+and voicing is compared by position and neighbours. Published phonetic studies (below) decide
+where the speakers are too few. Earlier blind listening rounds by a native Khalkha speaker
+shaped the voice before this.
 
 ## Files
 
@@ -35,15 +40,16 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 | ө | `8` | o | front |
 | ү | `y` | u | front |
 | и | `i` | i | neutral |
-| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters are long; ы is long [iː] |
-| ай ой уй эй үй | `aI OI UI eI yI` | | vowel + й, gliding toward [i] as in the narrator's speech |
+| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters are long; ы and ий are long [iː] in the first syllable, short after it |
+| ай | `aI` | ɛː | a steady long fronted vowel (WikiPron; Svantesson et al. 2005) |
+| ой уй эй үй | `OI UI eI yI` | | vowel + й, gliding toward [i] |
 
 - **Vowel harmony.** Back vowels carry `isFlag2`, front vowels `isFlag1`, и is neutral. The
   rules and phoneme definitions use these flags to choose consonant variants, such as the two
   kinds of г.
 - **Reduced vowels.** Unstressed short vowels after the first syllable become the shorter,
-  centralised `#` forms (`a#`, `e#`, …). A written final short vowel after н or г is not
-  pronounced (дарга [daɾɢ]).
+  centralised `#` forms (`a#`, `e#`, …). A written final short vowel after б г м н т х is not
+  pronounced (дарга [tark]); after other consonants it stays (WikiPron's majority per consonant).
 - **Fronting before palatalised consonants.** а and о before a consonant with ь are fronted
   (`&`, `O&`), as in хань.
 - **Durations** follow the narrator: first-syllable short vowels about 60 ms, long vowels about
@@ -57,15 +63,15 @@ Stops and affricates contrast aspiration, not voicing: б д г з ж are voicel
 
 | Letter | Realisation in the voice |
 |---|---|
-| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels, a short fricative before a voiceless consonant. Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
+| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels and at the end of a word, like х before т, and a short fricative without closure before ч ц с ш (`xg`). Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
 | з, ж | Voiceless unaspirated affricates [ts], [tʃ]; the frication is shorter in back-vowel words. |
 | ц, ч | Aspirated affricates. |
-| т | Short VOT, longer in front-vowel words. |
+| т | Aspirated at the start of a word (VOT about 57 ms, Ueta 2020); inside a word a short VOT, longer in front-vowel words. |
 | л | Lateral; light frication noise word-finally, and half-voiced with stronger noise after a voiceless consonant. |
 | р | A voiced tap [ɾ] of about 20 ms; word-finally a short voiced trill. |
 | в | Labial approximant without frication. |
-| н | [ŋ] before г к х and word-finally, [m] before б м п (also across words). |
-| х | Velar fricative [x]. |
+| н | [ŋ] before г к х and word-finally, [m] before б м п (also across words). Before a consonant the nasals [n ŋ m] are short before the aspirated т ц ч п к х с ш and long before the others (Ueta 2020). |
+| х | Velar fricative [x], darker than the base x. |
 | с, ш | With the narrator's noise peaks (about 6.3 kHz and 5.4 kHz). |
 | й | Darker and shorter than the base palatal glide, fitted to the narrator. |
 | ь | Palatalises the consonant before it; a silent final и does the same. |
@@ -80,6 +86,8 @@ Khalkha has no lexical stress. espeak's stress marks the first syllable of each 
 the pitch peak moves to the second syllable (`accent_mora_long_length`). A long first vowel
 holds both morae and keeps its own rise.
 
+- First syllables carry almost no extra loudness, and the last word of a clause fades
+  (`final_word_amp`: its first vowel about 4 dB down, later vowels about 10 dB), as the narrator's do.
 - Statements fall.
 - Yes/no questions rise at the end, also without "?" when the clause ends with уу, үү, юу or
   юү (`question_particles`).
@@ -145,5 +153,9 @@ options above are only enabled for `mn`.
 
 - Svantesson, Tsendina, Karlsson, Franzén (2005). *The Phonology of Mongolian*. Oxford University Press.
 - Ueta (2018, 2024): VOT of Khalkha stops and affricates; devoicing of short vowels.
+- Ueta (2020), *Northern Language Studies* 10: VOT and nasal durations before strong and weak
+  consonants, six male Khalkha speakers from Ulaanbaatar.
+- WikiPron (Lee et al. 2020), Khalkha Mongolian broad transcriptions: the reference for the
+  phonemes of each spelling pattern.
 - Leipzig Corpora Collection, Mongolian news 2020 (100K sentences): the frequency counts behind
   the number, acronym and text rules.
