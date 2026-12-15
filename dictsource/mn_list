@@ -300,7 +300,7 @@ _0Z5    z'U:m||mJ'aNGa#ni:
 нд      nd
 
 // Units after a number: "5 км" is таван километр.
-км      k'ilOme:tr
+км      k'ilOme^tr
 см      s'anti#me#tr
 мм      m'illi#me#tr
 кг      k'ilO#gra#m
@@ -309,9 +309,9 @@ _0Z5    z'U:m||mJ'aNGa#ni:
 тн      t'On
 га      g1'ekta#r   // hectare: 12 мянган га
 (м / с)     m'etr||s'ekU#nd     // wind speed, "м/с"
-(км / цаг)  k'ilOme:tr||ts'aG
+(км / цаг)  k'ilOme^tr||ts'aG
 (м 2)       m'etr||kv'adra#t    // "120 м2": the tokenizer splits м and 2
-(км 2)      k'ilOme:tr||kv'adra#t
+(км 2)      k'ilOme^tr||kv'adra#t
 (м 3)       m'etr||k'Ub
 мкв         m'etr||kv'adra#t
 
@@ -412,7 +412,7 @@ _,      taslal
 үү      y: $u
 вэ      ve $u
 нь      n $u         // one nasal, no vowel (WikiPron n; speakers hold it about 110 ms)
-ч       tShi $u
+ч       tSh $u        // no vowel (WikiPron tɕʰ)
 л       l $u
 даа     da: $u
 дээ     de: $u
@@ -608,7 +608,7 @@ _,      taslal
 хамгийн xamgi:N
 их      ix
 бас     bas
-ч       tShi $u
+ч       tSh $u        // no vowel (WikiPron tɕʰ)
 мөн     m8N
 
 
@@ -772,7 +772,6 @@ _,      taslal
 // Benchmark sentence words
 харьцангуй   xaritsaNgUI
 өргөрөгт    8rg8r8xt
-километр    kilOme:tr
 зайтай      zaItaI
 зэрэг       zereg
 шалтгаанаас Saltga:na:s

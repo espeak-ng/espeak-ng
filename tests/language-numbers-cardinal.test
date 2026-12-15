@@ -54,7 +54,7 @@ test_phon ru "dv;In'A_:tsVt; _:'i_:st'o dv'A_:tsat;tR;'i t'ys;itS;i tS;it'yr;ist
 echo "... mn (Mongolian numerals: attributive forms, ordinals, case endings)"
 
 test_phon mn "t'av_|" "5" "isolated"
-test_phon mn "t'ava#N_| k'ilOme:tr_|" "5 км" "attributive before a noun"
+test_phon mn "t'ava#N_| k'ilOme^tr_|" "5 км" "attributive before a noun"
 test_phon mn "t'av_| jUm_|" "5 юм" "isolated before a particle (attributive_stop_words)"
 test_phon mn "t'ava#N_| x'Uvi_|" "5%" "attributive before a percent sign"
 test_phon mn "x'OjOr_| mJaNGa_| arva:s_| x'OjOr_| mJaNGa_| xOr_|" "2010-2020" "range: the first number takes the ablative (арваас)"
@@ -68,7 +68,7 @@ test_phon mn "t'ava#NzU:m_| mJaNGa#N_| t'8g2r8g2_|" "500 000 төгрөг" "exac
 test_phon mn "t'ava#m_| mJaNGa_| G'arUI_| x'yN_|" "5000 гаруй хүн" "isolated before гаруй"
 test_phon mn "x'Or_|" "20" "isolated ten"
 test_phon mn "x'Orim_| mJaNGa_|" "20000" "attributive ten before a scale word"
-test_phon mn "arva#Nt'ava#N_| k'ilOme:tr_|" "15 км" "attributive teen before a noun"
+test_phon mn "arva#Nt'ava#N_| k'ilOme^tr_|" "15 км" "attributive teen before a noun"
 test_phon mn "G'UravdU#G2a:r_| s'ar_|" "3-р сар" "ordinal indicator -р"
 test_phon mn "G'Urav_| d'UG2a:r_|" "3 дугаар" "isolated before дугаар"
 test_phon mn "t'av'a:s_|" "5-аас" "isolated before a hyphenated case ending"
