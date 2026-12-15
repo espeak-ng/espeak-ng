@@ -335,8 +335,12 @@ endphoneme
 // г: uvular in back-vowel words (burst about 1.3 kHz, no F2 transition), velar in front-vowel
 // words (about 2.3 kHz). Voiceless unaspirated stop after a pause (VOT about 20 ms), voiced
 // approximant between voiced sounds, weak and mostly unreleased before a consonant.
+// After the aspirated т WikiPron writes the unaspirated г as [ɢ] [ɡ] (даатгал, бэлтгэл, нийтгэх, сэтгүүл: 10:3).
 phoneme G      // back stop
   ipa k
+  IF prevPh(t) THEN
+    ipa ɢ
+  ENDIF
   vls uvl stp prevoice
   lengthmod 2
   Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
@@ -357,6 +361,9 @@ endphoneme
 
 phoneme g1     // front stop
   ipa k
+  IF prevPh(t) THEN
+    ipa ɡ
+  ENDIF
   vls vel stp prevoice
   lengthmod 2
   Vowelin  f1=0  f2=1800 -100 0  f3=-100 80
