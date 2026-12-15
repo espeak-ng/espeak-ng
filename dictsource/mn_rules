@@ -35,6 +35,8 @@
 .L04 б в г ж з л м н р с х ц ч ш  // before a verb's -иод (not д к п т ф: Токиод, радиод)
 .L05 б г м н т х  // a final short vowel after these is not pronounced (WikiPron's majority per consonant)
 .L06 а о у  // back final short vowels (dropped after .L05)
+.L07 а э и о ө у ү ы я е ё ю й  // a syllable nucleus: a vowel letter, or the й closing a diphthong (тайга, хойно)
+.L08 а э о ө у ү  // before a final я е ё, whose short vowel is dropped (гуя, хөөе); after и it stays (-ие)
 
 .group а
         аай     a:j
@@ -42,16 +44,16 @@
         аа      a:
         ай      aI
         а (L03ь  &
-        L01L05) а (_+
-        L01L02L05) а (_+
+        L07L05) а (_+
+        L07L02L05) а (_+
         а       a
 
 .group э
         ээй     e:j
         ээ      e:
         эй      eI
-        L01L05) э (_+
-        L01L02L05) э (_+
+        L07L05) э (_+
+        L07L02L05) э (_+
         э       e
 
 .group и
@@ -73,31 +75,31 @@
         оо      O:
         ой      OI
         о (L03ь  O&
-        L01L05) о (_+
-        L01L02L05) о (_+
+        L07L05) о (_+
+        L07L02L05) о (_+
         о       O
 
 .group ө
         өөй     8:j
         өө      8:
-        L01L05) ө (_+
-        L01L02L05) ө (_+
+        L07L05) ө (_+
+        L07L02L05) ө (_+
         ө       8
 
 .group у
         ууй     U:j
         уу      U:
         уй      UI
-        L01L05) у (_+
-        L01L02L05) у (_+
+        L07L05) у (_+
+        L07L02L05) у (_+
         у       U
 
 .group ү
         үүй     y:j
         үү      y:
         үй      yI
-        L01L05) ү (_+
-        L01L02L05) ү (_+
+        L07L05) ү (_+
+        L07L02L05) ү (_+
         ү       y
 
 
@@ -123,6 +125,7 @@
         _) е (L02L02ы  je8
         _) е (гип   je8      // Египет
         _) е        j8      // native word-initial е is [jɵ]
+        L08) е (_   j       // the final short vowel is dropped, as after a consonant: хөөе [xɵːj], үе
         A) е        je8
         ь) е        e8
         е           e^      // after a consonant (loanwords): WikiPron [ʲɵ]
@@ -137,6 +140,7 @@
         ъ) ёо          O:^      // after ъ the [j] comes from the ъ
         ёо          JO:^
         _) ё        jO
+        L08) ё (_   j
         A) ё        jO
         ь) ё        O
         ё           JO
@@ -168,6 +172,7 @@
         ъ) яа          a:       // after ъ the [j] comes from the ъ
         яа          Ja:     // after a consonant the glide stays (мянган, хямд)
         _) я        ja
+        L08) я (_   j       // гуя [kʊj], ная
         A) я        ja
         ь) я        a
         я           Ja
