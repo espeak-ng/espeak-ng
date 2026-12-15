@@ -56,6 +56,8 @@ test_phon bn "m'alOS,ij 'Obojd#,O Sr'omik,Oder b'i*udd#,e tS'OlOm,an_:_: m'egat#
 dZ'ader 'at.Ok k'O*a h'OtS#e
 t,ader pr'aj 'O*d#ek,Oi b'aNlad,eSi n'agO*,ik" "মালয়েশিয়ায় অবৈধ শ্রমিকদের বিরুদ্ধে চলমান 'মেগা-থ্রি' অভিযানে সে দেশে শত শত অভিবাসীকে আটক করেছে সে দেশের ইমিগ্রেশন পুলিশ। যাদের আটক করা হয়েছে, তাদের প্রায় অর্ধেকই বাংলাদেশী নাগরিক।" "Beng"
 test_phon bn "p'Od:O 'at:a b'iSSO 'OSSO b'id:an d'ar k#'Oma S'ik#k#a g'&n b'igg&n l'ok#k#i J'OnmO k'OrmO S'OmbOl" "পদ্ম আত্মা বিশ্ব অশ্ব বিদ্বান দ্বার ক্ষমা শিক্ষা জ্ঞান বিজ্ঞান লক্ষ্মী জন্ম কর্ম সম্বল" "Bengali conjuncts: ব-ফলা and ম-ফলা doubling, initial ক্ষ, জ্ঞ"
+test_phon bpy "b'iSnupr,ij@- m'@nip,u*i t.h'ar 'ehan,O 'indo'a:*dZr t.h'ar 'a:han,O
+b'iSnupr,ij@- m'@nip,u*ij,@ n'iJr t.h'ar 'ehan,O*e 'imar t.h'ar b'ul@t,a*a" "বিষ্ণুপ্রিয়া মণিপুরী ঠার এহান ইন্দো-আর্যর ঠার আহান। বিষ্ণুপ্রিয়া মণিপুরীয়ে নিজর ঠার এহানরে ইমার ঠার বুলতারা।" "Beng"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Љубазни фењерџија чађавог лица хоће да ми покаже штос." "Cyrl"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos." "Latn"
 # Bosnian: n+j across a morpheme boundary is not the digraph nj
@@ -87,6 +89,9 @@ test_phon bs "v'an^skI" "vanjski" "Latn"
 test_phon ca "d'on@ @m'oR k@ s@**'as f@l'is
 si n'o @nz @nt@n'Em p@** l^@Ngw'adZ@
 @nt@Ng'Emnus p@** @m'oR" "Dóna amor que seràs feliç. Si no ens entenem per llenguatge, entenguem-nos per amor." "Latn"
+test_phon cmn "z.'@35n_| z.'@35n_| s.'@55N_| '@r35_| ts'i[51_| j'iou35_|
+ts'ai51_| ts'u@55n_| j'iE35n_| X'o-35_| tS;h'y&35n_| l'i51_| s.'A51N_| ji35l'y51_| phi35Nt'@214N_|
+th'A55_| m@22n_| f'u51_| jiou35l'i21_| S;'i51N_| X'o-35_| l'iA35N_| S;'i55n_|" "人人生而自由，在尊严和权利上一律平等。他们赋有理性和良心。" "Hani"
 test_phon cs "n'exc j'iS hR^'i:Sne: s'aksof,oni J'a:blu: R'ozezv,utSi: s'i:n^ 'u:Jesn,i:mi t'o:ni v'aldzu
 t'aNga_! a kv'itskstepu
 pR^'i:liZ Zl'ucoUtSki: k'u:n^ 'u:pjel J'a:belske: 'o:di" "Nechť již hříšné saxofony ďáblů rozezvučí síň úděsnými tóny waltzu, tanga a quickstepu. Příliš žluťoučký kůň úpěl ďábelské ódy." "Latn"
@@ -145,6 +150,17 @@ test_phon gu "d@*'e:k vj@kt'Ine: S,IkS@n.'Vno: Vd#'Ika:r c#'e:
 o:c#'a:mV~ 'o:c#u~ pr,a:t#m'Ik 'Vne: pa:j'a:na: t,@bk:a:'o:mV~ SIkS'Vn. m@p#'Vt r@2H'e:Se:
 pr,a:t#m'Ik SIkS'Vn. p#,@*JIj'a:t r@2H'e:Se:
 wIS'e:s. w,Ig#a:v,Is.@j'@k 'Vne: vj,@vs'a:ji SIkS'Vn. s,a:ma:nj'@t@H ,Up@l'Vbd# r@2H'e:Se: 'Vne: j,o:gj@t'a:na: d#o:r'Vn. p'Vr 'Uc: SIkS'Vn. pr'a:pt k,@rv'a:no: s@rv'Vne: s@m'a:n Vd#'Ika:r r@2H'e:Se:" "દરેક વ્યક્તિને શિક્ષણનો અધિકાર છે. ઓછામાં ઓછું પ્રાથમિક અને પાયાના તબક્કાઓમાં શિક્ષણ મફત રહેશે. પ્રાથમિક શિક્ષણ ફરજિયાત રહેશે. વિશેષ વિઘાવિષયક અને વ્યવસાયી શિક્ષણ સામાન્યતઃ ઉપલબ્ધ રહેશે અને યોગ્યતાના ધોરણ પર ઉચ્ચ શિક્ષણ પ્રાપ્ત કરવાનો સર્વને સમાન અધિકાર રહેશે." "Gujr"
+test_phon hak "h'a5kn^'i2 'iu1 k'i3 ts'u1N
+f'u1n 'm-2th'u2N th'i6t s'e5t
+'iu4N h'a5kn^'i2ts'a3 k'i1ntsh'o1i1 ts'u1Nk'ue5t n'a2m f'o1N k'i3 s'e3n
+k'o3Nt'u1N
+f'u5kk'ie4n
+k'o2NS;'i1
+k'o3NS;'i1
+S;'i4tsh'o1n
+f'u2n'a2m
+k'ui4ts'u1
+h'o1i3n'a3m t'a1u3 l'au1 th'o1i2v'a1n" "Hak-ngì yû kí chûng, fûn m̀-thùng thi̍t set. Yung Hak-ngì-chá kîn-chhoî Chûng-koet nàm fông kí sén: Kóng-tûng, Fuk-kien, Kông-sî, Kóng-sî, Si-chhôn, Fù-nàm, Kui-chû, Hoí-nám taú lâu Thoì-vân." "Latn"
 test_phon hi "r'Is.Ij,o~ ko: s@t'a:ne: v'a:le: d'Us.t. r'a:kS@s,o~ ke: r'a:Ja: r'a:v@n. ka: s,@rv@n'a:S k'Vrn,e: v'a:le: v,Is.n.Uvt'a:r b#,@gv'a:n Sri*'a:m
 Vj'o:d#ja: ke: m,aha:*'a:J d'VS@*,@t# ke: b'Vr.e: s@p'Utr@- t#e:" "ऋषियों को सताने वाले दुष्ट राक्षसों के राजा रावण का सर्वनाश करने वाले विष्णुवतार भगवान श्रीराम, अयोध्या के महाराज दशरथ के बड़े सपुत्र थे।" "Deva"
 test_phon hi "n'e:tr@2H,i:n" "नेत्रहीन" "hi netraheen"
@@ -198,6 +214,11 @@ k,ep\\uko'ete
 w,eCimos'esuN\\" "イロハニホヘト. チリヌルヲ. ワカヨタレソ. ツネナラム. ウヰノオクヤマ. ケフコエテ. アサキユメミシ. ヱヒモセスン." "Kana"
 test_phon jbo "l,o R,o R'emna_! S,u s,e Z'inzi l,o k,a_! S,ehu z'ifRe_! Z,e l,o k,a S_!k,in@duns'ihu g,e l,o k,a_! S,ehu_! S,ehu s,e n,ilsels'inma_:_: g,i l,o k,a_! S,ehu_! S,ehu s,e kR'ali _!__;__'i R,a z'aNkaI l,o k,a s'uho d,a_! S,ehu m'enli_! Z,e l,o k,a s'uho d,a_! S,ehu m'aRde keI_:: _;_g'ihe b'ilga l,o k,a_! S,ehu_! S,ehu f'aRtRa s'uho Z,aI s,e t'asmi b,e l,o n,u R,a t,unb@s'ihu" "lo ro remna cu se jinzi lo ka ce'u zifre je lo ka ckinydunsi'u ge lo ka ce'u ce'u se nilselsinma gi lo ka ce'u ce'u se krali .i ra zankai lo ka su'o da ce'u menli je lo ka su'o da ce'u marde kei gi'e bilga lo ka ce'u ce'u fartra su'o jai se tasmi be lo nu ra tunbysi'u" "Latn"
 test_phon jbo "s'uho S'ilSe _!R'atat,aR_! S,u tolS'anSi _!__;__'i m,i Rivl'iha f'aha l,a _!S_!f,aRtsen'ek_!" "su'o cilce .RAtatar. cu tolcanci .i mi rivli'a fa'a la .cfartseNEK." "Latn"
+test_phon kk "b'A*L@q AdAmd'A* twm@s@nAn Az'At Z&n'e qAd'I*q'As@jetI m'en q'Uq@qtA*@ t'eN b'oL@p d'u#n@jege keled'I
+AdAmdA*G'A 'Aq@LpA*As'At
+'A*oZd'An be*ILg'en
+s'ond@qtAn oL'A* b'I*bI*Im'en tw@st@q
+b'Aw@*mALd@q q'A*@mq'At@nAs ZAsAwL'A*@ t@jIs" "Барлық адамдар тумысынан азат және қадір-қасиеті мен құқықтары тең болып дүниеге келеді. Адамдарға ақыл-парасат, ар-ождан берілген, сондықтан олар бір-бірімен туыстық, бауырмалдық қарым-қатынас жасаулары тиіс." "Cyrl"
 test_phon ky "bard'Iq adamd'ar 'Oz b,edelind'e dZan,a ,uquqtarInd'a erk'in dZan,a t'eN ,uquqt'u: bol'up dZaral'at
 alard'In 'aNs,ezim'i men'en ab,ijir'i b'ar dZan,a bir'ib,irin'e b'ir t,u:Gand'Iq mamil'e q,Ilu:G'a tij'iS" "Бардык адамдар өз беделинде жана укуктарында эркин жана тең укуктуу болуп жаралат. Алардын аң-сезими менен абийири бар жана бири-бирине бир туугандык мамиле кылууга тийиш." "Cyrl"
 test_phon kl  "inu'itS; tam'armik in,uNN'orput nammin,E:rs,inn,a:ssusEq'arl#utsik ,assiQ,i:mm'il#u at,aqqinassusEq,arl#uts'il#u pis,inn,a:tsit,a:ffEq'arl#utsik
@@ -358,6 +379,12 @@ S'a
 'OksidU
 p'or-
 z'&~Ng&U~_:_: ,E*&U~ p,&l'avR&Z dU p,u*@-tug'es#" "Luís argüia à Júlia que «brações, fé, chá, óxido, pôr, zângão» eram palavras do português." "Latn"
+test_phon quc "k,oun,ouh'el R'i vin'aq aR'e t'aq k,e?alaS'ik p'a h,u:nam'an ja?t'al tSk'etS k,aketSa?b'eh R,oun,ouh'el R'i; u:ts'il
+'u:ts k,aki?b,ano'u
+k,akitS,oum'ah
+k,aki?b'ih has'a h'e_:_: R'i ?ko'u p'a k,anim'a
+Ru:m'al tS'e R'i hu:n'am k,i?bantah'ik
+R,ahavaS'ik Su:q'e_:_: k,akimu:l'ih k'ib_:_: tS'e ,u:tsu:ku:S'u:k R'i l,ou?q,ou?b'al p'a v'e ,u:vatSu:l'ev" "Konojel ri winaq are taq ke'alaxik pa junaman ya'tal chkech kakechab'ej ronojel ri utzil; utz kakib'ano, kakichomaj, kakib'ij jasa je' ri k'o pa kanima, rumal che ri junam kib'antajik. Rajawaxik xuqe' kakimulij kib' che utzukuxuk ri loq'ob'al pa we uwachulew." "Latn"
 test_phon qya ",aInul'Indal,E ald'INga aNk'alIm,a and'u:RIl at'akwE k,alak'IRja k,uIvI;'e:nEn ,EaR'EndIl El'EndIl ,ElEnt'a:RI; El'EssaR 'ENkwI;,E E'OnwE ER'EssE,a h,ElkaR'aksE w#'Esta C'aRmEn Is'IlduR l'ap:a m'axtan nam'a:RI;,E n'at:IR,a n,u:mEn'o:RE 'OROm,E Ot'OkwE pEl'Ek:O pEl'o:RI s'aUROn tan'IkwEt,Il t,Elum'ECtaR t'ulkas tuR'ambaR und'o:mI;,El ut'umnO" "Ainulindalë aldinga ancalima Andúril ataquë Calacirya Cuiviénen Eärendil Elendil Elentári Elessar enquië Eönwe Eressëa Helcaraxë hwesta Hyarmen Isildur lappa Mahtan Namárië nattira Númenórë Orome otoquë pelecco Pelóri Sauron Taniquetil Telumehtar Tulkas Turambar Undómiel Utumno" "Quenya"
 test_phon ro "m,uzikol'og@_! yn b'eZ v'ynd wh'iski Si tekw'ila
 p@-*'ets f'iks" "Muzicologă în bej vând whisky și tequila, preț fix." "Latn"
@@ -412,6 +439,8 @@ test_phon uz "o:zb'ektS&
 'o:zbek t'yLy" "Ўзбекча, ўзбек тили" "Cyrl"
 test_phon vi "t['@3t[_| k'a:4_| m,O6j_| N'y@2j_| s'i1n^_| z'a:1_| d_'e2w_| d_,y@6c_| t['y6_| z'O1_| v,a:2_| _b'i2n^_| d_'a4N_| v'e2_| n^'@1n_| f'@4m_| v,a:2_| kw'iE2n_| l'@:6j_|
 m,O6j_| k,O1n_| N'y@2j_| d_'e2w_| d_,y@6c_| t['a:6w_| hw'a:3_| _b'a:1n_| tS,O1_| l'i3_| tS'i3_| v,a:2_| l'y@1N_| t['@1m_| v,a:2_| k'@2n_| f,a:4j_| d_'o3j_| s'y4_| v,@:3j_| n^'a1w_| tS'O#1N_| t['i2n^_| 'e-1n^_| 'E7m_|" "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền lợi. Mọi con người đều được tạo hóa ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình anh em." "Latn"
+test_phon yue "j'a4n_| j'a4n_| s'aang7_| j'i4_| z'i6_| j'au4_|
+t'aa1_| m'u4n_| f'u3_| j'au5_| l'ei5_| s'ing3_| w'o4_| l'oeng4_| s'a1m_|" "人人生而自由。他們賦有理性和良心。" "Hani"
 
 ##### Devanagari vowel signs (matras) read on their own, for example while typing.
 
