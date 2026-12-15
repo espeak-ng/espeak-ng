@@ -101,6 +101,8 @@ espeakRATE = 1
 espeakVOLUME = 2
 espeakPITCH = 3
 espeakRANGE = 4
+espeakUNKNOWN_CHARACTERS = 11
+UNKNOWN_MODES = {"detailed": 0, "compact": 1, "silent": 2}
 EE_OK = 0
 # eSpeak initialization flags
 espeakINITIALIZE_DONT_EXIT = 0x8000

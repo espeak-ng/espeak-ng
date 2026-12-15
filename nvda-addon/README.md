@@ -16,7 +16,12 @@ and its settings stay available.
 3. Press NVDA+Control+S and choose **eSpeak NG Development**. Match the voice,
    variant, rate, rate boost, pitch, inflection and volume to the built-in
    driver. Switch back to **eSpeak NG** with the same shortcut.
-4. Try character navigation, language switching, Say All, pausing with Shift
+4. In Speech settings or the synth settings ring, change **Unknown characters**
+   from Detailed (default) to Compact or Silent. Try a name containing letters
+   the voice can't pronounce. Compact gives one cue per group. Silent omits
+   the group, which can hide the entire name. Check individual characters
+   with character navigation in both modes.
+5. Try character navigation, language switching, Say All, pausing with Shift
    and interrupting with Control. Repeat after switching synthesizers.
    Include the add-on version from NVDA's log in bug reports.
 
