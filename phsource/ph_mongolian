@@ -149,10 +149,14 @@ phoneme 8#
   FMT(mongolian/oe_red)
 endphoneme
 
+// у before ай (гуай) is the onset of the rising diphthong уай, written [uɛː] by WikiPron (16:0); the sound is ʊ.
 phoneme U
   ipa ʊ
   vwl flag2 starttype #u endtype #u
   length 88
+  IF nextPh(aI) THEN
+    ipa u
+  ENDIF
   ChangeIfUnstressed(U#)
   IF thisPh(isWordStart) THEN
     length 98   // speaker 70 ms word-initially, 60 measured
@@ -164,6 +168,9 @@ phoneme U#
   ipa ʊU+0306
   vwl flag2 starttype #u endtype #u
   length 65
+  IF nextPh(aI) THEN
+    ipa uU+0306
+  ENDIF
   FMT(mongolian/u_red)
 endphoneme
 
