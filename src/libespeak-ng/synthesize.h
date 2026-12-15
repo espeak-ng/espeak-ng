@@ -334,6 +334,7 @@ typedef struct {
 #define LENGTH_MOD_LIMIT 10
 
 typedef struct {
+	int native_rate; // effective WPM before the native timing tables clamp at 450
 	int pause_factor;
 	int clause_pause_factor;
 	unsigned int min_pause;
@@ -440,6 +441,7 @@ void SynthesizeInit(void);
 int  Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume);
 int  SpeakNextClause(int control);
 void SetSpeed(int control);
+int GetNativeSpeedFactors(int requested_wpm, SPEED_FACTORS *factors);
 void SetEmbedded(int control, int value);
 int FormantTransition2(frameref_t *seq, int *n_frames, unsigned int data1, unsigned int data2, PHONEME_TAB *other_ph, int which);
 
