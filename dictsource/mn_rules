@@ -109,22 +109,22 @@
         ь) еэ       e:
         ъ) е (_        i:      // voluntative
         ь) е (_        i:
-        ъ) е           e       // after ъ the [j] comes from the ъ
+        ъ) е           e8      // after ъ the [j] comes from the ъ
         ъ) еэ          e:       // after ъ the [j] comes from the ъ
         еэ          e:
-        // Loanwords keep [je]: a back vowel after е breaks vowel harmony (Европ, евро).
-        _) е (L02а  je
-        _) е (L02о  je
-        _) е (L02у  je
-        _) е (L02ы  je
-        _) е (L02L02а  je
-        _) е (L02L02о  je
-        _) е (L02L02у  je
-        _) е (L02L02ы  je
-        _) е (гип   je      // Египет
+        // Loanwords keep the sound [je] (e8, written [jɵ] as WikiPron does): a back vowel after е breaks vowel harmony (Европ, евро).
+        _) е (L02а  je8
+        _) е (L02о  je8
+        _) е (L02у  je8
+        _) е (L02ы  je8
+        _) е (L02L02а  je8
+        _) е (L02L02о  je8
+        _) е (L02L02у  je8
+        _) е (L02L02ы  je8
+        _) е (гип   je8      // Египет
         _) е        j8      // native word-initial е is [jɵ]
-        A) е        je
-        ь) е        e
+        A) е        je8
+        ь) е        e8
         е           e^      // after a consonant (loanwords): WikiPron [ʲɵ]
 
 .group ё

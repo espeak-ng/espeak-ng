@@ -51,6 +51,18 @@ phoneme e#
   FMT(mongolian/e_red, 90)
 endphoneme
 
+// е after the glide where the sound stays [je] (Европ, объект, -ие): WikiPron writes [jɵ] (8:1).
+phoneme e8
+  ChangeIfUnstressed(e8#)
+  CALL e
+  ipa ɵ
+endphoneme
+
+phoneme e8#
+  CALL e#
+  ipa ɵU+0306
+endphoneme
+
 // е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9),
 // after с з ц ш ж ч as [jɵ] (секс, бульдозер).
 phoneme e^
