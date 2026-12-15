@@ -34,6 +34,7 @@
 .L03 б г д ж з м н р с т х ц ч ш    // consonants that take ь (л в have their own glide)
 .L04 б в г ж з л м н р с х ц ч ш  // before a verb's -иод (not д к п т ф: Токиод, радиод)
 .L05 б г м н т х  // a final short vowel after these is not pronounced (WikiPron's majority per consonant)
+.L06 а о у  // back final short vowels (dropped after .L05)
 
 .group а
         аай     a:j
@@ -122,15 +123,15 @@
         _) е        j8      // native word-initial е is [jɵ]
         A) е        je
         ь) е        e
-        е           e
+        е           e^      // after a consonant (loanwords): WikiPron [ʲɵ]
 
 .group ё
-        _) ёо       jO:     // ёотон: ёо is one long vowel
-        A) ёо       jO:
-        ь) ёо       O:
+        _) ёо       jO:^    // ёотон: ёо is one long vowel
+        A) ёо       jO:^
+        ь) ёо       O:^
         ъ) ё           O       // after ъ the [j] comes from the ъ
-        ъ) ёо          O:       // after ъ the [j] comes from the ъ
-        ёо          JO:
+        ъ) ёо          O:^      // after ъ the [j] comes from the ъ
+        ёо          JO:^
         _) ё        jO
         A) ё        jO
         ь) ё        O
@@ -181,6 +182,7 @@
         в       v
 
 .group г
+        L01) г (L06_    Gq      // between a vowel and a dropped back vowel (бага, дуудлага): WikiPron [ɢ]
         г (т    xg
         г (ч    xg       // before a voiceless consonant г is a short fricative (narrator: ~20 ms, no closure)
         г (ц    xg

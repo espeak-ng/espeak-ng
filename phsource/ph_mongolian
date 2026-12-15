@@ -51,6 +51,18 @@ phoneme e#
   FMT(mongolian/e_red, 90)
 endphoneme
 
+// е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9).
+phoneme e^
+  ChangeIfUnstressed(e^#)
+  CALL e
+  ipa ʲɵ
+endphoneme
+
+phoneme e^#
+  CALL e#
+  ipa ʲɵU+0306
+endphoneme
+
 phoneme i
   ipa i
   vwl starttype #i endtype #i
@@ -224,6 +236,12 @@ phoneme &:
   FMT(mongolian/ai)
 endphoneme
 
+// ёо after the glide: sounds as оо, WikiPron writes it [ɔː] (овъёос, соёо, томьёо: 15:0) where оо is mostly [oː].
+phoneme O:^
+  CALL O:
+  ipa ɔː
+endphoneme
+
 phoneme O&
   ipa ɔ
   vwl flag2 starttype #o endtype #i
@@ -269,14 +287,15 @@ phoneme g1     // front stop
   WAV(x/g, 55)
 endphoneme
 
-// WikiPron writes г between vowels as [ɣ] after a short vowel (136:37) and as [k] after a long one (70:0).
+// WikiPron writes г between vowels as [ɣ] after a short vowel or a diphthong written V+i (184:37), and as [k]
+// after a long vowel or ай [ɛː] (129:0).
 phoneme G2     // back, between voiced sounds
   ipa k
   IF prevPh(isVowel) AND nextPh(isVowel) THEN
     ipa ɣ
     IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
       ipa k
-    ELIF prevPh(aI) OR prevPh(eI) OR prevPh(OI) OR prevPh(UI) OR prevPh(yI) OR prevPh(&:) OR prevPh(O&:) THEN
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
       ipa k
     ENDIF
   ENDIF
@@ -293,7 +312,7 @@ phoneme g2     // front, between voiced sounds
     ipa ɣ
     IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
       ipa k
-    ELIF prevPh(aI) OR prevPh(eI) OR prevPh(OI) OR prevPh(UI) OR prevPh(yI) OR prevPh(&:) OR prevPh(O&:) THEN
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
       ipa k
     ENDIF
   ENDIF
@@ -318,6 +337,13 @@ phoneme g3     // front, before a consonant or at the end
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   WAV(x/g, 15)
+endphoneme
+
+// г between a vowel and a dropped final а о у (mn_rules: бага, дуудлага) sounds as G2; WikiPron writes it
+// [ɢ] (12:4 ɣ) where a written final г is [k] (ааг, -ыг: 105:23).
+phoneme Gq
+  CALL G2
+  ipa ɢ
 endphoneme
 
 // Place from vowel harmony, manner from position.
@@ -931,6 +957,10 @@ phoneme d
     ChangePhoneme(d0)
   ELIF prevPhW(isNotVowel) AND NOT prevPhW(isVoiced) THEN
     ChangePhoneme(d0)
+  ENDIF
+
+  IF nextPh(d) THEN
+    ipa tU+0349    // WikiPron writes дд as [t͉t] (25:0)
   ENDIF
 
   IF PreVoicing THEN
