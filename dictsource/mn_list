@@ -411,7 +411,7 @@ _,      taslal
 уу      U: $u
 үү      y: $u
 вэ      ve $u
-нь      n^i# $u
+нь      n $u         // one nasal, no vowel (WikiPron n; speakers hold it about 110 ms)
 ч       tShi $u
 л       l $u
 даа     da: $u

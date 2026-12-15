@@ -91,7 +91,7 @@ test_phon mn "x'OriNneg2e#N_| ts'axt_|" "21:00 цагт" "clock time on the hour
 test_phon mn "x'OjOr_| mJaNGa_| xOriNneg2e#N_| 'Oni#_| t'8s8#w_|" "2021 оны төсөв" "1 at the end of a longer number before a noun is нэгэн"
 test_phon mn "z'U:N_| neg2e#N_| x'yN_|" "101 хүн" "зуун нэгэн хүн"
 test_phon mn "n'eg2_| ts'axt_|" "1 цагт" "1 alone stays нэг"
-test_phon mn "'adZi#ltShd0i#N_| x'OjO#rni:_| neg2_| n^i#_|" "Ажилчдын 1/2 нь" "a fraction names the denominator first (хоёрны нэг)"
+test_phon mn "'adZi#ltShd0i#N_| x'OjO#rni:_| neg2_| n_|" "Ажилчдын 1/2 нь" "a fraction names the denominator first (хоёрны нэг)"
 test_phon mn "x'OriNd8r8v_| z'Ura:s_| d'OlO:N_| 'adZi#lla#n_|" "24/7 ажиллана" "a two-digit numerator is not a fraction"
 test_phon mn "arva#Nn'aIma#N_| ts'aG_| x'OriNdOlO:m_| m'inU#ta#d_|" "18:27 цагт" "clock time with minutes (минутад)"
 test_phon mn "'arva#N_| ts'aG2a:s_| arva#Nj'8s8#N_| ts'axt_|" "10.00-19.00 цагт" "clock time range (цагаас)"
