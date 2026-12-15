@@ -51,6 +51,37 @@ phoneme e#
   FMT(mongolian/e_red, 90)
 endphoneme
 
+// е after the glide where the sound stays [je] (Европ, объект, -ие): WikiPron writes [jɵ] (8:1).
+phoneme e8
+  ChangeIfUnstressed(e8#)
+  CALL e
+  ipa ɵ
+endphoneme
+
+phoneme e8#
+  CALL e#
+  ipa ɵU+0306
+endphoneme
+
+// е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9),
+// after с з ц ш ж ч as [jɵ] (секс, бульдозер).
+phoneme e^
+  ChangeIfUnstressed(e^#)
+  CALL e
+  ipa ʲɵ
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+    ipa jɵ
+  ENDIF
+endphoneme
+
+phoneme e^#
+  CALL e#
+  ipa ʲɵU+0306
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+    ipa jɵU+0306
+  ENDIF
+endphoneme
+
 phoneme i
   ipa i
   vwl starttype #i endtype #i
@@ -224,6 +255,12 @@ phoneme &:
   FMT(mongolian/ai)
 endphoneme
 
+// ёо after the glide: sounds as оо, WikiPron writes it [ɔː] (овъёос, соёо, томьёо: 15:0) where оо is mostly [oː].
+phoneme O:^
+  CALL O:
+  ipa ɔː
+endphoneme
+
 phoneme O&
   ipa ɔ
   vwl flag2 starttype #o endtype #i
@@ -283,8 +320,18 @@ phoneme g1     // front stop
   WAV(x/g, 75)
 endphoneme
 
+// WikiPron writes г between vowels as [ɣ] after a short vowel or a diphthong written V+i (184:37), and as [k]
+// after a long vowel or ай [ɛː] (129:0).
 phoneme G2     // back, between voiced sounds
   ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
@@ -294,6 +341,14 @@ endphoneme
 
 phoneme g2     // front, between voiced sounds
   ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
@@ -315,6 +370,13 @@ phoneme g3     // front, before a consonant or at the end
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   WAV(x/g, 15)
+endphoneme
+
+// г between a vowel and a dropped final а о у (mn_rules: бага, дуудлага) sounds as G2; WikiPron writes it
+// [ɢ] (12:4 ɣ) where a written final г is [k] (ааг, -ыг: 105:23).
+phoneme Gq
+  CALL G2
+  ipa ɢ
 endphoneme
 
 // Place from vowel harmony, manner from position.
@@ -411,6 +473,9 @@ phoneme r
   ENDIF
 
   ipa r
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(k) OR nextPh(p) THEN
+    ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6)
+  ENDIF
   length 20
   Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
@@ -779,6 +844,12 @@ phoneme n^
   ENDIF
 endphoneme
 
+// л where a final и is dropped (австрали): base1's palatal lateral, written [ɮ] as WikiPron does.
+phoneme l^
+  CALL base1/l^
+  ipa ɮ
+endphoneme
+
 // Palatalised т where a final и is dropped, from Lithuanian.
 phoneme t;
   import_phoneme lt/t;
@@ -850,8 +921,13 @@ phoneme j
   ENDIF
 endphoneme
 
-phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ]
-  ipa ʲ
+phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ],
+  ipa ʲ          // as a glide after с з ц ш ж ч: [j] (шянчи, шиньжян)
+  IF nextPhW(isVowel) THEN
+    IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+      ipa j
+    ENDIF
+  ENDIF
   liquid pal starttype #i
   lengthmod 7
 
@@ -874,6 +950,11 @@ phoneme J      // the й glide after a consonant (мянга, хямд): WikiPro
     Vowelout len=70
     FMT(mongolian/j_)
   ENDIF
+endphoneme
+
+phoneme i^     // the и glide before а у о (ангиа, морио): sounds as J, WikiPron writes it [i̯] (67:6)
+  CALL J
+  ipa iU+032F
 endphoneme
 
 // б д п к are base1's sounds (copied unchanged), labelled with WikiPron's broad (phonemic) symbols:
@@ -941,6 +1022,10 @@ phoneme d
     ChangePhoneme(d0)
   ELIF prevPhW(isNotVowel) AND NOT prevPhW(isVoiced) THEN
     ChangePhoneme(d0)
+  ENDIF
+
+  IF nextPh(d) THEN
+    ipa tU+0349    // WikiPron writes дд as [t͉t] (25:0)
   ENDIF
 
   IF PreVoicing THEN
