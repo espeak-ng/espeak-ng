@@ -51,16 +51,23 @@ phoneme e#
   FMT(mongolian/e_red, 90)
 endphoneme
 
-// е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9).
+// е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9),
+// after с з ц ш ж ч as [jɵ] (секс, бульдозер).
 phoneme e^
   ChangeIfUnstressed(e^#)
   CALL e
   ipa ʲɵ
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+    ipa jɵ
+  ENDIF
 endphoneme
 
 phoneme e^#
   CALL e#
   ipa ʲɵU+0306
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+    ipa jɵU+0306
+  ENDIF
 endphoneme
 
 phoneme i
@@ -867,8 +874,13 @@ phoneme j
   ENDIF
 endphoneme
 
-phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ]
-  ipa ʲ
+phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ],
+  ipa ʲ          // as a glide after с з ц ш ж ч: [j] (шянчи, шиньжян)
+  IF nextPhW(isVowel) THEN
+    IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) THEN
+      ipa j
+    ENDIF
+  ENDIF
   liquid pal starttype #i
   lengthmod 7
 
