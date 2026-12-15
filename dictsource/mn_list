@@ -596,7 +596,6 @@ _,      taslal
 цэвэр   tsever
 нарийн  nari:N
 уудам   U:dam
-чанга   tShaNga
 
 
 // ============================================================
@@ -665,7 +664,6 @@ _,      taslal
 эль     eli
 дэлхий  delxi:
 тольтой tOltOI
-арга    arga
 эрдэм   erdem
 өргөн   8rg8N
 үргэлж  yrgeldZ
@@ -703,7 +701,6 @@ _,      taslal
 зуу     zU:
 зуун    zU:N
 нэгэн   negeN
-мөнгө   m8Ng8
 түүх    ty:x
 дүүрэн  dy:reN
 
@@ -753,7 +750,6 @@ _,      taslal
 гучин   gUtShiN
 дөчин   d8tShiN
 тавин   taviN
-мянга   mJaNga
 сая     saj
 тэрбум  terbUm
 
@@ -887,8 +883,6 @@ _я      ja:
 борооны bOrO:ni
 цас     tsas
 нөлөөтэй n8l8:teI
-шуурга  SU:rga
-аянга   ajaNga
 дулаан  dUla:N
 хавар   xavar
 зун     zUN
