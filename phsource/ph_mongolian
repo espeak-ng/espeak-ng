@@ -517,9 +517,9 @@ phoneme x
 
   length 85
   IF nextPh(isPause) AND next2Ph(isPause) THEN
-    WAV(ufric/x_ku, 70)
+    WAV(mongolian/x_dark, 70)
   ENDIF
-  WAV(ufric/x_ku, 85)
+  WAV(mongolian/x_dark, 85)   // x_ku with the highs above 2.5 kHz 3 dB down: the speaker's х centres near 1.2 kHz
 endphoneme
 
 // г as a fricative (mn_rules), written [k] as WikiPron writes every г. Before т it sounds like х;
@@ -888,8 +888,9 @@ phoneme s
   length 90
   IF thisPh(isWordStart) THEN
     length 110
+    WAV(ufric/s_pal, 77)   // word-initially the speaker's с centres near 6 kHz
   ENDIF
-  WAV(ufric/s_pal, 77)
+  WAV(ufric/s_continue, 60)   // elsewhere the speaker's с centres near 5.5 kHz
 endphoneme
 
 // й: espeak's palatal onset frames (j/*) carry F3-F5 nearly as strong as F1; narrator й is as dark as
@@ -990,28 +991,28 @@ phoneme b
     IF nextPh(isPause2) THEN
       FMT(klatt/b)  addWav(x/b_)
     ENDIF
-    FMT(klatt/b) addWav(x/b, 35)
+    FMT(klatt/b) addWav(x/b, 20)
   ENDIF
 
   IF nextPh(isPause2) THEN
     FMT(b/b_) addWav(x/b_)
   ELIF nextPh(@-) THEN
-    FMT(b/b@2) addWav(x/b, 35)
+    FMT(b/b@2) addWav(x/b, 20)
   ELIF nextPh(#@) THEN
-    FMT(b/b@) addWav(x/b, 35)
+    FMT(b/b@) addWav(x/b, 20)
   ELIF nextPh(#a) THEN
-    FMT(b/ba) addWav(x/b, 35)
+    FMT(b/ba) addWav(x/b, 20)
   ELIF nextPh(#e) THEN
-    FMT(b/be) addWav(x/b, 35)
+    FMT(b/be) addWav(x/b, 20)
   ELIF nextPh(#i) THEN
-    FMT(b/bi) addWav(x/b, 35)
+    FMT(b/bi) addWav(x/b, 20)
   ELIF nextPh(#o) THEN
-    FMT(b/bo) addWav(x/b, 35)
+    FMT(b/bo) addWav(x/b, 20)
   ELIF nextPh(#u) THEN
-    FMT(b/bu) addWav(x/b, 35)
+    FMT(b/bu) addWav(x/b, 20)
   ENDIF
 
-  FMT(b/b) addWav(x/b, 35)
+  FMT(b/b) addWav(x/b, 20)
 endphoneme
 
 // д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
