@@ -36,6 +36,7 @@
 .L05 б г м н т х  // a final short vowel after these is not pronounced (WikiPron's majority per consonant)
 .L06 а о у  // back final short vowels (dropped after .L05)
 .L07 а э и о ө у ү ы я е ё ю й  // a syllable nucleus: a vowel letter, or the й closing a diphthong (тайга, хойно)
+.L08 а э о ө у ү  // before a final я е ё, whose short vowel is dropped (гуя, хөөе); after и it stays (-ие)
 
 .group а
         аай     a:j
@@ -124,6 +125,7 @@
         _) е (L02L02ы  je8
         _) е (гип   je8      // Египет
         _) е        j8      // native word-initial е is [jɵ]
+        L08) е (_   j       // the final short vowel is dropped, as after a consonant: хөөе [xɵːj], үе
         A) е        je8
         ь) е        e8
         е           e^      // after a consonant (loanwords): WikiPron [ʲɵ]
@@ -138,6 +140,7 @@
         ъ) ёо          O:^      // after ъ the [j] comes from the ъ
         ёо          JO:^
         _) ё        jO
+        L08) ё (_   j
         A) ё        jO
         ь) ё        O
         ё           JO
@@ -169,6 +172,7 @@
         ъ) яа          a:       // after ъ the [j] comes from the ъ
         яа          Ja:     // after a consonant the glide stays (мянган, хямд)
         _) я        ja
+        L08) я (_   j       // гуя [kʊj], ная
         A) я        ja
         ь) я        a
         я           Ja

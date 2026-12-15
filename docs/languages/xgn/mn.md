@@ -53,7 +53,8 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 - **Reduced vowels.** Unstressed short vowels after the first syllable become the shorter,
   centralised `#` forms (`a#`, `e#`, …). A written final short vowel after б г м н т х is not
   pronounced (дарга [tark]), also after a diphthong (тайга [tʰɛːk], хойно [xɔin]); after other
-  consonants it stays (WikiPron's majority per consonant).
+  consonants it stays (WikiPron's majority per consonant). After a vowel, a final я е ё is only
+  the glide (гуя [kʊj], хөөе [xɵːj]); after и it keeps its vowel (-ие).
 - **Voluntative.** A final -ъя -ье -ъё is [iː] (явъя [jawiː], хэлье [xeɮiː]).
 - **Fronting before palatalised consonants.** а and о before a consonant with ь are fronted
   (`&`, `O&`), as in хань.
