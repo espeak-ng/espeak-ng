@@ -6,7 +6,8 @@ project(espeak-ng
   HOMEPAGE_URL "https://github.com/espeak-ng/espeak-ng"
 )
 
-option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
+option(BUILD_NVDA_ADDON "Build the eSpeak NG Development add-on for NVDA" OFF)
+option(BUILD_SHARED_LIBS "Build shared libraries" ${BUILD_NVDA_ADDON})
 option(COMPILE_INTONATIONS "Intonation compilation" ON)
 option(ENABLE_TESTS "Enable tests" ON)
 option(WITH_COVERAGE "Enable clang source-based coverage instrumentation" OFF)
@@ -27,8 +28,23 @@ if (WITH_COVERAGE)
 endif()
 
 include(GNUInstallDirs)
+if(BUILD_NVDA_ADDON)
+  if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT BUILD_SHARED_LIBS
+      OR CMAKE_GENERATOR_PLATFORM MATCHES "[Aa][Rr][Mm]"
+      OR (CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64)$" AND NOT CMAKE_GENERATOR_PLATFORM STREQUAL "x64"))
+    message(FATAL_ERROR "The NVDA add-on requires an x64 Windows DLL build")
+  endif()
+  include(cmake/sonic.cmake)
+endif()
 include(cmake/deps.cmake)
 include(cmake/config.cmake)
+if(BUILD_NVDA_ADDON)
+  # NVDA provides audio playback and queues synchronous synthesis itself.
+  set(USE_ASYNC OFF)
+  set(USE_LIBPCAUDIO OFF)
+  set(USE_MBROLA OFF)
+  set(USE_LIBSONIC ON)
+endif()
 add_subdirectory(src)
 
 if (COMPILE_INTONATIONS)
@@ -54,6 +70,10 @@ include(CPack)
 
 if(ENABLE_TESTS AND NOT CMAKE_CROSSCOMPILING)
   add_subdirectory(tests)
+endif()
+
+if(BUILD_NVDA_ADDON)
+  add_subdirectory(nvda-addon)
 endif()
 
 message(STATUS "Configuration:")

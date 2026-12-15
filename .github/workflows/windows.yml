@@ -34,3 +34,18 @@ jobs:
         run: cmake --build build --config ${{ matrix.config }}
       - name: make check
         run: ctest --test-dir build -T test -C ${{ matrix.config }} -j8 --output-on-failure
+
+  nvda-addon:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure the NVDA build
+        run: cmake -B build-nvda -A x64 -DBUILD_NVDA_ADDON=ON
+      - name: Build the add-on
+        run: cmake --build build-nvda --config Release --target nvda-addon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nvda-addon
+          path: build-nvda/nvda-addon/Release/*.nvda-addon
+          if-no-files-found: error
+          retention-days: 14
