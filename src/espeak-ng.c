@@ -644,8 +644,14 @@ int main(int argc, char **argv)
 		exit(EXIT_FAILURE);
 	}
 
-	if (voicename[0] == 0)
-		strcpy(voicename, ESPEAKNG_DEFAULT_VOICE);
+	if (voicename[0] == 0) {
+		// Use a voice named "default" when one is installed (see docs/voices.md),
+		// otherwise fall back to the built-in default voice.
+		if (!flag_load && espeak_ng_SetVoiceByName("default") == ENS_OK)
+			strcpy(voicename, "default");
+		else
+			strcpy(voicename, ESPEAKNG_DEFAULT_VOICE);
+	}
 
 	if(flag_load)
 		result = espeak_ng_SetVoiceByFile(voicename);
