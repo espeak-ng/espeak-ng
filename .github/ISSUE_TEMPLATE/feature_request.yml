@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a new capability, a new language or an improvement.
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        To add or improve a language, read [add_language.md](https://github.com/espeak-ng/espeak-ng/blob/master/docs/add_language.md) first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the underlying need, not only the feature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should change? Sketch the desired result if you have no design in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches and the workarounds you use today.
