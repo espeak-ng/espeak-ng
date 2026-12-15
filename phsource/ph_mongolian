@@ -26,7 +26,7 @@ phoneme a
   vwl flag2 starttype #a endtype #a
   length 88
   ChangeIfUnstressed(a#)
-  FMT(mongolian/a, 110)
+  FMT(mongolian/a, 107)
 endphoneme
 
 phoneme a#
@@ -41,14 +41,14 @@ phoneme e
   vwl flag1 starttype #e endtype #e
   length 88
   ChangeIfUnstressed(e#)
-  FMT(mongolian/e)
+  FMT(mongolian/e, 88)
 endphoneme
 
 phoneme e#
   ipa eU+0306
   vwl flag1 starttype #e endtype #e
   length 65
-  FMT(mongolian/e_red, 90)
+  FMT(mongolian/e_red, 99)
 endphoneme
 
 // е after the glide where the sound stays [je] (Европ, объект, -ие): WikiPron writes [jɵ] (8:1).
@@ -87,14 +87,14 @@ phoneme i
   vwl starttype #i endtype #i
   length 80
   ChangeIfUnstressed(i#)
-  FMT(mongolian/i)
+  FMT(mongolian/i, 97)
 endphoneme
 
 phoneme i#
   ipa iU+0306
   vwl starttype #i endtype #i
   length 76
-  FMT(mongolian/i_red)
+  FMT(mongolian/i_red, 96)
 endphoneme
 
 phoneme O
@@ -102,7 +102,7 @@ phoneme O
   vwl flag2 starttype #o endtype #o
   length 88
   ChangeIfUnstressed(O#)
-  FMT(mongolian/O)
+  FMT(mongolian/O, 91)
 endphoneme
 
 phoneme O#
@@ -117,7 +117,7 @@ phoneme 8
   vwl flag1 starttype #o endtype #o
   length 88
   ChangeIfUnstressed(8#)
-  FMT(mongolian/oe)
+  FMT(mongolian/oe, 89)
 endphoneme
 
 phoneme 8#
@@ -132,7 +132,7 @@ phoneme U
   vwl flag2 starttype #u endtype #u
   length 88
   ChangeIfUnstressed(U#)
-  FMT(mongolian/u, 82)
+  FMT(mongolian/u, 73)
 endphoneme
 
 phoneme U#
@@ -147,7 +147,7 @@ phoneme y
   vwl flag1 starttype #u endtype #u
   length 80
   ChangeIfUnstressed(y#)
-  FMT(mongolian/y)
+  FMT(mongolian/y, 101)
 endphoneme
 
 phoneme y#
@@ -163,49 +163,49 @@ phoneme a:
   ipa aː
   vwl flag2 starttype #a endtype #a
   length 146
-  FMT(mongolian/a_long, 125)
+  FMT(mongolian/a_long, 138)
 endphoneme
 
 phoneme e:
   ipa eː
   vwl flag1 starttype #e endtype #e
   length 139
-  FMT(mongolian/e_long)
+  FMT(mongolian/e_long, 98)
 endphoneme
 
 phoneme i:
   ipa iː
   vwl starttype #i endtype #i
   length 136
-  FMT(mongolian/i_long)
+  FMT(mongolian/i_long, 94)
 endphoneme
 
 phoneme O:
   ipa oː
   vwl flag2 starttype #o endtype #o
   length 146
-  FMT(mongolian/O_long)
+  FMT(mongolian/O_long, 109)
 endphoneme
 
 phoneme 8:
   ipa ɵː
   vwl flag1 starttype #o endtype #o
   length 139
-  FMT(mongolian/oe_long)
+  FMT(mongolian/oe_long, 104)
 endphoneme
 
 phoneme U:
   ipa ʊː
   vwl flag2 starttype #u endtype #u
   length 146
-  FMT(mongolian/u_long, 80)
+  FMT(mongolian/u_long, 83)
 endphoneme
 
 phoneme y:
   ipa uː
   vwl flag1 starttype #u endtype #u
   length 136
-  FMT(mongolian/y_long, 85)
+  FMT(mongolian/y_long, 87)
 endphoneme
 
 // Diphthongs
@@ -214,14 +214,14 @@ phoneme aI
   ipa ɛː
   vwl flag2 starttype #a endtype #i
   length 133
-  FMT(mongolian/a_pal)
+  FMT(mongolian/a_pal, 112)
 endphoneme
 
 phoneme eI
   ipa ei
   vwl flag1 starttype #e endtype #i
   length 122
-  FMT(mongolian/ei)
+  FMT(mongolian/ei, 107)
 endphoneme
 
 phoneme OI
@@ -500,7 +500,7 @@ phoneme v
   ENDIF
   length 60   // the reference speaker's в is about 50 ms between vowels, 60 ms before a consonant
   IF nextPh(isNotVowel) THEN
-    FMT(voc/v#, 215)
+    FMT(mongolian/v, 170)
   ENDIF
   FMT(mongolian/v, 255)   // voc/v# at amplitude 100 (80): next to vowels the speaker's в is nearly as loud as they are
 endphoneme
@@ -598,11 +598,17 @@ endphoneme
 // the shortest sample espeak plays without padding.
 phoneme t
   ipa tʰ
-  vls alv stp
+  vls alv stp prevoice   // the reference speaker's voicing runs on into т's closure after a voiced sound
   voicingswitch d
   lengthmod 2
   Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  IF PreVoicing THEN
+    IF prevPhW(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/t_vbar)   // d/xd for 25 ms, dying away over 33 ms
+    ENDIF
+    FMT(mongolian/t_vbar, 1)   // silent closure of the same length
+  ENDIF
   IF nextPh(isVowel) AND nextVowel(isFlag2) THEN
     WAV(mongolian/t_back, 90)
   ELIF nextPh(isVowel) AND nextVowel(isFlag1) THEN
@@ -975,28 +981,28 @@ phoneme b
     IF nextPh(isPause2) THEN
       FMT(klatt/b)  addWav(x/b_)
     ENDIF
-    FMT(klatt/b) addWav(x/b)
+    FMT(klatt/b) addWav(x/b, 35)
   ENDIF
 
   IF nextPh(isPause2) THEN
     FMT(b/b_) addWav(x/b_)
   ELIF nextPh(@-) THEN
-    FMT(b/b@2) addWav(x/b)
+    FMT(b/b@2) addWav(x/b, 35)
   ELIF nextPh(#@) THEN
-    FMT(b/b@) addWav(x/b)
+    FMT(b/b@) addWav(x/b, 35)
   ELIF nextPh(#a) THEN
-    FMT(b/ba) addWav(x/b)
+    FMT(b/ba) addWav(x/b, 35)
   ELIF nextPh(#e) THEN
-    FMT(b/be) addWav(x/b)
+    FMT(b/be) addWav(x/b, 35)
   ELIF nextPh(#i) THEN
-    FMT(b/bi) addWav(x/b)
+    FMT(b/bi) addWav(x/b, 35)
   ELIF nextPh(#o) THEN
-    FMT(b/bo) addWav(x/b)
+    FMT(b/bo) addWav(x/b, 35)
   ELIF nextPh(#u) THEN
-    FMT(b/bu) addWav(x/b)
+    FMT(b/bu) addWav(x/b, 35)
   ENDIF
 
-  FMT(b/b) addWav(x/b)
+  FMT(b/b) addWav(x/b, 35)
 endphoneme
 
 // д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
@@ -1039,7 +1045,7 @@ phoneme d
 //    FMT(d/dr) addWav(x/d)
   ENDIF
 
-  FMT(d/d, 75) addWav(x/d, 75)
+  FMT(d/d, 75) addWav(x/d, 30)   // the speaker's д burst is weak next to its voiced closure
 endphoneme
 
 phoneme p
