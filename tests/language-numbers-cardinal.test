@@ -110,7 +110,7 @@ test_phon mn "tav_| z'U:ni:_| arva#NG2'Urva#N_| k'ilO#G2ra#m_|" "5.13 кг" "mon
 test_phon mn "z'U:N_| j8re#NxOjOr_| mJaNG2a#N_| x'ynd_|" "192.000 хүнд" "dot as thousands separator"
 test_phon mn "d08r8v_| mJ'aNGa#ni:zU:N_| dala#Ntava#N_| x'Uvi:N_|" "4.175 хувийн" "one group of three digits before хувь is a decimal"
 test_phon mn "GUrva#m_| mJaNG2a_| naIma#Nz'U:_| G'arUI_| x'yN_|" "3.800 гаруй хүн" "one group of three digits before a noun is thousands"
-test_phon mn "'iO#xa#N_| G'Urav_| arva#Nz'UrG2a:_|" "Иохан 3:16" "a verse reference is not a clock time"
+test_phon mn "'iO:xa#N_| G'Urav_| arva#Nz'UrG2a:_|" "Иохан 3:16" "a verse reference is not a clock time"
 test_phon mn "x'Ori#Nne#g2dy#g2e:r_| z'U:N_|" "XXI зуун" "Roman ordinal"
 test_phon mn "x'OjO#rdU#G2a:r_| s'ar_|" "II-р сар" "ordinal indicator after a Roman ordinal"
 test_phon mn "t'avdU#G2a:r_| s'ari#N_|" "V сарын" "single-letter Roman ordinal before a Mongolian word"
