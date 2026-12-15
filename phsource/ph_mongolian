@@ -434,7 +434,10 @@ phoneme v
     FMT(voc/v#_, 255)
   ENDIF
   length 60   // the reference speaker's в is about 50 ms between vowels, 60 ms before a consonant
-  FMT(voc/v#, 255)
+  IF nextPh(isNotVowel) THEN
+    FMT(voc/v#, 215)
+  ENDIF
+  FMT(mongolian/v, 255)   // voc/v# at amplitude 100 (80): next to vowels the speaker's в is nearly as loud as they are
 endphoneme
 
 // х
