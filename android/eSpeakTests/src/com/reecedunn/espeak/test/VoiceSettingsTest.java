@@ -73,6 +73,8 @@ public class VoiceSettingsTest extends TextToSpeechTestCase
         assertThat(settings.getPunctuationLevel(), is(SpeechSynthesis.PUNCT_NONE));
         assertThat(settings.getPunctuationCharacters(), is(nullValue()));
         assertThat(settings.isUnicodeNormalizationEnabled(), is(true));
+        assertThat(settings.getUnknownCharacters(), is(SpeechSynthesis.UNKNOWN_DETAILED));
+        assertThat(synth.UnknownCharacters.getDefaultValue(), is(SpeechSynthesis.UNKNOWN_DETAILED));
 
         try {
             JSONObject json = settings.toJSON();
@@ -91,6 +93,30 @@ public class VoiceSettingsTest extends TextToSpeechTestCase
             assertThat(json.opt(VoiceSettings.PRESET_PUNCTUATION_CHARACTERS), is(nullValue()));
         } catch (JSONException e) {
             assertThat(e.toString(), is(nullValue())); // This will be false; used to report exception.
+        }
+    }
+
+    @Test
+    public void testUnknownCharacters() throws JSONException
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SpeechSynthesis synth = new SpeechSynthesis(getContext(), mCallback);
+        VoiceSettings settings = new VoiceSettings(prefs, synth);
+        String[] modes = {"detailed", "compact", "silent"};
+        try {
+            for (int i = 0; i < modes.length; ++i) {
+                prefs.edit().putString(VoiceSettings.PREF_UNKNOWN_CHARACTERS, modes[i]).commit();
+                assertThat(settings.getUnknownCharacters(), is(i));
+                assertThat(settings.toJSON().getString(VoiceSettings.PRESET_UNKNOWN_CHARACTERS), is(modes[i]));
+                synth.UnknownCharacters.setValue(settings.getUnknownCharacters());
+                assertThat(synth.UnknownCharacters.getValue(), is(i));
+            }
+            prefs.edit().putString(VoiceSettings.PREF_UNKNOWN_CHARACTERS, "invalid").commit();
+            assertThat(settings.getUnknownCharacters(), is(SpeechSynthesis.UNKNOWN_DETAILED));
+            assertThat(settings.toJSON().getString(VoiceSettings.PRESET_UNKNOWN_CHARACTERS), is("detailed"));
+        } finally {
+            synth.UnknownCharacters.setValue(SpeechSynthesis.UNKNOWN_DETAILED);
+            prefs.edit().remove(VoiceSettings.PREF_UNKNOWN_CHARACTERS).commit();
         }
     }
 

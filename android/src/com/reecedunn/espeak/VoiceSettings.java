@@ -37,6 +37,7 @@ public class VoiceSettings {
     public static final String PREF_PUNCTUATION_CHARACTERS = "espeak_punctuation_characters";
     public static final String PREF_RATE_BOOST = "espeak_rate_boost";
     public static final String PREF_UNICODE_NORMALIZATION = "espeak_unicode_normalization";
+    public static final String PREF_UNKNOWN_CHARACTERS = "espeak_unknown_characters";
     public static final int RATE_BOOST_MULTIPLIER = 3;
 
     public static final String PRESET_VARIANT = "variant";
@@ -46,6 +47,11 @@ public class VoiceSettings {
     public static final String PRESET_VOLUME = "volume";
     public static final String PRESET_PUNCTUATION_LEVEL = "punctuation-level";
     public static final String PRESET_PUNCTUATION_CHARACTERS = "punctuation-characters";
+    public static final String PRESET_UNKNOWN_CHARACTERS = "unknown-characters";
+
+    public static final String UNKNOWN_DETAILED = "detailed";
+    public static final String UNKNOWN_COMPACT = "compact";
+    public static final String UNKNOWN_SILENT = "silent";
 
     public static final String PUNCTUATION_NONE = "none";
     public static final String PUNCTUATION_SOME = "some";
@@ -139,6 +145,18 @@ public class VoiceSettings {
         return mPreferences.getString(PREF_PUNCTUATION_CHARACTERS, null);
     }
 
+    public String getUnknownCharacterMode() {
+        String mode = mPreferences.getString(PREF_UNKNOWN_CHARACTERS, UNKNOWN_DETAILED);
+        return UNKNOWN_COMPACT.equals(mode) || UNKNOWN_SILENT.equals(mode) ? mode : UNKNOWN_DETAILED;
+    }
+
+    public int getUnknownCharacters() {
+        String mode = getUnknownCharacterMode();
+        if (UNKNOWN_COMPACT.equals(mode)) return SpeechSynthesis.UNKNOWN_COMPACT;
+        if (UNKNOWN_SILENT.equals(mode)) return SpeechSynthesis.UNKNOWN_SILENT;
+        return SpeechSynthesis.UNKNOWN_DETAILED;
+    }
+
     private int getPreferenceValue(String preference, int defaultValue) {
         String prefString = mPreferences.getString(preference, null);
         if (prefString == null) {
@@ -154,6 +172,7 @@ public class VoiceSettings {
         settings.put(PRESET_PITCH, getPitch());
         settings.put(PRESET_PITCH_RANGE, getPitchRange());
         settings.put(PRESET_VOLUME, getVolume());
+        settings.put(PRESET_UNKNOWN_CHARACTERS, getUnknownCharacterMode());
         settings.put(PRESET_PUNCTUATION_CHARACTERS, getPunctuationCharacters());
         switch (getPunctuationLevel()) {
             case SpeechSynthesis.PUNCT_NONE:

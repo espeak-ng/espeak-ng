@@ -191,11 +191,17 @@ public class SpeechSynthesis {
     /** Announce some of the punctuation characters. */
     public static final int PUNCT_SOME = 2;
 
+    // espeak_UNKNOWN_TYPE in speak_lib.h
+    public static final int UNKNOWN_DETAILED = 0;
+    public static final int UNKNOWN_COMPACT = 1;
+    public static final int UNKNOWN_SILENT = 2;
+
     public enum UnitType {
         Percentage,
         WordsPerMinute,
         /** One of the PUNCT_* constants. */
         Punctuation,
+        UnknownCharacters,
     }
 
     public class Parameter {
@@ -254,6 +260,10 @@ public class SpeechSynthesis {
 
     /** Which punctuation characters to announce. */
     public final Parameter Punctuation = new Parameter(5, 0, 2, UnitType.Punctuation);
+
+    /** Fallback for characters without a pronunciation (espeakUNKNOWN_CHARACTERS). */
+    public final Parameter UnknownCharacters =
+            new Parameter(11, UNKNOWN_DETAILED, UNKNOWN_SILENT, UnitType.UnknownCharacters);
 
     public void synthesize(String text, boolean isSsml) {
         nativeSynthesize(text, isSsml);
