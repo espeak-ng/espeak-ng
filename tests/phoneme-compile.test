@@ -1,0 +1,56 @@
+#!/bin/sh
+# Compile a phoneme source tree and check that over-long items in it stay
+# inside the compiler's own buffers.
+ESPEAK_BIN="`cd \`dirname "${ESPEAK_BIN:-src/espeak-ng}"\` && pwd`/`basename "${ESPEAK_BIN:-src/espeak-ng}"`"
+DATA_ROOT="${ESPEAK_DATA_PATH:-.}"
+
+WORK=`mktemp -d "${TMPDIR:-/tmp}/espeak-phoneme-compile.XXXXXX"` || exit 1
+trap 'rm -rf "$WORK"' EXIT
+
+mkdir -p "$WORK/data/espeak-ng-data" "$WORK/phsource" || exit 1
+cp -R "$DATA_ROOT/espeak-ng-data/lang" "$DATA_ROOT/espeak-ng-data/voices" "$WORK/data/espeak-ng-data/" || exit 1
+
+# Write $1 copies of the printf escape sequence $2.
+repeat() {
+    i=0
+    while [ "$i" -lt "$1" ]; do
+        printf '%b' "$2"
+        i=$((i + 1))
+    done
+}
+
+# --compile-phonemes writes its output back into the data directory, so start
+# each run from a fresh copy of the shipped files.
+compile() {
+    echo -n "compiling $1 ... "
+    for f in phontab phonindex phondata intonations; do
+        cp "$DATA_ROOT/espeak-ng-data/$f" "$WORK/data/espeak-ng-data/" || exit 1
+    done
+    OUT=`ESPEAK_DATA_PATH="$WORK/data" "$ESPEAK_BIN" --compile-phonemes="$WORK/phsource" 2>&1`
+    STATUS=$?
+    if [ "$STATUS" -eq 0 ] && echo "$OUT" | grep -q "Compiled phonemes: 0 errors"; then
+        echo "passed"
+    else
+        echo "failed (exit status $STATUS)"
+        echo "$OUT"
+        exit 1
+    fi
+}
+
+# An item longer than item_string used to be written past the end of it, over
+# the manifest pointer that follows it in the compile context, which the
+# compiler then freed when it read phondata-manifest.
+repeat 300 'A' > "$WORK/phsource/phonemes"
+compile "a 300 byte item"
+
+# 0xf8 is not a UTF-8 lead byte, so utf8_in() hands it back as U+00F8 and
+# utf8_out() writes it as two bytes: an ipa name of those came out of the loop
+# twice as long as it went in. The compiler has to reach its final message,
+# which an overflow of ipa_buf prevents under a sanitizer or stack-protector
+# build.
+{
+    printf 'phoneme a\n  vwl\n  ipa '
+    repeat 255 '\0370'
+    printf '\nendphoneme\n'
+} > "$WORK/phsource/phonemes"
+compile "a 255 byte ipa name of invalid utf-8"
