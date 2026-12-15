@@ -40,3 +40,24 @@ The build embeds Sonic in the DLL. NVDA handles playback, queuing and emoji
 names, so asynchronous engine output, pcaudiolib, MBROLA and emoji dictionary
 entries are disabled by default. To test the latter, configure with
 `-DUSE_EMOJI=ON`. NVDA may still expand symbols before they reach the engine.
+
+## Test the add-on
+
+With Python 3.10 or later available when configuring CMake, run
+
+```powershell
+ctest --test-dir build-nvda -C Release -R "^nvda-" --output-on-failure
+```
+
+The tests check the archive, exercise the staged driver with simulated NVDA
+commands and run synchronous synthesis through the staged DLL on Windows.
+Cross builds skip the DLL test. To run the driver and engine tests with a
+Linux shared build from the repository root, use
+
+```sh
+python3 -B nvda-addon/tests/test_driver.py nvda-addon/addon \
+  --native build/src/libespeak-ng/libespeak-ng.so build
+```
+
+The test player captures audio in memory. Use the manual checks above to
+verify device playback and speech navigation inside NVDA.
