@@ -644,9 +644,9 @@ phoneme tSh
     length 80
   ENDIF
   IF thisPh(isWordStart) THEN
-    WAV(ustop/tsh2, 55)
+    WAV(mongolian/tsh, 55)
   ENDIF
-  WAV(ustop/tsh2, 46)
+  WAV(mongolian/tsh, 46)   // ustop/tsh2 fitted to the speaker's ч spectrum above 500 Hz
 endphoneme
 
 // үй
@@ -875,7 +875,7 @@ phoneme S
   lengthmod 3
   Vowelin  f1=0  f2=2100 100 300  f3=-100 80
   Vowelout f1=0  f2=2100 100 300  f3=-100 80
-  WAV(ufric/sh_pzd2, 22)
+  WAV(mongolian/sh, 22)   // sh_pzd2 fitted to the speaker's ш spectrum
 endphoneme
 
 // с: longer than base1's s (about 120 ms, 150 ms word-initially) and brighter (peak about 6.3 kHz).
@@ -888,9 +888,9 @@ phoneme s
   length 90
   IF thisPh(isWordStart) THEN
     length 110
-    WAV(ufric/s_pal, 77)   // word-initially the speaker's с centres near 6 kHz
+    WAV(mongolian/s_init, 77)   // s_pal fitted to the speaker's word-initial с spectrum
   ENDIF
-  WAV(ufric/s_continue, 60)   // elsewhere the speaker's с centres near 5.5 kHz
+  WAV(mongolian/s_mid, 60)   // s_continue fitted to the speaker's other с
 endphoneme
 
 // й: espeak's palatal onset frames (j/*) carry F3-F5 nearly as strong as F1; narrator й is as dark as
