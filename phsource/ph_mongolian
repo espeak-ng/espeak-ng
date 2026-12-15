@@ -402,16 +402,12 @@ phoneme g
     ChangePhoneme(G2)
   ELIF prevVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
     ChangePhoneme(G2)
-  ELIF prevVowel(isFlag2) AND thisPh(isWordEnd) THEN
-    ChangePhoneme(G2)
   ELIF prevVowel(isFlag2) AND nextPh(isPause) THEN
     ChangePhoneme(G)
   ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
     ChangePhoneme(G3)
   ELIF prevVowel(isFlag2) THEN
     ChangePhoneme(G)
-  ELIF thisPh(isWordEnd) THEN
-    ChangePhoneme(g2)
   ELIF prevPh(isVowel) AND nextPh(isVowel) THEN
     ChangePhoneme(g2)
   ELIF prevPh(isLiquid) AND nextPh(isVowel) THEN
