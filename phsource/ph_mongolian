@@ -443,10 +443,14 @@ phoneme g4     // front, word-final before a consonant
 endphoneme
 
 // г between a vowel and a dropped final а о у (mn_rules: бага, дуудлага) sounds as G2; WikiPron writes it
-// [ɢ] (12:4 ɣ) where a written final г is [k] (ааг, -ыг: 105:23).
+// [ɢ] after the stressed first vowel (бага, буга, хага) and [ɣ] after an unstressed one (аллага, орлого,
+// байгууллага: 4:1), where a written final г is [k] (ааг, -ыг: 105:23).
 phoneme Gq
   CALL G2
   ipa ɢ
+  IF NOT prevPh(isStressed) THEN
+    ipa ɣ
+  ENDIF
 endphoneme
 
 // Place from vowel harmony, manner from position.
