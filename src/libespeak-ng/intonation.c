@@ -331,7 +331,7 @@ static void count_pitch_vowels(SYLLABLE *syllable_tab, int start, int end, int c
 	}
 
 	if (number_pre < 0)
-		number_pre = end;
+		number_pre = end - start;
 
 	number_tail = end - max_stress_posn - 1;
 	tone_posn = max_stress_posn;
