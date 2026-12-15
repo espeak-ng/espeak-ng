@@ -498,6 +498,15 @@ e.g. in English:
 
 	_a   eI
 
+In compact mode, eSpeak announces a group of unpronounceable characters
+once. It uses the alphabet name when available. To provide a localized
+cue for other groups, add an `_unknown` entry to the language's `*_list`
+file. For example, the English entry says “unknown”.
+
+	_unknown Vnn'oUn
+
+Without this entry, eSpeak uses the usual letter or symbol label.
+
 ### Numbers
 
 The operation the `TranslateNumber()` function is controlled by the

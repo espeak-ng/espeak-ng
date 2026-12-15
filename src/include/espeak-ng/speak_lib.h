@@ -38,7 +38,7 @@
 #define ESPEAK_API
 #endif
 
-#define ESPEAK_API_REVISION  13
+#define ESPEAK_API_REVISION  14
 /*
 Revision 2
    Added parameter "options" to eSpeakInitialize()
@@ -73,6 +73,9 @@ Revision 11 (espeak-ng)
 
 Revision 12 (espeak-ng)
   Exposed espeak_SetPhonemeCallback. This is available in eSpeak, but was not exposed in this header.
+
+Revision 14 (espeak-ng)
+  Added espeakUNKNOWN_CHARACTERS to control the fallback for unnamed characters.
 
 */
          /********************/
@@ -418,7 +421,8 @@ typedef enum {
   espeakINTONATION=9,
   espeakSSML_BREAK_MUL=10,
 
-  espeakRESERVED2=11,
+  espeakUNKNOWN_CHARACTERS=11,
+  espeakRESERVED2=espeakUNKNOWN_CHARACTERS, /* legacy name for this slot */
   espeakEMPHASIS,   /* internal use */
   espeakLINELENGTH, /* internal use */
   espeakVOICETYPE,  // internal, 1=mbrola
@@ -430,6 +434,12 @@ typedef enum {
   espeakPUNCT_ALL=1,
   espeakPUNCT_SOME=2
 } espeak_PUNCT_TYPE;
+
+typedef enum {
+  espeakUNKNOWN_DETAILED=0,
+  espeakUNKNOWN_COMPACT=1,
+  espeakUNKNOWN_SILENT=2
+} espeak_UNKNOWN_TYPE;
 
 #ifdef __cplusplus
 extern "C"
@@ -461,6 +471,12 @@ ESPEAK_API espeak_ERROR espeak_SetParameter(espeak_PARAMETER parameter, int valu
             of a word raised to indicate it has a capital letter.
 
       espeakWORDGAP:  pause between words, units of 10mS (at the default speed)
+
+      espeakUNKNOWN_CHARACTERS: fallback when no pronunciation is available.
+         espeakUNKNOWN_DETAILED (default) retains normal character codes.
+         espeakUNKNOWN_COMPACT announces each run of unknown characters once.
+         espeakUNKNOWN_SILENT omits these characters.
+         Explicit character spelling and braille dot patterns retain full detail.
 
    Return: EE_OK: operation achieved
            EE_BUFFER_FULL: the command can not be buffered;

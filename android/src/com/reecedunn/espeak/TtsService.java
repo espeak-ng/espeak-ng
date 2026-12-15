@@ -492,6 +492,7 @@ public class TtsService extends TextToSpeechService {
         mEngine.PitchRange.setValue(settings.getPitchRange());
         mEngine.Volume.setValue(settings.getVolume());
         mEngine.Punctuation.setValue(settings.getPunctuationLevel());
+        mEngine.UnknownCharacters.setValue(settings.getUnknownCharacters());
         mEngine.setPunctuationCharacters(settings.getPunctuationCharacters());
         mEngine.synthesize(text, isSsml);
     }

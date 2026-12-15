@@ -138,6 +138,12 @@ or text is spoken from stdin, read separately one line by line at a time.
     Speak the names of punctuation characters during speaking. If
     =&lt;characters&gt; is omitted, all punctuation is spoken.
 
+  * `--unknown-characters=<mode>`:
+    Choose how to read characters with no known pronunciation.
+    `detailed` (default) keeps normal character codes. `compact` announces
+    a run of unknown characters once, even across spaces within a clause.
+    `silent` skips them. Explicit spelling and braille dots retain full detail.
+
   * `--sep=<character>`:
     The character to separate phonemes from the -x and --ipa output.
 

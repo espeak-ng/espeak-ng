@@ -266,6 +266,7 @@ typedef struct {
 	unsigned char pre_pause;
 	unsigned short sourceix;
 	unsigned char length;
+	bool unknown_run; // compact cue already spoken for adjacent unknown characters
 } WORD_TAB;
 
 typedef struct {

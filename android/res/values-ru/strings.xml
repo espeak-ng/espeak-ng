@@ -45,6 +45,10 @@
         Description: Explains the Unicode normalization setting.
     -->
   <string name="setting_unicode_normalization_summary">Если этот параметр включён, стилизованный текст в формате Unicode, такой как причудливые шрифты, которые используются в социальных сетях, будет читаться как обычные слова</string>
+  <string name="setting_unknown_characters">Неизвестные символы</string>
+  <string name="unknown_characters_detailed">Подробно — читать коды символов</string>
+  <string name="unknown_characters_compact">Кратко — объявлять каждую группу один раз</string>
+  <string name="unknown_characters_silent">Пропускать неизвестные символы</string>
   <string name="punctuation_all">Всю</string>
   <string name="punctuation_custom">Пользовательскую</string>
   <string name="punctuation_custom_fmt">Пользовательскую: %s</string>

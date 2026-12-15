@@ -55,6 +55,10 @@
         Description: Explains the Unicode normalization setting.
     -->
   <string name="setting_unicode_normalization_summary">Read stylized Unicode text, such as fancy fonts used on social media, as normal words</string>
+  <string name="setting_unknown_characters">Unknown characters</string>
+  <string name="unknown_characters_detailed">Detailed — read character codes</string>
+  <string name="unknown_characters_compact">Compact — announce each group once</string>
+  <string name="unknown_characters_silent">Silent — skip unknown characters</string>
   <string name="punctuation_all">All</string>
   <string name="punctuation_custom">Custom</string>
   <string name="punctuation_custom_fmt">Custom: %s</string>

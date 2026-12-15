@@ -16,15 +16,25 @@
 
 package com.reecedunn.espeak.test;
 
+import java.io.File;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.reecedunn.espeak.VoiceSettings;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -116,6 +126,57 @@ public class TextToSpeechTest extends TextToSpeechTestCase
 
         getVoices(); // Ensure that the voice data has been populated.
         assertThat(mRemoved.toString(), is("[]"));
+    }
+
+    private long synthesizedSize(String text) throws Exception
+    {
+        CountDownLatch finished = new CountDownLatch(1);
+        AtomicBoolean success = new AtomicBoolean();
+        getEngine().setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) {}
+            @Override public void onDone(String id) {
+                success.set(true);
+                finished.countDown();
+            }
+            @Override public void onError(String id) {
+                finished.countDown();
+            }
+        });
+        File out = File.createTempFile("unknown", ".wav", getContext().getCacheDir());
+        try {
+            assertThat(getEngine().synthesizeToFile(text, new Bundle(), out, out.getName()),
+                    is(TextToSpeech.SUCCESS));
+            assertThat(finished.await(20, TimeUnit.SECONDS), is(true));
+            assertThat(success.get(), is(true));
+            return out.length();
+        } finally {
+            out.delete();
+        }
+    }
+
+    @Test
+    public void unknownCharactersChangeOnNextUtterance() throws Exception
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        String key = VoiceSettings.PREF_UNKNOWN_CHARACTERS;
+        String previous = prefs.getString(key, null);
+        String name = "ᗅᖶᖇᗅ ᔫᔑᖶᗕ";
+        assertThat(getEngine().setLanguage(Locale.US), greaterThanOrEqualTo(TextToSpeech.LANG_AVAILABLE));
+        try {
+            prefs.edit().putString(key, "detailed").commit();
+            long detailed = synthesizedSize(name);
+            prefs.edit().putString(key, "compact").commit();
+            long compact = synthesizedSize(name);
+            prefs.edit().putString(key, "silent").commit();
+            long silent = synthesizedSize(name);
+            assertThat(detailed, greaterThan(2 * compact));
+            assertThat(compact, greaterThan(2 * silent));
+            assertThat(synthesizedSize("<speak><say-as interpret-as=\"characters\">ᗅ</say-as></speak>"),
+                    greaterThan(compact));
+            assertThat(synthesizedSize(name + " hello world"), greaterThan(silent));
+        } finally {
+            prefs.edit().putString(key, previous).commit();
+        }
     }
 
     @SuppressLint("NewApi")

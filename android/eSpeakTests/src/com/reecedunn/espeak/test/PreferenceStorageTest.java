@@ -19,6 +19,7 @@ package com.reecedunn.espeak.test;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.preference.ListPreference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
 
@@ -123,6 +124,39 @@ public class PreferenceStorageTest extends TextToSpeechTestCase
             waitForPreference(scenario, VoiceSettings.PREF_UNICODE_NORMALIZATION);
             assertThat(credentialEncrypted().getAll().keySet(), is(empty()));
             assertThat(deviceProtected().contains(VoiceSettings.PREF_UNICODE_NORMALIZATION), is(true));
+        }
+    }
+
+    @Test
+    public void unknownCharactersSelectionPersists() throws InterruptedException
+    {
+        String key = VoiceSettings.PREF_UNKNOWN_CHARACTERS;
+        deviceProtected().edit().remove(key).commit();
+        try (ActivityScenario<TtsSettingsActivity> scenario =
+                ActivityScenario.launch(TtsSettingsActivity.class)) {
+            waitForPreference(scenario, key);
+            scenario.onActivity(activity -> {
+                PreferenceFragment fragment = (PreferenceFragment)
+                        activity.getFragmentManager().findFragmentById(android.R.id.content);
+                ListPreference pref = (ListPreference) fragment.findPreference(key);
+                assertThat(pref.getValue(), is("detailed"));
+                assertThat(pref.getSummary().toString(), is(pref.getEntry().toString()));
+                for (String mode : new String[] {"silent", "detailed", "compact"}) {
+                    assertThat(pref.getOnPreferenceChangeListener().onPreferenceChange(pref, mode), is(true));
+                    pref.setValue(mode);
+                    assertThat(pref.getSummary().toString(), is(pref.getEntry().toString()));
+                    assertThat(deviceProtected().getString(key, null), is(mode));
+                }
+            });
+            scenario.recreate();
+            waitForPreference(scenario, key);
+            scenario.onActivity(activity -> {
+                PreferenceFragment fragment = (PreferenceFragment)
+                        activity.getFragmentManager().findFragmentById(android.R.id.content);
+                ListPreference pref = (ListPreference) fragment.findPreference(key);
+                assertThat(pref.getValue(), is("compact"));
+                assertThat(pref.getSummary().toString(), is(pref.getEntry().toString()));
+            });
         }
     }
 

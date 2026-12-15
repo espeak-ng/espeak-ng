@@ -8,6 +8,8 @@ import os
 from collections import OrderedDict
 
 import addonHandler
+from autoSettingsUtils.driverSetting import DriverSetting
+from autoSettingsUtils.utils import StringParameterInfo
 from languageHandler import (
 	getLanguage,
 	stripLocaleFromLangCode,
@@ -42,6 +44,7 @@ class SynthDriver(SynthDriver):
 		SynthDriver.PitchSetting(),
 		SynthDriver.InflectionSetting(),
 		SynthDriver.VolumeSetting(),
+		DriverSetting("unknown", "Unknown characters", availableInSettingsRing=True, defaultVal="detailed"),
 	)
 	supportedCommands = {  # noqa: RUF012
 		IndexCommand,
@@ -95,6 +98,20 @@ class SynthDriver(SynthDriver):
 
 	def _get_language(self):
 		return self._language
+
+	_unknown = "detailed"
+
+	def _get_availableUnknowns(self):
+		return OrderedDict((key, StringParameterInfo(key, key.capitalize())) for key in _espeak.UNKNOWN_MODES)
+
+	def _get_unknown(self):
+		return self._unknown
+
+	def _set_unknown(self, mode):
+		if mode not in _espeak.UNKNOWN_MODES:
+			mode = "detailed"
+		_espeak.setParameter(_espeak.espeakUNKNOWN_CHARACTERS, _espeak.UNKNOWN_MODES[mode], 0)
+		self._unknown = mode
 
 	PROSODY_ATTRS = {  # noqa: RUF012
 		PitchCommand: "pitch",

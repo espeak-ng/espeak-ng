@@ -176,6 +176,25 @@ public class TtsSettingsActivity extends PreferenceActivity {
         return pref;
     }
 
+    private static Preference createUnknownCharactersPreference(Context context, VoiceSettings settings) {
+        final ListPreference pref = new ListPreference(context);
+        pref.setKey(VoiceSettings.PREF_UNKNOWN_CHARACTERS);
+        pref.setTitle(R.string.setting_unknown_characters);
+        pref.setDialogTitle(R.string.setting_unknown_characters);
+        pref.setEntries(new CharSequence[] {
+                context.getText(R.string.unknown_characters_detailed),
+                context.getText(R.string.unknown_characters_compact),
+                context.getText(R.string.unknown_characters_silent)
+        });
+        pref.setEntryValues(new CharSequence[] {
+                VoiceSettings.UNKNOWN_DETAILED, VoiceSettings.UNKNOWN_COMPACT, VoiceSettings.UNKNOWN_SILENT
+        });
+        pref.setDefaultValue(VoiceSettings.UNKNOWN_DETAILED);
+        pref.setSummary(pref.getEntries()[pref.findIndexOfValue(settings.getUnknownCharacterMode())]);
+        pref.setOnPreferenceChangeListener(mOnPreferenceChanged);
+        return pref;
+    }
+
     private static Preference createUnicodeNormalizationPreference(Context context) {
         final CheckBoxPreference pref = new CheckBoxPreference(context);
         pref.setTitle(R.string.setting_unicode_normalization);
@@ -485,6 +504,7 @@ public class TtsSettingsActivity extends PreferenceActivity {
         group.addPreference(createVoiceVariantPreference(context, settings, R.string.espeak_variant));
         group.addPreference(createSpeakPunctuationPreference(context, settings, R.string.espeak_speak_punctuation));
         group.addPreference(createUnicodeNormalizationPreference(context));
+        group.addPreference(createUnknownCharactersPreference(context, settings));
 
         if (isWatch) {
             // One parameter per dialog on Wear. The rotating crown only

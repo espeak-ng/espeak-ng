@@ -12,4 +12,5 @@ expect_failure() {
 }
 
 expect_failure "an unknown option" "--no-such-option"
+expect_failure "an invalid unknown character mode" "-q --unknown-characters=invalid hello"
 expect_failure "an unwritable --phonout file" "-q --phonout=/nonexistent-dir/phonemes.txt hello"

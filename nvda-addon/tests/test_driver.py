@@ -32,8 +32,9 @@ class Player:
 class BaseSynth:
 	# NVDA normally derives these properties from _get_* and _set_* methods.
 	def __init_subclass__(cls):
-		for name in ("rate", "rateBoost", "pitch", "inflection", "volume", "variant", "voice"):
+		for name in ("rate", "rateBoost", "pitch", "inflection", "volume", "variant", "voice", "unknown"):
 			setattr(cls, name, property(getattr(cls, "_get_" + name), getattr(cls, "_set_" + name)))
+		cls.availableUnknowns = property(cls._get_availableUnknowns)
 
 	language = "ru"
 	availableLanguages = {"en-gb", "fr-fr", "ru"}
@@ -70,6 +71,12 @@ handler = SimpleNamespace(
 def load_driver(root):
 	modules = {
 		"addonHandler": SimpleNamespace(getCodeAddon=lambda: SimpleNamespace(manifest={"version": "test"})),
+		"autoSettingsUtils.driverSetting": SimpleNamespace(
+			DriverSetting=namedtuple("DriverSetting", "id displayName availableInSettingsRing defaultVal")
+		),
+		"autoSettingsUtils.utils": SimpleNamespace(
+			StringParameterInfo=namedtuple("StringParameterInfo", "id displayName")
+		),
 		"config": SimpleNamespace(conf={"audio": {"outputDevice": "test"}}),
 		"languageHandler": SimpleNamespace(
 			getLanguage=lambda: "ru", stripLocaleFromLangCode=lambda s: s.split("-")[0]
@@ -87,6 +94,21 @@ def load_driver(root):
 
 
 class DriverTests(unittest.TestCase):
+	def test_unknown_setting(self):
+		synth = object.__new__(driver.SynthDriver)
+		setting = next(s for s in synth.supportedSettings if s.id == "unknown")
+		self.assertTrue(setting.availableInSettingsRing)
+		self.assertEqual(setting.defaultVal, "detailed")
+		choices = getattr(synth, f"available{setting.id.capitalize()}s")
+		self.assertEqual(list(choices), ["detailed", "compact", "silent"])
+		with patch.object(engine, "setParameter") as set_parameter:
+			for value, mode in enumerate(choices):
+				synth.unknown = mode
+				self.assertEqual(synth.unknown, mode)
+				set_parameter.assert_called_with(engine.espeakUNKNOWN_CHARACTERS, value, 0)
+			synth.unknown = "invalid"
+			self.assertEqual(synth.unknown, "detailed")
+
 	def test_commands(self):
 		synth = object.__new__(driver.SynthDriver)
 		synth._language = "ru"
@@ -174,6 +196,32 @@ class EngineTests(unittest.TestCase):
 		self.assertIsNone(engine.player)
 		self.synth = driver.SynthDriver()
 		self.assertTrue(engine.bgThread.is_alive())
+
+	def test_unknown_characters(self):
+		def render(sequence):
+			self.player.audio.clear()
+			self.synth.speak(sequence)
+			engine.bgQueue.join()
+			return bytes(self.player.audio)
+
+		name = "ᗅᖶᖇᗅ ᔫᔑᖶᗕ ᐸᔫᖇᖶ"
+		spelling = [commands.CharacterModeCommand(True), "ᖶ", commands.CharacterModeCommand(False)]
+		detailed = render([name])
+		character = render(spelling)
+		self.assertTrue(any(character))
+		self.synth.unknown = "compact"
+		compact = render([name])
+		self.assertTrue(any(compact))
+		self.assertLess(len(compact), len(detailed) // 2)
+		# The synthesizer varies sample counts slightly between utterances.
+		self.assertAlmostEqual(len(render(spelling)), len(character), delta=len(character) * 0.05)
+		self.synth.unknown = "silent"
+		self.assertFalse(any(render([name])))
+		self.assertAlmostEqual(len(render(spelling)), len(character), delta=len(character) * 0.05)
+		events = []
+		handler.synthIndexReached.notify.side_effect = lambda synth, index: events.append(index)
+		self.assertTrue(any(render([commands.IndexCommand(1), name, commands.IndexCommand(2), " привет"])))
+		self.assertEqual(events, [1, 2])
 
 	def test_audio_and_indexes(self):
 		for boost in (False, True):

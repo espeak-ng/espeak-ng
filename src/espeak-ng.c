@@ -108,6 +108,8 @@ static const char *help_text =
     "--punct=\"<characters>\"\n"
     "\t   Speak the names of punctuation characters during speaking.  If\n"
     "\t   =<characters> is omitted, all punctuation is spoken.\n"
+    "--unknown-characters=<mode>\n"
+    "\t   Use detailed (default), compact (one cue per run), or silent.\n"
     "--sep=<character>\n"
     "\t   Separate phonemes (from -x --ipa) with <character>.\n"
     "\t   Default is space, z means ZWJN character.\n"
@@ -334,6 +336,7 @@ int main(int argc, char **argv)
 		{ "compile-phonemes", optional_argument, 0, 0x110 },
 		{ "load",    no_argument,       0, 0x111 },
 		{ "ssml-break", required_argument, 0, 0x112 },
+		{ "unknown-characters", required_argument, 0, 0x113 },
 		{ 0, 0, 0, 0 }
 	};
 
@@ -360,6 +363,7 @@ int main(int argc, char **argv)
 	int wordgap = -1;
 	int option_capitals = -1;
 	int option_punctuation = -1;
+	int unknown_characters = espeakUNKNOWN_DETAILED;
 	int phonemes_separator = 0;
 	int phoneme_options = 0;
 	int option_linelength = 0;
@@ -599,6 +603,18 @@ int main(int argc, char **argv)
 		case 0x112: // --ssml-break
 			ssml_break = atoi(optarg2);
 			break;
+		case 0x113: // --unknown-characters
+			if (strcmp(optarg2, "compact") == 0)
+				unknown_characters = espeakUNKNOWN_COMPACT;
+			else if (strcmp(optarg2, "silent") == 0)
+				unknown_characters = espeakUNKNOWN_SILENT;
+			else if (strcmp(optarg2, "detailed") == 0)
+				unknown_characters = espeakUNKNOWN_DETAILED;
+			else {
+				fprintf(stderr, "--unknown-characters expects detailed, compact or silent\n");
+				return EXIT_FAILURE;
+			}
+			break;
 		default:
 			return EXIT_FAILURE;
 		}
@@ -686,6 +702,8 @@ int main(int argc, char **argv)
 		espeak_SetParameter(espeakCAPITALS, option_capitals, 0);
 	if (option_punctuation >= 0)
 		espeak_SetParameter(espeakPUNCTUATION, option_punctuation, 0);
+	if (unknown_characters != espeakUNKNOWN_DETAILED)
+		espeak_SetParameter(espeakUNKNOWN_CHARACTERS, unknown_characters, 0);
 	if (wordgap >= 0)
 		espeak_SetParameter(espeakWORDGAP, wordgap, 0);
 	if (option_linelength > 0)
