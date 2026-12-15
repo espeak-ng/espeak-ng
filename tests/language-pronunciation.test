@@ -362,6 +362,7 @@ test_phon qya ",aInul'Indal,E ald'INga aNk'alIm,a and'u:RIl at'akwE k,alak'IRja 
 test_phon ro "m,uzikol'og@_! yn b'eZ v'ynd wh'iski Si tekw'ila
 p@-*'ets f'iks" "Muzicologă în bej vând whisky și tequila, preț fix." "Latn"
 test_phon ru "Syr'okVja E#l;ikt@-r;if;ik'Atsyja 'juZnyx gub;'ern;ij d'Ast m'oS;nyj tVltS;'ok pVdj'8mu s;'el;skVvV xVz;'Ajstva#" "Широкая электрификация южных губерний даст мощный толчок подъёму сельского хозяйства." "Cyrl"
+test_phon ru-LV "Syr'okVja_ E#l;ekt@-r;if;ik'Atsyja_ 'juZnyx gub;'ern^ij d'Ast m'oSSnyj toltS;'ok pod_|'8mu s;'el;skovo xoz;'Ajstva" "Широкая электрификация южных губерний даст мощный толчок подъёму сельского хозяйства." "Cyrl"
 test_phon ru "kat'AkVna#" "катакана"
 test_phon ru "xir'AgVna#" "хирагана"
 test_phon sd "s'Indhi b'o:li; 'Ind.o: jo:R'Vpi xa:nd'a:n s'a~: t[a:l'Vq R,@k#@nd'Vr. a:Rj'a:i b'o:li; ,a:he:
