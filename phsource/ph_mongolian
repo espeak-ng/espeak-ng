@@ -791,6 +791,12 @@ phoneme n^
   ENDIF
 endphoneme
 
+// л where a final и is dropped (австрали): base1's palatal lateral, written [ɮ] as WikiPron does.
+phoneme l^
+  CALL base1/l^
+  ipa ɮ
+endphoneme
+
 // Palatalised т where a final и is dropped, from Lithuanian.
 phoneme t;
   import_phoneme lt/t;

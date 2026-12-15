@@ -107,6 +107,8 @@
         _) еэ       je:
         A) еэ       je:
         ь) еэ       e:
+        ъ) е (_        i:      // voluntative
+        ь) е (_        i:
         ъ) е           e       // after ъ the [j] comes from the ъ
         ъ) еэ          e:       // after ъ the [j] comes from the ъ
         еэ          e:
@@ -129,6 +131,8 @@
         _) ёо       jO:^    // ёотон: ёо is one long vowel
         A) ёо       jO:^
         ь) ёо       O:^
+        ъ) ё (_        i:      // voluntative
+        ь) ё (_        i:
         ъ) ё           O       // after ъ the [j] comes from the ъ
         ъ) ёо          O:^      // after ъ the [j] comes from the ъ
         ёо          JO:^
@@ -158,6 +162,8 @@
         _) яа       ja:
         A) яа       ja:
         ь) яа       a:
+        ъ) я (_        i:      // voluntative
+        ь) я (_        i:
         ъ) я           a       // after ъ the [j] comes from the ъ
         ъ) яа          a:       // after ъ the [j] comes from the ъ
         яа          Ja:     // after a consonant the glide stays (мянган, хямд)
@@ -262,6 +268,9 @@
         щ       S
 
 .group ъ
+        ъ (я_           // the voluntative -ъя -ъё is [iː] (явъя, оръё; WikiPron 4:0)
+        ъ (ё_
+        ъ (е_
         ъ (я    j
         ъ (ё    j
         ъ (ю    j
@@ -269,6 +278,9 @@
         ъ
 
 .group ь
+        ь (я_           // the voluntative -ья -ье -ьё is [iː] (үзье, хэлье)
+        ь (е_
+        ь (ё_
         ь (я    j
         ь (ё    j
         ь (ю    j
