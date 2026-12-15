@@ -286,7 +286,7 @@ phoneme G      // back stop
   ipa k
   vls uvl stp prevoice
   lengthmod 2
-  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80
+  Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
   IF PreVoicing THEN
     // a word-initial г inside a phrase (after word_gap's _|) has a voiced closure in the reference speaker,
@@ -306,7 +306,7 @@ phoneme g1     // front stop
   ipa k
   vls vel stp prevoice
   lengthmod 2
-  Vowelin  f1=0  f2=2300 0 50  f3=-100 80
+  Vowelin  f1=0  f2=1800 -100 0  f3=-100 80
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   IF PreVoicing THEN
     IF prevPh(_|) THEN   // as G
@@ -334,7 +334,7 @@ phoneme G2     // back, between voiced sounds
   ENDIF
   liquid
   lengthmod 7
-  Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
+  Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80 rms=60
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80 rms=60
   FMT(mongolian/g_uvl_vb, 255)   // F1 300 Hz, F2-F5 weak: the speaker's г between voiced sounds has its energy below 500 Hz
 endphoneme
@@ -351,7 +351,7 @@ phoneme g2     // front, between voiced sounds
   ENDIF
   liquid
   lengthmod 7
-  Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
+  Vowelin  f1=0  f2=1800 -100 50  f3=-100 80 rms=60
   Vowelout f1=0  f2=2300 0 150  f3=-100 80 rms=60
   FMT(mongolian/g_vel_vb, 255)   // as g_uvl_vb
 endphoneme
@@ -479,7 +479,7 @@ phoneme r
     ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6)
   ENDIF
   length 20
-  Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
+  Vowelin  f1=2  f2=1600 -200 300  f3=-100 80  len=20
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
   IF prevPh(isNotVowel) THEN
     FMT(r3/@tap, 250)
@@ -495,7 +495,7 @@ phoneme v
   ipa w̜
   lengthmod 6
   voicingswitch f
-  Vowelin  f1=0  f2=1000 -300 -200  f3=-300 100
+  Vowelin  f1=0  f2=1300 -250 -100  f3=-300 100
   Vowelout f1=0  f2=1000 -500 -300  f3=-300 60  len=50
   IF nextPh(isPause) THEN
     FMT(voc/v#_, 255)
@@ -512,7 +512,7 @@ phoneme x
   ipa x
   vls vel frc
   lengthmod 3
-  Vowelin f1=0  f2=2300 200 400  f3=-100 80
+  Vowelin f1=0  f2=1500 0 0  f3=-100 80
   Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
 
   length 85
@@ -528,7 +528,7 @@ phoneme xg
   ipa k
   vls vel frc
   lengthmod 3
-  Vowelin f1=0  f2=2300 200 400  f3=-100 80
+  Vowelin f1=0  f2=1500 0 0  f3=-100 80
   Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
   IF nextPh(t) THEN
     length 85
@@ -543,7 +543,7 @@ phoneme ts
   ipa tsʰ
   vls alv afr sib
   lengthmod 2
-  Vowelin f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelin f1=0  f2=1750 0 250  f3=-100 80
   Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
   IF nextPh(isPause) AND next2Ph(isPause) THEN
     WAV(ustop/ts_, 75)
@@ -577,7 +577,7 @@ phoneme dZ
   ipa tɕ
   vls pla afr sib prevoice
   lengthmod 2
-  Vowelin  f1=0  f2=2300 200 400  f3=-100 80
+  Vowelin  f1=0  f2=2100 100 700  f3=-100 80
   Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
   IF PreVoicing THEN
     IF prevPhW(isVowel) THEN
@@ -603,7 +603,7 @@ phoneme t
   vls alv stp prevoice   // the reference speaker's voicing runs on into т's closure after a voiced sound
   voicingswitch d
   lengthmod 2
-  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelin  f1=0  f2=1750 -50 300  f3=-100 80
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
   IF PreVoicing THEN
     IF prevPhW(isVoiced) OR prevPh(_|) THEN
@@ -637,7 +637,7 @@ phoneme tSh
   ipa tɕʰ
   vls pla afr sib
   lengthmod 2
-  Vowelin  f1=0  f2=2300 200 400  f3=-100 80
+  Vowelin  f1=0  f2=2200 100 400  f3=-100 80
   Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
   length 66
   IF nextPh(isPause2) THEN
@@ -988,6 +988,7 @@ phoneme b
   vcd blb stp prevoice   // the reference speaker voices б's closure (98 % word-initially)
   voicingswitch p 
   Vowelout f1=2  f2=1000 -500 -300  f3=-300 80 brk
+  Vowelin  f1=0  f2=1350 -100 -50  f3=-300 80   // the speaker's F2 rises 50-75 Hz out of б
   lengthmod 5
 
   IF PreVoicing THEN
@@ -1039,7 +1040,7 @@ phoneme d
   vcd alv stp prevoice   // voiced closure also word-initially inside a phrase, as the reference speaker's
   voicingswitch t
   lengthmod 5
-  Vowelin f1=1  f2=1700 -300 300  f3=-100 80
+  Vowelin f1=1  f2=1700 -50 200  f3=-100 80
   Vowelout f1=2 f2=1700 -300 300  f3=-100 80 brk
 
   IF prevPh(isPause) AND NOT prevPh(_|) THEN
@@ -1071,7 +1072,7 @@ phoneme p
   vls blb stp
   voicingswitch b
   lengthmod 2
-  Vowelin  f1=0  f2=1000 -50 -100  f3=-200 80 amp=11
+  Vowelin  f1=0  f2=1000 -150 -150  f3=-200 80 amp=11
   Vowelout f1=0  f2=1000 -500 -350  f3=-300 80 rms=22
 
   IF nextPh(isPause2) THEN
@@ -1093,7 +1094,7 @@ phoneme k
   vls vel stp
   voicingswitch g
   lengthmod 2
-  Vowelin f1=0  f2=2300 200 300  f3=-200 80
+  Vowelin f1=0  f2=1750 -100 100  f3=-200 80
   Vowelout f1=0 f2=2300 300 400  f3=-200 80  rms=20
 
   IF KlattSynth THEN
