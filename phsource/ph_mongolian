@@ -693,11 +693,11 @@ phoneme n
   ENDIF
 
   IF thisPh(isWordStart) AND thisPh(isWordEnd) THEN
-    length 75
+    length 110   // the particle нь: the speaker's is 90-130 ms and as loud as a vowel
     IF nextPh(isPause) AND next2Ph(isPause) THEN
       length 140
     ENDIF
-    FMT(mongolian/n_, 200)
+    FMT(mongolian/n_, 230)
   ELIF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(n/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
@@ -705,6 +705,9 @@ phoneme n
     FMT(mongolian/_n, 40)
   // Ueta 2020: a nasal is 42-54 ms before the aspirated т ц ч and 81-92 ms before the lenis б д г з ж
   // (з ж г are vls here, so voicing cannot tell them apart); ŋ and м follow the same pattern.
+  ELIF nextPh(J) AND NOT next2PhW(isVowel) THEN
+    length 90   // word-final нь: the speaker's is 55-105 ms, loud and dark
+    FMT(mongolian/n_, 230)
   ELIF nextPh(isNotVowel) THEN
     // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
     IF nextPh(isPause) AND next2Ph(isPause) THEN
@@ -966,6 +969,9 @@ phoneme J      // the й glide after a consonant (мянга, хямд): WikiPro
     ENDIF
   ELSE
     Vowelout len=70
+    IF prevPh(n) THEN
+      FMT(mongolian/j_, 50)   // after н the nasal carries нь
+    ENDIF
     FMT(mongolian/j_)
   ENDIF
 endphoneme
