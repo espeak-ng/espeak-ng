@@ -336,7 +336,7 @@ phoneme G2     // back, between voiced sounds
   lengthmod 7
   Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80 rms=60
-  FMT(mongolian/g_uvl, 255)
+  FMT(mongolian/g_uvl_vb, 255)   // F1 300 Hz, F2-F5 weak: the speaker's г between voiced sounds has its energy below 500 Hz
 endphoneme
 
 phoneme g2     // front, between voiced sounds
@@ -353,7 +353,7 @@ phoneme g2     // front, between voiced sounds
   lengthmod 7
   Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
   Vowelout f1=0  f2=2300 0 150  f3=-100 80 rms=60
-  FMT(mongolian/g_vel, 255)
+  FMT(mongolian/g_vel_vb, 255)   // as g_uvl_vb
 endphoneme
 
 phoneme G3     // back, before a consonant
@@ -471,7 +471,7 @@ phoneme r
 
   IF thisPh(isWordEnd) THEN
     ipa r̥
-    FMT(r3/r_trill_short, 200) addWav(r3/r_trill.wav, 12) // the recording, not the SPEC file (#2706); 12 matches the narrator
+    FMT(r3/r_trill_short, 200) addWav(r3/r_trill.wav, 6) // the recording, not the SPEC file (#2706); 6: the speaker's final р is darker
   ENDIF
 
   ipa r
@@ -756,9 +756,11 @@ phoneme N
   ELIF nextPh(isNotVowel) THEN
     // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
     IF nextPh(isPause) AND next2Ph(isPause) THEN
-      length 230
+      length 220
+      FMT(mongolian/ng_pp, 240)   // ng_ with F3-F5 higher: phrase-finally the speaker's н is brighter
     ELIF thisPh(isWordEnd) THEN
       length 60
+      FMT(mongolian/ng_fin, 240)   // ng_ with F3-F5 lower: inside a phrase the speaker's final н is darker
     ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
       length 85
     ELSE
@@ -991,28 +993,28 @@ phoneme b
     IF nextPh(isPause2) THEN
       FMT(klatt/b)  addWav(x/b_)
     ENDIF
-    FMT(klatt/b) addWav(x/b, 20)
+    FMT(klatt/b) addWav(x/b, 10)
   ENDIF
 
   IF nextPh(isPause2) THEN
     FMT(b/b_) addWav(x/b_)
   ELIF nextPh(@-) THEN
-    FMT(b/b@2) addWav(x/b, 20)
+    FMT(b/b@2) addWav(x/b, 10)
   ELIF nextPh(#@) THEN
-    FMT(b/b@) addWav(x/b, 20)
+    FMT(b/b@) addWav(x/b, 10)
   ELIF nextPh(#a) THEN
-    FMT(b/ba) addWav(x/b, 20)
+    FMT(b/ba) addWav(x/b, 10)
   ELIF nextPh(#e) THEN
-    FMT(b/be) addWav(x/b, 20)
+    FMT(b/be) addWav(x/b, 10)
   ELIF nextPh(#i) THEN
-    FMT(b/bi) addWav(x/b, 20)
+    FMT(b/bi) addWav(x/b, 10)
   ELIF nextPh(#o) THEN
-    FMT(b/bo) addWav(x/b, 20)
+    FMT(b/bo) addWav(x/b, 10)
   ELIF nextPh(#u) THEN
-    FMT(b/bu) addWav(x/b, 20)
+    FMT(b/bu) addWav(x/b, 10)
   ENDIF
 
-  FMT(b/b) addWav(x/b, 20)
+  FMT(b/b) addWav(x/b, 10)
 endphoneme
 
 // д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
