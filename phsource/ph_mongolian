@@ -452,13 +452,15 @@ phoneme l
   ELIF prevPh(isNotVowel) AND NOT prevPh(isVoiced) THEN
     FMT(l/l@, 12) addWav(ufric/l#, 45)
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
-    length 110
+    length 200
     FMT(l/l_, 115) addWav(ufric/l#, 10)
   ELIF thisPh(isWordEnd) THEN
+    length 55
     FMT(l/l_, 160) addWav(ufric/l#, 12)
   ELIF nextPh(isNotVowel) THEN
     FMT(l/l_, 100) addWav(ufric/l#, 9)
   ENDIF
+  length 70
   FMT(l/l@, 50) addWav(ufric/l#, 4)
 endphoneme
 
@@ -691,7 +693,10 @@ phoneme n
   ENDIF
 
   IF thisPh(isWordStart) AND thisPh(isWordEnd) THEN
-    length 140
+    length 75
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
+      length 140
+    ENDIF
     FMT(mongolian/n_, 200)
   ELIF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(n/nj)
@@ -703,13 +708,13 @@ phoneme n
   ELIF nextPh(isNotVowel) THEN
     // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
     IF nextPh(isPause) AND next2Ph(isPause) THEN
-      length 140
+      length 230
     ELIF thisPh(isWordEnd) THEN
       length 95
     ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
       length 70
     ELSE
-      length 100
+      length 55   // the reference speaker's н before a voiced consonant is 40-80 ms
     ENDIF
     FMT(mongolian/n_, 200)
   ENDIF
@@ -751,7 +756,7 @@ phoneme N
   ELIF nextPh(isNotVowel) THEN
     // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
     IF nextPh(isPause) AND next2Ph(isPause) THEN
-      length 140
+      length 230
     ELIF thisPh(isWordEnd) THEN
       length 60
     ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
@@ -804,9 +809,10 @@ phoneme m
     FMT(mongolian/_m, 40)
   // About 5 dB quieter before a pause than before the next word.
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
+    length 150
     FMT(mongolian/m_, 110)
   ELIF thisPh(isWordEnd) THEN
-    length 95
+    length 80
     FMT(mongolian/m_, 190)
   ELIF nextPh(isNotVowel) THEN
     IF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
@@ -917,7 +923,10 @@ phoneme j
 
     VowelEnding(mongolian/jxj, -30)
 
-    IF prevPh(isPause) THEN
+    IF prevPh(_|) THEN
+      length 40
+      FMT(mongolian/j_j)
+    ELIF prevPh(isPause) THEN
       length 75   // the reference speaker's word-initial й is about 90 ms
       FMT(mongolian/j_j)
     ENDIF
