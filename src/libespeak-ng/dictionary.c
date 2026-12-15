@@ -991,7 +991,7 @@ int GetVowelStress(Translator *tr, unsigned char *phonemes, signed char *vowel_s
 	return max_stress;
 }
 
-const char stress_phonemes[] = {
+const char stress_phonemes[N_STRESS_TYPES] = {
 	phonSTRESS_D, phonSTRESS_U, phonSTRESS_2, phonSTRESS_3,
 	phonSTRESS_P, phonSTRESS_P2, phonSTRESS_TONIC
 };
