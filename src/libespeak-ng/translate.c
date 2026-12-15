@@ -1227,6 +1227,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 	words[0].start = ix;
 	words[0].flags = 0;
+	words[0].unknown_run = false;
 
 	words[0].length = CalcWordLength(source_index, charix_top, charix, words, 0);
 
@@ -1674,6 +1675,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				word_count++;
 				words[word_count].start = ix;
 				words[word_count].flags = 0;
+				words[word_count].unknown_run = false;
 
 				words[word_count].length = CalcWordLength(source_index, charix_top, charix, words, word_count);
 
@@ -1834,6 +1836,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		} else {
 			pre_pause = 0;
 
+			// A run may span spaces, but a pause or an embedded command starts
+			// a new one (e.g. a screen reader index marking the next item).
+			bool continued = ix > 0 && words[ix-1].unknown_run && !words[ix].pre_pause &&
+			                 !(words[ix].flags & (FLAG_EMBEDDED | FLAG_PHONEMES | FLAG_DELETE_WORD));
+			words[ix].unknown_run = continued;
 			dict_flags = TranslateWord2(tr, word, &words[ix], word_count - ix, words[ix].pre_pause);
 
 			if (pre_pause > words[ix+1].pre_pause) {
@@ -1843,6 +1850,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 			if (dict_flags & FLAG_SPELLWORD) {
 				// redo the word, speaking single letters
+				words[ix].unknown_run = continued;
 				for (pw = word; *pw != ' ';) {
 					memset(number_buf, 0, sizeof(number_buf));
 					memset(number_buf+1, ' ', 9);

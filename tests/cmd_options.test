@@ -17,3 +17,21 @@ wi:; A@ t'EstIN l'aInlENT wi:; A@ t'EstIN l'aInlENT l'aIk D'Is" "We are
 We are testing
 We are testing linelength
 We are testing linelength like this" "Linelength" "-l 15"
+
+# Unknown letters can reach the spelling fallback either together or one at a time.
+nickname="ᗅᖶᖇᗅ ᔫᔑᖶᗕ ᐸᔫᖇᖶ"
+code="l,Et3_|w'0n_|f'aIv_|b'i:_|s'Iks_:"
+test_phon en "$code" "ᖶ" "Detailed by default"
+test_phon en "$code" "ᖶ" "Explicit detailed mode" "--unknown-characters=detailed"
+test_phon en "Vnn'oUn" "$nickname" "One compact cue across spaces" "--unknown-characters=compact"
+test_phon ru "n;iizv;'esnV" "$nickname" "Russian compact cue" "--unknown-characters=compact"
+test_phon en "Vnn'oUn h@l'oU Vnn'oUn" "ᖶᗅ hello ᐸᔫᖶᖿ" "Separate groups" "--unknown-characters=compact"
+test_phon en "Vnn'oUn a# Vnn'oUn" "ᖶᗅaᗅᖶ" "Mixed word" "--unknown-characters=compact"
+test_phon en "Vnn'oUn Vnn'oUn" 'ᖶᗅ <mark name="1"/>ᗅᖶ' "Separate indexed items" "-m --unknown-characters=compact"
+test_phon en "h@l'oU w'3:ld" "hello $nickname world" "Keep known words" "--unknown-characters=silent"
+for mode in compact silent; do
+    test_phon en "br'eIl_|w'0n_|t'u:_:" "⠃" "Keep braille dots" "--unknown-characters=$mode"
+    for format in characters tts:char; do
+        test_phon en "${code}_!" "<say-as interpret-as=\"$format\">ᖶ</say-as>" "Keep explicit spelling" "-m --unknown-characters=$mode"
+    done
+done

@@ -51,8 +51,8 @@ static void ChangeWordStress(Translator *tr, char *word, int new_stress);
 static int CheckDottedAbbrev(char *word1);
 static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining);
 static int NonAsciiNumber(int letter);
-static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[]);
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet);
+static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, bool *unknown_run, char word_phonemes[]);
+static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *unknown_run);
 static int Unpronouncable(Translator *tr, char *word, int posn);
 static int Unpronouncable2(Translator *tr, char *word);
 
@@ -220,6 +220,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 		wtab_remaining = 0;
 	}
 	wflags = wtab->flags;
+	bool unknown_run = wtab->unknown_run;
+	wtab->unknown_run = false; // a normally pronounced word ends the run
 
 	dictionary_flags[0] = 0;
 	dictionary_flags[1] = 0;
@@ -375,11 +377,12 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 		// Speak as individual letters
 		phonemes[0] = 0;
 
-		if (SpeakIndividualLetters(tr, word1, phonemes, spell_word, current_alphabet, word_phonemes) == NULL) {
+		if (SpeakIndividualLetters(tr, word1, phonemes, spell_word, current_alphabet, &unknown_run, word_phonemes) == NULL) {
 			if (word_length > 1)
 				return FLAG_SPELLWORD; // a mixture of languages, retranslate as individual letters, separated by spaces
 			return 0;
 		}
+		wtab->unknown_run = unknown_run;
 		strcpy(word_phonemes, phonemes);
 		if (wflags & FLAG_TRANSLATOR2)
 			return 0;
@@ -410,7 +413,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if (posn > 0)
 				non_initial = true;
 
-			wordx += TranslateLetter(tr, wordx, unpron_phonemes, non_initial, current_alphabet);
+			wordx += TranslateLetter(tr, wordx, unpron_phonemes, non_initial, current_alphabet, &unknown_run);
 			posn++;
 			if (unpron_phonemes[0] == phonSWITCH) {
 				// change to another language in order to translate this word
@@ -424,6 +427,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			while (wordx[length] != ' ') length++;
 		}
 		SetSpellingStress(tr, unpron_phonemes, 0, posn);
+		if (*wordx == ' ')
+			wtab->unknown_run = unknown_run;
 
 		// anything left ?
 		if (*wordx != ' ') {
@@ -450,8 +455,9 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 				// ?? should we say super/sub-script numbers and letters here?
 				utf8_in(&wc, wordx);
 				if ((word_length == 1) && (IsAlpha(wc) || IsSuperscript(wc))) {
-					if ((wordx = SpeakIndividualLetters(tr, wordx, phonemes, spell_word, current_alphabet, word_phonemes)) == NULL)
+					if (SpeakIndividualLetters(tr, wordx, phonemes, spell_word, current_alphabet, &unknown_run, word_phonemes) == NULL)
 						return 0;
+					wtab->unknown_run = unknown_run;
 					strcpy(word_phonemes, phonemes);
 					return 0;
 				}
@@ -537,7 +543,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 						strcpy(prefix_phonemes, phonemes);
 					if (dictionary_flags[0] & FLAG_ABBREV) {
 						prefix_phonemes[0] = 0;
-						SpeakIndividualLetters(tr, wordpf, prefix_phonemes, 1, current_alphabet, word_phonemes);
+						SpeakIndividualLetters(tr, wordpf, prefix_phonemes, 1, current_alphabet, &unknown_run, word_phonemes);
 					}
 				} else {
 					// this loop runs up to 50 times, so truncate rather than
@@ -879,7 +885,7 @@ static void ChangeWordStress(Translator *tr, char *word, int new_stress)
 	*word = 0;
 }
 
-static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[])
+static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, bool *unknown_run, char word_phonemes[])
 {
 	int posn = 0;
 	int capitals = 0;
@@ -891,7 +897,7 @@ static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, 
 		capitals |= 4; // speak character code for unknown letters
 
 	while ((*word != ' ') && (*word != 0)) {
-		word += TranslateLetter(tr, word, phonemes, capitals | non_initial, current_alphabet);
+		word += TranslateLetter(tr, word, phonemes, capitals | non_initial, current_alphabet, unknown_run);
 		posn++;
 		non_initial = true;
 		if (phonemes[0] == phonSWITCH) {
@@ -916,7 +922,7 @@ static const int number_ranges[] = {
 };
 
 
-static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet)
+static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet, bool *unknown_run)
 {
 	// get pronunciation for an isolated letter
 	// return number of bytes used by the letter
@@ -944,6 +950,8 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 	capital[0] = 0;
 	phontab_1 = translator->phoneme_tab_ix;
 
+	bool continued = *unknown_run;
+	*unknown_run = false;
 	n_bytes = utf8_in(&letter, word);
 
 	if ((letter & 0xfff00) == 0x0e000)
@@ -1098,9 +1106,25 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 	}
 
 	if (ph_buf[0] == 0) {
-		// character name not found
-		int speak_letter_number = 1;
-		if (!(al_flags & AL_NO_SYMBOL)) {
+		// Only shorten the fallback after all language and letter lookups
+		// have failed. Braille dot numbers are a pronunciation in their own right.
+		int mode = espeakUNKNOWN_DETAILED;
+		if (!(control & 4) && al_offset != 0x2800)
+			mode = param_stack[0].parameter[espeakUNKNOWN_CHARACTERS];
+		if (mode == espeakUNKNOWN_SILENT)
+			return n_bytes;
+
+		bool need_label = !(al_flags & AL_NO_SYMBOL);
+		if (mode == espeakUNKNOWN_COMPACT) {
+			*unknown_run = true;
+			if (continued)
+				return n_bytes;
+			if (!ph_alphabet[0])
+				Lookup(translator, "_unknown", ph_buf, sizeof(ph_buf));
+			need_label = !ph_alphabet[0] && !ph_buf[0];
+		}
+
+		if (need_label) {
 			if (iswalpha(letter))
 				Lookup(translator, "_?A", ph_buf, sizeof(ph_buf));
 
@@ -1111,12 +1135,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 				EncodePhonemes("l'et@", ph_buf, NULL);
 		}
 
-		if (!(control & 4) && (al_flags & AL_NOT_CODE)) {
-			// don't speak the character code number, unless we want full details of this character
-			speak_letter_number = 0;
-		}
-
-		if (speak_letter_number) {
+		if (mode == espeakUNKNOWN_DETAILED && ((control & 4) || !(al_flags & AL_NOT_CODE))) {
 			char *p2;
 			if (al_offset == 0x2800) {
 				// braille dots symbol, list the numbered dots

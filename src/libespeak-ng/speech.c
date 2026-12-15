@@ -369,7 +369,7 @@ const int param_defaults[N_SPEECH_PARAM] = {
 	0,   // options
 	0,   // intonation
 	100, // ssml break mul
-	0,
+	espeakUNKNOWN_DETAILED,
 	0,   // emphasis
 	0,   // line length
 	0,   // voice type
@@ -861,6 +861,9 @@ ESPEAK_API int espeak_GetParameter(espeak_PARAMETER parameter, int current)
 
 ESPEAK_NG_API espeak_ng_STATUS espeak_ng_SetParameter(espeak_PARAMETER parameter, int value, int relative)
 {
+	if (parameter == espeakUNKNOWN_CHARACTERS && (value < espeakUNKNOWN_DETAILED || value > espeakUNKNOWN_SILENT))
+		return EINVAL;
+
 #if USE_ASYNC
 	if (my_mode & ENOUTPUT_MODE_SYNCHRONOUS)
 		return SetParameter(parameter, value, relative);

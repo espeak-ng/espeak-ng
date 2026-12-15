@@ -19,6 +19,7 @@
 #include "config.h"
 #include "test_assert.h"
 
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -755,6 +756,31 @@ test_mark_events(const char *text, unsigned int flags, const char *expected)
 // endregion
 
 static void
+test_unknown_characters(void)
+{
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+	TEST_ASSERT(espeak_GetParameter(espeakUNKNOWN_CHARACTERS, 0) == espeakUNKNOWN_DETAILED);
+	TEST_ASSERT(espeak_GetParameter(espeakUNKNOWN_CHARACTERS, 1) == espeakUNKNOWN_DETAILED);
+	TEST_ASSERT(espeak_SetParameter(espeakUNKNOWN_CHARACTERS, espeakUNKNOWN_COMPACT, 0) == EE_OK);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUNKNOWN_CHARACTERS, -1, 0) == EINVAL);
+	TEST_ASSERT(espeak_ng_SetParameter(espeakUNKNOWN_CHARACTERS, 3, 0) == EINVAL);
+	TEST_ASSERT(espeak_ng_Cancel() == ENS_OK);
+	TEST_ASSERT(espeak_GetParameter(espeakUNKNOWN_CHARACTERS, 1) == espeakUNKNOWN_COMPACT);
+	for (int i = 0; i < 2; i++) {
+		// U+15B6 and U+15C5 in UTF-8, independent of the compiler code page.
+		const void *input = "\xe1\x96\xb6\xe1\x97\x85 \xe1\x96\xb6";
+		const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+		TEST_ASSERT(phonemes != NULL && strcmp(phonemes, "Vnn'oUn") == 0);
+	}
+	TEST_ASSERT(espeak_SetParameter(espeakUNKNOWN_CHARACTERS, espeakUNKNOWN_SILENT, 0) == EE_OK);
+	const void *input = "\xe1\x96\xb6\xe1\x97\x85";
+	const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+	TEST_ASSERT(phonemes != NULL && phonemes[0] == 0);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
+static void
 test_espeak_text_to_phonemes_16bit()
 {
 	printf("testing espeak_TextToPhonemes with 16-bit input\n");
@@ -795,6 +821,7 @@ main(int argc, char **argv)
 
 	test_espeak_terminate_without_initialize();
 	test_espeak_initialize();
+	test_unknown_characters();
 	test_espeak_text_to_phonemes_16bit();
 
 	test_espeak_synth();
