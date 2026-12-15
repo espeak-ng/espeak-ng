@@ -269,8 +269,17 @@ phoneme g1     // front stop
   WAV(x/g, 55)
 endphoneme
 
+// WikiPron writes г between vowels as [ɣ] after a short vowel (136:37) and as [k] after a long one (70:0).
 phoneme G2     // back, between voiced sounds
   ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(eI) OR prevPh(OI) OR prevPh(UI) OR prevPh(yI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=1350 -50 0  f3=-150 80 rms=60
@@ -280,6 +289,14 @@ endphoneme
 
 phoneme g2     // front, between voiced sounds
   ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(eI) OR prevPh(OI) OR prevPh(UI) OR prevPh(yI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
   liquid
   lengthmod 7
   Vowelin  f1=0  f2=2300 0 150  f3=-100 80 rms=60
@@ -396,6 +413,9 @@ phoneme r
   ENDIF
 
   ipa r
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(k) OR nextPh(p) THEN
+    ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6)
+  ENDIF
   length 20
   Vowelin  f1=2  f2=1600 -300 300  f3=-100 80  len=20
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
@@ -839,6 +859,11 @@ phoneme J      // the й glide after a consonant (мянга, хямд): WikiPro
     Vowelout len=70
     FMT(mongolian/j_)
   ENDIF
+endphoneme
+
+phoneme i^     // the и glide before а у о (ангиа, морио): sounds as J, WikiPron writes it [i̯] (67:6)
+  CALL J
+  ipa iU+032F
 endphoneme
 
 // б д п к are base1's sounds (copied unchanged), labelled with WikiPron's broad (phonemic) symbols:
