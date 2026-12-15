@@ -7,8 +7,10 @@ Inner Mongolian varieties and the traditional script are not covered.
 
 Pronunciation follows two references. The phonemes of a word are WikiPron's Khalkha
 transcriptions: where WikiPron spells a pattern in more than one way, the voice follows the
-majority, and `--ipa` prints WikiPron's broad symbols (б [p], т [tʰ], every г [k]) even where
-the sound is more specific. The sounds are fitted to Khalkha read speech (the mbspeech narrator,
+majority, and `--ipa` prints WikiPron's broad symbols (б [p], т [tʰ]; г [k], but [ɣ] between
+vowels after a short vowel and [ɢ] before a dropped final а о у) even where the sound is more
+specific. Some labels follow WikiPron where the sound was chosen by ear: е [ʲɵ] after a consonant
+and [jɵ] after the glide, ёо [ɔː], дд [t͉t], р [r̥] before т ч к п. The sounds are fitted to Khalkha read speech (the mbspeech narrator,
 Common Voice and FLEURS speakers), measured in context: the speakers' recordings and the voice's
 output are segmented by the same forced aligner, and each sound's duration, level, spectrum
 and voicing is compared by position and neighbours. Published phonetic studies (below) decide
@@ -40,7 +42,8 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 | ө | `8` | o | front |
 | ү | `y` | u | front |
 | и | `i` | i | neutral |
-| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters are long; ы and ий are long [iː] in the first syllable, short after it |
+| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters and ий are long; ы is long [iː] in the first syllable, short after it |
+| иа иу, final ио | `i^a:` … | i̯aː … | glide + long vowel (ангиа, хорио) |
 | ай | `aI` | ɛː | a steady long fronted vowel (WikiPron; Svantesson et al. 2005) |
 | ой уй эй үй | `OI UI eI yI` | | vowel + й, gliding toward [i] |
 
@@ -50,6 +53,7 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 - **Reduced vowels.** Unstressed short vowels after the first syllable become the shorter,
   centralised `#` forms (`a#`, `e#`, …). A written final short vowel after б г м н т х is not
   pronounced (дарга [tark]); after other consonants it stays (WikiPron's majority per consonant).
+- **Voluntative.** A final -ъя -ье -ъё is [iː] (явъя [jawiː], хэлье [xeɮiː]).
 - **Fronting before palatalised consonants.** а and о before a consonant with ь are fronted
   (`&`, `O&`), as in хань.
 - **Durations** follow the narrator: first-syllable short vowels about 60 ms, long vowels about
@@ -76,8 +80,8 @@ Stops and affricates contrast aspiration, not voicing: б д г з ж are voicel
 | й | Darker and shorter than the base palatal glide, fitted to the narrator. |
 | ь | Palatalises the consonant before it; a silent final и does the same. |
 
-Doubled consonants in loanwords are single. Loanwords keep [je] for е (Европ), while native
-word-initial е is [jɵ].
+Doubled consonants in loanwords are single, and гг is one г. Loanwords keep the sound [je] for е
+(Европ), while native word-initial е is [jɵ]; `--ipa` writes both [jɵ], as WikiPron does.
 
 ## Stress and intonation
 
