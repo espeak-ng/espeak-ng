@@ -203,6 +203,13 @@
         г       g
 
 .group д
+        // a converb in -аад -ээд -оод -өөд ends a clause: the narrator pauses after it 73-89 % of the time
+        // (median 320-340 ms)
+        аа) д (_        d_::
+        ээ) д (_        d_::
+        оо) д (_        d_::
+        өө) д (_        d_::
+        иа) д (_        d_::
         д       d
 
 .group ж
@@ -220,6 +227,11 @@
 
 .group л
         L01) л (и_  l^      // silent final и palatalises
+        // the conditional -вал -вэл -вол -вөл ends a clause (тэгвэл, гэвэл): the narrator pauses after -вэл 68 %
+        ва) л (_        l_::
+        вэ) л (_        l_::
+        во) л (_        l_::
+        вө) л (_        l_::
         л       l
 
 .group м

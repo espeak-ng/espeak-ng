@@ -411,7 +411,7 @@ _,      taslal
 уу      U: $u
 үү      y: $u
 вэ      ve $u
-нь      n $u         // one nasal, no vowel (WikiPron n; speakers hold it about 110 ms)
+нь      n_:: $u      // one nasal, no vowel (WikiPron n; speakers hold it about 110 ms), then a pause: the speaker pauses after нь 61 % of the time (median 240 ms)
 ч       tSh $u        // no vowel (WikiPron tɕʰ)
 л       l $u
 даа     da: $u
@@ -445,7 +445,9 @@ _,      taslal
 //  Conjunctions / Discourse
 // ============================================================
 
-ба      ba $u
+ба      ba_: $u      // the narrator pauses after ба 72 % of the time (median 190 ms), after болон 63 %, бас 69 %, но 72 %
+болон   bOlO#N_: $u
+но      nO_: $u
 бөгөөд  b8g8:d $pause
 буюу    bUj'U: $pause
 зохион  zOxJ'ON         // stress on the second syllable
@@ -486,10 +488,18 @@ _,      taslal
 би      bi
 чи      tShi
 та      ta
+// "та нар": the plural нар after та is unstressed and short (the speaker's а 30-40 ms); stressed, its а
+// was heard as long ("танаар"). After "та": a phrase entry must follow its first word's own entry.
+(та нар)      t'a||n%ar
+(та нарын)    t'a||n%ari#N
+(та нарыг)    t'a||n%ari#g
+(та нарт)     t'a||n%art
+(та нартай)   t'a||n%artaI
+(та нараас)   t'a||n%ara:s
 тэр     ter
 бид     bid
 бидэнд  bidend
-тэд     ted
+тэд     ted_:        // the narrator pauses after тэд 73 % of the time (median 220 ms)
 тэдэнд  tedend
 миний   mini:
 чиний   tShini:
@@ -607,7 +617,7 @@ _,      taslal
 нэлээд  nele:d
 хамгийн xamgi:N
 их      ix
-бас     bas
+бас     bas_:
 ч       tSh $u        // no vowel (WikiPron tɕʰ)
 мөн     m8N
 
@@ -645,7 +655,7 @@ _,      taslal
 ээр     e:r
 
 // Section 1: consonant CV
-ба      ba
+ба      ba_:
 ван     vaN
 жил     dZil
 ёс      jOs
@@ -858,7 +868,7 @@ _я      ja:
 үгүй    ygy:j
 биш     biS
 за      za
-бол     bOl
+бол     bOl_::       // the narrator pauses after the topic бол 93 % of the time (median 340 ms)
 хэрэг   xereg
 хэрэгтэй xeregteI
 ажил    adZil
