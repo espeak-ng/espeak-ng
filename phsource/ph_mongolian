@@ -572,8 +572,8 @@ phoneme r
   length 20
   Vowelin  f1=2  f2=1600 -200 300  f3=-100 80  len=60   // 20 left the vowel after р 30-50 ms shorter than the speaker's (aa after р 70 vs 110 ms)
   Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
-  IF nextPh(t) OR nextPh(tSh) OR nextPh(k) OR nextPh(p) THEN
-    ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6)
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(ts) OR nextPh(k) OR nextPh(p) THEN
+    ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6, ц 5:3)
     // and so does the speaker: voiced 45 % of its length before т, hiss at hf -15 dB (the voiced trill -19.5);
     // the voiced trill merged with the vowel (газарт heard as газаад, гэрт as гээд)
     FMT(r3/r#_, 200) addWav(r3/rx, 250)
