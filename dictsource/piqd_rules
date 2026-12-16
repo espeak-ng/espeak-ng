@@ -108,8 +108,8 @@
 
 .group t
     t     t
-    th    dX  // from replaced Klingon letter
-    tlh   dX
+    th    tl#  // from replaced Klingon letter
+    tlh   tl#
 
 .group u
     u     u
