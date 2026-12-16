@@ -471,13 +471,26 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 	if (status != ENS_OK)
 		return status;
 
+	// Without audio output or a callback nobody receives the audio, e.g.
+	// espeak-ng -q -x, so translate the text without generating the waveform.
+	// MBROLA voices exchange data with the MBROLA engine, so they always run.
+	bool discard_audio = (my_mode & ENOUTPUT_MODE_SPEAK_AUDIO) != ENOUTPUT_MODE_SPEAK_AUDIO
+	                     && synth_callback == NULL;
+#if USE_MBROLA
+	if (mbrola_name[0] != 0)
+		discard_audio = false;
+#endif
+
 	SpeakNextClause(0);
 
 	for (;;) {
 		out_ptr = outbuf;
 		out_end = &outbuf[outbuf_size];
 		event_list_ix = 0;
-		WavegenFill();
+		if (discard_audio)
+			WavegenDiscard();
+		else
+			WavegenFill();
 
 		length = (out_ptr - outbuf)/2;
 		count_samples += length;

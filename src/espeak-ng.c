@@ -624,7 +624,9 @@ int main(int argc, char **argv)
 		samplerate = espeak_ng_GetSampleRate();
 		samples_split = samplerate * samples_split_seconds;
 
-		espeak_SetSynthCallback(SynthCallback);
+		// Without a callback the library skips generating the audio that -q discards
+		if (!quiet)
+			espeak_SetSynthCallback(SynthCallback);
 		if (samples_split) {
 			char *extn;
 			extn = strrchr(wavefile, '.');
