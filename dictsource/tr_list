@@ -93,7 +93,7 @@ __	,aLttSIzg'I
 €	avRO
 
 
-_0	s@f'@R
+_0	s'@f@R
 _1	b'iR
 _2	ic'i
 _3	'ytS
@@ -102,7 +102,7 @@ _5	b'ES
 _6	aLt'@
 _7	jed'i
 _8	sec'Iz
-_9	d'okuz
+_9	dok'uz
 _10	'on
 _11	'onbiR
 _12	'onici
@@ -169,6 +169,37 @@ tse	$abbrev
 ubp	$abbrev
 usd	$abbrev
 ykm 	$abbrev
+
+
+// Words whose stress does not fall on the last syllable, and number words
+// that the rules would stress on the first syllable.
+sıfır	$1
+sekiz	$2
+dokuz	$2
+otuz	$2
+seksen	$2
+doksan	$2
+
+evet	$1
+hayır	$1
+nasıl	$1
+şimdi	$1
+yarın	$1	// tomorrow
+bugün	$1
+sonra	$1
+belki	$1
+hemen	$1
+
+// Language names in -cA: stress on the syllable before the suffix
+almanca	$2
+arapça	$2
+bulgarca	$2
+fransızca	$2
+ingilizce	$3
+ispanyolca	$3
+italyanca	$3
+japonca	$2
+rusça	$1
 
 
 // function words
