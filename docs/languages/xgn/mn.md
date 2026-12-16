@@ -64,8 +64,8 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 
 - **Formants.** The levels of the vowels' F2-F4 relative to F1 are fitted to the narrator's, with wide formants. F1 of
   э о у ө ү is set 3-6 % above the narrator's, which keeps the vowels apart.
-- **Word gap.** Words run together, except that 50 ms of silence precede a word that starts with a vowel
-  (`phoneme _|`); without it a final consonant is heard as part of the next word.
+- **Joins.** Words run together without silence, also before a vowel (`phoneme _|`). The closures of п т к ц ч and of a
+  final г fade out over about 60 ms after a voiced sound, as the narrator's do (`fading_closure`).
 
 ## Consonants
 

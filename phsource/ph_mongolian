@@ -21,17 +21,28 @@
 // Vowel harmony: back a O U carry flag2, front e 8 y flag1; i is neutral.
 // Unstressed short vowels change to the shorter reduced (#) form.
 
-// The gap between words. A recognizer reading the voice back ran a word's last consonant into a word that
-// starts with a vowel; before other words the gap only made the final sounds measure too long.
+// The boundary between words, 1 ms long.
 phoneme _|
   pause
   starttype _ endtype _
   lengthmod 5
   length 1
-  IF nextPh(isVowel) THEN
-    length 50
+  // the narrator runs a word on into a following vowel (the level dips 19 dB, never to silence)
+  IF nextPh(isVowel) AND NOT prevPh(isPause) THEN
+    ChangePhoneme(NULL)
   ENDIF
 endphoneme
+
+// The closure of a voiceless stop after a voiced sound: the narrator's voicing dies away over about 60 ms
+// (-8 to -24 dB), it does not stop dead. After a pause, or a voiceless sound in the same word, the closure is silent.
+procedure fading_closure
+  IF PreVoicing THEN
+    IF prevPh(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/closure_fade)
+    ENDIF
+    FMT(mongolian/closure_fade, 1)
+  ENDIF
+endprocedure
 
 phoneme a
   ipa a
@@ -436,17 +447,19 @@ endphoneme
 
 phoneme G3     // back, before a consonant
   ipa k
-  vls uvl stp
+  vls uvl stp prevoice
   lengthmod 2
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  CALL fading_closure
   WAV(ustop/q, 12)
 endphoneme
 
 phoneme g3     // front, before a consonant or at the end
   ipa k
-  vls vel stp
+  vls vel stp prevoice
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  CALL fading_closure
   WAV(x/g, 15)
 endphoneme
 
@@ -626,10 +639,11 @@ endphoneme
 // noise centres near 5.3 kHz (ustop/ts2 6.5 kHz); mongolian/ts_asp is the first 55 ms of ustop/ts_ (5.7 kHz).
 phoneme ts
   ipa tsʰ
-  vls alv afr sib
+  vls alv afr sib prevoice
   lengthmod 2
   Vowelin f1=0  f2=1750 0 250  f3=-100 80
   Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
+  CALL fading_closure
   IF nextPh(isPause) AND next2Ph(isPause) THEN
     WAV(ustop/ts_, 75)
   ENDIF
@@ -703,20 +717,20 @@ phoneme t
   IF PreVoicing THEN
     IF nextPh(isVowel) THEN
       // the speaker's т before a vowel is about 100 ms; the 58 ms closure measured 70 (after a pause it only adds silence)
-      IF prevPhW(isVoiced) THEN
-        FMT(mongolian/t_vbar_prevocalic)   // t_vbar and then 30 ms of silence
+      IF prevPhW(isVoiced) OR prevPh(_|) THEN
+        FMT(mongolian/t_vbar_prevocalic)   // t_vbar, 30 ms longer
       ENDIF
       FMT(mongolian/t_vbar_prevocalic, 1)
     ENDIF
     IF thisPh(isWordEnd) THEN
       // the speaker's word-final т holds its closure longer too (burst 65-95 ms after the closure starts, espeak 35-50)
       IF prevPhW(isVoiced) THEN
-        FMT(mongolian/t_vbar_final)   // t_vbar and then 50 ms of silence
+        FMT(mongolian/t_vbar_final)   // t_vbar, 50 ms longer
       ENDIF
       FMT(mongolian/t_vbar_final, 1)
     ENDIF
-    IF prevPhW(isVoiced) THEN
-      FMT(mongolian/t_vbar)   // d/xd for 25 ms, dying away over 33 ms
+    IF prevPhW(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/t_vbar)   // d/xd dying away over 58 ms, as in fading_closure
     ENDIF
     FMT(mongolian/t_vbar, 1)   // silent closure of the same length
   ENDIF
@@ -748,7 +762,7 @@ endphoneme
 // About 55 ms of noise (70 ms finally) peaking near 5.6 kHz.
 phoneme tSh
   ipa tɕʰ
-  vls pla afr sib
+  vls pla afr sib prevoice
   lengthmod 2
   Vowelin  f1=0  f2=2200 100 400  f3=-100 80
   Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
@@ -756,6 +770,7 @@ phoneme tSh
   IF nextPh(isPause2) THEN
     length 80
   ENDIF
+  CALL fading_closure
   IF thisPh(isWordStart) THEN
     WAV(mongolian/tsh, 55)
   ENDIF
@@ -1184,12 +1199,13 @@ endphoneme
 
 phoneme p
   ipa pʰ
-  vls blb stp
+  vls blb stp prevoice
   voicingswitch b
   lengthmod 2
   Vowelin  f1=0  f2=1000 -150 -150  f3=-200 80 amp=11
   Vowelout f1=0  f2=1000 -500 -350  f3=-300 80 rms=22
 
+  CALL fading_closure
   IF nextPh(isPause2) THEN
     WAV(ustop/p_)
   ELIF nextPh(r) THEN
@@ -1206,7 +1222,7 @@ endphoneme
 
 phoneme k
   ipa kʰ
-  vls vel stp
+  vls vel stp prevoice
   voicingswitch g
   lengthmod 2
   Vowelin f1=0  f2=1750 -100 100  f3=-200 80
@@ -1216,6 +1232,7 @@ phoneme k
     Vowelout f1=0 f2=2300 200 300  f3=-200 80  rms=20
   ENDIF
 
+  CALL fading_closure
   IF nextPh(isPause2) THEN
     WAV(ustop/k_)
   ELIF nextPh(r) OR nextPh(R) OR nextPh(R2) THEN
