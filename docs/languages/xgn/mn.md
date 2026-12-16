@@ -10,7 +10,7 @@ transcriptions: where WikiPron spells a pattern in more than one way, the voice 
 majority, and `--ipa` prints WikiPron's broad symbols (б [p], т [tʰ]; г [k], but [ɣ] between
 vowels after a short vowel and [ɢ] before a dropped final а о у) even where the sound is more
 specific. Some labels follow WikiPron where the sound was chosen by ear: е [ʲɵ] after a consonant
-and [jɵ] after the glide, ёо [ɔː], дд [t͉t], р [r̥] before т ч к п. The sounds are fitted to Khalkha read speech (the mbspeech narrator,
+and [jɵ] after the glide, ёо [ɔː], дд [t͉t], р [r̥] before т ч ц к п. The sounds are fitted to Khalkha read speech (the mbspeech narrator,
 Common Voice and FLEURS speakers), measured in context: the speakers' recordings and the voice's
 output are segmented by the same forced aligner, and each sound's duration, level, spectrum
 and voicing is compared by position and neighbours. Published phonetic studies (below) decide
