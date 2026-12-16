@@ -551,7 +551,8 @@ typedef struct {
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
 	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants is spelled (an acronym)
-	int final_word_amp[2];	// amplitude (percent) of the vowels of a clause's last word: its first syllable, later syllables; 0 = unchanged
+	int final_word_amp[4];	// amplitude (percent) of the vowels of a clause's last word: its first syllable, later syllables;
+				// [0] [1] at the end of a sentence, [2] [3] at the end of another clause (comma, colon); 0 = unchanged
 
 	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
 	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.
@@ -566,9 +567,12 @@ typedef struct {
 	const char * const *statement_tune_particles;
 
 	// The accent rises over the first two morae: a vowel with a phoneme "length" of at least
-	// this is two morae; after a shorter first vowel the pitch peak moves to the second
+	// this is two morae, and a long first vowel rises to the pitch of the word's second
 	// syllable. 0 for none.
 	int accent_mora_long_length;
+	// Pitch units added to every syllable of a front-harmony word (first harmony vowel has
+	// phoneme flag1, not flag2). 0 for none.
+	int front_harmony_pitch_raise;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

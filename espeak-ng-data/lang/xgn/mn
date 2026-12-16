@@ -12,4 +12,4 @@ formant 2 100 100 100
 breath 2  3  1  1  1  1
 breathw 100 100 100 100 100 100
 
-intonation 1
+tunes s_mn c_mn q_mn e_mn

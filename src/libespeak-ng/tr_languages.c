@@ -312,12 +312,13 @@ static Translator *NewTranslator(void)
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
 	tr->langopts.spell_caps_cluster = false;
-	tr->langopts.final_word_amp[0] = 0;
-	tr->langopts.final_word_amp[1] = 0;
+	for (int ix = 0; ix < 4; ix++)
+		tr->langopts.final_word_amp[ix] = 0;
 	tr->langopts.attributive_stop_words = NULL;
 	tr->langopts.question_particles = NULL;
 	tr->langopts.statement_tune_particles = NULL;
 	tr->langopts.accent_mora_long_length = 0;
+	tr->langopts.front_harmony_pitch_raise = 0;
 
 	SetLengthMods(tr, 201);
 
@@ -1320,8 +1321,10 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS | NUM2_DOT_THOUSANDS; // 7,4 хувь, 2020.09.01, 192.000
 		tr->langopts.numbers2 |= NUM2_DIGIT_ENTRY_WHOLE; // 1/2 хоёрны нэг, but 24/7 is not a fraction
 		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, БШУЯ: no Mongolian word starts with two consonants
-		tr->langopts.final_word_amp[0] = 72; // the clause's last word fades (narrator: first vowel -3.3 dB,
+		tr->langopts.final_word_amp[0] = 72; // the sentence's last word fades (narrator: first vowel -3.3 dB,
 		tr->langopts.final_word_amp[1] = 38; // later vowels -11.5 dB; set a little higher)
+		tr->langopts.final_word_amp[2] = 85; // before a comma much less (narrator: -1.4 dB,
+		tr->langopts.final_word_amp[3] = 73; // -2.7 dB)
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).
@@ -1329,8 +1332,8 @@ Translator *SelectTranslator(const char *name)
 		static const char * const statement_tune_particles_mn[] = { "вэ", "бэ", NULL };
 		tr->langopts.question_particles = question_particles_mn;
 		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
-		tr->punct_to_tone[1][2] = 13; // "?": low nucleus, then a high final rise
 		tr->langopts.accent_mora_long_length = 110; // long vowels 136-146, diphthongs 122-133, short 76-88
+		tr->langopts.front_harmony_pitch_raise = 11; // about 1.3 semitones at 115 Hz
 
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 6); // vowels lengthen before a pause

@@ -396,7 +396,8 @@ void CalcLengths(Translator *tr)
 
 	int last_word_start = n_phoneme_list;
 	int final_word_vowels = 0;
-	if (tr->langopts.final_word_amp[0] > 0) {
+	const int *final_word_amp = &tr->langopts.final_word_amp[(tr->clause_terminator & CLAUSE_TYPE_SENTENCE) ? 0 : 2];
+	if (final_word_amp[0] > 0) {
 		for (ix = n_phoneme_list - 1; ix > 0; ix--) {
 			if (phoneme_list[ix].newword & PHLIST_START_OF_WORD) {
 				last_word_start = ix;
@@ -582,7 +583,7 @@ void CalcLengths(Translator *tr)
 			}
 			if ((ix >= last_word_start) && !(p->ph->phflags & phNONSYLLABIC)) {
 				// the clause's last word fades, its first syllable less than the rest
-				p->amp = (p->amp * tr->langopts.final_word_amp[(final_word_vowels++ == 0) ? 0 : 1]) / 100;
+				p->amp = (p->amp * final_word_amp[(final_word_vowels++ == 0) ? 0 : 1]) / 100;
 			}
 
 			// is the last syllable of a word ?

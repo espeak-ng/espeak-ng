@@ -913,34 +913,72 @@ static void CalcPitches_Tone(Translator *tr)
 	}
 }
 
-// Languages whose accent is a rise over the first two morae (Mongolian): after a short first
-// vowel the peak falls on the second syllable, so swap the pitches of the two syllables.
-// A long vowel holds both morae and keeps its own rise. The tonic (PRIMARY_LAST) is left alone.
-static void ShiftAccentToSecondMora(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int long_length)
+static bool NextSyllableInSameWord(const int *syl_ph, int st)
+{
+	for (int ix = syl_ph[st] + 1; ix <= syl_ph[st+1]; ix++) {
+		if (phoneme_list[ix].newword)
+			return false;
+	}
+	return true;
+}
+
+static unsigned char RaisedPitch(int pitch, int raise)
+{
+	return (pitch + raise > 254) ? 254 : pitch + raise;
+}
+
+// Languages whose accent is a rise over the first two morae (Mongolian). Their tunes give a
+// word's stressed first syllable the low pitch and the next syllables the high one, so after a
+// short first vowel the peak is on the second syllable. A long vowel holds both morae: raise it
+// so that its own rise reaches the second syllable's pitch. Words that do not rise (the tonic and
+// its tail) are left alone.
+static void RaiseLongFirstMorae(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int long_length)
 {
 	for (int st = 0; st < n_st - 1; st++) {
-		const signed char stress = syllable_tab[st].stress;
-		if (stress < PRIMARY || stress >= PRIMARY_LAST || syllable_tab[st+1].stress >= PRIMARY)
-			continue;
-		if (phoneme_list[syl_ph[st]].ph->std_length * 2 >= long_length)
-			continue;
-
-		bool same_word = true;
-		for (int ix = syl_ph[st] + 1; ix <= syl_ph[st+1]; ix++) {
-			if (phoneme_list[ix].newword)
-				same_word = false;
-		}
-		if (!same_word)
-			continue;
-
 		SYLLABLE *s1 = &syllable_tab[st];
-		SYLLABLE *s2 = &syllable_tab[st+1];
-		unsigned char p1 = s1->pitch1;
-		unsigned char p2 = s1->pitch2;
+		const SYLLABLE *s2 = &syllable_tab[st+1];
+		if (s1->stress < PRIMARY || s1->stress >= PRIMARY_LAST || s2->stress >= PRIMARY)
+			continue;
+		if (phoneme_list[syl_ph[st]].ph->std_length * 2 < long_length)
+			continue;
+		if (s2->pitch1 <= s1->pitch1)
+			continue;
+		if (!NextSyllableInSameWord(syl_ph, st))
+			continue;
+
+		const int raise = s2->pitch1 - s1->pitch1;
 		s1->pitch1 = s2->pitch1;
-		s1->pitch2 = s2->pitch2;
-		s2->pitch1 = p1;
-		s2->pitch2 = p2;
+		s1->pitch2 = RaisedPitch(s1->pitch2, raise);
+	}
+}
+
+// Languages with vowel harmony whose front-harmony words are said higher (Khalkha Mongolian:
+// about 1.2 semitones on the first syllable, 1.8 on the second, against back-harmony words).
+// The first vowel with a harmony flag decides the word: flag1 front, flag2 back; a word whose
+// vowels are all neutral is front.
+static void RaiseFrontHarmonyWords(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int raise)
+{
+	int word_start = 0;
+	while (word_start < n_st) {
+		int word_end = word_start + 1;
+		while (word_end < n_st && NextSyllableInSameWord(syl_ph, word_end - 1))
+			word_end++;
+
+		bool front = true;
+		for (int st = word_start; st < word_end; st++) {
+			const unsigned int flags = phoneme_list[syl_ph[st]].ph->phflags;
+			if (flags & (phFLAG1 | phFLAG2)) {
+				front = (flags & phFLAG1) != 0;
+				break;
+			}
+		}
+		if (front) {
+			for (int st = word_start; st < word_end; st++) {
+				syllable_tab[st].pitch1 = RaisedPitch(syllable_tab[st].pitch1, raise);
+				syllable_tab[st].pitch2 = RaisedPitch(syllable_tab[st].pitch2, raise);
+			}
+		}
+		word_start = word_end;
 	}
 }
 
@@ -1089,7 +1127,9 @@ void CalcPitches(Translator *tr, int clause_type)
 	}
 
 	if (tr->langopts.accent_mora_long_length > 0)
-		ShiftAccentToSecondMora(syllable_tab, syl_ph, n_st, tr->langopts.accent_mora_long_length);
+		RaiseLongFirstMorae(syllable_tab, syl_ph, n_st, tr->langopts.accent_mora_long_length);
+	if (tr->langopts.front_harmony_pitch_raise > 0)
+		RaiseFrontHarmonyWords(syllable_tab, syl_ph, n_st, tr->langopts.front_harmony_pitch_raise);
 
 	// unpack pitch data
 	st_ix = 0;

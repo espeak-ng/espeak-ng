@@ -388,3 +388,49 @@ headextend 4 76 48 18 4
 nucleus  fall 84 16 32 18
 nucleus0 fall 76 8
 endtune
+
+
+// Mongolian (Khalkha). Every word's first syllable carries the stress and is
+// the low one: the pitch rises into the second syllable (about +2.8 semitones
+// in the mbspeech narrator), stays up for the rest of the word and drops at the
+// next word's first syllable (synth with +24/+18: +2.4 st, too weak; +32/+24). The first word of a clause starts lowest and rises highest.
+tune s_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 42 32 24
+onset     24 66 56
+headextend 0 63 38 13 0
+nucleus0 fall 52 8
+nucleus  fall 50 14 16 6
+endtune
+
+tune c_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 40 32 24
+onset     24 66 56
+headextend 0 63 38 13 0
+nucleus0 fall-rise  80 18
+nucleus  fall-rise2 78 22 34 52
+endtune
+
+// Yes/no questions: a low nucleus, then a high final rise.
+tune q_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 42 32 24
+onset     24 66 56
+headextend 0 63 38 13 0
+nucleus0 rise 20 100
+nucleus  fall 60 20 20 100
+endtune
+
+tune e_mn
+prehead   46 57
+headenv   rise 10
+head       3 68 50 26 18
+onset     44 48 42
+headextend 16 82 50 32 16
+nucleus0 fall  92 8
+nucleus  fall  92 80 76 8
+endtune
