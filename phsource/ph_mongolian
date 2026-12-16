@@ -21,17 +21,29 @@
 // Vowel harmony: back a O U carry flag2, front e 8 y flag1; i is neutral.
 // Unstressed short vowels change to the shorter reduced (#) form.
 
+// The gap between words. A recognizer reading the voice back ran a word's last consonant into a word that
+// starts with a vowel; before other words the gap only made the final sounds measure too long.
+phoneme _|
+  pause
+  starttype _ endtype _
+  lengthmod 5
+  length 1
+  IF nextPh(isVowel) THEN
+    length 50
+  ENDIF
+endphoneme
+
 phoneme a
   ipa a
   vwl flag2 starttype #a endtype #a
-  length 88
+  length 101
   ChangeIfUnstressed(a#)
   // a vowel that starts a word is 20-60 ms longer than after a consonant in the speaker's words, not in espeak's
   IF thisPh(isWordStart) THEN
-    length 108   // speaker 80 ms word-initially, 60 measured
+    length 124   // speaker 80 ms word-initially, 60 measured
   ENDIF
   IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
-    length 120   // та, за: the speaker's word-final stressed а is 100-160 ms (88 measured 70-80)
+    length 138   // та, за: the speaker's word-final stressed а is 100-160 ms (88 measured 70-80)
   ENDIF
   FMT(mongolian/a, 107)
 endphoneme
@@ -39,7 +51,7 @@ endphoneme
 phoneme a#
   ipa aU+0306
   vwl flag2 starttype #a endtype #a
-  length 75
+  length 86
   FMT(mongolian/a_red, 110)
 endphoneme
 
@@ -139,14 +151,14 @@ phoneme 8
   IF thisPh(isWordStart) THEN
     length 107   // speaker 79 ms word-initially, 60 measured
   ENDIF
-  FMT(mongolian/oe, 89)
+  FMT(mongolian/oe, 105)
 endphoneme
 
 phoneme 8#
   ipa ɵU+0306
   vwl flag1 starttype #o endtype #o
   length 80
-  FMT(mongolian/oe_red)
+  FMT(mongolian/oe_red, 118)
 endphoneme
 
 // у before ай (гуай) is the onset of the rising diphthong уай, written [uɛː] by WikiPron (16:0); the sound is ʊ.
@@ -232,7 +244,7 @@ phoneme 8:
   IF thisPh(isWordStart) THEN
     length 188   // speaker 169 ms word-initially, 120 measured
   ENDIF
-  FMT(mongolian/oe_long, 104)
+  FMT(mongolian/oe_long, 123)
 endphoneme
 
 phoneme U:
@@ -397,9 +409,9 @@ phoneme G2     // back, between voiced sounds
   Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
   IF PreVoicing THEN
-    FMT(g/xg)
+    FMT(g/xg, 150)
   ENDIF
-  FMT(g/g) addWav(ustop/q, 40)
+  FMT(g/g, 150) addWav(ustop/q, 60)
 endphoneme
 
 phoneme g2     // front, between voiced sounds
@@ -417,9 +429,9 @@ phoneme g2     // front, between voiced sounds
   Vowelin  f1=0  f2=1800 -100 50  f3=-100 80
   Vowelout f1=0  f2=2300 0 150  f3=-100 80
   IF PreVoicing THEN
-    FMT(g/xg)
+    FMT(g/xg, 150)
   ENDIF
-  FMT(g/g) addWav(x/g2, 100)
+  FMT(g/g, 150) addWav(x/g2, 150)
 endphoneme
 
 phoneme G3     // back, before a consonant
@@ -584,13 +596,13 @@ phoneme x
   vls vel frc
   lengthmod 3
   Vowelin f1=0  f2=1500 0 0  f3=-100 80
-  Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
+  Vowelout f1=0 f2=1700 -200 200  f3=-100 80  rms=20
 
   length 85
   IF nextPh(isPause) AND next2Ph(isPause) THEN
-    WAV(mongolian/x_dark, 70)
+    WAV(mongolian/x_dark, 78)
   ENDIF
-  WAV(mongolian/x_dark, 85)   // x_ku with the highs above 2.5 kHz 3 dB down: the speaker's х centres near 1.2 kHz
+  WAV(mongolian/x_dark, 95)   // x_ku with the highs above 2.5 kHz 3 dB down: the speaker's х centres near 1.2 kHz
 endphoneme
 
 // г as a fricative (mn_rules), written [k] as WikiPron writes every г. Before т it sounds like х;
@@ -805,12 +817,12 @@ phoneme n
   ELIF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(n/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
-    length 30
-    FMT(mongolian/_n, 40)
+    length 50
+    FMT(mongolian/_n, 100)
   // Ueta 2020: a nasal is 42-54 ms before the aspirated т ц ч and 81-92 ms before the lenis б д г з ж
   // (з ж г are vls here, so voicing cannot tell them apart); ŋ and м follow the same pattern.
   ELIF nextPh(J) AND NOT next2PhW(isVowel) THEN
-    length 90   // word-final нь: the speaker's is 55-105 ms, loud and dark
+    length 70   // word-final нь: the speaker's is 55-105 ms, loud and dark
     FMT(mongolian/n_, 230)
   ELIF nextPh(isNotVowel) THEN
     // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
@@ -864,7 +876,7 @@ phoneme N
       length 220
       FMT(mongolian/ng_pp, 240)   // ng_ with F3-F5 higher: phrase-finally the speaker's н is brighter
     ELIF thisPh(isWordEnd) THEN
-      length 60
+      length 85
       FMT(mongolian/ng_fin, 240)   // ng_ with F3-F5 lower: inside a phrase the speaker's final н is darker
     ELIF nextPh(t) OR nextPh(ts) OR nextPh(tSh) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
       length 85
@@ -912,8 +924,8 @@ phoneme m
   IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(m/mj)
   ELIF prevPh(isPause) THEN
-    length 35
-    FMT(mongolian/_m, 40)
+    length 42
+    FMT(mongolian/_m, 100)
   // About 5 dB quieter before a pause than before the next word.
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
     length 150
@@ -992,7 +1004,7 @@ phoneme s
   lengthmod 3
   Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
-  length 90
+  length 84
   IF thisPh(isWordStart) THEN
     length 110
     WAV(mongolian/s_init, 77)   // s_pal fitted to the speaker's word-initial с spectrum
@@ -1032,10 +1044,10 @@ phoneme j
     VowelEnding(mongolian/jxj, -30)
 
     IF prevPh(_|) THEN
-      length 40
+      length 32
       FMT(mongolian/j_j)
     ELIF prevPh(isPause) THEN
-      length 75   // the reference speaker's word-initial й is about 90 ms
+      length 60   // the reference speaker's word-initial й is about 90 ms
       FMT(mongolian/j_j)
     ENDIF
   ELSE
@@ -1105,25 +1117,26 @@ phoneme b
     FMT(klatt/b) addWav(x/b)
   ENDIF
 
+  // the speaker's б is nearly all voicing: 2-7 kHz share -26 to -45 dB in every position, the full burst -16 to -20
   IF nextPh(isPause2) THEN
-    FMT(b/b_) addWav(x/b_)
+    FMT(b/b_) addWav(x/b_, 30)
   ELIF nextPh(@-) THEN
-    FMT(b/b@2) addWav(x/b)
+    FMT(b/b@2) addWav(x/b, 30)
   ELIF nextPh(#@) THEN
-    FMT(b/b@) addWav(x/b)
+    FMT(b/b@) addWav(x/b, 30)
   ELIF nextPh(#a) THEN
-    FMT(b/ba) addWav(x/b)
+    FMT(b/ba) addWav(x/b, 30)
   ELIF nextPh(#e) THEN
-    FMT(b/be) addWav(x/b)
+    FMT(b/be) addWav(x/b, 30)
   ELIF nextPh(#i) THEN
-    FMT(b/bi) addWav(x/b)
+    FMT(b/bi) addWav(x/b, 30)
   ELIF nextPh(#o) THEN
-    FMT(b/bo) addWav(x/b)
+    FMT(b/bo) addWav(x/b, 30)
   ELIF nextPh(#u) THEN
-    FMT(b/bu) addWav(x/b)
+    FMT(b/bu) addWav(x/b, 30)
   ENDIF
 
-  FMT(b/b) addWav(x/b)
+  FMT(b/b) addWav(x/b, 30)
 endphoneme
 
 // д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);

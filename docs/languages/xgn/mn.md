@@ -21,13 +21,13 @@ shaped the voice before this.
 
 | File | Contents |
 |---|---|
-| `espeak-ng-data/lang/xgn/mn` | voice: pitch, speed, formant scaling |
+| `espeak-ng-data/lang/xgn/mn` | voice: pitch, speed, formant scaling, tunes |
 | `src/libespeak-ng/tr_languages.c` | translator options (`case L('m', 'n')`) |
 | `dictsource/mn_rules` | spelling-to-phoneme rules |
 | `dictsource/mn_list` | numbers, symbols, frequent words, abbreviations, acronyms |
 | `dictsource/mn_emoji` | emoji and symbol names |
 | `phsource/ph_mongolian`, `phsource/mongolian/` | phoneme definitions and their spectra |
-| `phsource/intonation` | uses the standard tunes; the question tune is table entry 13 in `intonation.c` |
+| `phsource/intonation` | the tunes `s_mn c_mn q_mn e_mn` (statement, comma, question, exclamation) |
 
 ## Vowels
 
@@ -62,6 +62,11 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
   120 ms, reduced vowels about 40 ms. A vowel directly before a pause is about 1.7 times as long
   (`length_mods_mn` in `setlengths.c`): long vowels about 170 ms.
 
+- **Formants.** The levels of the vowels' F2-F4 relative to F1 are fitted to the narrator's, with wide formants. F1 of
+  э о у ө ү is set 3-6 % above the narrator's, which keeps the vowels apart.
+- **Word gap.** Words run together, except that 50 ms of silence precede a word that starts with a vowel
+  (`phoneme _|`); without it a final consonant is heard as part of the next word.
+
 ## Consonants
 
 Stops and affricates contrast aspiration, not voicing: б д г з ж are voiceless unaspirated
@@ -69,13 +74,13 @@ Stops and affricates contrast aspiration, not voicing: б д г з ж are voicel
 
 | Letter | Realisation in the voice |
 |---|---|
-| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause, voiced between vowels and at the end of a word. Before т ч ц с ш it is a fricative (`xg`, written [k] as WikiPron writes every г): like х before т, short and without closure before ч ц с ш. Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
+| г | Uvular [ɢ] in back-vowel words, velar [ɡ] in front-vowel words. Voiceless unaspirated after a pause and at the end of a word, voiced between vowels. Before т ч ц с ш it is a fricative (`xg`, written [k] as WikiPron writes every г): like х before т, short and without closure before ч ц с ш. Phonemes `G G2 G3` (uvular) and `g1 g2 g3` (velar), chosen by harmony and position. |
 | з, ж | Voiceless unaspirated affricates [ts], [tʃ]; the frication is shorter in back-vowel words. |
 | ц, ч | Aspirated affricates. |
 | т | Aspirated at the start of a word (VOT about 57 ms, Ueta 2020); inside a word a short VOT, longer in front-vowel words. |
 | л | Lateral; light frication noise word-finally, and half-voiced with stronger noise after a voiceless consonant. |
-| р | A voiced tap [ɾ] of about 20 ms; word-finally a short voiced trill. |
-| в | Labial approximant without frication. |
+| р | A short trill; voiceless [r̥] before the aspirated т ц ч п к. |
+| в | Labial approximant without frication: a glide before a vowel, voiceless before a pause. |
 | н | [ŋ] before г к х and word-finally, [m] before б м п (also across words). Before a consonant the nasals [n ŋ m] are short before the aspirated т ц ч п к х с ш and long before the others (Ueta 2020). |
 | х | Velar fricative [x], darker than the base x. |
 | с, ш | With the narrator's noise peaks (about 6.3 kHz and 5.4 kHz). |
@@ -89,9 +94,12 @@ Doubled consonants in loanwords are single, and гг is one г. Loanwords keep t
 
 Khalkha has no lexical stress. espeak's stress marks the first syllable of each word
 (`STRESSPOSN_1L`), and the accent is a rise over the first two morae: after a short first vowel
-the pitch peak moves to the second syllable (`accent_mora_long_length`). A long first vowel
-holds both morae and keeps its own rise.
+the pitch peak is on the second syllable (`accent_mora_long_length`). A long first vowel
+holds both morae and rises to the second syllable's pitch by itself.
 
+- Front-harmony words are about 1.2 semitones higher than back-harmony words (`front_harmony_pitch_raise`).
+- A short pause follows words that end a clause: converbs in -аад -ээд -оод -өөд, the conditional -вал -вэл, бол, нь,
+  ба, болон, бас, но, тэд.
 - First syllables carry almost no extra loudness, and the last word of a clause fades
   (`final_word_amp`: its first vowel about 4 dB down, later vowels about 10 dB), as the narrator's do.
 - Statements fall.
@@ -140,8 +148,9 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 ## Voices
 
 - `mn`: `pitch 80 140`, a median of about 131 Hz, the narrator's. The first pitch number also
-  scales the consonant–vowel formant transitions, so it is kept near the default. `speed 76`: at that
-  speed the synthetic sentence length matches the narrator's.
+  scales the consonant–vowel formant transitions, so it is kept near the default. `speed 84`: at that
+  speed most sounds have the length they have in recorded speech; whole sentences are about 15 % shorter than the
+  narrator's, who pauses more. There is no `breath`: the noise made the voice harder for a recognizer to read.
 - Female and other male voices come from the standard variants (`mn+f1` … `mn+f5`, `mn+m1` …), as for
   every other language.
 
