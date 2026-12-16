@@ -17,42 +17,24 @@
 package com.reecedunn.espeak.preference;
 
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Environment;
-import android.preference.DialogPreference;
+import android.preference.Preference;
 import android.util.AttributeSet;
-import android.view.View;
-import android.widget.Spinner;
+import android.widget.Toast;
 
-import com.reecedunn.espeak.CheckVoiceData;
+import com.reecedunn.espeak.DictionaryImporter;
 import com.reecedunn.espeak.DownloadVoiceData;
-import com.reecedunn.espeak.FileListAdapter;
-import com.reecedunn.espeak.FileUtils;
 import com.reecedunn.espeak.R;
 
-import java.io.File;
-import java.io.FileFilter;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.Arrays;
-
-public class ImportVoicePreference extends DialogPreference {
-    private File mRoot;
-    private Spinner mDictionaries;
+public class ImportVoicePreference extends Preference {
+    public static final int REQUEST_CODE = 0x6469;
 
     public ImportVoicePreference(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        setDialogLayoutResource(R.layout.import_voice_preference);
         setLayoutResource(R.layout.information_view);
-        setPositiveButtonText(android.R.string.ok);
-        setNegativeButtonText(android.R.string.cancel);
-
-        mRoot = Environment.getExternalStorageDirectory();
     }
 
     public ImportVoicePreference(Context context, AttributeSet attrs) {
@@ -68,57 +50,35 @@ public class ImportVoicePreference extends DialogPreference {
     }
 
     @Override
-    protected View onCreateDialogView() {
-        View root = super.onCreateDialogView();
-        mDictionaries = (Spinner)root.findViewById(R.id.dictionaries);
-        return root;
+    protected void onClick() {
+        final Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        ((Activity) getContext()).startActivityForResult(intent, REQUEST_CODE);
     }
 
-    @Override
-    protected void onBindDialogView(View view) {
-        super.onBindDialogView(view);
-        File[] dictionaries = mRoot.listFiles(new FileFilter() {
+    public static void onActivityResult(final Context context, int requestCode, int resultCode, Intent data) {
+        if (requestCode != REQUEST_CODE || resultCode != Activity.RESULT_OK || data == null) {
+            return;
+        }
+        final Uri source = data.getData();
+        if (source == null) {
+            return;
+        }
+        new AsyncTask<Object, Object, Boolean>() {
             @Override
-            public boolean accept(File file) {
-                return !file.isDirectory() && file.getName().endsWith("_dict");
+            protected Boolean doInBackground(Object... objects) {
+                return DictionaryImporter.importDictionary(context, source);
             }
-        });
-        if (dictionaries != null) {
-            Arrays.sort(dictionaries);
-            mDictionaries.setAdapter(new FileListAdapter((Activity) getContext(), dictionaries));
-        }
-    }
 
-    @Override
-    public void onClick(DialogInterface dialog, int which) {
-        switch (which) {
-            case DialogInterface.BUTTON_POSITIVE:
-                new AsyncTask<Object,Object,File>() {
-                    @Override
-                    protected File doInBackground(Object... objects) {
-                        File source = (File)mDictionaries.getSelectedItem();
-                        if (source != null) {
-                            File destination = new File(CheckVoiceData.getDataPath(getContext()), source.getName());
-                            try {
-                                byte[] data = FileUtils.readBinary(source);
-                                FileUtils.write(destination, data);
-                                return source;
-                            } catch (IOException e) {
-                            }
-                        }
-                        return null;
-                    }
-
-                    @Override
-                    protected void onPostExecute(File file) {
-                        if (file != null) {
-                            final Intent intent = new Intent(DownloadVoiceData.BROADCAST_LANGUAGES_UPDATED);
-                            getContext().sendBroadcast(intent);
-                        }
-                    }
-                }.execute();
-                break;
-        }
-        super.onClick(dialog, which);
+            @Override
+            protected void onPostExecute(Boolean imported) {
+                if (imported) {
+                    context.sendBroadcast(new Intent(DownloadVoiceData.BROADCAST_LANGUAGES_UPDATED));
+                } else {
+                    Toast.makeText(context, R.string.import_voice_failed, Toast.LENGTH_LONG).show();
+                }
+            }
+        }.execute();
     }
 }
