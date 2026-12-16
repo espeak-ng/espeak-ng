@@ -166,6 +166,21 @@ _17v    arva#N'dOlO:G2
 _20v    xOrJ
 _50v    tavJ
 _80v    naj
+// -аад on a number means "about" (100-аад зуугаад хүн), not the converb that ends a clause:
+// no pause after it (the mn_rules д group pauses after the converb).
+аад     a:d
+ээд     e:d
+оод     O:d
+өөд     8:d
+иад     i^a:d
+арваад  arva:d
+гучаад  gUtSha:d
+дөчөөд  d8tSh8:d
+жараад  dZara:d
+далаад  dala:d
+ерээд   j8re:d
+зуугаад zU:ga:d
+мянгаад mJaNga:d
 // Before an ending with и the и is the ь of хорь, тавь (20-иод хориод, 50-иас тавиас); key _Ni.
 _20i    xOr
 _50i    tav
