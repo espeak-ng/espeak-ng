@@ -522,6 +522,8 @@ each language. The number fragments are given in the `*_list` file.
 | `_dpt`        | Word spoken for the decimal point/comma. |
 | `_dpt2`       | Word spoken (if any) at the end of all the digits after a decimal point. |
 
+Languages that set `NUM2_MYRIADS` group digits in fours, not threes. For them `_0M0` is the word for 1,000,
+`_0M1` the word for 10,000 and `_0M2` the word for 100,000,000.
 
 **notes about ordinal numbers**
 To enable ordinal numbers:
