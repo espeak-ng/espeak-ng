@@ -298,7 +298,9 @@ static const wchar_t *GetSsmlAttribute(wchar_t *pw, const char *name)
 	// Returns NULL if the attribute is not present
 
 	int ix;
-	static const wchar_t empty[1] = { 0 };
+	// attrcopy_utf8() reads the character in front of the value to find the
+	// quote it ends at, so keep a non-quote character in front of empty too.
+	static const wchar_t empty[2] = { ' ', 0 };
 
 	while (*pw != 0) {
 		if (iswspace(pw[-1])) {
@@ -315,7 +317,7 @@ static const wchar_t *GetSsmlAttribute(wchar_t *pw, const char *name)
 				if ((*pw == '"') || (*pw == '\'')) // allow single-quotes ?
 					return pw+1;
 				else if (iswspace(*pw) || (*pw == '/')) // end of attribute
-					return empty;
+					return &empty[1];
 				else
 					return pw;
 			}
