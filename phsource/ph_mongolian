@@ -397,9 +397,9 @@ phoneme G2     // back, between voiced sounds
   Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
   IF PreVoicing THEN
-    FMT(mongolian/g_mur_b, 180)
+    FMT(g/xg)
   ENDIF
-  FMT(mongolian/g_bar_b, 190) addWav(ustop/q, 40)
+  FMT(g/g) addWav(ustop/q, 40)
 endphoneme
 
 phoneme g2     // front, between voiced sounds
@@ -417,9 +417,9 @@ phoneme g2     // front, between voiced sounds
   Vowelin  f1=0  f2=1800 -100 50  f3=-100 80
   Vowelout f1=0  f2=2300 0 150  f3=-100 80
   IF PreVoicing THEN
-    FMT(mongolian/g_mur_f, 180)
+    FMT(g/xg)
   ENDIF
-  FMT(mongolian/g_bar_f, 190) addWav(x/g2, 100)
+  FMT(g/g) addWav(x/g2, 100)
 endphoneme
 
 phoneme G3     // back, before a consonant
@@ -436,24 +436,6 @@ phoneme g3     // front, before a consonant or at the end
   lengthmod 2
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   WAV(x/g, 15)
-endphoneme
-
-// The reference speaker voices a word-final г before the next word's consonant, short (≤ 40 ms) and dark
-// (cells г|final|vowel|voiced and |voiceless: voiced fraction 0.8-1.2); WikiPron's citation [k] stays the label.
-phoneme G4     // back, word-final before a consonant
-  ipa k
-  vcd uvl frc
-  lengthmod 2
-  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
-  FMT(mongolian/g_mur, 140)
-endphoneme
-
-phoneme g4     // front, word-final before a consonant
-  ipa k
-  vcd vel frc
-  lengthmod 2
-  Vowelout f1=0  f2=2300 0 50  f3=-100 80
-  FMT(mongolian/g_mur, 140)
 endphoneme
 
 // г between a vowel and a dropped final а о у (mn_rules: бага, дуудлага) sounds as G2; WikiPron writes it
@@ -492,8 +474,6 @@ phoneme g
     ChangePhoneme(G2)
   ELIF prevVowel(isFlag2) AND nextPh(isPause) THEN
     ChangePhoneme(G)
-  ELIF prevVowel(isFlag2) AND prevPh(isVowel) AND thisPh(isWordEnd) AND nextPh(isWordStart) AND nextPh(isNotVowel) THEN
-    ChangePhoneme(G4)
   ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
     ChangePhoneme(G3)
   ELIF prevVowel(isFlag2) THEN
@@ -504,10 +484,6 @@ phoneme g
     ChangePhoneme(g2)
   ELIF nextPh(isVowel) THEN
     ChangePhoneme(g1)
-  ELIF nextPh(isPause) THEN
-    ChangePhoneme(g3)
-  ELIF prevPh(isVowel) AND thisPh(isWordEnd) AND nextPh(isWordStart) AND nextPh(isNotVowel) THEN
-    ChangePhoneme(g4)
   ELSE
     ChangePhoneme(g3)
   ENDIF
@@ -1129,27 +1105,25 @@ phoneme b
     FMT(klatt/b) addWav(x/b)
   ENDIF
 
-  // the speaker's б is nearly all voicing: 2-7 kHz share -26 to -45 dB in every position, base1's burst made
-  // it -16 to -20; the burst at 15 %
   IF nextPh(isPause2) THEN
-    FMT(b/b_) addWav(x/b_, 15)
+    FMT(b/b_) addWav(x/b_)
   ELIF nextPh(@-) THEN
-    FMT(b/b@2) addWav(x/b, 15)
+    FMT(b/b@2) addWav(x/b)
   ELIF nextPh(#@) THEN
-    FMT(b/b@) addWav(x/b, 15)
+    FMT(b/b@) addWav(x/b)
   ELIF nextPh(#a) THEN
-    FMT(b/ba) addWav(x/b, 15)
+    FMT(b/ba) addWav(x/b)
   ELIF nextPh(#e) THEN
-    FMT(b/be) addWav(x/b, 15)
+    FMT(b/be) addWav(x/b)
   ELIF nextPh(#i) THEN
-    FMT(b/bi) addWav(x/b, 15)
+    FMT(b/bi) addWav(x/b)
   ELIF nextPh(#o) THEN
-    FMT(b/bo) addWav(x/b, 15)
+    FMT(b/bo) addWav(x/b)
   ELIF nextPh(#u) THEN
-    FMT(b/bu) addWav(x/b, 15)
+    FMT(b/bu) addWav(x/b)
   ENDIF
 
-  FMT(b/b) addWav(x/b, 15)
+  FMT(b/b) addWav(x/b)
 endphoneme
 
 // д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
@@ -1187,7 +1161,7 @@ phoneme d
 
   // the reference speaker's д is about 2.5 dB quieter than base1's, but 2 dB louder before a pause
   IF nextPh(isPause2) THEN
-    FMT(d/d_, 125)  addWav(x/d_, 20)   // the release at 20 %: the speaker's final д is dark (2-7 kHz -21 to -40 dB; 125 % measured -11)
+    FMT(d/d_, 125)  addWav(x/d_, 125)
 //  ELIF nextPh(r) THEN
 //    FMT(d/dr) addWav(x/d)
   ENDIF
