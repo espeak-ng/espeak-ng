@@ -425,7 +425,7 @@ extern intptr_t wcmdq[N_WCMDQ][4];
 extern int wcmdq_head;
 extern int wcmdq_tail;
 
-void MarkerEvent(int type, unsigned int char_position, int value, int value2, unsigned char *out_ptr);
+void MarkerEvent(int type, unsigned int char_position, int value, int value2, const unsigned char *out_ptr);
 
 extern unsigned char *wavefile_data;
 extern int samplerate;
