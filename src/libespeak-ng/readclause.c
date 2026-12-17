@@ -808,7 +808,8 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 				if (!iswspace(c1)) {
 					if (!IsAlpha(c1) || !iswlower(c1)) {
 						ungot_char2 = c1;
-						TerminateBufWithSpaceAndZero(buf, end_clause_index, &c2);
+						RemoveChar(&buf[end_clause_index]);
+						TerminateBufWithSpaceAndZero(buf, ix, &c2);
 						return end_clause_after_tag;
 					}
 					end_clause_after_tag = 0;
