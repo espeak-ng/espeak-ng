@@ -1008,6 +1008,11 @@ zuständ	ts'u:StEnd
 zymbal	$1
 
 
+// Titles: $dot shortens the pause after the abbreviation dot
+dr	doktor	$text $dot
+prof	professor	$text $dot
+hr	herr	$text $dot
+
 // Names
 albanien	$2
 adrian	A:dri:A:n
