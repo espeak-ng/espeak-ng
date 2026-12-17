@@ -202,6 +202,48 @@ static const char *LookupSpecial(Translator *tr, const char *string, char *text_
 	return NULL;
 }
 
+static unsigned int LastWordAsDictionaryKey(const Translator *tr,const char *buf, int end, char word[N_WORD_BYTES])
+{
+	int start = end;
+	int len = 0;
+	int c;
+	unsigned int word_flags = FLAG_ALL_UPPER;
+
+	while ((start > 0) && !isspace((unsigned char)buf[start-1]))
+		start--;
+	while ((start < end) && (len < N_WORD_BYTES - 6)) {
+		start += utf8_in(&c, &buf[start]);
+		if ((len == 0) && iswupper(c))
+			word_flags |= FLAG_FIRST_UPPER;
+		if (iswlower(c))
+			word_flags &= ~FLAG_ALL_UPPER;
+		if ((len > 0) || iswalpha(c)) {
+			int n_bytes = utf8_out(towlower2(c, tr), &word[len]);
+			if (n_bytes < 1)
+				break;
+			len += n_bytes;
+		}
+	}
+	word[len] = ' ';
+	word[len+1] = 0;
+	return word_flags;
+}
+
+static bool IsNoBreakAbbreviation(Translator *tr, const char *buf, int end)
+{
+	char word[N_WORD_BYTES];
+	char phonemes[N_PHONEME_BYTES];
+	char *word1 = word;
+	unsigned int flags[2] = { 0, FLAG_LOOKUP_SYMBOL };
+	WORD_TAB wtab = { .flags = FLAG_HAS_DOT | FLAG_NO_TRACE };
+
+	wtab.flags |= LastWordAsDictionaryKey(tr, buf, end, word);
+	if (word[0] == ' ')
+		return false;
+	LookupDictList(tr, &word1, phonemes, flags, 0, &wtab, 1);
+	return (flags[1] & FLAG_NO_BREAK) != 0;
+}
+
 static const char *LookupCharName(char buf[N_CHARNAME_BUF], Translator *tr, int c, bool only)
 {
 	// Find the phoneme string (in ascii) to speak the name of character c
@@ -921,6 +963,9 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 						} 
 						if (iswlower(c_next) && tr->langopts.lowercase_sentence == false) {
 							// next word has no capital letter, this dot is probably from an abbreviation
+							is_end_clause = false;
+						}
+						if (is_end_clause && iswupper(c_next) && IsNoBreakAbbreviation(tr, buf, ix)) {
 							is_end_clause = false;
 						}
 						if (any_alnum == false) {
