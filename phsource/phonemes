@@ -2090,3 +2090,9 @@ include ph_pashto
 
 phonemetable ab base
 include ph_abkhaz
+
+phonemetable cop base
+include ph_coptic
+
+phonemetable cop-x-b cop
+include ph_coptic_bohairic
