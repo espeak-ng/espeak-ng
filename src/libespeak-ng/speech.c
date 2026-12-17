@@ -918,6 +918,35 @@ ESPEAK_API void espeak_SetPhonemeTrace(int phonememode, FILE *stream)
 		f_trans = stderr;
 }
 
+static char *clause_phonemes = NULL; // the joined result of a clause synthesized in pieces
+
+static bool AppendClausePhonemes(size_t *length, const char *part)
+{
+	size_t part_length = strlen(part);
+	char *joined = (char *)realloc(clause_phonemes, *length + part_length + 2);
+	if (joined == NULL)
+		return false;
+	clause_phonemes = joined;
+	if (*length > 0)
+		clause_phonemes[(*length)++] = ' ';
+	memcpy(&clause_phonemes[*length], part, part_length + 1);
+	*length += part_length;
+	return true;
+}
+
+// Translate the rest of a pending clause, returning the phonemes of all its pieces.
+static const char *JoinClausePhonemes(const char *first, int phonememode, int *terminator)
+{
+	size_t length = 0;
+	bool joined = AppendClausePhonemes(&length, first);
+
+	while (joined && ClauseIsPending()) {
+		TranslateClauseWithTerminator(translator, NULL, NULL, terminator);
+		joined = AppendClausePhonemes(&length, GetTranslatedPhonemeString(phonememode));
+	}
+	return joined ? clause_phonemes : NULL;
+}
+
 ESPEAK_API const char* espeak_TextToPhonemesWithTerminator(const void** textptr, int textmode, int phonememode, int* terminator)
 {
 	/* phoneme_mode
@@ -935,10 +964,14 @@ ESPEAK_API const char* espeak_TextToPhonemesWithTerminator(const void** textptr,
 	if (text_decoder_decode_string_multibyte(p_decoder, *textptr, translator->encoding, textmode) != ENS_OK)
 		return NULL;
 
+	DiscardPendingClause();
 	TranslateClauseWithTerminator(translator, NULL, NULL, terminator);
+	const char *phonemes = GetTranslatedPhonemeString(phonememode);
+	if (ClauseIsPending())
+		phonemes = JoinClausePhonemes(phonemes, phonememode, terminator);
 	*textptr = text_decoder_get_buffer(p_decoder);
 
-	return GetTranslatedPhonemeString(phonememode);
+	return phonemes;
 }
 
 ESPEAK_API const char *espeak_TextToPhonemes(const void **textptr, int textmode, int phonememode)
@@ -1023,6 +1056,10 @@ ESPEAK_NG_API espeak_ng_STATUS espeak_ng_Terminate(void)
 		destroy_text_decoder(p_decoder);
 		p_decoder = NULL;
 	}
+
+	DiscardPendingClause();
+	free(clause_phonemes);
+	clause_phonemes = NULL;
 
 	WavegenFini();
 

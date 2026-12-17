@@ -32,7 +32,8 @@ extern "C"
 }
 #endif
 
-void MakePhonemeList(Translator *tr, int post_pause, bool start_sentence);
+/* Returns false if phoneme_list was too small for all of the phonemes. */
+bool MakePhonemeList(Translator *tr, int post_pause, bool start_sentence);
 
 #endif
 

@@ -1162,7 +1162,7 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 
 	if (resume == false) {
 		ix = 1;
-		embedded_ix = 0;
+		embedded_ix = embedded_start;
 		word_count = 0;
 		pitch_length = 0;
 		amp_length = 0;
@@ -1532,7 +1532,8 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 	}
 	EndPitch(1);
 	if (*n_ph > 0) {
-		DoMarker(espeakEVENT_END, count_characters, 0, count_sentences); // end of clause
+		if (!ClauseIsPending())
+			DoMarker(espeakEVENT_END, count_characters, 0, count_sentences); // end of clause
 		*n_ph = 0;
 	}
 
@@ -1552,6 +1553,9 @@ int SpeakNextClause(int control)
 	int clause_tone;
 	char *voice_change;
 
+	if (control != 1)
+		DiscardPendingClause(); // left over from speech which was stopped or failed
+
 	if (control == 2) {
 		// stop speaking
 		n_phoneme_list = 0;
@@ -1560,7 +1564,7 @@ int SpeakNextClause(int control)
 		return 0;
 	}
 
-	if (text_decoder_eof(p_decoder)) {
+	if (text_decoder_eof(p_decoder) && !ClauseIsPending()) {
 		skipping_text = false;
 		return 0;
 	}

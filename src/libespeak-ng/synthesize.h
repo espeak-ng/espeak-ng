@@ -32,7 +32,7 @@ extern "C"
 
 #define espeakINITIALIZE_PHONEME_IPA 0x0002 // move this to speak_lib.h, after eSpeak version 1.46.02
 
-#define N_PHONEME_LIST 1000 // enough for source[N_TR_SOURCE] full of text, else it will truncate
+#define N_PHONEME_LIST 1000 // a longer clause is synthesized in pieces
 
 #define N_SEQ_FRAMES  25 // max frames in a spectrum sequence (real max is ablut 8)
 #define STEPSIZE      64 // 2.9mS at 22 kHz sample rate
@@ -397,6 +397,7 @@ extern PHONEME_TAB *phoneme_tab[N_PHONEME_TAB];
 extern int n_phoneme_list;
 extern PHONEME_LIST phoneme_list[N_PHONEME_LIST+1];
 extern unsigned int embedded_list[];
+extern int embedded_start;
 
 extern const unsigned char env_fall[128];
 

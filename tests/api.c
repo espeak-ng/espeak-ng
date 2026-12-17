@@ -781,6 +781,124 @@ test_espeak_text_to_phonemes_16bit()
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
+static int
+count_occurrences(const char *haystack, const char *needle)
+{
+	int count = 0;
+	for (const char *p = strstr(haystack, needle); p != NULL; p = strstr(p + 1, needle))
+		count++;
+	return count;
+}
+
+#define LONG_CLAUSE_NUMBERS 140 // few enough bytes for ReadClause to keep them in one clause
+
+static int words_heard;
+static int last_word_number;
+static int words_numbered_backwards;
+static int samples_heard;
+static int stop_speaking;
+static int mark_position;
+static int end_events;
+
+static int
+count_word_events(short *wav, int samples, espeak_EVENT *events)
+{
+	(void)wav;
+	samples_heard += samples;
+	for (; events->type != espeakEVENT_LIST_TERMINATED; events++) {
+		if (events->type == espeakEVENT_MARK)
+			mark_position = events->audio_position;
+		end_events += events->type == espeakEVENT_END;
+		if (events->type != espeakEVENT_WORD)
+			continue;
+		words_heard++;
+		words_numbered_backwards += events->id.number <= last_word_number;
+		last_word_number = events->id.number;
+	}
+	return stop_speaking;
+}
+
+static void
+synth_and_count_words(const char *text, int stop)
+{
+	words_heard = 0;
+	last_word_number = 0;
+	words_numbered_backwards = 0;
+	samples_heard = 0;
+	mark_position = -1;
+	end_events = 0;
+	stop_speaking = stop;
+	TEST_ASSERT(espeak_Synth(text, strlen(text) + 1, 0, POS_CHARACTER, 0, espeakCHARS_UTF8 | espeakSSML, NULL, NULL) == EE_OK);
+}
+
+// SSML commands which follow the first piece of a long clause must still apply.
+static void
+check_commands_after_first_piece()
+{
+	char text[512] = "<prosody pitch=\"high\">one</prosody> ";
+	for (int i = 0; i < 45; i++)
+		strcat(text, "9999 ");
+	size_t filler = strlen(text);
+
+	strcpy(&text[filler], "two three four end");
+	synth_and_count_words(text, 0);
+	int normal_samples = samples_heard;
+
+	strcpy(&text[filler], "<prosody rate=\"x-slow\">two three four</prosody> end");
+	synth_and_count_words(text, 0);
+	TEST_ASSERT(samples_heard > normal_samples + 5000);
+}
+
+static void
+check_mark_with_capitals_pitch()
+{
+	char text[512] = "one ";
+	for (int i = 0; i < 45; i++)
+		strcat(text, "9999 ");
+	strcat(text, "Two <mark name=\"m\"/> end");
+
+	espeak_SetParameter(espeakCAPITALS, 20, 0); // returns an error although it stores the value, so the result is ignored
+	synth_and_count_words(text, 0);
+	TEST_ASSERT(mark_position > samples_heard / 22050 * 1000 / 2);
+	espeak_SetParameter(espeakCAPITALS, 0, 0);
+}
+
+// A clause whose phonemes do not fit in the phoneme list must still be read to its end.
+static void
+test_espeak_text_to_phonemes_long_clause()
+{
+	printf("testing espeak_TextToPhonemes with a clause longer than the phoneme list\n");
+
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_SetVoiceByName("en") == EE_OK);
+
+	char text[LONG_CLAUSE_NUMBERS * 5 + 1] = "";
+	for (int i = 0; i < LONG_CLAUSE_NUMBERS; i++)
+		strcat(text, "9999 ");
+
+	const void *input = text;
+	const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+	TEST_ASSERT(phonemes != NULL);
+	TEST_ASSERT(input == NULL);
+	TEST_ASSERT(count_occurrences(phonemes, "T'aUz@nd") == LONG_CLAUSE_NUMBERS);
+
+	espeak_SetSynthCallback(count_word_events);
+	synth_and_count_words(text, 0);
+	TEST_ASSERT(words_heard >= LONG_CLAUSE_NUMBERS);
+	TEST_ASSERT(words_numbered_backwards == 0);
+	TEST_ASSERT(end_events == 1);
+
+	check_commands_after_first_piece();
+	check_mark_with_capitals_pitch();
+
+	// Stop part way through the clause: the next text must not receive its remainder.
+	synth_and_count_words(text, 1);
+	synth_and_count_words("hello", 0);
+	TEST_ASSERT(words_heard == 1);
+
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -796,6 +914,7 @@ main(int argc, char **argv)
 	test_espeak_terminate_without_initialize();
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
+	test_espeak_text_to_phonemes_long_clause();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
