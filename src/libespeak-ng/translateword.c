@@ -970,6 +970,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 				if (capital[0] == 0) {
 					capital[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
 					Lookup(translator3, modifier, &capital[3], sizeof(capital) - 3);
+					SelectPhonemeTable(phontab_1);
 					if (capital[3] != 0) {
 						capital[0] = phonPAUSE;
 						capital[1] = phonSWITCH;
@@ -1014,6 +1015,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 					// Can't find the local name for this alphabet, use the English name
 					ph_alphabet[2] = SetTranslator3(ESPEAKNG_DEFAULT_VOICE); // overwrites previous contents of translator3
 					Lookup(translator3, alphabet->name, ph_buf2, sizeof(ph_buf2));
+					SelectPhonemeTable(phontab_1);
 				} else if (translator != tr) {
 					phontab_1 = tr->phoneme_tab_ix;
 					strcpy(ph_buf2, ph_alphabet);
