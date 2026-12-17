@@ -55,6 +55,10 @@
       َّ        َّ   // Fatha Shadda > Shadda Fatha
       ِّ        ِّ   // Kasra Shadda > Shadda Kasra
       ّْ        ّْ   // Sukun Shadda > Shadda Sukun
+      ُّ        ُّ   // Damma Shadda > Shadda Damma
+      ٌّ        ٌّ   // Dammatan Shadda > Shadda Dammatan
+      ًّ        ًّ   // Fathatan Shadda > Shadda Fathatan
+      ٍّ        ٍّ   // Kasratan Shadda > Shadda Kasratan
 
 // Specific glyphs into standard symbols
       ٔ       ء   // Hamza above > Hamza
@@ -106,6 +110,7 @@
 .L20  ۡ ـ  ً  ٌ  ٍ  َ  ُ  ِ  ّ  ْ
 
 // Non-thick consonants
+.L21  ً ٌ ٍ َ ُ ِ ا   // vowel marks, tanween and alef: a vowel follows
 .L30 ب پ ت ة ث ج ح خ د ذ ر ز س ش ع غ ف ك ل م ن ئ ؤ ء أ آ إ ه
 
 .group آ
@@ -561,6 +566,26 @@
           ُي          ui  // damma+yeh
       F)  ُي          u.i. // damma+yeh after thick consonant
      FG)  ُي          u.i. // damma+yeh after thick consonant and shadda
+// Yeh or waw with shadda, after a short vowel and before a vowel (L21), is a doubled consonant
+// (iyyaka, sayyid, quwwa, awwal), not a long vowel. Elsewhere the rules above apply.
+          ِيّ (L21   ij:  // kasra+yeh+shadda
+      F)  ِيّ (L21   i.j:
+     FG)  ِيّ (L21   i.j:
+          ِوّ (L21   iw:  // kasra+waw+shadda
+      F)  ِوّ (L21   i.w:
+     FG)  ِوّ (L21   i.w:
+          َيّ (L21   aj:  // fatha+yeh+shadda
+      F)  َيّ (L21   a.j:
+     FG)  َيّ (L21   a.j:
+          َوّ (L21   aw:  // fatha+waw+shadda
+      F)  َوّ (L21   a.w:
+     FG)  َوّ (L21   a.w:
+          ُيّ (L21   uj:  // damma+yeh+shadda
+      F)  ُيّ (L21   u.j:
+     FG)  ُيّ (L21   u.j:
+          ُوّ (L21   uw:  // damma+waw+shadda
+      F)  ُوّ (L21   u.w:
+     FG)  ُوّ (L21   u.w:
           ّ           :   // shadda
 
 // Following are default rules for other diacritics and they are just silence.
