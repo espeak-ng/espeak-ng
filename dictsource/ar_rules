@@ -57,8 +57,25 @@
       ّْ        ّْ   // Sukun Shadda > Shadda Sukun
 
 // Specific glyphs into standard symbols
+      ہ       ه   // Heh goal (Urdu; Indo-Pak Quran spelling) > Heh
+      ھ       ه   // Heh doachashmee (Urdu; Indo-Pak Quran spelling) > Heh
+      ِٖ      ِي   // Kasra + subscript alef > Kasra Yeh
+      ٖ       ِي   // Subscript alef (Indo-Pak Quran spelling: long i) > Kasra Yeh
+      آء      اء   // Alef madda before hamza: madd (Indo-Pak Quran spelling, e.g. جَآءَ) > Alef Hamza
+      ی       ي   // Farsi yeh (Indo-Pak Quran spelling) > Yeh
+      ک       ك   // Keheh (Indo-Pak Quran spelling) > Kaf
+      ۃ       ة   // Teh marbuta goal (Indo-Pak Quran spelling) > Teh marbuta
       ٔ       ء   // Hamza above > Hamza
       ٕ       ء   // Hamza below > Hamza
+      ۥ       و   // Small waw (Quran spelling: long u) > Waw
+      ۦ       ي   // Small yeh (Quran spelling: long i) > Yeh
+      ۧ       ي   // Small high yeh (Quran spelling) > Yeh
+      ۨ       ن   // Small high noon (Quran spelling) > Noon
+      ِى      ِي   // Kasra + alef maksura (Quran spelling of yeh) > Kasra Yeh
+      ا۟      ۟   // Alef + small high rounded zero (Quran: letter not pronounced) > the mark alone
+      و۟      ۟   // Waw + small high rounded zero (Quran: letter not pronounced) > the mark alone
+      ي۟      ۟   // Yeh + small high rounded zero (Quran: letter not pronounced) > the mark alone
+      ى۟      ۟   // Alef maksura + small high rounded zero (Quran: letter not pronounced) > the mark alone
 
 // Named letter groups:
 // list of short vowels
@@ -532,6 +549,10 @@
           ُ (CC_      =u
       F)  ُ (CC_      =u.
      FG)  ُ (CC_      =u.
+          ٰي (_       a:  // superscript alef + final yeh (Indo-Pak Quran spelling of alef maksura)
+      F)  ٰي (_       a.:
+     FG)  ٰي (_       a.:
+          ًي (_       a   // fathatan + final yeh (Indo-Pak Quran spelling of alef maksura)
           ٰ           a:  // superscript alef
       F)  ٰ           a.: // superscript alef after thick consonant
      FG)  ٰ           a.: // superscript alef after thick consonant and shadda
@@ -558,6 +579,9 @@
           ِي          i:  // kasra+yeh
       F)  ِي          i.: // kasra+yeh after thick consonant
      FG)  ِي          i.: // kasra+yeh after thick consonant and shadda
+          ِى          i:  // kasra+alef maksura (Quran spelling of yeh, where the replacement can't apply)
+      F)  ِى          i.:
+     FG)  ِى          i.:
           ُي          ui  // damma+yeh
       F)  ُي          u.i. // damma+yeh after thick consonant
      FG)  ُي          u.i. // damma+yeh after thick consonant and shadda
@@ -573,6 +597,23 @@
          ـ  // tatweel
           ۡ  // small high dotless head of khan
           ْ  // sukun
+          ٓ  // maddah above after a long vowel (madd; after a consonant see the rule above)
+          ۤ  // small high madda (Indo-Pak Quran spelling: madd)
+          ۟  // small high rounded zero (Quran: letter not pronounced)
+          ۠  // small high upright rectangular zero (Quran)
+          ۢ  // small high meem isolated form (Quran: iqlab)
+          ۭ  // small low meem (Quran: iqlab)
+          ۜ  // small high seen (Quran)
+          ۣ  // small low seen (Quran)
+          ۪  // empty centre low stop (Quran)
+          ۫  // empty centre high stop (Quran)
+          ۬  // rounded high stop with filled centre (Quran)
+          ۖ  // small high ligature sad with lam with alef maksura (Quran pause mark)
+          ۗ  // small high ligature qaf with lam with alef maksura (Quran pause mark)
+          ۘ  // small high meem initial form (Quran pause mark)
+          ۙ  // small high lam alef (Quran pause mark)
+          ۚ  // small high jeem (Quran pause mark)
+          ۛ  // small high three dots (Quran pause mark)
 
 // non-ascii characters with specified pronunciations
 // List the accented characters in en_list with the $accent attribute
