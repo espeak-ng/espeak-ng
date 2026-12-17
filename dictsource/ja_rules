@@ -243,6 +243,27 @@
 
 // Hiragana Combining Characters
 
+// A small vowel or the long vowel mark that the longer rules did not consume,
+// for example the ぃ left over when るう takes the う of るうぃ
+
+.group ぁ
+	ぁ	a		// a
+
+.group ぃ
+	ぃ	i		// i
+
+.group ぅ
+	ぅ	u		// u
+
+.group ぇ
+	ぇ	e		// e
+
+.group ぉ
+	ぉ	o		// o
+
+.group ー
+	ー	:		// lengthen the vowel
+
 .group ゃ
 	ゃ	a		// ya
 	ゃぁ	a:		// yā
@@ -284,6 +305,7 @@
 
 .group う
 	う	u		// u
+	う	(ゔ	u		// u (not ū), the う starts ゔ
 	うう	u:		// ū
 	うぅ	u:		// ū
 	うー	u:		// ū
@@ -352,9 +374,11 @@
 
 .group く
 	く	ku		// ku
+	く	(ゔ	ku		// ku (not kū), the う starts ゔ
 	くう	ku:		// kū
 	くぅ	ku:		// kū
 	くー	ku:		// kū
+	ぐ	(ゔ	gu		// gu (not gū), the う starts ゔ
 	ぐ	gu		// gu
 	ぐう	gu:		// gū
 	ぐぅ	gu:		// gū
@@ -424,9 +448,11 @@
 
 .group す
 	す	su		// su
+	す	(ゔ	su	// su (not sū), the う starts ゔ
 	すう	su:		// sū
 	すぅ	su:		// sū
 	すー	su:		// sū
+	ず	(ゔ	zu		// zu (not zū), the う starts ゔ
 	ず	zu		// zu
 	ずう	zu:		// zū
 	ずぅ	zu:		// zū
@@ -480,9 +506,11 @@
 
 .group つ
 	つ	t_su		// tsu
+	つ	(ゔ	t_su	// tsu (not tsū), the う starts ゔ
 	つう	t_su:	// tsū
 	つぅ	t_su:	// tsū
 	つー	t_su:	// tsū
+	づ	(ゔ	zu		// zu (not zū), the う starts ゔ
 	づ	zu		// zu
 	づう	zu:		// zū
 	づぅ	zu:		// zū
@@ -551,6 +579,7 @@
 
 .group ぬ
 	ぬ	nu		// nu
+	ぬ	(ゔ	nu	// nu (not nū), the う starts ゔ
 	ぬう	nu:		// nū
 	ぬぅ	nu:		// nū
 	ぬー	nu:		// nū
@@ -600,9 +629,12 @@
 
 .group ふ
 	ふ	p\\u		// fu
+	ふ	(ゔ	p\\u	// fu (not fū), the う starts ゔ
 	ふう	p\\u:	// fū
 	ふぅ	p\\u:	// fū
 	ふー	p\\u:	// fū
+	ぶ	(ゔ	bu		// bu (not bū), the う starts ゔ
+	ぷ	(ゔ	pu		// pu (not pū), the う starts ゔ
 	ぶ	bu		// bu
 	ぶう	bu:		// bū
 	ぶぅ	bu:		// bū
@@ -663,6 +695,7 @@
 
 .group む
 	む	mu		// mu
+	む	(ゔ	mu	// mu (not mū), the う starts ゔ
 	むう	mu:		// mū
 	むぅ	mu:		// mū
 	むー	mu:		// mū
@@ -687,6 +720,7 @@
 
 .group ゆ
 	ゆ	ju		// yu
+	ゆ	(ゔ	ju	// yu (not yū), the う starts ゔ
 	ゆう	ju:		// yū
 	ゆぅ	ju:		// yū
 	ゆー	ju:		// yū
@@ -718,6 +752,7 @@
 
 .group る
 	る	r`u		// ru
+	る	(ゔ	r`u		// ru (not rū), the う starts ゔ
 	るう	r`u:		// rū
 	るぅ	r`u:		// rū
 	るー	r`u:		// rū
