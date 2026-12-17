@@ -1017,6 +1017,8 @@ ESPEAK_NG_API espeak_ng_STATUS espeak_ng_Terminate(void)
 	translator2 = NULL;
 	DeleteTranslator(translator3);
 	translator3 = NULL;
+	DeleteTranslator(translator4);
+	translator4 = NULL;
 	InitNamedata();
 
 	if (p_decoder != NULL) {
