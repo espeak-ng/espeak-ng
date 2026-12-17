@@ -1126,7 +1126,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	static char voice_change_name[40];
 	int word_count = 0; // index into words
 
-	char sbuf[N_TR_SOURCE];
+	char sbuf[N_TR_SOURCE * 3]; // a Hangul syllable (3 bytes) can become 3 jamo (9 bytes)
 
 	int terminator;
 	int tone;
@@ -1691,7 +1691,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				space_inserted = false;
 			}
 		} else {
-			if ((ix < (N_TR_SOURCE - 4)))
+			if (ix < (int)sizeof(sbuf) - 4)
 				ix += utf8_out(c, &sbuf[ix]);
 		}
 		if (pre_pause_add > pre_pause)
