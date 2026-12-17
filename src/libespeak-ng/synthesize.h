@@ -439,6 +439,7 @@ extern short echo_buf[N_ECHO_BUF];
 void SynthesizeInit(void);
 int  Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume);
 int  SpeakNextClause(int control);
+void ApplyPendingVoiceChange(void);
 void SetSpeed(int control);
 void SetEmbedded(int control, int value);
 int FormantTransition2(frameref_t *seq, int *n_frames, unsigned int data1, unsigned int data2, PHONEME_TAB *other_ph, int which);

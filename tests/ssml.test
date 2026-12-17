@@ -147,6 +147,29 @@ if [ "x$XMLBASE_ABS" != "x$XMLBASE_REL" ] ; then
 	exit 1
 fi
 
+# A clause longer than the wavegen queue keeps its <voice> after the queue fills,
+# although the closing tag switches voice after that clause (#737).
+# Only the first 88200 bytes are compared, because the closing tag also shortens the last phoneme.
+ssml_audio_start_sha1() {
+	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
+		$VALGRIND src/espeak-ng -D --stdout -m "$1" | head -c 88200 | $sha1sum | awk '{ print $1 }'
+}
+
+echo "testing </voice> after a long clause keeps the voice to the clause end"
+VOICE_LONG_TEXT="Human beings are the only creatures that allow their children to come back home."
+VOICE_NO_AUDIO=$(printf '' | $sha1sum | awk '{ print $1 }')
+VOICE_DEFAULT=$(ssml_audio_start_sha1 "<speak>${VOICE_LONG_TEXT}")
+VOICE_OPEN=$(ssml_audio_start_sha1 "<speak><voice age=\"8\">${VOICE_LONG_TEXT}")
+VOICE_CLOSED=$(ssml_audio_start_sha1 "<speak><voice age=\"8\">${VOICE_LONG_TEXT}</voice></speak>")
+if [ "x$VOICE_OPEN" = "x$VOICE_NO_AUDIO" ] || [ "x$VOICE_OPEN" = "x$VOICE_DEFAULT" ] ; then
+	echo "<voice age> did not change the audio: $VOICE_OPEN"
+	exit 1
+fi
+if [ "x$VOICE_CLOSED" != "x$VOICE_OPEN" ] ; then
+	echo "$VOICE_CLOSED != $VOICE_OPEN"
+	exit 1
+fi
+
 # xml:base must survive namedata reallocation caused by many <mark> names.
 XMLBASE_MARKS="<speak xml:base=\"/nonexistent\">"
 XMLBASE_I=0
