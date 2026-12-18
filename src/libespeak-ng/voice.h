@@ -51,6 +51,12 @@ typedef struct {
 	int echo_amp;
 	int n_harmonic_peaks;  // highest formant which is formed from adding harmonics
 	int peak_shape;        // alternative shape for formant peaks (0=standard 1=squarer)
+	int pulse;             // 1: harmonics with the phases of a minimum-phase pulse instead of in phase; 2 on: dispersed above 1 kHz (pulse/10 ms at 8 kHz)
+	int aperiodic_on;      // the aperiodic[] table is set
+	int coart_ant;         // consonant F2 F3 drawn toward the next vowel's start, % at the consonant's end
+	int coart_carry;       // and toward the previous vowel's end, % at the consonant's start
+	int coart_shape;       // 1: the balance of formant heights leans too
+	int hfnoise_on;        // the hfnoise[] table is set
 	int voicing;           // 100% = 64, level of formant-synthesized sound
 	int formant_factor;    // adjust nominal formant frequencies by this  because of the voice's pitch (256ths)
 	int consonant_amp;     // amplitude of unvoiced consonants
@@ -76,6 +82,12 @@ typedef struct {
 	// value of 128 means no change
 	#define N_TONE_ADJUST  1000
 	unsigned char tone_adjust[N_TONE_ADJUST];   //  8Hz steps * 1000 = 8kHz
+
+	// Share of noise in voiced sounds by frequency (aperiodicity, 255 = all noise), 8Hz steps, voice keyword "aperiodic"
+	unsigned char aperiodic[N_TONE_ADJUST];
+
+	// Breath noise above the harmonics in voiced sounds, amplitude relative to the harmonics at 1-3 kHz, 8Hz steps, voice keyword "hfnoise"
+	float hfnoise[N_TONE_ADJUST];
 
 } voice_t;
 
@@ -104,6 +116,10 @@ typedef enum {
 	V_VOICING,
 	V_BREATH,
 	V_BREATHW,
+	V_PULSE,
+	V_APERIODIC,
+	V_COARTICULATE,
+	V_HFNOISE,
 
 	// these override defaults set by the translator
 	V_LOWERCASE_SENTENCE,
@@ -174,6 +190,10 @@ static const MNEM_TAB keyword_tab[] = {
 	{ "voicing",      V_VOICING },
 	{ "breath",       V_BREATH },
 	{ "breathw",      V_BREATHW },
+	{ "pulse",        V_PULSE },
+	{ "aperiodic",    V_APERIODIC },
+	{ "coarticulate", V_COARTICULATE },
+	{ "hfnoise",      V_HFNOISE },
 	{ "mbrola",       V_MBROLA },
 	{ "consonants",   V_CONSONANTS },
 	{ "klatt",        V_KLATT },

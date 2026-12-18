@@ -21,6 +21,7 @@
 #include "config.h"
 
 #include <ctype.h>
+#include <math.h>
 #include <wctype.h>
 #include <errno.h>
 #include <stdint.h>
@@ -144,6 +145,53 @@ static void SetToneAdjust(voice_t *voice, int *tone_pts)
 		}
 		freq1 = freq2;
 		height1 = height2;
+	}
+}
+
+static void SetHfNoise(voice_t *voice, const char *string)
+{
+	// pairs of frequency (Hz) and level (dB relative to the harmonics at 1-3 kHz); none below the first frequency,
+	// straight lines between the points, flat beyond the last
+	int pts[12];
+	int n = sscanf(string, "%d %d %d %d %d %d %d %d %d %d %d %d", &pts[0], &pts[1], &pts[2], &pts[3], &pts[4], &pts[5],
+	               &pts[6], &pts[7], &pts[8], &pts[9], &pts[10], &pts[11]) / 2;
+	int ix, k;
+
+	voice->hfnoise_on = (n > 0);
+	for (ix = 0; ix < N_TONE_ADJUST; ix++) {
+		double f = ix * 8, db;
+		if (n == 0 || f < pts[0]) { voice->hfnoise[ix] = 0; continue; }
+		if (f >= pts[2*n-2]) db = pts[2*n-1];
+		else {
+			for (k = 1; k < n && f > pts[2*k]; k++)
+				;
+			db = pts[2*k-1] + (pts[2*k+1] - pts[2*k-1]) * (f - pts[2*k-2]) / (double)(pts[2*k] - pts[2*k-2]);
+		}
+		voice->hfnoise[ix] = (float)pow(10, db / 20);
+	}
+}
+
+static void SetAperiodic(voice_t *voice, const char *string)
+{
+	// pairs of frequency (Hz) and aperiodicity (dB, 0 = all noise), straight lines between them, flat beyond the ends
+	int pts[12];
+	int n = sscanf(string, "%d %d %d %d %d %d %d %d %d %d %d %d", &pts[0], &pts[1], &pts[2], &pts[3], &pts[4], &pts[5],
+	               &pts[6], &pts[7], &pts[8], &pts[9], &pts[10], &pts[11]) / 2;
+	int ix, k;
+
+	voice->aperiodic_on = (n > 0);
+	for (ix = 0; ix < N_TONE_ADJUST; ix++) {
+		double f = ix * 8, db;
+		if (n == 0) db = -200;
+		else if (f <= pts[0]) db = pts[1];
+		else if (f >= pts[2*n-2]) db = pts[2*n-1];
+		else {
+			for (k = 1; k < n && f > pts[2*k]; k++)
+				;
+			db = pts[2*k-1] + (pts[2*k+1] - pts[2*k-1]) * (f - pts[2*k-2]) / (double)(pts[2*k] - pts[2*k-2]);
+		}
+		double a = 255 * pow(10, db / 20);
+		voice->aperiodic[ix] = (a > 255) ? 255 : (unsigned char)a;
 	}
 }
 
@@ -278,6 +326,12 @@ void VoiceReset(int tone_only)
 	voice->flutter = 64;
 	voice->n_harmonic_peaks = 5;
 	voice->peak_shape = 0;
+	voice->pulse = 0;
+	voice->aperiodic_on = 0;
+	voice->coart_ant = 0;
+	voice->coart_carry = 0;
+	voice->coart_shape = 0;
+	voice->hfnoise_on = 0;
 	voice->voicing = 64;
 	voice->consonant_amp = 90; // change from 100 to 90 for v.1.47
 	voice->consonant_ampv = 100;
@@ -682,6 +736,20 @@ voice_t *LoadVoice(const char *vname, int control)
                 break;
             case V_BREATHW:
                 voice->breathw[0] = Read8Numbers(p, &voice->breathw[1]);
+                break;
+            case V_PULSE:
+                if (sscanf(p, "%d", &value) == 1)
+                    voice->pulse = value;
+                break;
+            case V_COARTICULATE:
+                voice->coart_ant = voice->coart_carry = voice->coart_shape = 0;
+                sscanf(p, "%d %d %d", &voice->coart_ant, &voice->coart_carry, &voice->coart_shape);
+                break;
+            case V_HFNOISE:
+                SetHfNoise(voice, p);
+                break;
+            case V_APERIODIC:
+                SetAperiodic(voice, p);
                 break;
             case V_CONSONANTS:
                 value = sscanf(p, "%d %d", &voice->consonant_amp, &voice->consonant_ampv);

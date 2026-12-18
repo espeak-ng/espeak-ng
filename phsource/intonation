@@ -388,3 +388,58 @@ headextend 4 76 48 18 4
 nucleus  fall 84 16 32 18
 nucleus0 fall 76 8
 endtune
+
+
+// Mongolian (Khalkha). Every word's first syllable carries the stress and is
+// the low one: the pitch rises into the second syllable and drops at the next
+// word's first syllable; the first word of a clause starts lowest and rises highest
+// (onset 36: at 24 an utterance started at 76 Hz, creaky).
+// With the voice's "pitch 36 168" (median 147 Hz, the mbspeech narrator 140) the
+// 10-90 % range is 12.4 semitones (narrator 16) and the rise into the second vowel
+// +4.2 (narrator: median +1.5, sd 5.5). The strong rise marks where words start:
+// on the MMS recognizer a quarter smaller rise cost 1.2 points of character error,
+// a flatter head with alternating levels 4.4 points. Statements end about 3 st under
+// the word before (narrator -3.0) and no lower than his usual low (about 85 Hz).
+tune s_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 42 32 24
+onset     36 66 56
+headextend 0 63 38 13 0
+nucleus0 fall 54 40
+nucleus  fall 52 42 40 36
+endtune
+
+tune c_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 40 32 24
+onset     36 66 56
+headextend 0 63 38 13 0
+nucleus0 fall-rise  60 30
+nucleus  fall-rise2 58 32 36 52
+endtune
+
+// Yes/no questions end high and level: the narrator's last word -0.3 st (18 questions),
+// a statement's -3.3; the particle уу/үү marks the question.
+tune q_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 42 32 24
+onset     36 66 56
+headextend 0 63 38 13 0
+nucleus0 fall 62 54
+nucleus  fall 60 54 54 50
+endtune
+
+// Exclamations: the statement shape with a higher start to the final fall; the same floor (the old values,
+// written for pitch 80 140, reached 230 Hz and a creaky 50 Hz on the new scale).
+tune e_mn
+prehead   46 57
+headenv   rise 12
+head       4 60 42 32 24
+onset     36 66 56
+headextend 0 63 38 13 0
+nucleus0 fall  70 40
+nucleus  fall  66 42 40 36
+endtune

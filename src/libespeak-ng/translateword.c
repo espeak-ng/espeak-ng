@@ -54,6 +54,8 @@ static int NonAsciiNumber(int letter);
 static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[]);
 static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet);
 static int Unpronouncable(Translator *tr, char *word, int posn);
+static bool IsOwnConsonant(Translator *tr, int c);
+static bool StartsWithConsonantPair(Translator *tr, const char *word);
 static int Unpronouncable2(Translator *tr, char *word);
 
 static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining)
@@ -353,8 +355,12 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if ((tr->langopts.numbers & NUM_ROMAN) || ((tr->langopts.numbers & NUM_ROMAN_CAPITALS) && (wflags & FLAG_ALL_UPPER))) {
 				if ((wflags & FLAG_LAST_WORD) || (wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE)) {
 					// don't use Roman number if this word is not separated from the next word (eg. "XLTest")
-					if ((found = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining)) != 0)
+					int roman = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining);
+					if ((found = (roman != 0))) {
 						dictionary_flags[0] |= FLAG_ABBREV; // prevent emphasis if capitals
+						if (roman == 2)
+							dictionary_flags[0] |= FLAG_SKIPWORDS; // "XX-р": skip the indicator
+					}
 				}
 			}
 		}
@@ -363,8 +369,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if ((option_tone_flags & OPTION_EMPHASIZE_ALLCAPS) && !(dictionary_flags[0] & FLAG_ABBREV)) {
 				// emphasize words which are in capitals
 				emphasize_allcaps = FLAG_EMPHASIZED;
-			} else if (!found && !(dictionary_flags[0] &  FLAG_SKIPWORDS) && (word_length < 4) && (tr->clause_lower_count > 3)
-			           && (tr->clause_upper_count <= tr->clause_lower_count)) {
+			} else if (!found && !(dictionary_flags[0] &  FLAG_SKIPWORDS) && ((word_length < 4) || StartsWithConsonantPair(tr, word1))
+			           && (tr->clause_lower_count > 3) && (tr->clause_upper_count <= tr->clause_lower_count)) {
 				// An upper case word in a lower case clause. This could be an abbreviation.
 				spell_word = 1;
 			}
@@ -1319,6 +1325,26 @@ static int Unpronouncable(Translator *tr, char *word, int posn)
 		return 1; // no vowel, or no vowel in first few letters
 
 	return 0;
+}
+
+static bool IsOwnConsonant(Translator *tr, int c)
+{
+	// A consonant of the language's own (non-Latin) alphabet; Latin capitals (COVID) are re-translated as English.
+	int ix = c - tr->letter_bits_offset;
+	return (tr->letter_bits_offset > 0) && (ix > 0) && (ix < 0x100) && iswalpha(c) && !IsVowel(tr, c);
+}
+
+static bool StartsWithConsonantPair(Translator *tr, const char *word)
+{
+	// Only for languages whose own words never start with two consonants, where such an all-capitals word is an acronym.
+	int c1;
+	int c2;
+
+	if (!tr->langopts.spell_caps_cluster)
+		return false;
+	word += utf8_in(&c1, word);
+	utf8_in(&c2, word);
+	return IsOwnConsonant(tr, c1) && IsOwnConsonant(tr, c2);
 }
 
 static int Unpronouncable2(Translator *tr, char *word)

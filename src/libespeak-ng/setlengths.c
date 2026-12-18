@@ -394,6 +394,18 @@ void CalcLengths(Translator *tr)
 	const unsigned char *pitch_env = NULL;
 	PHONEME_DATA phdata_tone;
 
+	int last_word_start = n_phoneme_list;
+	int final_word_vowels = 0;
+	// a question keeps its last word (Mongolian уу, вэ) almost as loud as the rest, as a clause before a comma does
+	const int *final_word_amp = &tr->langopts.final_word_amp[((tr->clause_terminator & CLAUSE_TYPE_SENTENCE) && !(tr->clause_terminator & CLAUSE_INTONATION_QUESTION)) ? 0 : 2];
+	if (final_word_amp[0] > 0) {
+		for (ix = n_phoneme_list - 1; ix > 0; ix--) {
+			if (phoneme_list[ix].newword & PHLIST_START_OF_WORD) {
+				last_word_start = ix;
+				break;
+			}
+		}
+	}
 
 	for (ix = 1; ix < n_phoneme_list; ix++) {
 		int stress;
@@ -569,6 +581,10 @@ void CalcLengths(Translator *tr)
 				// last phoneme of a clause, limit its amplitude
 				if (p->amp > tr->langopts.param[LOPT_MAXAMP_EOC])
 					p->amp = tr->langopts.param[LOPT_MAXAMP_EOC];
+			}
+			if ((ix >= last_word_start) && !(p->ph->phflags & phNONSYLLABIC)) {
+				// the clause's last word fades, its first syllable less than the rest
+				p->amp = (p->amp * final_word_amp[(final_word_vowels++ == 0) ? 0 : 1]) / 100;
 			}
 
 			// is the last syllable of a word ?
@@ -791,13 +807,30 @@ static const unsigned char length_mods_equal[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT
 	110, 120, 100, 110, 110, 110, 110, 110, 110, 110
 };
 
-static const unsigned char *const length_mod_tabs[6] = {
+// Mongolian: a vowel directly before a pause is about 1.6-1.8 times its length elsewhere
+// (read Khalkha narrator: long vowels 170 ms before a pause, 106 ms without the lengthening).
+static const unsigned char length_mods_mn[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT] = {
+//	a    ,    t    s    n    d    z    r    N    <- next
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // a  <- next2
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // ,
+	110, 210, 100, 110, 100, 110, 110, 110, 100, 110, // t
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // s
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // n
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // d
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // z
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // r
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // N
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110
+};
+
+static const unsigned char *const length_mod_tabs[7] = {
 	length_mods_en,
 	length_mods_en,    // 1
 	length_mods_en0,   // 2
 	length_mods_equal, // 3
 	length_mods_equal, // 4
-	length_mods_equal  // 5
+	length_mods_equal, // 5
+	length_mods_mn     // 6
 };
 
 void SetLengthMods(Translator *tr, int value)

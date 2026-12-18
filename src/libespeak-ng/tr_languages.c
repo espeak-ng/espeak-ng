@@ -311,6 +311,14 @@ static Translator *NewTranslator(void)
 	tr->langopts.alt_alphabet_lang = L('e', 'n');
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
+	tr->langopts.spell_caps_cluster = false;
+	for (int ix = 0; ix < 4; ix++)
+		tr->langopts.final_word_amp[ix] = 0;
+	tr->langopts.attributive_stop_words = NULL;
+	tr->langopts.question_particles = NULL;
+	tr->langopts.statement_tune_particles = NULL;
+	tr->langopts.accent_mora_long_length = 0;
+	tr->langopts.front_harmony_pitch_raise = 0;
 
 	SetLengthMods(tr, 201);
 
@@ -1276,7 +1284,7 @@ Translator *SelectTranslator(const char *name)
 		break;
 	case L('m', 'n'): // Mongolian (Khalkha)
 	{
-		static const unsigned char stress_amps_mn[8] = { 16, 16, 17, 17, 20, 20, 22, 18 };
+		static const unsigned char stress_amps_mn[8] = { 16, 16, 17, 17, 18, 18, 19, 18 }; // Khalkha has no dynamic stress: the first syllable is barely louder (narrator +0.2 dB)
 		static const short stress_lengths_mn[8] = { 190, 180, 220, 220, 0, 0, 260, 240 };
 
 		tr->letter_bits_offset = OFFSET_CYRILLIC;
@@ -1292,10 +1300,45 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.lengthen_tonic = 0;
 		tr->langopts.param[LOPT_SUFFIX] = 1;
 		tr->langopts.word_gap = 1; // natural word gap
+		tr->langopts.clause_pause_percent = 145; // the narrator's pauses at commas 340 ms, inside sentences 400 (espeak 250)
 		tr->langopts.vowel_pause = 1;
-		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6;
+		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE | NUM_ROMAN | NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL; // 1 000 000 as well as 1,000,000; XXI зуун is хорин нэгдүгээр; 7,4 is долоо аравны дөрөв
+
+		// Attributive numerals before a noun ("5 км" is таван километр), not before these.
+		static const char * const attributive_stop_mn[] = {
+			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
+			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз",
+			"гаруй", "орчим", "шахам", "хүртэл", // мянга гаруй, зуу орчим: plain form before these
+			"дугаар", "дүгээр", NULL // "3 дугаар" is the ordinal гуравдугаар
+		};
+		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
+		tr->langopts.attributive_stop_words = attributive_stop_mn;
+		tr->langopts.ordinal_indicator = "-р"; // "3-р" is гуравдугаар (_3o)
+		tr->langopts.max_roman = 39; // centuries, months, sessions; not CV, CD, XL
+		tr->langopts.min_roman = 1;
+		tr->langopts.numbers2 |= NUM2_ROMAN_SINGLE_NATIVE; // V сар, I хороо
+		tr->langopts.numbers2 |= NUM2_RANGE_FROM; // 10-15 хоног: арваас арван таван
+		tr->langopts.numbers2 |= NUM2_CLOCK | NUM2_NO_LEADING_ZERO; // 18:27 цагт, 03 дугаар
+		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS | NUM2_DOT_THOUSANDS; // 7,4 хувь, 2020.09.01, 192.000
+		tr->langopts.numbers2 |= NUM2_PHONE_PAIRS; // 99112233, 9911-2233: ерэн ес арван нэг хорин хоёр гучин гурав
+		tr->langopts.numbers2 |= NUM2_DIGIT_ENTRY_WHOLE; // 1/2 хоёрны нэг, but 24/7 is not a fraction
+		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, БШУЯ: no Mongolian word starts with two consonants
+		tr->langopts.final_word_amp[0] = 72; // the sentence's last word fades (narrator: first vowel -3.3 dB,
+		tr->langopts.final_word_amp[1] = 38; // later vowels -11.5 dB; set a little higher)
+		tr->langopts.final_word_amp[2] = 85; // before a comma and in a question much less (narrator: -1.4 dB,
+		tr->langopts.final_word_amp[3] = 73; // -2.7 dB; questions -1.5 to -2.9 dB over 18)
+
+		// Yes/no questions rise; content questions with вэ/бэ fall like statements
+		// (measured on the mbspeech narrator and Common Voice speakers).
+		static const char * const question_particles_mn[] = { "уу", "үү", "юу", "юү", NULL };
+		static const char * const statement_tune_particles_mn[] = { "вэ", "бэ", NULL };
+		tr->langopts.question_particles = question_particles_mn;
+		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
+		tr->langopts.accent_mora_long_length = 110; // long vowels 136-146, diphthongs 122-133, short 76-88
+		tr->langopts.front_harmony_pitch_raise = 11; // about 1.3 semitones at 115 Hz
+
 		tr->langopts.max_initial_consonants = 3;
-		SetLengthMods(tr, 3);
+		SetLengthMods(tr, 6); // vowels lengthen before a pause
 	}
 		break;
 	case L('m', 't'): // Maltese

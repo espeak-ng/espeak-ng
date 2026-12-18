@@ -459,9 +459,6 @@
                         <Component Id="lang_xgn_mn" Guid="7D58C896-CA06-42E1-8542-50F08D8A7892">
                             <File Id="lang_xgn_mn" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\xgn\mn" />
                         </Component>
-                        <Component Id="lang_xgn_mn_f" Guid="10FF9EA2-FCD0-411C-BADB-CDDA825DEE8A">
-                            <File Id="lang_xgn_mn_f" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\xgn\mn-f" />
-                        </Component>
                     </Directory>
                     <Component Id="eu" Guid="8CF0DE06-B30B-448A-A51A-A6078A0C8687">
                         <File Id="eu" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\eu" />
@@ -1617,7 +1614,6 @@
       <ComponentRef Id="lang_trk_crh" />
       <ComponentRef Id="lang_trk_kaa" />
       <ComponentRef Id="lang_xgn_mn" />
-      <ComponentRef Id="lang_xgn_mn_f" />
       <ComponentRef Id="lang_zle_ru_cl" />
       <ComponentRef Id="voice_ps" />
       <ComponentRef Id="voice_asia_ps" />
