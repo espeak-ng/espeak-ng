@@ -558,16 +558,21 @@ miljard     mIlj'A:d
 miljarder   mIlj'A:dER
 
 // === Common abbreviations ===
-tex.       t'Ileks,EmpEl
-osv.        Osx'A:v'IdaRE
-dvs.        dEt'vIls'Eja
-o.s.v.      Osx'A:v'IdaRE
-m.fl.       mEdfle:Ra
-kl.         klOkan
-nr.         n8mER
-dr.         dOktOR
+// A word is looked up without its dot: give the word and $hasdot (only when written
+// with the dot), not "kl." (such entries never matched, so kl. nr. dr. were spelled out).
+// osv, dvs, ca, kr and tex are in the abbreviation sections further down.
+kl          kl'Okan        $hasdot
+nr          n'8mER
+dr          d'OktOR        $hasdot
+ggr         g'ONER
+inkl        Inkly:s'i:vE   $hasdot
+exkl        Ekskly:s'i:vE  $hasdot
+resp        REspEkt'i:vE   $hasdot
+jfr         j'EmfY:R
+tel         telef'o:n      $hasdot
+ev          EvEnty'Elt     $hasdot
+uppl        'Upl,A:ga      $hasdot
 st         stykEn
-kr.         kRu:nOR
 km          S;Ilu:m'e:tER
 cm          s'EntIm'e:tER
 mm          m'IlIm'e:tER
@@ -690,9 +695,7 @@ hjälte	jEltE
 
 // === Phase 5: Abbreviations ===
 osv	Osx'o:v'i:daRE
-osv.	Osx'o:v'i:daRE
 dvs	dEtv'Ils'Eja
-dvs.	dEtv'Ils'Eja
 ca	s'IRka
 
 // === Phase 5: Units ===
