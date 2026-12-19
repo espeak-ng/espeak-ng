@@ -13,7 +13,9 @@ done
 cp -R "$DATA_ROOT/espeak-ng-data/lang" "$DATA_ROOT/espeak-ng-data/voices" "$WORK/data/espeak-ng-data/" || exit 1
 
 printf '.group a\n\ta  a\n.group z\n\tz  z\n' > "$WORK/src/en_rules"
+printf '.group б\n\tб  b\n.group а\n\tа  a\n' >> "$WORK/src/en_rules"
 printf 'zazaz  z@z\n' > "$WORK/src/en_list"
+printf 'бъ  bi:\nб҃ъ  bu:\n' >> "$WORK/src/en_list"
 
 echo -n "compiling en dictionary ... "
 (cd "$WORK/src" && ESPEAK_DATA_PATH="$WORK/data" "$ESPEAK_BIN" --compile=en >/dev/null 2>&1) || { echo "failed"; exit 1; }
@@ -34,6 +36,11 @@ check() {
 check zazaz "z'@z"
 # Word not in the list falls back to the compiled letter rules.
 check zaz "z'az"
+# U+0483 (combining Cyrillic titlo) must stay in the dictionary key.
+check бъ "b'i:"
+check б҃ъ "b'u:"
+# Without a matching entry or rule, the titlo itself is silent.
+check б҃а "b'a"
 
 # A rule whose match string is shorter than its group name used to make the
 # compiler read past the end of the rule (heap-buffer-overflow, found by

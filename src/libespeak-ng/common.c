@@ -205,8 +205,8 @@ int IsAlpha(unsigned int c)
 	if ((c == 0x670) || ((c >= 0x64b) && (c <= 0x65e)))
 		return 1; // arabic vowel marks
 
-	if ((c >= 0x300) && (c <= 0x36f))
-		return 1; // combining accents
+	if (IsCombiningAccent(c))
+		return 1;
 
 	if ((c >= 0xf40) && (c <= 0xfbc))
 		return 1; // tibetan
@@ -228,6 +228,13 @@ int IsAlpha(unsigned int c)
 		return 1;
 
 	return 0;
+}
+
+int IsCombiningAccent(unsigned int c)
+{
+	// Keep combining accents and Cyrillic titlo in dictionary keys, but
+	// ignore them when no pronunciation rule matches.
+	return ((c >= 0x300) && (c <= 0x36f)) || (c == 0x483);
 }
 
 int IsEmoji(unsigned int c)
