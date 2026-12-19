@@ -19,7 +19,7 @@ Since then, the support for Unicode has greatly improved. An ASCII encoding
 of IPA is still useful as it is often easier to type.
 
 The Kirshenbaum transcription scheme defines a set of phoneme features that are
-described in eSpeak NG in the [phonemes](phonemes.md) document. The `cainteoir`
+described in eSpeak NG in the [phonemes](../phonemes.md) document. The `cainteoir`
 and `espeak-ng` phoneme features defined in that document are not useable in
 transcriptions using the Kirshenbaum transcription scheme. They are used here
 where relevant to define the Kirshenbaum phonemes in a consistent way across
