@@ -147,7 +147,7 @@ static void SpectFrameDestroy(SpectFrame *frame)
 
 static espeak_ng_STATUS LoadFrame(SpectFrame *frame, FILE *stream, int file_format_type)
 {
-	short ix;
+	int ix;
 	short x;
 	unsigned short *spect_data;
 	espeak_ng_STATUS status;
@@ -167,8 +167,8 @@ static espeak_ng_STATUS LoadFrame(SpectFrame *frame, FILE *stream, int file_form
 	READ_SHORT(frame->amp_adjust, stream);
 
 	if (file_format_type == 2) {
-		READ_SHORT(ix, stream); // spare
-		READ_SHORT(ix, stream); // spare
+		READ_SHORT(x, stream); // spare
+		READ_SHORT(x, stream); // spare
 	}
 
 	for (ix = 0; ix < N_PEAKS; ix++) {
