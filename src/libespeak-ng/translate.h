@@ -492,9 +492,9 @@ typedef struct {
 #define NUM2_RANGE_FROM            0x01000000 // "3-25": the first number takes the _3fr "from" ending (Mongolian гурваас)
 #define NUM2_CLOCK                 0x02000000 // "18:27" before a word with a _min_<word> entry is hours and minutes
 #define NUM2_NO_LEADING_ZERO       0x04000000 // "03" is said as 3
-#define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь": a comma before 1-2 digits and a word is a decimal point
-#define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words
-#define NUM2_DOT_THOUSANDS         0x20000000 // "192.000", "1.392.000": a dot between groups of three digits
+#define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь", "0,125": a comma between two numbers is a decimal point unless they are a list (see CommaDecimalDigits)
+#define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words; "2020-09-01", "2020/09/01" are read as it
+#define NUM2_CURRENCY_SIGN_FIRST   0x20000000 // "$100", "€50": a currency sign typed before its amount is read after it
 #define NUM2_DIGIT_ENTRY_WHOLE     0x40000000 // an entry for a digit and the next words ("(1 / 2)") matches only a one-digit number, not the end of "24/7"
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
@@ -552,13 +552,23 @@ typedef struct {
 	int lengthen_tonic;   // lengthen the tonic syllable
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
-	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants is spelled (an acronym)
-	int final_word_amp[4];	// amplitude (percent) of the vowels of a clause's last word: its first syllable, later syllables;
-				// [0] [1] at the end of a sentence, [2] [3] at the end of another clause (comma, colon); 0 = unchanged
+	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants or ends in three is spelled (an acronym)
+	const char * const *caps_word_endings;	// spell_caps_cluster: the three consonants that end loanwords, which are words in capitals too ("ТЕКСТ", "МИНИСТР"); NULL-terminated, NULL means none
+	const char * const *caps_word_onsets;	// spell_caps_cluster: the two consonants that start loanwords, which are words in capitals too when a vowel follows ("СПОРТ", "КЛУБ"); NULL-terminated, NULL means none
+	bool unstressed_hyphen_endings;	// a word joined by a hyphen to a number, an acronym or a Latin-script word is its case ending ("5-наас", "АНУ-гийн"): no stress of its own
 
 	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
 	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.
 	const char * const *attributive_stop_words;
+
+	// UTF-8 strings that only the words for ordinals hold (Mongolian дугаар: "гуравдугаар", "дугаарт"). A number
+	// before such a word is not its attribute, and numbers listed before it are not a decimal fraction.
+	// NULL-terminated; NULL means none.
+	const char * const *ordinal_word_parts;
+
+	// UTF-8 words that after a number and a space can only be its ending, written
+	// without the hyphen ("1975 аас" for "1975-аас"). NULL-terminated; NULL means none.
+	const char * const *number_ending_words;
 
 	// UTF-8 clause-final particles that make a question without "?" (Mongolian
 	// уу/үү). NULL-terminated; NULL keeps punctuation-only intonation.

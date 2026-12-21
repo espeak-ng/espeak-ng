@@ -456,6 +456,7 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 	option_endpause = flags & espeakENDPAUSE;
 
 	count_samples = 0;
+	WavegenStartUtterance();
 
 	espeak_ng_STATUS status;
 	if (translator == NULL) {

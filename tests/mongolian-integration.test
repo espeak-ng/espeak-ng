@@ -1,0 +1,82 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn) through the command line program, from text to sound: the ways of giving the
+# text, of choosing the voice and of asking for the output must agree with each other.
+
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/espeak-mn-integration.XXXXXX") || exit 1
+trap 'rm -rf "$WORK"' EXIT
+
+speak() {
+    ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} $VALGRIND src/espeak-ng "$@"
+}
+
+fail() {
+    echo "failed: $1"
+    exit 1
+}
+
+# expect_same WHAT ACTUAL EXPECTED
+expect_same() {
+    [ "x$2" = "x$3" ] || fail "$1: $2 != $3"
+}
+
+# samples_of FILE: the sound without the 44 bytes of the WAV header
+samples_of() {
+    tail -c +45 "$1"
+}
+
+SENTENCE="Өнөөдөр цаг агаар сайхан байна."
+SENTENCE_PHONEMES="'8n8:d8#r_| ts'aG_| 'aG2a:r_| s'aIxa#m_| b'aIn_|"
+
+echo "testing mn the text as an argument, on standard input and in a file"
+expect_same "as an argument" "$(speak -xq -v mn "$SENTENCE")" "$SENTENCE_PHONEMES"
+expect_same "on standard input" "$(printf '%s\n' "$SENTENCE" | speak -xq -v mn --stdin)" "$SENTENCE_PHONEMES"
+printf '%s\n' "$SENTENCE" > "$WORK/text.txt"
+expect_same "in a file" "$(speak -xq -v mn -f "$WORK/text.txt")" "$SENTENCE_PHONEMES"
+
+echo "testing mn a paragraph is read as its sentences one after the other"
+FIRST="Сайн байна уу?"
+SECOND="Би маргааш ажилдаа явна, чи гэртээ үлдэнэ."
+expect_same "the paragraph" "$(speak -xq -v mn "$FIRST $SENTENCE $SECOND")" \
+"$(speak -xq -v mn "$FIRST")
+$(speak -xq -v mn "$SENTENCE")
+$(speak -xq -v mn "$SECOND")"
+
+echo "testing mn the International Phonetic Alphabet output"
+expect_same "the IPA" "$(speak -q --ipa -v mn "$SENTENCE")" "ˈɵnɵːtɵ̆r̥ tsʰˈak ˈaɣaːr̥ sˈɛːxăm pˈɛːn"
+
+echo "testing mn the voice is listed"
+speak --voices=mn | grep -q "Mongolian *xgn/mn" || fail "--voices=mn does not list xgn/mn"
+
+echo "testing mn the voice is chosen by xml:lang in SSML"
+expect_same "the whole text" "$(speak -xq -m "<speak xml:lang=\"mn\">$SENTENCE</speak>")" "
+$SENTENCE_PHONEMES"
+expect_same "inside English text" "$(speak -xq -m -v en "<speak>Hello <voice xml:lang=\"mn\">сайн уу</voice> world</speak>")" "h@l'oU
+s'aIN_| U:_|
+w'3:ld"
+
+echo "testing mn a word in Latin letters is read by the English voice"
+test_phon mn "b'i_| (en)f'eIsbUk(mn)_| 'aSi#G2la#da#G3_|" "Би Facebook ашигладаг."
+
+echo "testing mn a voice variant changes the sound and not the reading"
+expect_same "the reading of mn+f3" "$(speak -xq -v mn+f3 "$SENTENCE")" "$SENTENCE_PHONEMES"
+# -D: the noise source is seeded from the clock without it, and two runs would differ by that alone
+speak -D -v mn -w "$WORK/male.wav" "$SENTENCE" || fail "mn exited with status $?"
+speak -D -v mn+f3 -w "$WORK/female.wav" "$SENTENCE" || fail "mn+f3 exited with status $?"
+cmp -s "$WORK/male.wav" "$WORK/female.wav" && fail "mn and mn+f3 make the same sound"
+
+echo "testing mn a WAV file and the WAV stream hold the same sound"
+speak -D -v mn --stdout "$SENTENCE" > "$WORK/stream.wav" || fail "--stdout exited with status $?"
+samples_of "$WORK/male.wav" > "$WORK/male.samples"
+samples_of "$WORK/stream.wav" | cmp -s - "$WORK/male.samples" || fail "-w and --stdout differ"
+
+echo "testing mn the speed option"
+speak -v mn -s 120 -w "$WORK/slow.wav" "$SENTENCE" || fail "-s 120 exited with status $?"
+speak -v mn -s 300 -w "$WORK/fast.wav" "$SENTENCE" || fail "-s 300 exited with status $?"
+SLOW_SIZE=$(($(wc -c < "$WORK/slow.wav")))
+NORMAL_SIZE=$(($(wc -c < "$WORK/male.wav")))
+FAST_SIZE=$(($(wc -c < "$WORK/fast.wav")))
+[ "$SLOW_SIZE" -gt "$NORMAL_SIZE" ] || fail "-s 120 ($SLOW_SIZE bytes) is not longer than the default ($NORMAL_SIZE bytes)"
+[ "$NORMAL_SIZE" -gt "$FAST_SIZE" ] || fail "-s 300 ($FAST_SIZE bytes) is not shorter than the default ($NORMAL_SIZE bytes)"

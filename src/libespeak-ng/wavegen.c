@@ -531,9 +531,10 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 		h = ((p->freq - p->left) / pitch) + 1;
 		if (h <= 0) h = 1;
 
-		for (f = pitch*h; f < fp; f += pitch)
+		// at a very low pitch a peak's skirt reaches past the last harmonic of the table
+		for (f = pitch*h; (f < fp) && (h < MAX_HARMONIC); f += pitch)
 			htab[h++] += PeakShape(fp-f, p->left) * p->height;
-		for (; f < fhi; f += pitch)
+		for (; (f < fhi) && (h < MAX_HARMONIC); f += pitch)
 			htab[h++] += PeakShape(f-fp, p->right) * p->height;
 	}
 
@@ -545,7 +546,7 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 	if (h2 > 0) {
 		x = y/h2;
 		h = 1;
-		while (y > 0) {
+		while ((y > 0) && (h < MAX_HARMONIC)) {
 			htab[h++] += y;
 			y -= x;
 		}
@@ -590,167 +591,21 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 	return hmax; // highest harmonic number
 }
 
-// Phases of the harmonics for the voice keyword "pulse 1". Harmonics added in phase make each period a symmetric
-// peak; a vocal tract excited by a glottal closure answers with an asymmetric pulse that decays, which is the
-// minimum-phase filter with the same amplitudes. Its phases come from the folded cepstrum of the log amplitudes
-// sampled at the harmonics (an FFT over one period).
-#define N_PULSE_FFT 1024
-static unsigned short hphase_next[MAX_HARMONIC]; // from the latest harmonic amplitudes
-static unsigned short harmphase[MAX_HARMONIC];   // in use; changed only at the start of a period, where the pulse has died away
+// Position in the pitch flutter table and count of voiced cycles (for voice roughness). With the echo and breath
+// memories they are the synthesizer's state that outlasts an utterance.
+static int Flutter_ix = 0;
+static int cycle_count = 0;
 
-static void PulseFFT(double *re, double *im, int n)
+void WavegenStartUtterance(void)
 {
-	int i, j, k, len;
-	for (i = 1, j = 0; i < n; i++) {
-		int bit = n >> 1;
-		for (; j & bit; bit >>= 1)
-			j ^= bit;
-		j ^= bit;
-		if (i < j) {
-			double t = re[i]; re[i] = re[j]; re[j] = t;
-			t = im[i]; im[i] = im[j]; im[j] = t;
-		}
-	}
-	for (len = 2; len <= n; len <<= 1) {
-		double a = -2 * M_PI / len;
-		for (i = 0; i < n; i += len) {
-			for (k = 0; k < len / 2; k++) {
-				double c = cos(a * k), s = sin(a * k);
-				double xr = re[i+k+len/2] * c - im[i+k+len/2] * s;
-				double xi = re[i+k+len/2] * s + im[i+k+len/2] * c;
-				re[i+k+len/2] = re[i+k] - xr; im[i+k+len/2] = im[i+k] - xi;
-				re[i+k] += xr; im[i+k] += xi;
-			}
-		}
-	}
-}
-
-// Phases for "pulse" values from 2 on: in phase below 1 kHz as without "pulse" (the sign switch included), and above it
-// a group delay rising in proportion to the frequency, pulse/10 ms at 8 kHz. Harmonics added in phase put all of a
-// period's high-frequency energy into one click; the reference speaker's high band is spread over the period (its 2-6 kHz
-// envelope pulses with F0 by 0.24-0.34 in р л н, the voice's by 0.55-1.0), heard as a buzz.
-static void DispersePhases(int hmax, int pitch, int switch_h, unsigned short *phase)
-{
-	const double fc = 1000, ftop = 8000;
-	double d = wvoice->pulse * 0.0001, f0 = pitch / 4096.0;
-
-	for (int k = 1; k <= hmax && k < MAX_HARMONIC; k++) {
-		double f = k * f0, x = (f > fc) ? (f - fc) / (ftop - fc) : 0;
-		double ph = -2 * M_PI * d * (ftop - fc) / 2 * x * x;
-		phase[k] = (unsigned short)((long)floor(ph * 65536 / (2 * M_PI) + 0.5) + (k > switch_h ? 32768 : 0));
-	}
-}
-
-static void PulsePhases(const int *htab, int hmax, unsigned short *phase)
-{
-	static double re[N_PULSE_FFT], im[N_PULSE_FFT];
-	int n = 16, k, half;
-	double top = 1, floor_;
-
-	while (n < 2 * (hmax + 2) && n < N_PULSE_FFT)
-		n *= 2;
-	half = n / 2;
-	for (k = 1; k <= hmax && k < half; k++)
-		if (htab[k] > top) top = htab[k];
-	floor_ = log(top) - 9.2; // 80 dB below the strongest harmonic
-
-	// log amplitude at k times the pitch, falling off gently above the highest harmonic
-	for (k = 0; k <= half; k++) {
-		double v;
-		if (k == 0) v = (hmax >= 1 && htab[1] > 0) ? log(htab[1]) : floor_;
-		else if (k <= hmax) v = (htab[k] > 0) ? log(htab[k]) : floor_;
-		else v = re[k-1] - 0.5;
-		re[k] = (v < floor_) ? floor_ : v;
-		im[k] = 0;
-	}
-	for (k = 1; k < half; k++) {
-		re[n-k] = re[k]; im[n-k] = 0;
-	}
-	// real cepstrum (the log spectrum is real and even, so a forward FFT divided by n is its inverse)
-	PulseFFT(re, im, n);
-	for (k = 0; k < n; k++) {
-		re[k] /= n; im[k] = 0;
-	}
-	// fold onto positive quefrencies: the cepstrum of the minimum-phase filter
-	for (k = 1; k < half; k++)
-		re[k] *= 2;
-	for (k = half + 1; k < n; k++)
-		re[k] = 0;
-	PulseFFT(re, im, n);
-	// im[k] is the phase at harmonic k; +1/4 cycle because sin_tab holds a sine and the pulse is a sum of cosines
-	for (k = 1; k <= hmax && k < MAX_HARMONIC; k++) {
-		double ph = (k < half) ? im[k] : 0;
-		phase[k] = (unsigned short)((long)floor(ph * 65536 / (2 * M_PI) + 0.5) + 16384);
-	}
-}
-
-// The aperiodic part of voiced sounds, for the voice keyword "aperiodic": each period adds a burst of noise two
-// periods long (a sine window, so overlapping bursts keep the noise power steady) with the harmonics' envelope times
-// the aperiodicity as its spectrum, and the harmonics keep the periodic share, sqrt(1 - ap^2), of their power.
-#define N_APER_BUF 2048
-static int aper_buf[N_APER_BUF]; // noise still to be added, from the current sample on
-static int aper_pos = 0;
-static int harmgain[MAX_HARMONIC]; // periodic share of each harmonic's amplitude, 256 = all
-
-// hfnoise pulses with the voice: breath noise in a real voice is strongest just after each glottal pulse and dies away
-// through the period (the reference speaker's 4-8 kHz envelope is modulated at F0 by 0.46; steady noise, 0.09, was heard
-// as a second, whispering voice). The gain falls from the period start, where the harmonics' phases meet, with a time
-// constant of HF_PULSE_DECAY periods; its mean power is 1, so the noise keeps its level.
-#define HF_PULSE_DECAY 0.7
-static int hf_pulse[256]; // gain by phase within the period, 256 = 1
-
-static void InitHfPulse(void)
-{
-	double mean = 0;
-	for (int i = 0; i < 256; i++)
-		mean += exp(-2 * (i + 0.5) / 256.0 / HF_PULSE_DECAY) / 256;
-	for (int i = 0; i < 256; i++)
-		hf_pulse[i] = (int)(256 * exp(-(i + 0.5) / 256.0 / HF_PULSE_DECAY) / sqrt(mean) + 0.5);
-}
-
-static void AperiodicPeriod(int maxh, int period)
-{
-	static double re[N_PULSE_FFT], im[N_PULSE_FFT];
-	static double la[MAX_HARMONIC + 1];
-	int n = 16, k, h;
-	double f0, c;
-
-	if (period < 8 || maxh < 2)
-		return;
-	if (hf_pulse[0] == 0)
-		InitHfPulse();
-	if (2 * period > N_PULSE_FFT)
-		period = N_PULSE_FFT / 2;
-	while (n < 2 * period)
-		n *= 2;
-	f0 = (double)samplerate / period;
-	double e_low = 0; // power of the harmonics at 1-3 kHz (a vowel's formants; weak in a nasal or voiced-closure hum), units of the harmonic sum
-	for (h = 1; h <= maxh; h++) {
-		int ix = (int)(h * f0 / 8);
-		double ap = (wvoice->aperiodic_on && ix < N_TONE_ADJUST) ? wvoice->aperiodic[ix] / 255.0 : 0.0;
-		harmgain[h] = (int)(256 * sqrt(1 - ap * ap) + 0.5);
-		la[h] = (harmspect[h] > 0) ? log(harmspect[h]) : -20;
-		if (h * f0 >= 1000 && h * f0 < 3000) e_low += 8191.0 * 8191.0 * (double)harmspect[h] * harmspect[h] / 2;
-	}
-	c = 8191.0 * sqrt((double)n * period) / 2;
-	double hf_scale = sqrt(e_low * n * (double)samplerate / 2000.0); // a 1 kHz band at amplitude ratio r then has r^2 * e_low
-	re[0] = im[0] = re[n/2] = im[n/2] = 0;
-	for (k = 1; k < n/2; k++) {
-		double f = (double)k * samplerate / n, x = f / f0, a = 0, ph;
-		int i = (int)x, ix8 = (int)(f / 8);
-		if (wvoice->aperiodic_on && i >= 1 && i < maxh && ix8 < N_TONE_ADJUST)
-			a = c * exp(la[i] + (la[i+1] - la[i]) * (x - i)) * wvoice->aperiodic[ix8] / 255.0;
-		if (wvoice->hfnoise_on && ix8 < N_TONE_ADJUST && wvoice->hfnoise[ix8] > 0) {
-			double b = hf_scale * wvoice->hfnoise[ix8];
-			a = sqrt(a * a + b * b);
-		}
-		ph = espeak_rand(0, 0xffff) * (2 * M_PI / 65536);
-		re[k] = a * cos(ph); im[k] = -a * sin(ph); // conjugated: the forward FFT then gives the inverse
-		re[n-k] = re[k]; im[n-k] = -im[k];
-	}
-	PulseFFT(re, im, n);
-	for (k = 0; k < 2 * period; k++)
-		aper_buf[(aper_pos + k) % N_APER_BUF] += (int)(re[k] / n * sin(M_PI * (k + 0.5) / (2 * period)));
+	// The same text gives the same sound whatever was spoken before it in this session.
+	Flutter_ix = 0;
+	cycle_count = 0;
+	memset(echo_buf, 0, sizeof(echo_buf));
+	echo_head = (echo_head - echo_tail + N_ECHO_BUF) % N_ECHO_BUF; // the echo delay stays
+	echo_tail = 0;
+	for (int pk = 0; pk < N_PEAKS; pk++)
+		rbreath[pk].x1 = rbreath[pk].x2 = 0;
 }
 
 static void AdvanceParameters(void)
@@ -761,7 +616,6 @@ static void AdvanceParameters(void)
 
 	int x = 0;
 	int ix;
-	static int Flutter_ix = 0;
 
 	// advance the pitch
 	wdata.pitch_ix += wdata.pitch_inc;
@@ -909,7 +763,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 		return 0;
 
 	unsigned short waveph;
-	unsigned short prevph;
 	unsigned short theta;
 	int total;
 	int h;
@@ -925,7 +778,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 	int modn_amp = 1, modn_period;
 	static int agc = 256;
 	static int h_switch_sign = 0;
-	static int cycle_count = 0;
 	static int amplitude2 = 0; // adjusted for pitch
 
 	// continue until the output buffer is full, or
@@ -941,18 +793,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 				hswitch = 0;
 				harmspect = hspect[0];
 				maxh2 = PeaksToHarmspect(peaks, wdata.pitch<<4, hspect[0], 0);
-				if (wvoice->aperiodic_on || wvoice->hfnoise_on) {
-					memset(aper_buf, 0, sizeof(aper_buf));
-					for (h = 0; h < MAX_HARMONIC; h++)
-						harmgain[h] = 256;
-				}
-				if (wvoice->pulse >= 2) {
-					DispersePhases(maxh2, wdata.pitch, 890 / (wdata.pitch >> 12), hphase_next);
-					memcpy(harmphase, hphase_next, sizeof(harmphase));
-				} else if (wvoice->pulse) {
-					PulsePhases(hspect[0], maxh2, hphase_next);
-					memcpy(harmphase, hphase_next, sizeof(harmphase));
-				}
 
 				// adjust amplitude to compensate for fewer harmonics at higher pitch
 				amplitude2 = (wdata.amplitude * (wdata.pitch >> 8) * wdata.amplitude_fmt)/(10000 << 3);
@@ -971,10 +811,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 			harmspect = hspect[hswitch];
 			hswitch ^= 1;
 			maxh2 = PeaksToHarmspect(peaks, wdata.pitch<<4, hspect[hswitch], 1);
-			if (wvoice->pulse >= 2)
-				DispersePhases(maxh2, wdata.pitch, h_switch_sign, hphase_next);
-			else if (wvoice->pulse)
-				PulsePhases(hspect[hswitch], maxh2, hphase_next);
 
 			SetBreath();
 		} else if ((samplecount & 0x07) == 0) {
@@ -986,7 +822,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 		}
 
 		samplecount++;
-		prevph = (unsigned short)(wavephase >> 16);
 
 		if (wavephase > 0) {
 			wavephase += phaseinc;
@@ -1052,12 +887,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 			}
 		} else
 			wavephase += phaseinc;
-		if ((unsigned short)(wavephase >> 16) < prevph) { // a new period begins
-			if (wvoice->pulse)
-				memcpy(harmphase, hphase_next, sizeof(harmphase));
-			if (wvoice->aperiodic_on || wvoice->hfnoise_on)
-				AperiodicPeriod(maxh, (int)(4294967296.0 / phaseinc + 0.5));
-		}
 		waveph = (unsigned short)(wavephase >> 16);
 		total = 0;
 
@@ -1079,33 +908,14 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 		// apply main peaks, formants 0 to 5
 		theta = waveph;
 
-		if (wvoice->aperiodic_on || wvoice->hfnoise_on) {
-			for (h = 1; h <= maxh; h++) {
-				unsigned short ph = wvoice->pulse ? (unsigned short)(theta + harmphase[h]) : (h <= h_switch_sign ? theta : (unsigned short)(theta + 32768));
-				total += ((int)sin_tab[ph >> 5] * ((harmspect[h] * harmgain[h]) >> 8));
-				theta += waveph;
-			}
-			if (wvoice->aperiodic_on)
-				total += aper_buf[aper_pos];
-			else
-				total += (int)(((int64_t)aper_buf[aper_pos] * hf_pulse[waveph >> 8]) >> 8);
-			aper_buf[aper_pos] = 0;
-			aper_pos = (aper_pos + 1) % N_APER_BUF;
-		} else if (wvoice->pulse) {
-			for (h = 1; h <= maxh; h++) {
-				total += ((int)sin_tab[(unsigned short)(theta + harmphase[h]) >> 5] * harmspect[h]);
-				theta += waveph;
-			}
-		} else {
-			for (h = 1; h <= h_switch_sign; h++) {
-				total += ((int)sin_tab[theta >> 5] * harmspect[h]);
-				theta += waveph;
-			}
-			while (h <= maxh) {
-				total -= ((int)sin_tab[theta >> 5] * harmspect[h]);
-				theta += waveph;
-				h++;
-			}
+		for (h = 1; h <= h_switch_sign; h++) {
+			total += ((int)sin_tab[theta >> 5] * harmspect[h]);
+			theta += waveph;
+		}
+		while (h <= maxh) {
+			total -= ((int)sin_tab[theta >> 5] * harmspect[h]);
+			theta += waveph;
+			h++;
 		}
 
 		if (voicing != 64)

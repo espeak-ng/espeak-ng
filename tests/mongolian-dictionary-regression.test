@@ -1,0 +1,40 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): the entries of dictsource/mn_list, and words that need none.
+
+# Entries of dictsource/mn_list.
+test_phon mn "s'aIm_| b'aInU:_|" "Сайн байна уу" "the greeting is one phrase"
+test_phon mn "z'a:_| b'as_:_| b'Ol_:_|" "за бас бол" "за is long; бас and бол end in a short pause"
+test_phon mn "t'a_| nar_| t'a_| nari#N_| tN'a_| nart_|" "та нар та нарын та нарт" "нар after та has no stress"
+test_phon mn "t'i:m_| jUm_| U:_|" "тийм юм уу" "clause-final particles have no stress"
+test_phon mn "'ire#x_| y:_|" "ирэх үү" "clause-final particles have no stress"
+test_phon mn "j'U:_| we_|" "юу вэ" "clause-final particles have no stress"
+test_phon mn "x'em_| be_|" "хэн бэ" "clause-final particles have no stress"
+test_phon mn "s'aIN_| da:_|" "сайн даа" "clause-final particles have no stress"
+test_phon mn "t'i:m_| de:_|" "тийм дээ" "clause-final particles have no stress"
+test_phon mn "s'aIN_| Sy:_|" "сайн шүү" "clause-final particles have no stress"
+test_phon mn "g1'er_| ry:_| n'Om_| rU:_| 'U:l_| rU:_|" "гэр рүү ном руу уул руу" "the directive postpositions have no stress"
+test_phon mn "n'Om_| n_:_| t'er_| tSh_|" "ном нь тэр ч" "нь is one nasal and a short pause; ч has no vowel"
+test_phon mn "ts'axt_| t'O:tsO#G2dO#G3_| lJ'ONxO#_|" "цагт тооцогддог лёнхо" "words the rules read otherwise"
+test_phon mn "n'ele:d_| s'a:d_| 'etg1e:d_| '8w8#l_| z'a:wa#l_|" "нэлээд саад этгээд өвөл заавал" "not a converb or a conditional: no pause after them"
+test_phon mn "G'ada:d_| d'OtO:d_| d'e:d_| x'8d8:d_| j'a:G2a:d_|" "гадаад дотоод дээд хөдөөд яагаад" "more words in -аад that are not converbs"
+test_phon mn "x'Ori^O:d_| t'avi^a:d_| n'aja:d_| G'Urwa:d_| d'8rw8:d_| t'awa:d_| n'aIma:d_| j'8s8:d_|" "хориод тавиад наяад гурваад дөрвөөд таваад наймаад есөөд" "approximate numbers: no converb pause"
+test_phon mn "g1'ex_| m'et_| dZ'iSe:_| n_:_|" "г.м ж.нь" "гэх мэт, жишээ нь"
+test_phon mn "m'anaI_| 'eri#ni:_| '8mn8#x_| x'OjO#r_| z'U:N_| j'8s8#N_| 'ON_|" "МЭӨ 209 он" "манай эриний өмнөх"
+test_phon mn "n'eg2dse#N_| 'ynde#stni:_| b'aIG2U:lla#G_| 'ame#ri#ki:N_| n'eg2dse#N_| 'Uls_| 'UlsiN_| 'ix_| x'Ura#l_| xJ'azGa:rla#G2dma#l_| x'arJU:tsla#G2a#taI_| k'Ompa#n^_|" "НҮБ АНУ УИХ ХХК" "acronyms read as their full names"
+test_phon mn "m'aN_| 'aN_| ,em,a:x,e'en_|" "МАН АН МАХН" "party names: МАН and АН are words, МАХН is spelled"
+test_phon mn "t'er_| x'yN_| z'8w_| n'Om_| 'UnSd0a#G3_| g1'edZ_| x'ele#w_|" "Тэр ХҮН ЗӨВ НОМ уншдаг гэж хэлэв." "frequent short words in capitals are words, not letter names"
+test_phon mn "'en_| x'Ot_| 'ix_| 'U:l_| 'ixteI_| 'Uls_| g1'edZ_| b'i_| x'else#N_|" "Энэ ХОТ ИХ УУЛ ихтэй УЛС гэж БИ хэлсэн." "frequent short words in capitals are words, not letter names"
+test_phon mn "'8tShi#g2d8#r_| t'end_| n'eg1_| 'er_| x'Oni#ni#_| m'ax_| 'idse#N_| g1'edZ_| t'a_| x'else#N_|" "Өчигдөр тэнд НЭГ ЭР хонины МАХ идсэн гэж ТА хэлсэн." "frequent short words in capitals are words, not letter names"
+test_phon mn "'em_| b'Ol_:_| 'il_| t'Od_| b'aIG2a:_| x'aN_| 'U:li#N_| z'Ura#G3_| jUm_|" "Энэ бол ИЛ тод байгаа ХАН уулын зураг юм." "frequent short words in capitals are words, not letter names"
+test_phon mn "t'er_| t,ej,eg2'e_| d'U:da#x_| j'Osg1yI_|" "Тэр ТЕГ дуудах ёсгүй." "ТЕГ names two offices (Тагнуулын, Татварын ерөнхий газар): spelled, not read as either"
+test_phon mn "x'O&rJdU#G2a:r_| z'U:N_|" "ХХ зуун" "the Roman XX typed with the Cyrillic Х"
+
+# Words whose entry was removed in the audit because the rules read them, and read them as WikiPron does.
+test_phon mn "m'O&rJ_| m'O&rJtOI_| '&mJ_| '&mJdra#x_| '&mJda#rda#G3_| x'&rJtsa#NG2UI_|" "морь морьтой амь амьдрах амьдардаг харьцангуй" "the rules read these (stale entries removed)"
+test_phon mn "x'ere#GxteI_| t'exgse#N_| 'exgSi#g1_| 'exgSg1e:s_| z'Oxi^O:N_| tN'OlJtOI_|" "хэрэгтэй тэгсэн эгшиг эгшгээс зохион тольтой" "the rules read these (stale entries removed)"
+test_phon mn "b'aIG2a#lJ_| b'OG2i#n_| 'yg2yI_| 'OIlG2O#xg1yI_| j'ari:_| x'ysi:_| d'U:li:_|" "байгаль богино үгүй ойлгохгүй ярья хүсье дуулья" "the rules read these (stale entries removed)"
+test_phon mn "x'ari#N_| 'UtShra:s_| g1'ese#N_| g1'ede#g3_| g1'edZ_|" "харин учраас гэсэн гэдэг гэж" "no pause before these (their entries asked for one)"
+

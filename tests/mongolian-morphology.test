@@ -1,0 +1,30 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): endings of nouns, verbs, numbers, acronyms and foreign words.
+
+# Case endings.
+test_phon mn "g1'er_| g1'eri:N_| g1'ert_| g1'eri:g3_| g1'ere:s_| g1'ere:r_| g1'erteI_| g1'er_| ry:_|" "гэр гэрийн гэрт гэрийг гэрээс гэрээр гэртэй гэр рүү" "a front-vowel noun in the eight cases"
+test_phon mn "n'Om_| n'Omi#N_| n'Omd_| n'Omi#g3_| n'OmO:s_| n'OmO:r_| n'OmtNOI_| n'Om_| rU:_|" "ном номын номд номыг номоос номоор номтой ном руу" "a back-vowel noun in the eight cases"
+test_phon mn "'ax_| 'axi#N_| 'axa#d_| 'axi#g1_| 'axa:s_| 'axa:r_| 'axtaI_|" "ах ахын ахад ахыг ахаас ахаар ахтай" "a noun that takes -ад"
+test_phon mn "x'y:xd0y:d_| 'axma#dU:d_| b'axgS_| n'ar_| 'Oxi#d_|" "хүүхдүүд ахмадууд багш нар охид" "plurals"
+test_phon mn "g1'ere:_| n'OmO:_| 'axa:_| x'y:g2e:_|" "гэрээ номоо ахаа хүүгээ" "the reflexive ending"
+
+# Verb forms.
+test_phon mn "j'avn_| j'avsa#N_| j'avdZ_| j'awa:d_:_| j'avba#l_| j'awa#x_| j'avda#G3_| j'avla:_| j'awi:_| j'awa:raI_|" "явна явсан явж яваад явбал явах явдаг явлаа явъя яваарай" "a back-vowel verb"
+test_phon mn "'irn_| 'irse#N_| 'irdZ_| 'ire:d_:_| 'irwe#l_:_| 'ire#x_| 'irde#g1_| 'irle:_| 'iri:_| 'ire:reI_|" "ирнэ ирсэн ирж ирээд ирвэл ирэх ирдэг ирлээ ирье ирээрэй" "a front-vowel verb"
+test_phon mn "j'awa#xg1yI_| 'ire:g2yI_| m'ede#xg1yI_|" "явахгүй ирээгүй мэдэхгүй" "the negative -гүй"
+test_phon mn "b'itShi#g2dse#N_| j'awU:lsa#N_| 'yzy:le#w_|" "бичигдсэн явуулсан үзүүлэв" "passive and causative"
+test_phon mn "'ire:d_:_| j'avla:_| 'yzwe#l_:_| s'aIN_|" "ирээд явлаа үзвэл сайн" "the converb -ээд and the conditional -вэл end with a short pause"
+
+# Endings written after a hyphen.
+test_phon mn "t'avni#_| 'arwa#N_| tN'avni#_| t'avna:s_| t'avni#g3_| z'U:ti#N_| tN'avxa#N_|" "5-ны 15-ны 5-наас 5-ныг 100-тын 5-хан" "a number's ending joins it: тавны, арван тавны, тавнаас"
+test_phon mn "n'eg3ni:_| G'Ura#vni#_| z'UrG2a:ni#_| x'Ori#ni#_| n'eg3_| mJ'aNG2a#ni#_|" "1-ний 3-ны 6-ны 20-ны 1000-ны" "the stem before -ны and -ний"
+test_phon mn "t'avdU#G2a:rt_| n'eg2dy#g2e:rt_| z'U:G2a:d_| x'OjU:la:_|" "5-рт 1-рт 100-гаад 2-уулаа" "ordinal with a case ending, approximate number, collective"
+test_phon mn "'ame#ri#ki:N_| n'eg2dse#N_| 'UlsGi:N_| n'eg2dse#N_| 'ynde#stni:_| b'aIG2U:lla#G2i:N_| xJ'azGa:rla#G2dma#l_| x'arJU:tsla#G2a#taI_| k'Ompa#n^Gi:N_|" "АНУ-гийн НҮБ-ын ХХК-гийн" "an acronym's ending has no stress of its own"
+test_phon mn "(en)f'eIsbUk(mn)i:N_| (en)b'i:_| b'i:_| s'i:(mn)Gi:N_|" "Facebook-ийн BBC-гийн" "a Latin-script word's ending has no stress of its own"
+test_phon mn "b'aja#N'8lg2i:_| 'axd0'y:_|" "Баян-Өлгий ах-дүү" "a hyphenated compound keeps both stresses"
+test_phon mn "d0'8tShi#N_| n'eg3t_| t'avt_|" "41т 5т" "an ending written without a hyphen"
+test_phon mn "r_:_:t_|" "/-р '-т" "an ending with no word before it"
+

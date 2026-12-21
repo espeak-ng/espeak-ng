@@ -312,9 +312,12 @@ static Translator *NewTranslator(void)
 	tr->langopts.roman_suffix = utf8_null;
 	tr->langopts.lowercase_sentence = false;
 	tr->langopts.spell_caps_cluster = false;
-	for (int ix = 0; ix < 4; ix++)
-		tr->langopts.final_word_amp[ix] = 0;
+	tr->langopts.caps_word_endings = NULL;
+	tr->langopts.caps_word_onsets = NULL;
+	tr->langopts.unstressed_hyphen_endings = false;
 	tr->langopts.attributive_stop_words = NULL;
+	tr->langopts.ordinal_word_parts = NULL;
+	tr->langopts.number_ending_words = NULL;
 	tr->langopts.question_particles = NULL;
 	tr->langopts.statement_tune_particles = NULL;
 	tr->langopts.accent_mora_long_length = 0;
@@ -1306,27 +1309,48 @@ Translator *SelectTranslator(const char *name)
 
 		// Attributive numerals before a noun ("5 км" is таван километр), not before these.
 		static const char * const attributive_stop_mn[] = {
-			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "л", "ч", "мөн",
+			"ба", "буюу", "болон", "эсвэл", "нь", "юм", "бол", "ч", "мөн", // not "л": after a number that is литр
 			"гэж", "гэсэн", "гэдэг", "гэх", "шүү", "даа", "дээ", "аа", "биз",
 			"гаруй", "орчим", "шахам", "хүртэл", // мянга гаруй, зуу орчим: plain form before these
-			"дугаар", "дүгээр", NULL // "3 дугаар" is the ordinal гуравдугаар
+			"гаруйг", "гаруйхан", "гаруйд", "гаруйгаар", "орчмыг", "орчимд", // and before their most frequent case forms
+			// the most frequent words after a number that it does not count, from 200K news and Wikipedia sentences
+			"дахь", "дэх", "дах", "дэхь", "дахин", "хүртэлх", "гаран", "гэхэд", "дээр", "дээш", "доош", "дотор", "илүү", "биш", "бөгөөд", "юмуу", // гурав дахь, тав дахин
+			"байна", "байсан", "байгаа", "байх", "байдаг", "байв", "байжээ", "байлаа", // тав байна
+			"болж", "боллоо", "болсон", "болгож", "болоод", "болжээ", "болов", "болно", "болох", "болгох", "болтлоо", // дөрөв болж
+			"хүрэхгүй", "хүрсэн", "хүрч", "хүрээд", "хүрнэ", "хүрлээ", "хүрэв", "хүрчээ", "хүрэх", // зуу хүрэхгүй
+			"давж", "давсан", "даван", "давлаа", "гарсан", // тавь давсан
+			"наслах", "наслахдаа", "насалсан", "наслаад", "насалж", "насалжээ", "насалдаг", "насална", // дал наслах
+			"х", NULL // "4х100" дөрөв үржих зуун: the letter is a multiplication sign
 		};
 		tr->langopts.numbers2 |= NUM2_ATTRIBUTIVE;
 		tr->langopts.attributive_stop_words = attributive_stop_mn;
+		// "3 дугаар" is the ordinal гуравдугаар; in "115 дугаарт", "7033 дугаарын утас" the number is a name,
+		// in "2020 гуравдугаар сар" a year
+		static const char * const ordinal_word_parts_mn[] = { "дугаар", "дүгээр", NULL };
+		tr->langopts.ordinal_word_parts = ordinal_word_parts_mn;
+		// "1975 аас", "5 нд", "2010 ны": 95 per 200K sentences; none of these is a word. Not д т р: "150 т" is тонн.
+		// Not өөр, which is a word ("5 өөр хүн").
+		static const char * const number_endings_mn[] = {
+			"нд", "ны", "ний", "ын", "ийн", "ыг", "ийг", "аас", "ээс", "оос", "өөс", "аад", "ээд", "оод", "өөд",
+			"аар", "ээр", "оор", "иар", "тай", "тэй", NULL
+		};
+		tr->langopts.number_ending_words = number_endings_mn;
 		tr->langopts.ordinal_indicator = "-р"; // "3-р" is гуравдугаар (_3o)
 		tr->langopts.max_roman = 39; // centuries, months, sessions; not CV, CD, XL
 		tr->langopts.min_roman = 1;
 		tr->langopts.numbers2 |= NUM2_ROMAN_SINGLE_NATIVE; // V сар, I хороо
 		tr->langopts.numbers2 |= NUM2_RANGE_FROM; // 10-15 хоног: арваас арван таван
 		tr->langopts.numbers2 |= NUM2_CLOCK | NUM2_NO_LEADING_ZERO; // 18:27 цагт, 03 дугаар
-		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS | NUM2_DOT_THOUSANDS; // 7,4 хувь, 2020.09.01, 192.000
+		tr->langopts.numbers2 |= NUM2_COMMA_DECIMAL | NUM2_DATE_DOTS; // 7,4 хувь, 2020.09.01
+		tr->langopts.numbers2 |= NUM2_CURRENCY_SIGN_FIRST; // $100, €50: зуун доллар, тавин евро
 		tr->langopts.numbers2 |= NUM2_PHONE_PAIRS; // 99112233, 9911-2233: ерэн ес арван нэг хорин хоёр гучин гурав
 		tr->langopts.numbers2 |= NUM2_DIGIT_ENTRY_WHOLE; // 1/2 хоёрны нэг, but 24/7 is not a fraction
-		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, БШУЯ: no Mongolian word starts with two consonants
-		tr->langopts.final_word_amp[0] = 72; // the sentence's last word fades (narrator: first vowel -3.3 dB,
-		tr->langopts.final_word_amp[1] = 38; // later vowels -11.5 dB; set a little higher)
-		tr->langopts.final_word_amp[2] = 85; // before a comma and in a question much less (narrator: -1.4 dB,
-		tr->langopts.final_word_amp[3] = 73; // -2.7 dB; questions -1.5 to -2.9 dB over 18)
+		tr->langopts.spell_caps_cluster = true; // ЗГХЭГ, ОНХМ: no Mongolian word starts with two consonants, and only loanwords end in three
+		static const char * const caps_word_endings_mn[] = { "стр", "нтр", "ндр", "кст", "ркс", "нкт", NULL }; // министр, центр, текст, Маркс, пункт
+		tr->langopts.caps_word_endings = caps_word_endings_mn;
+		static const char * const caps_word_onsets_mn[] = { "сп", "ст", "ск", "сл", "см", "сн", "св", "пр", "пл", "тр", "кр", "кл", "кв", "гр", "гл", "бр", "бл", "др", "фр", "фл", "шв", "шт", "шп", "хр", NULL }; // спорт, програм, клуб, швед, штаб
+		tr->langopts.caps_word_onsets = caps_word_onsets_mn;
+		tr->langopts.unstressed_hyphen_endings = true; // 5-наас тавнаас, НҮБ-гийн, Facebook-ийн
 
 		// Yes/no questions rise; content questions with вэ/бэ fall like statements
 		// (measured on the mbspeech narrator and Common Voice speakers).
@@ -1334,7 +1358,7 @@ Translator *SelectTranslator(const char *name)
 		static const char * const statement_tune_particles_mn[] = { "вэ", "бэ", NULL };
 		tr->langopts.question_particles = question_particles_mn;
 		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
-		tr->langopts.accent_mora_long_length = 110; // long vowels 136-146, diphthongs 122-133, short 76-88
+		tr->langopts.accent_mora_long_length = 110; // long vowels 136-170, diphthongs 122-160, short 60-88
 		tr->langopts.front_harmony_pitch_raise = 11; // about 1.3 semitones at 115 Hz
 
 		tr->langopts.max_initial_consonants = 3;

@@ -8,14 +8,11 @@ speed 66
 formant 0 100 100 100
 formant 1 96 100 100
 formant 2 100 100 100
+formant 5 100 120 250 200
 
 roughness 0
 formant 6 100 0 100
 formant 7 100 0 100
 formant 8 100 0 100
-tone 600 170 1200 104 2000 80 2700 105 3300 255 4500 255
-
-hfnoise 3500 -28 4500 -25 5500 -15 6500 -17 7500 -24 9000 -38
-pulse 100
 
 tunes s_mn c_mn q_mn e_mn

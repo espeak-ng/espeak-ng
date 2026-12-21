@@ -394,18 +394,6 @@ void CalcLengths(Translator *tr)
 	const unsigned char *pitch_env = NULL;
 	PHONEME_DATA phdata_tone;
 
-	int last_word_start = n_phoneme_list;
-	int final_word_vowels = 0;
-	// a question keeps its last word (Mongolian уу, вэ) almost as loud as the rest, as a clause before a comma does
-	const int *final_word_amp = &tr->langopts.final_word_amp[((tr->clause_terminator & CLAUSE_TYPE_SENTENCE) && !(tr->clause_terminator & CLAUSE_INTONATION_QUESTION)) ? 0 : 2];
-	if (final_word_amp[0] > 0) {
-		for (ix = n_phoneme_list - 1; ix > 0; ix--) {
-			if (phoneme_list[ix].newword & PHLIST_START_OF_WORD) {
-				last_word_start = ix;
-				break;
-			}
-		}
-	}
 
 	for (ix = 1; ix < n_phoneme_list; ix++) {
 		int stress;
@@ -581,10 +569,6 @@ void CalcLengths(Translator *tr)
 				// last phoneme of a clause, limit its amplitude
 				if (p->amp > tr->langopts.param[LOPT_MAXAMP_EOC])
 					p->amp = tr->langopts.param[LOPT_MAXAMP_EOC];
-			}
-			if ((ix >= last_word_start) && !(p->ph->phflags & phNONSYLLABIC)) {
-				// the clause's last word fades, its first syllable less than the rest
-				p->amp = (p->amp * final_word_amp[(final_word_vowels++ == 0) ? 0 : 1]) / 100;
 			}
 
 			// is the last syllable of a word ?

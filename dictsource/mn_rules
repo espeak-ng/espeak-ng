@@ -25,6 +25,17 @@
 	й	й	// й and ё typed with a combining breve / diaeresis (common in news text)
 	ё	ё
 	ѳ	ө	// Cyrillic fita, typed for ө by some keyboards
+	є	ө	// Ukrainian letters, typed for ө ү with older keyboard layouts
+	ї	ү
+	қ	к	// Kazakh letters (names from Bayan-Ölgii and Kazakhstan): the nearest Mongolian letter; unlisted, the
+	ғ	г	// whole word was spelled out with the letter's code
+	ң	н
+	ә	э
+	ұ	у
+	і	и
+	һ	х
+	°c	℃	// 25°C (Latin or Cyrillic letter): one sign, read градус
+	°с	℃
 
 // ---- Vowels ----
 // A written final short vowel after б г м н т х (.L05) is not pronounced (_+ is the word end): WikiPron drops it
@@ -76,8 +87,13 @@
         оо      O:
         ой      OI
         о (L03ь  O&
-        L07L05) о (_+
-        L07L02L05) о (_+
+        оL05) о (_+      // only after о ё: no other vowel comes before о in a native word, so манго, казино, авто keep it
+        оL02L05) о (_+
+        ёL05) о (_+
+        ёL02L05) о (_+
+        ойL05) о (_+
+        ойL02L05) о (_+
+        оL02иL05) о (_+   // богино: и is neutral
         о       O
 
 .group ө
@@ -134,6 +150,7 @@
 .group ё
         _) ёо       jO:^    // ёотон: ёо is one long vowel
         A) ёо       jO:^
+        A) ёу       jU:     // хоёул, хоёулаа: ё + у is one long vowel
         ь) ёо       O:^
         ъ) ё (_        i:      // voluntative
         ь) ё (_        i:
@@ -194,9 +211,10 @@
         в       v
 
 .group г
+        D_) г (_      gram    // 5г: грамм. Only after one space: "100-г" (the accusative, зууг) has two; the tokenizer moves the г of "100 г" up to its number
         гг      g       // one г (ааггүй, үггүй: WikiPron 4:0)
         L01) г (L06_    Gq      // between a vowel and a dropped back vowel (бага, дуудлага): WikiPron [ɢ]
-        г (т    xg
+        г (т    Gx       // a fricative that starts voiced, weaker and shorter than х
         г (ч    xg       // before a voiceless consonant г is a short fricative (narrator: ~20 ms, no closure)
         г (ц    xg
         г (с    xg
@@ -204,13 +222,13 @@
         г       g
 
 .group д
-        // a converb in -аад -ээд -оод -өөд ends a clause: the narrator pauses after it 73-89 % of the time
-        // (median 320-340 ms)
-        аа) д (_        d_::
-        ээ) д (_        d_::
-        оо) д (_        d_::
-        өө) д (_        d_::
-        иа) д (_        d_::
+        // a converb in -аад -ээд -оод -өөд ends a clause with a short pause: readers stop 0.2 s or more
+        // after it 20 % of the time (324 cases: the narrator 55 %, FLEURS readers 26 %, Common Voice 9 %)
+        аа) д (_        d_:
+        ээ) д (_        d_:
+        оо) д (_        d_:
+        өө) д (_        d_:
+        иа) д (_        d_:
         д       d
 
 .group ж
@@ -227,16 +245,28 @@
         к       k
 
 .group л
+        D_) л (_      litr
+        D__) л (_     litr
+        D___) л (_    litr
         L01) л (и_  l^      // silent final и palatalises
-        // the conditional -вал -вэл -вол -вөл ends a clause (тэгвэл, гэвэл): the narrator pauses after -вэл 68 %
-        ва) л (_        l_::
-        вэ) л (_        l_::
-        во) л (_        l_::
-        вө) л (_        l_::
+        // the conditional -вал -вэл -вол -вөл ends a clause (тэгвэл, байвал) with a short pause: readers stop
+        // 0.2 s or more after it 29 % of the time (77 cases)
+        ва) л (_        l_:
+        вэ) л (_        l_:
+        во) л (_        l_:
+        вө) л (_        l_:
         лл (_   l       // a word-final лл is one л (металл, балл, кирилл), as the other doubled letters
         л       l
 
 .group м
+        // A unit letter after a number is the unit's name (10 м арван метр, 10м, 2,5 м; the tokenizer leaves
+        // one to three spaces before it). In the other letters' groups too: г л ш, and мин.
+        D_) м (_      me^tr
+        D__) м (_     me^tr
+        D___) м (_    me^tr
+        D_) мин (_     minUt
+        D__) мин (_    minUt
+        D___) мин (_   minUt
         мм      m
         м       m
 
@@ -246,6 +276,7 @@
         н (к    N
         н (х    N
         н (_    N
+        нн (_   n       // a word-final нн is one н (тонн), as the other doubled letters
         нг (_   Ng3     // final нг in loanwords: WikiPron ŋk (бээжинг, маркетинг)
         н       n
 
@@ -272,6 +303,9 @@
         ф       f
 
 .group х
+        D_) х (_D      yrdZix  // 4х100 метр, 3 х 4: дөрөв үржих зуун
+        D__) х (__D    yrdZix
+        D_) х (__D     yrdZix  // 3×4: the tokenizer puts two spaces after a sign that is not a letter
         х       x
 
 .group ц
@@ -282,6 +316,9 @@
         ч       tSh
 
 .group ш
+        D_) ш (_      Sirxeg
+        D__) ш (_     Sirxeg
+        D___) ш (_    Sirxeg
         ш       S
 
 .group щ

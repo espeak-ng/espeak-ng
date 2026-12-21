@@ -382,7 +382,7 @@ static frame_t *AllocFrame(void)
 	// enough to use a round-robin without checks.
 	// Only needed for modifying spectra for blending to consonants
 
-	#define N_FRAME_POOL (N_WCMDQ * 2) // coarticulation copies up to one frame per queued command, besides SmoothSpect's
+	#define N_FRAME_POOL N_WCMDQ
 	static int ix = 0;
 	static frame_t frame_pool[N_FRAME_POOL];
 
@@ -835,67 +835,6 @@ static void StartSyllable(void)
 		syllable_end = wcmdq_tail;
 }
 
-// Coarticulation (voice keyword "coarticulate"): a consonant's spectra lean toward its neighbouring vowels, as speech does and
-// espeak's fixed consonant frames do not. Only F2 and F3 move (the place of articulation shows there); F1 and the levels stay
-// the consonant's own. Works on commands still waiting in the queue, each changed frame a copy.
-static PHONEME_LIST *coart_plist = NULL; // the phoneme whose spectra were queued last
-static int coart_first = -1, coart_last = -1; // and its first and last queued spectrum command
-
-static bool CoartInQueue(int ix)
-{
-	// ix still waits in the queue: between head (inclusive) and tail (exclusive), circularly
-	int used = (wcmdq_tail - wcmdq_head + N_WCMDQ) % N_WCMDQ;
-	return ((ix - wcmdq_head + N_WCMDQ) % N_WCMDQ) < used;
-}
-
-static void Coarticulate(int first, int last, const frame_t *target, int percent, bool rising, int join)
-{
-	// blend F2 F3 of the spectra queued from first to last toward target: rising from 0 to percent over the span, or falling from
-	// percent to 0; the command join (the neighbour's last, ending where this span starts) is made to end on the new first frame
-	int ix, total = 0, t = 0;
-	frame_t *prev_new = NULL, *prev_old = NULL;
-
-	if (target == NULL || percent <= 0 || first < 0 || last < 0 || !CoartInQueue(first) || !CoartInQueue(last))
-		return;
-	for (ix = first;; ix = (ix + 1) % N_WCMDQ) {
-		if ((wcmdq[ix][0] & 0xff) == WCMD_SPECT || (wcmdq[ix][0] & 0xff) == WCMD_SPECT2) total += wcmdq[ix][1] & 0xffff;
-		if (ix == last) break;
-	}
-	if (total <= 0) return;
-	for (ix = first;; ix = (ix + 1) % N_WCMDQ) {
-		intptr_t *q = wcmdq[ix];
-		if ((q[0] & 0xff) == WCMD_SPECT || (q[0] & 0xff) == WCMD_SPECT2) {
-			int len = q[1] & 0xffff, j, k;
-			for (j = 2; j <= 3; j++) {
-				frame_t *old = (frame_t *)q[j], *fr;
-				int pos = (j == 2) ? t : t + len, w;
-				if (old == NULL) continue;
-				if (j == 2 && old == prev_old && prev_new != NULL) { q[j] = (intptr_t)prev_new; continue; } // same point as the last end
-				w = rising ? (percent * pos) / total : (percent * (total - pos)) / total;
-				if (w <= 0) continue;
-				fr = CopyFrame(old, 1);
-				for (k = 2; k <= 3; k++)
-					fr->ffreq[k] = old->ffreq[k] + ((target->ffreq[k] - old->ffreq[k]) * w) / 100;
-				if (voice->coart_shape) {
-					// the balance of F1-F5 heights leans the same way, the consonant's own total kept
-					int sc = 0, sv = 0;
-					for (k = 1; k <= 5; k++) { sc += old->fheight[k]; sv += target->fheight[k]; }
-					if (sc > 0 && sv > 0)
-						for (k = 1; k <= 5; k++) {
-							int h = (old->fheight[k] * (100 - w) + (target->fheight[k] * sc / sv) * w) / 100;
-							fr->fheight[k] = (h > 255) ? 255 : h;
-						}
-				}
-				q[j] = (intptr_t)fr;
-				if (j == 3) { prev_old = old; prev_new = fr; }
-				if (j == 2 && pos == 0 && join >= 0 && (frame_t *)wcmdq[join][3] == old) wcmdq[join][3] = (intptr_t)fr;
-			}
-			t += len;
-		}
-		if (ix == last) break;
-	}
-}
-
 int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_LIST *plist, int modulation)
 {
 	// which:  0 not a vowel, 1  start of vowel,   2 body and end of vowel
@@ -916,7 +855,6 @@ int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_L
 	static int wave_flag = 0;
 	int wcmd_spect = WCMD_SPECT;
 	int frame_lengths[N_SEQ_FRAMES];
-	int coart_first_here = -1;
 
 	if (fmt_params->fmt_addr == 0)
 		return 0;
@@ -968,14 +906,6 @@ int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_L
 				wcmd_spect = WCMD_KLATT;
 		}
 	}
-
-	frame_t *coart_vowel_end = NULL; // the previous vowel's last spectrum, when this consonant follows it
-	bool coart_after_vowel = (voice->coart_carry > 0) && (this_ph->type != phVOWEL) && (coart_plist == plist - 1) && (plist[-1].type == phVOWEL) && (coart_last >= 0);
-	int coart_join = coart_after_vowel ? coart_last : -1; // the vowel's last command
-	if (coart_after_vowel)
-		coart_vowel_end = (frame_t *)wcmdq[coart_last][3];
-	if ((voice->coart_ant > 0) && (this_ph->type == phVOWEL) && (coart_plist == plist - 1) && (plist[-1].type != phVOWEL) && (plist[-1].type != phPAUSE))
-		Coarticulate(coart_first, coart_last, frame1, voice->coart_ant, true, -1);
 
 	if (last_frame != NULL) {
 		if (((last_frame->length < 2) || (last_frame->frflags & FRFLAG_VOWEL_CENTRE))
@@ -1059,7 +989,6 @@ int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_L
 			frame1 = frame2;
 		} else {
 			last_wcmdq = wcmdq_tail;
-			if (coart_first_here < 0) coart_first_here = wcmdq_tail;
 
 			if (modulation >= 0) {
 				q = wcmdq[wcmdq_tail];
@@ -1073,14 +1002,6 @@ int DoSpect2(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,  PHONEME_L
 			last_frame = frame1 = frame2;
 			total_len += len;
 		}
-	}
-
-	if (coart_first_here >= 0 && modulation >= 0) {
-		if (coart_after_vowel)
-			Coarticulate(coart_first_here, last_wcmdq, coart_vowel_end, voice->coart_carry, false, coart_join);
-		if (coart_plist != plist || this_ph->type != phVOWEL) coart_first = coart_first_here; // a vowel's start and body are one span
-		coart_plist = plist;
-		coart_last = last_wcmdq;
 	}
 
 	if ((which != 1) && (fmt_amplitude != 0)) {

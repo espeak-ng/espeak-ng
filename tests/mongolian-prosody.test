@@ -1,0 +1,33 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): pauses and stress, as the phonemes show them. The pauses and the tunes of
+# questions are measured in the sound in mongolian_prosody.c.
+
+# Where the voice pauses. A line break in the expected text is a clause boundary (a comma: about 0.4 s,
+# a full stop: about 0.85 s at the default speed); _: is a short pause (about 0.1 s), _:: about 0.2 s.
+test_phon mn "b'i_| 'irle:_|
+tSh'i_| j'avla:_|" "Би ирлээ, чи явлаа." "a comma separates two clauses"
+test_phon mn "s'aIm_| b'aInU:_|
+s'aIN_|
+t'a_| s'aIN_| U:_|" "Сайн байна уу? Сайн. Та сайн уу?" "three sentences"
+test_phon mn "t'er_| 'irse#m_| b'8g28:d_::_::_| 'OdO:_| 'ama#rtSh_| b'aIn_|" "Тэр ирсэн бөгөөд одоо амарч байна." "a pause after бөгөөд, none before it"
+test_phon mn "'ax_| ba_::_::_| d'y:_| 'ire#w_|" "Ах ба дүү ирэв." "a pause after ба"
+test_phon mn "b'OrO:_| 'OrsO#N_| tN'Ul_::_| b'id_| G'arsa#Ng2yI_|" "Бороо орсон тул бид гарсангүй." "a pause after тул"
+test_phon mn "t'er_| 'irse#m_| b'OlO#vtSh_::_::_| 'U:lzsa#Ng2yI_|" "Тэр ирсэн боловч уулзсангүй." "a pause after боловч"
+test_phon mn "m'ONG2O#l_| bUj'U:_::_| m'ONG2O#l_| 'Uls_|" "Монгол буюу Монгол Улс" "a pause after буюу"
+test_phon mn "b'axgS_| b,OlO#N_:_| s'Ura#xgtSh_| 'ire#w_|" "Багш болон сурагч ирэв." "a short pause after болон"
+test_phon mn "'en_| n_:_| m'ini:_| n'Om_|" "Энэ нь миний ном." "a short pause after нь"
+test_phon mn "'em_| b'Ol_:_| m'ini:_| n'Om_|" "Энэ бол миний ном." "a short pause after бол"
+test_phon mn "t'er_| n'Om_| g1'edZ_| x'ele#w_|" "Тэр ном гэж хэлэв." "no pause before гэж"
+test_phon mn "t'er_| 'ire:d_:_| j'avla:_|" "Тэр ирээд явлаа." "a short pause after the converb -ээд"
+test_phon mn "tSh'i_| 'irwe#l_:_| b'i_| j'avn_|" "Чи ирвэл би явна." "a short pause after the conditional -вэл"
+test_phon mn "t'er_| z'a:wa#l_| 'irn_|" "Тэр заавал ирнэ." "заавал is not a conditional"
+test_phon mn "x'U:li:N_| 'etg1e:d_| s'a:d_| b'OlO#w_|" "Хуулийн этгээд саад болов." "этгээд and саад are not converbs"
+
+# Stress.
+test_phon mn "s'aIxa#N_| '8d8#r_| b'aIn_|" "Сайхан өдөр байна." "each word is stressed on its first syllable"
+test_phon mn "g1'er_| ry:_| j'avla:_|" "гэр рүү явлаа" "a postposition has no stress"
+test_phon mn "t'avna:s_| n'eg2dse#N_| 'ynde#stni:_| b'aIG2U:lla#G2i:N_|" "5-наас НҮБ-ын" "an ending after a number or an acronym has no stress of its own"
+
