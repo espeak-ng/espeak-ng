@@ -1,0 +1,19 @@
+name: Update Choinom
+
+# Tells https://github.com/sekheeten/choinom that the Mongolian voice changed, so the site
+# rebuilds, tests and deploys it. Needs the CHOINOM_TOKEN secret: a fine-grained token for
+# sekheeten/choinom with "Contents: Read and write".
+on:
+  push:
+    branches: [mongolian]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send voice-updated to sekheeten/choinom
+        env:
+          GH_TOKEN: ${{ secrets.CHOINOM_TOKEN }}
+        run: gh api repos/sekheeten/choinom/dispatches -f event_type=voice-updated
