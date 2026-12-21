@@ -20,7 +20,10 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.speech.tts.SynthesisCallback;
+import android.speech.tts.SynthesisRequest;
 import android.speech.tts.TextToSpeech;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -35,6 +38,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.lang.reflect.Proxy;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -63,6 +67,11 @@ public class TextToSpeechServiceTest
 
         public int onLoadLanguage(String language, String country, String variant) {
             return super.onLoadLanguage(language, country, variant);
+        }
+
+        @Override
+        public void onSynthesizeText(SynthesisRequest request, SynthesisCallback callback) {
+            super.onSynthesizeText(request, callback);
         }
 
         public Set<String> onGetFeaturesForLanguage(String language, String country, String variant) {
@@ -127,6 +136,17 @@ public class TextToSpeechServiceTest
         assertThat(locale[0], is(language));
         assertThat(locale[1], is(country));
         assertThat(locale[2], is(variant));
+    }
+
+    @Test
+    public void testEmptySynthesisRequestInvokesNoCallbacks() {
+        // Even done() without audio can restart Google Speech Recognition.
+        SynthesisCallback callback = (SynthesisCallback) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] { SynthesisCallback.class },
+                (proxy, method, args) -> {
+                    throw new AssertionError("Unexpected synthesis callback: " + method.getName());
+                });
+        mService.onSynthesizeText(new SynthesisRequest((CharSequence) "", new Bundle()), callback);
     }
 
     @Test

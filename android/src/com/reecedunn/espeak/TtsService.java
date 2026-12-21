@@ -310,7 +310,8 @@ public class TtsService extends TextToSpeechService {
     @SuppressWarnings("deprecation")
     private String getRequestString(SynthesisRequest request) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            return request.getCharSequenceText().toString();
+            final CharSequence text = request.getCharSequenceText();
+            return text == null ? null : text.toString();
         } else {
             return request.getText();
         }
@@ -400,6 +401,17 @@ public class TtsService extends TextToSpeechService {
 
     @Override
     protected synchronized void onSynthesizeText(SynthesisRequest request, SynthesisCallback callback) {
+        String text = getRequestString(request);
+        if (text == null) {
+            reportError(callback, TextToSpeech.ERROR_INVALID_REQUEST);
+            return;
+        }
+
+        // Completing an empty request can repeatedly restart Google Speech Recognition.
+        if (text.isEmpty()) {
+            return;
+        }
+
         if (selectVoice(request) == TextToSpeech.ERROR) {
             reportError(callback, CheckVoiceData.hasBaseResources(storageContext)
                     ? TextToSpeech.ERROR_SERVICE : TextToSpeech.ERROR_NOT_INSTALLED_YET);
@@ -412,12 +424,6 @@ public class TtsService extends TextToSpeechService {
         }
         if (voice == null) {
             reportError(callback, TextToSpeech.ERROR_SERVICE);
-            return;
-        }
-
-        String text = getRequestString(request);
-        if (text == null) {
-            reportError(callback, TextToSpeech.ERROR_INVALID_REQUEST);
             return;
         }
 
