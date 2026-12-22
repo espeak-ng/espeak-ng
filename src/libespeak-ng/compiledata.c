@@ -673,7 +673,8 @@ static int NextItem(CompileContext *ctx, int type)
 	while (!feof(ctx->f_in) && !isspace(c) && (c != '(') && (c != ')') && (c != ',')) {
 		if (c == '\\')
 			c = get_char(ctx);
-		ctx->item_string[ix++] = c;
+		if (ix < N_ITEM_STRING - 1)
+			ctx->item_string[ix++] = c;
 		c = get_char(ctx);
 		if (feof(ctx->f_in))
 			break;
@@ -1934,7 +1935,7 @@ static int CompilePhoneme(CompileContext *ctx, int compile_phoneme)
 				count = 0;
 				ix = 1;
 
-				for (p = ctx->item_string; *p != 0;) {
+				for (p = ctx->item_string; (*p != 0) && (ix < (int)sizeof(ipa_buf) - 4);) {
 					p += utf8_in(&c, p);
 
 					if ((c == '|') && (count > 0)) {
@@ -1944,8 +1945,10 @@ static int CompilePhoneme(CompileContext *ctx, int compile_phoneme)
 						int j;
 						// U+9999
 						p++;
-						memcpy(number_buf, p, 4); // U+ should be followed by 4 hex digits
-						number_buf[4] = 0;
+						// U+ is meant to be followed by 4 hex digits, but the item can end sooner
+						for (j = 0; (j < 4) && (p[j] != 0); j++)
+							number_buf[j] = p[j];
+						number_buf[j] = 0;
 						c = '#';
 						sscanf(number_buf, "%x", (unsigned int *)&c);
 
