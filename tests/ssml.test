@@ -133,6 +133,8 @@ a#g'En
 k'0m@
 h'i@3"
 test_phon en "$STYLE_NONE_EXPECTED" 'Hello, world. <tts:style field="punctuation" mode="none">Hi, you.</tts:style> Again, here.' "tts:style punctuation none" "-m --punct"
+test_phon en "'eItS_!" '<speak><say-as interpret-as="tts:char">H</say-as></speak>' "say-as tts:char without a capitals style" "-m"
+test_phon en "k,ap@-t@L'eItS_!" '<speak><say-as interpret-as="tts:char">H</say-as></speak>' "say-as tts:char with the capital word style" "-m -k 2"
 ssml_audio_sha1() {
 	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
 		$VALGRIND src/espeak-ng --stdout -m "$1" | $sha1sum | awk '{ print $1 }'
