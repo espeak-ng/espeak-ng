@@ -41,6 +41,7 @@ import android.util.Pair;
 
 import com.reecedunn.espeak.SpeechSynthesis.SynthReadyCallback;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,6 +63,7 @@ public class TtsService extends TextToSpeechService {
     private static final boolean DEBUG = BuildConfig.DEBUG;
 
     private SpeechSynthesis mEngine;
+    private final NegativeNumbers mNegativeNumbers = new NegativeNumbers();
     private SynthesisCallback mCallback;
 
     /** Text handed to eSpeak for the current request. */
@@ -97,6 +99,11 @@ public class TtsService extends TextToSpeechService {
     @Override
     public void onCreate() {
         storageContext = EspeakApp.getStorageContext();
+        try {
+            mNegativeNumbers.load(getResources().openRawResource(R.raw.nvda_negative_numbers));
+        } catch (IOException e) {
+            Log.w(TAG, "Failed to read negative-number rules", e);
+        }
         mPreferences = PreferenceManager.getDefaultSharedPreferences(storageContext);
         mPreferences.registerOnSharedPreferenceChangeListener(mOnPreferencesChanged);
         if (!CheckVoiceData.hasBaseResources(storageContext)
@@ -461,12 +468,10 @@ public class TtsService extends TextToSpeechService {
         // switch into SSML parsing because of that.
         final boolean isSsml = text.startsWith("<speak");
 
-        UnicodeNormalization.Result normalization = null;
-        if (settings.isUnicodeNormalizationEnabled()) {
-            normalization = UnicodeNormalization.normalize(text);
-            if (normalization != null) {
-                text = normalization.text;
-            }
+        UnicodeNormalization.Result normalization = mNegativeNumbers.prepare(
+                text, voice.locale, settings.isUnicodeNormalizationEnabled(), isSsml);
+        if (normalization != null) {
+            text = normalization.text;
         }
 
         mSynthText = text;
@@ -567,7 +572,7 @@ public class TtsService extends TextToSpeechService {
             int start = codePointToOffset(wordStart);
             int end = codePointToOffset(wordStart + Math.max(textLength, 0));
             if (mSynthNormalization != null) {
-                // The engine spoke normalized text; report the range against
+                // The engine spoke preprocessed text; report the range against
                 // the original so highlighting tracks the caller's string.
                 start = mSynthNormalization.toOriginalOffset(start);
                 end = mSynthNormalization.toOriginalOffset(end);
