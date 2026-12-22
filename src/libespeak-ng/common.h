@@ -46,6 +46,7 @@ void espeak_srand(long seed);
 long espeak_rand(long min, long max);
 
 int IsAlpha(unsigned int c);
+int IsCombiningAccent(unsigned int c);
 int IsEmoji(unsigned int c);
 int IsRegionalIndicator(unsigned int c);
 int IsEmojiModifier(unsigned int c);
