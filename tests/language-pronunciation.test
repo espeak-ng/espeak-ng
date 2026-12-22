@@ -96,6 +96,8 @@ m'?Ens s'?i3-k?uskl,?0wn@-n w'Olth?V_! sp'?el@-D@-_! p?O s,?yl?of'?on
 '?ER?W,?Ol" "Quizdeltagerne spiste jordbær med fløde, mens cirkusklovnen Walther spillede på xylofon. Ærøål." "Latn"
 test_phon de "v'Ikto:r j'A:kt tsv'Wlf b'OkskEmpf3 kv'e:r_:_: _|,y:b3 de:n gr'o:s@n z'ylt3 d'aIC
 h'aItsWlr,yksto:s,abdEmpf,UN" "Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich. Heizölrückstoßabdämpfung." "Latn"
+test_phon de "_|,anaIn'and3 _|,aUfaIn'and3 _|,aUsaIn'and3 b,aIaIn'and3 d,URCaIn'and3 f,y:RaIn'and3 _|,InaIn'and3 m,ItaIn'and3 n,A:xaIn'and3 _|,UmaIn'and3 f,OnaIn'and3 f,o:RaIn'and3" \
+	"aneinander aufeinander auseinander beieinander durcheinander füreinander ineinander miteinander nacheinander umeinander voneinander voreinander" "einander compounds stress ander"
 test_phon el "ks,escep'azo t'im bz,ixofT'ora vD,eliQm'i;a" "Ξεσκεπάζω τὴν ψυχοφθόρα βδελυγμία." "Grek"
 test_phon en "D@ kw'Ik br'aUn f'0ks dZ'Vmps ,oUv3 D@ l'eIzi d'0g" "The quick brown fox jumps over the lazy dog" "Latn"
 test_phon en "z,Edz'Edm@kb'VgIN" "zzmcbugging" "spelled letters with a prefix and suffix retain the stem"
