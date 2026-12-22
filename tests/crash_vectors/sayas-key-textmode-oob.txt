@@ -1,0 +1,1 @@
+<speak><say-as interpret-as="tts:key">°</say-as></speak>
