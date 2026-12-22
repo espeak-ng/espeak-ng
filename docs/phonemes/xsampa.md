@@ -33,7 +33,7 @@ where there are no conflicts in the representation of that ASCII character.
 
 This document uses a set of phoneme features based on the features originally
 developed by Evan Kirshenbaum. These features are described in the
-[phonemes](phonemes.md) document.
+[phonemes](../phonemes.md) document.
 
 The `_` character is used as a tie bar to join two phonemes, as well as the
 first character in several diacritics. It can be used for affricates, double
