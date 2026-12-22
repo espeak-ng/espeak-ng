@@ -106,7 +106,12 @@ test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
 
+# Dutch letter name of w: [v#e:], not [ve:]
+test_phon nl "b,e:t,e:v#'e:" "btw"
+test_phon nl "v#,e:s'e:" "WC"
+
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
+if [ "${ESPEAK_USE_EMOJI:-1}" = 1 ]; then
 
 # ED-3 - emoji_character
 test_phon en "'e@ri:z" "♈"
@@ -203,10 +208,6 @@ test_phon en "p'aIr@t fl'ag" "🏴‍☠️"
 # input is a full tag sequence, as the codepoints show.
 test_phon en "bl'ak fl'ag" "🏴󠁵󠁳󠁴󠁸󠁿"    # 1F3F4 E0075 E0073 E0074 E0078 E007F  ustx (Texas)
 
-# Dutch letter name of w: [v#e:], not [ve:]
-test_phon nl "b,e:t,e:v#'e:" "btw"
-test_phon nl "v#,e:s'e:" "WC"
-
 # a replacement whose first letter is a non-ASCII capital must be lower cased
 # with towlower2(), not tolower(): the latter dropped the letter entirely
 # (Казахстан was read as "азахстан")
@@ -253,6 +254,7 @@ test_phon th "ch'u:2ni2 w'o2p nga5kh'ue2 n" "👍🏻"
 # bug: https://github.com/espeak-ng/espeak-ng/issues/471
 test_phon sk "sm'eju:tsa s'a tv'a:R" "☺"
 test_phon sk "bl'ax sm'eju:tsa s'a tv'a:R" "blah ☺"
+fi
 
 # bug: https://github.com/espeak-ng/espeak-ng/issues/853
 test_phon fr "profEs'Wr" "PR"
@@ -263,8 +265,20 @@ test_phon fr "dY mil v'E~" "2020"
 # https://github.com/espeak-ng/espeak-ng/issues/1271
 test_phon en "f'u:" "foo.."
 
+# https://github.com/espeak-ng/espeak-ng/issues/2366
+test_phon en "gr'Vb 'Eks s'Iksti f'o@" "grubx64"
+test_phon en "aId'i: v'i: Tr'i:" "idv3"
+test_phon en ",aIp'i: v'i: f'o@" "ipv4"
+test_phon en ",aIp'i: v'i: s'Iks" "ipv6"
+test_phon en "g'u:Id" "guid"
+
 # note 0xad between "ignoring" and "u+ad" there's a 0xad. It is not a whitespace
-test_phon en "Ign'o@rINg,u: pl'Vs 'ad" "Ignoring­u+ad"
+# The name of the plus sign comes from en_emoji.
+if [ "${ESPEAK_USE_EMOJI:-1}" = 1 ]; then
+    test_phon en "Ign'o@rINg,u: pl'Vs 'ad" "Ignoring­u+ad"
+else
+    test_phon en "Ign'o@rINg,u: 'ad" "Ignoring­u+ad"
+fi
 # note 0x200c between 1 and 1
 test_phon fa "j'ek j'ek" "1‌1"
 # note 0x200d after the virama: Kannada ra + virama + ZWJ is the old-style arkavattu

@@ -10,3 +10,4 @@ test_wav en+klatt2 "e55bf0a5cd96d648177f743557c67a791da03f7b" "The quick brown f
 test_wav en+klatt3 "9ed890d032b1bed4a4ef1e3380b68133d0342429" "The quick brown fox jumps over the lazy dog"
 test_wav en+klatt4 "77243123d96113ab747200c5312e4945af4e16f3" "The quick brown fox jumps over the lazy dog"
 test_wav en+klatt5 "6426725d6c5a9053862a5251ff9c1e0a58c29e9b" "The quick brown fox jumps over the lazy dog"
+test_wav ru+klatt af8dd3ca8b7a0e77bbc6c96e3c1d65c5604f9afb "Казнь. Жизнь." "soft n after a consonant at 450 WPM" 450

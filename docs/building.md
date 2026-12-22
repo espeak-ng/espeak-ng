@@ -173,6 +173,8 @@ The following CMake options control which eSpeak NG features are enabled:
 
 | Option               | Description                                  | Default |
 |----------------------|----------------------------------------------|---------|
+| `-DBUILD_NVDA_ADDON` | Build the [NVDA add-on](../nvda-addon/README.md) for Windows. | OFF |
+| `-DUSE_EMOJI`        | Compile emoji names into dictionaries.       | ON (OFF for NVDA) |
 | `-DUSE_KLATT`        | Enable Klatt formant synthesis.              | ON      |
 | `-DUSE_SPEECHPLAYER` | Enable the speechPlayer Klatt implementation.| ON      |
 | `-DUSE_MBROLA`       | Enable MBROLA voice support.                 | ON (if available) |
@@ -185,7 +187,7 @@ The following CMake options control which eSpeak NG features are enabled:
 | `-DWITH_COVERAGE`    | Enable clang source-based coverage instrumentation. | OFF |
 
 __NOTE:__ The `-DUSE_LIBSONIC` option requires that the sonic library and header
-is accessible on the system.
+are accessible on the system. Android and the NVDA add-on build Sonic from source.
 
 #### Extended Dictionary Configuration
 
