@@ -708,13 +708,13 @@ rd	$only
 th	$only
 st	$only
 
-mr	mIst3     $dot
-mrs	mIsI2z    $dot
+mr	mIst3     $dot $nobreak
+mrs	mIsI2z    $dot $nobreak
 //ms               mIz         $dot
-dr	d0kt3	$dot
+dr	d0kt3	$dot $nobreak
 dr	$abbrev $allcaps
 lt	$dot
-prof	$dot
+prof	$dot $nobreak
 rev	$dot
 st	$dot
 

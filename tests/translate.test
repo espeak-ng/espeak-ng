@@ -103,6 +103,20 @@ test_phon nl "m@vr'VU d@ vr'is" "mw. de Vries"
 test_phon nl "b'EIf" "bijv"
 test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
+# A dot after a $nobreak title does not end the clause; other abbreviation dots and sentence dots do
+test_phon en "m'Ist3 sm'IT" "Mr. Smith."
+test_phon en "aI T'aNk d'0kt3 sm'IT fO@ hIz h'Elp" "I thank Dr. Smith for his help."
+test_phon en "'aask pr'0f dZ'oUnz" "Ask Prof. Jones."
+test_phon en "_:_:d'0kt3 sm'IT_:_: l'Eft" "(Dr. Smith) left."
+test_phon en "hi: l'Ivz ,0n 'Elm s@nt
+hi:; Iz h'api" "He lives on Elm St. He is happy."
+test_phon en "En'eIb@L d,i:;'A@
+n'Ekst st'Ep" "Enable DR. Next step."
+test_phon pl "gR'uSki; ,i tag d'alEj
+p'OtEm_ 'idE" "gruszki itd. Potem idę."
+test_phon en "aI s'O: h,Im
+sm'IT l'Eft" "I saw him. Smith left."
+
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
 
