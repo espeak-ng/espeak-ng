@@ -1,0 +1,77 @@
+name: Bug report
+description: The program crashes, fails to build, or behaves differently from what the documentation says.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A wrong pronunciation is not a bug in the program: please use the **Pronunciation problem** form for that.
+
+        First check that the problem is still there in the latest development version. The [online demo](https://odo.lv/Espeak) runs it.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `espeak-ng --version`, a release number or a commit hash, and where you got the program (distribution package, release archive, built from source).
+      placeholder: e.g. eSpeak NG 1.52.0 from Debian 13
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: e.g. Windows 11 x64, Ubuntu 24.04 aarch64, Android 15
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: The part of the program that looks affected. Pick the closest one. It only helps with sorting.
+      options:
+        - Text translation
+        - Dictionary or language rules
+        - Sound synthesis
+        - Phoneme tables
+        - Voices
+        - Library API or command line
+        - Build or install
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command line or API calls, and the input text. Paste text instead of describing it.
+      placeholder: |
+        espeak-ng -v en -q -x "some text"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include any error text verbatim. For a crash, add the sanitizer report or a backtrace if you have one.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Workarounds you tried, related issues, and whether an older version works.
