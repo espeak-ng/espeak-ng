@@ -509,7 +509,9 @@ static int compile_line(CompileContext *ctx, char *linebuf, char *dict_line, int
 			}
 		}
 
-		if ((c == '/') && (p[1] == '/') && (multiple_words == 0))
+		// multiple_words stays set after the closing ) of a multi-word entry,
+		// where step is past LINE_PARSER_MULTIPLE_WORDS
+		if ((c == '/') && (p[1] == '/') && (multiple_words == 0 || step > LINE_PARSER_MULTIPLE_WORDS))
 			c = '\n'; // "//" treat comment as end of line
 
 		switch (step)

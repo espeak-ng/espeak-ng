@@ -63,6 +63,15 @@ compile_bad "an overlong letter group number" '.L55555555555555555555~' "letterg
 # A .L line ending the file without a newline must stop at the end of input.
 compile_bad "a letter group on an unterminated last line" '.group a\n\ta  a\n.L01 xy z' "1 rules, 1 groups"
 
+# A // comment after a multi-word entry ends the line, as it does after a single word.
+printf '.group a\n\ta  a\n.group z\n\tz  z\n' > "$WORK/src/en_rules"
+printf '$textmode\n(zaz-zaz)  zazaz // zaz\nzoz  zazaz // zaz\n' > "$WORK/src/en_list"
+echo -n "compiling en dictionary with a commented multi-word entry ... "
+(cd "$WORK/src" && ESPEAK_DATA_PATH="$WORK/data" "$ESPEAK_BIN" --compile=en >/dev/null 2>&1) || { echo "failed"; exit 1; }
+echo "done"
+check zaz-zaz "z'azaz"
+check zoz "z'azaz"
+
 # A long Cyrillic word is 70 UTF-8 bytes but packs below the 63-byte limit.
 printf '.group а\n\tа  a\n' > "$WORK/src/ru_rules"
 printf 'ааааааааааааааааааааааааааааааааааа  a\n' > "$WORK/src/ru_list"
