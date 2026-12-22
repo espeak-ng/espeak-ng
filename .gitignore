@@ -97,6 +97,7 @@ tests/libfuzzrunner.so*
 # build output
 
 *.html
+!nvda-addon/addon/doc/*/readme.html
 
 src/espeak-ng.1
 src/speak-ng.1
