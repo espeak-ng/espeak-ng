@@ -110,6 +110,11 @@ if (HAVE_LIBSONIC AND USE_LIBSONIC)
   target_include_directories(espeak-ng PRIVATE ${SONIC_INC})
 endif()
 
+if (HAVE_LIBSNDFILE AND USE_LIBSNDFILE)
+  target_link_libraries(espeak-ng PRIVATE ${SNDFILE_LIB} ${SAMPLERATE_LIB})
+  target_include_directories(espeak-ng PRIVATE ${SNDFILE_INC} ${SAMPLERATE_INC})
+endif()
+
 if (HAVE_LIBPCAUDIO AND USE_LIBPCAUDIO)
   target_link_libraries(espeak-ng PRIVATE ${PCAUDIO_LIB})
   target_include_directories(espeak-ng PRIVATE ${PCAUDIO_INC})

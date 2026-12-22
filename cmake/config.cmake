@@ -28,6 +28,7 @@ endif()
 
 option(USE_MBROLA "Use mbrola for speech synthesis" ${HAVE_MBROLA})
 option(USE_LIBSONIC "Use libsonic for faster speech rates" ${HAVE_LIBSONIC})
+option(USE_LIBSNDFILE "Use libsndfile and libsamplerate to convert sound icon and SSML audio files" ${HAVE_LIBSNDFILE})
 option(USE_LIBPCAUDIO "Use libPcAudio for sound output" ${HAVE_LIBPCAUDIO})
 
 option(USE_KLATT "Use klatt for speech synthesis" ON)
