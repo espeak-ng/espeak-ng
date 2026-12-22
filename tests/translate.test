@@ -262,6 +262,13 @@ test_phon fr "profEs'Wr" "PR"
 # https://github.com/espeak-ng/espeak-ng/pull/1148
 test_phon fr "dY mil v'E~" "2020"
 
+# French ordinals in -tième keep /t/; the "patiemment" rule (t before ie + vowel -> s) must not catch them
+test_phon fr "sE~kA~tj'Em" "cinquantième"
+test_phon fr "trA~tj'Em" "trentième"
+test_phon fr "sA~tj'Em" "centième"
+test_phon fr "_|yitj'Em" "huitième"
+test_phon fr "pasjam'A~" "patiemment"
+
 # https://github.com/espeak-ng/espeak-ng/issues/1271
 test_phon en "f'u:" "foo.."
 
