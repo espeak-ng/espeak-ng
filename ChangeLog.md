@@ -38,6 +38,7 @@ bug fixes:
 *  numerous buffer-overflow, out-of-bounds and memory-safety hardening fixes across number, clause, dictionary, letter-lookup, Roman-numeral, klatt and mbrola code (fuzzing-driven) -- Samuel Thibault, Rudi Heitbaum, Jiami Lin, Erik Chan
 *  fixed infinite loop in rule matching with UTF-8 input -- Samuel Thibault
 *  fixed loss of final input byte from stdin -- Samuel Thibault
+*  fixed SSML tags split over lines being spoken when the text is piped to espeak-ng -m; piped SSML is now read whole -- austek
 *  fixed big-endian architecture support in libsonic -- Samuel Thibault
 *  fixed fuzzing of MBROLA voices -- Samuel Thibault
 *  improved error reporting in libpcaudio -- Samuel Thibault
