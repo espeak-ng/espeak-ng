@@ -68,7 +68,7 @@
         э       e
 
 .group и
-        ий      i:      // long in every syllable (WikiPron 205:5 after the first syllable; ы is short there)
+        ий      i:      // long in every syllable (WikiPron 205:5 after the first syllable; it writes ы short there)
         иа      i^a:    // иа, иу: glide + long vowel (ангиа, ангиуд)
         иу      i^U:
         L01L02) и (_     // final и after a consonant is silent
@@ -196,7 +196,7 @@
         я           Ja
 
 .group ы
-        @) ы    i       // after the first syllable ы is short (WikiPron [i]; long vowels contrast only in the first syllable)
+        @) ы    i2      // after the first syllable WikiPron writes ы [i]; it is held like ий there, not reduced (i2 in ph_mongolian)
         ы       i:
 
 

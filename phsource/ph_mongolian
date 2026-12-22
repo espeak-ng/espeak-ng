@@ -1398,6 +1398,9 @@ phoneme e
   IF thisPh(isWordStart) THEN
     length 110   // speaker 100 ms word-initially (aligner; 120 at 128)
   ENDIF
+  IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
+    length 110   // вэ, бэ: speakers hold this э 110 and 170 ms (23 tokens of 18 speakers, 8 of 7); 120 and 173 here
+  ENDIF
   CALL edges_e
   FMT(mongolian/ve/e, 88)
 endphoneme
@@ -1450,7 +1453,7 @@ phoneme i
     length 119   // speaker 89 ms word-initially, 50 measured
   ENDIF
   IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
-    length 200   // би, чи: the narrator's word-final stressed и is about 300 ms (17 би tokens; 180 at 140, heard as бэ ба)
+    length 100   // би, чи: speakers hold this и 100 and 80 ms (98 tokens of 43 speakers, 24 of 19); 114 and 110 here
   ENDIF
   CALL edges_i
   FMT(mongolian/ve/i, 97)
@@ -1587,6 +1590,13 @@ phoneme i:
   ENDIF
   CALL edges_i_long
   FMT(mongolian/ve/i_long, 94)
+endphoneme
+
+// ы after the first syllable (-ын -ыг -ны). WikiPron writes it [i] (174 of 184 words), yet it is no reduced vowel:
+// speakers hold it 70 ms in -ын -ыг, like ий in -ийн -ийг (60, 90 ms), where a reduced vowel takes 30-40 ms.
+phoneme i2
+  CALL i:
+  ipa i
 endphoneme
 
 phoneme O:

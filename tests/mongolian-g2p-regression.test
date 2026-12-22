@@ -7,9 +7,9 @@
 # Golden references. The words of the first block are frequent words that cover every letter and the
 # commonest letter pairs, and whose reading agrees sound for sound with the WikiPron transcription
 # of the word (Wiktionary; compared in IPA, see docs/languages/xgn/mn.md).
-test_phon mn "'avtO#ma#Si#na:r_| x'ymy:si:Nxe:_| z'alU:tShU:di#N_| tN'8g2r8#g28:r_| b'aIra#nd_| dZ'ily:de#d_|" "автомашинаар хүмүүсийнхээ залуучуудын төгрөгөөр байранд жилүүдэд" "agrees with WikiPron"
-test_phon mn "w'irU#steI_| z'UrG2a:dU#G2a:r_| n'eg2dy#g2e:r_| k'OmpjU#te^#r_| m'ONG2O#li#N_| x'UlG2aIla#x_|" "вирустэй зургаадугаар нэгдүгээр компьютер монголын хулгайлах" "agrees with WikiPron"
-test_phon mn "x'yni:g3_| b'yxe#N_| tN'emtsNe#x_| 'Ulsa:s_| G'aIxa#ltaI_| 'avtO#bU#sni#_| '8vtShi#N_|" "хүнийг бүхэн тэмцэх улсаас гайхалтай автобусны өвчин" "agrees with WikiPron"
+test_phon mn "'avtO#ma#Si#na:r_| x'ymy:si:Nxe:_| z'alU:tShU:di2N_| tN'8g2r8#g28:r_| b'aIra#nd_| dZ'ily:de#d_|" "автомашинаар хүмүүсийнхээ залуучуудын төгрөгөөр байранд жилүүдэд" "agrees with WikiPron"
+test_phon mn "w'irU#steI_| z'UrG2a:dU#G2a:r_| n'eg2dy#g2e:r_| k'OmpjU#te^#r_| m'ONG2O#li2N_| x'UlG2aIla#x_|" "вирустэй зургаадугаар нэгдүгээр компьютер монголын хулгайлах" "agrees with WikiPron"
+test_phon mn "x'yni:g3_| b'yxe#N_| tN'emtsNe#x_| 'Ulsa:s_| G'aIxa#ltaI_| 'avtO#bU#sni2_| '8vtShi#N_|" "хүнийг бүхэн тэмцэх улсаас гайхалтай автобусны өвчин" "agrees with WikiPron"
 test_phon mn "x'OjO#rdU#G2a:r_| j'a:m_| 'OrlO#Gq_| x'yndre#l_| x'ymy:se:s_| d'a:tGa#l_| 'yIltShly:le#x_|" "хоёрдугаар яам орлого хүндрэл хүмүүсээс даатгал үйлчлүүлэх" "agrees with WikiPron"
 test_phon mn "'aG2a:rt_| '8:ri:N_| tN'8g2r8#g2i:N_| s'Um_| n'Om_| G'Ura#w_| '8Ng3_| m'8rd8#x_| t'OG2lO:m_| f'ilO#sO#f_|" "агаарт өөрийн төгрөгийн сум ном гурав өнгө мөрдөх тоглоом философи" "agrees with WikiPron"
 

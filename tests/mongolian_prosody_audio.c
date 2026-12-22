@@ -17,8 +17,9 @@
  */
 
 // The phrasing of the mn voice, measured on the samples it produces: where
-// it is silent inside an utterance, and whether its last syllable ends high
-// or low. Nothing here reads the phonemes the translator chose.
+// it is silent inside an utterance, whether its last syllable ends high
+// or low, and how long a short word sounds. Nothing here reads the phonemes
+// the translator chose.
 
 #include "config.h"
 #include "test_assert.h"
@@ -63,17 +64,36 @@ static bool is_silent(short sample)
 	return abs(sample) < SILENCE_LEVEL;
 }
 
+// Where the captured utterance sounds: from its first sample that is not silent to the one after its last.
+static void sounding_span(size_t *first, size_t *last)
+{
+	*first = 0;
+	*last = capture.count;
+	while (*first < *last && is_silent(capture.samples[*first]))
+		(*first)++;
+	while (*last > *first && is_silent(capture.samples[*last - 1]))
+		(*last)--;
+}
+
+// From the first sound of the utterance to its last, in seconds.
+static double sounding_seconds(const char *text)
+{
+	speak(text);
+
+	size_t first;
+	size_t last;
+	sounding_span(&first, &last);
+	return (double)(last - first) / SAMPLE_RATE;
+}
+
 // The longest silence that has sound before and after it, in seconds.
 static double longest_inner_silence(const char *text)
 {
 	speak(text);
 
-	size_t first = 0;
-	size_t last = capture.count;
-	while (first < last && is_silent(capture.samples[first]))
-		first++;
-	while (last > first && is_silent(capture.samples[last - 1]))
-		last--;
+	size_t first;
+	size_t last;
+	sounding_span(&first, &last);
 
 	size_t longest = 0;
 	size_t run = 0;
@@ -177,6 +197,34 @@ static void test_content_question_ends_low(void)
 	TEST_ASSERT(question < statement * 1.05);
 }
 
+static void test_short_final_vowel_is_shorter_than_the_long_one(void)
+{
+	// би чи end in the short и, the same syllables with ий in the long one.
+	// Speakers hold the и of би 100 ms (98 tokens of 43 speakers) and that of чи 80 ms (24 of 19).
+	double bi = sounding_seconds("би");
+	double bii = sounding_seconds("бий");
+	double chi = sounding_seconds("чи");
+	double chii = sounding_seconds("чий");
+	printf("би %.3f s, бий %.3f s, чи %.3f s, чий %.3f s\n", bi, bii, chi, chii);
+
+	TEST_ASSERT(bi < bii);
+	TEST_ASSERT(chi < chii);
+}
+
+static void test_final_e_of_a_one_syllable_word_is_held(void)
+{
+	// Speakers hold the э of вэ бэ as long as the а of та ба: 110 and 170 ms (23 tokens of 18 speakers, 8 of 7)
+	// against 110 and 140 ms. The same syllables with а measure it here.
+	double be = sounding_seconds("бэ");
+	double ba = sounding_seconds("ба");
+	double we = sounding_seconds("вэ");
+	double wa = sounding_seconds("ва");
+	printf("бэ %.3f s, ба %.3f s, вэ %.3f s, ва %.3f s\n", be, ba, we, wa);
+
+	TEST_ASSERT(be > 0.97 * ba);
+	TEST_ASSERT(we > 0.97 * wa);
+}
+
 int main(int argc, char **argv)
 {
 	(void)argc;
@@ -190,6 +238,8 @@ int main(int argc, char **argv)
 	test_pause_after_a_conjunction();
 	test_question_particle_ends_high();
 	test_content_question_ends_low();
+	test_short_final_vowel_is_shorter_than_the_long_one();
+	test_final_e_of_a_one_syllable_word_is_held();
 
 	synth_capture_free(&capture);
 	TEST_ASSERT(espeak_Terminate() == EE_OK);

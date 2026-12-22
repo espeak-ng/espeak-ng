@@ -237,8 +237,8 @@ _17u    'arva#N||'dOl
 // the last spoken word picks the vowel; the stem is the _Nv one; key _Nfr.
 // Clock times: "18:27 цагт" арван найман цаг хорин долоон минутад. _min_<word> marks a word that
 // counts hours and gives the minute word said instead; _hour_from and _min_from start a range.
-_date_y      'Oni#        // 2020.09.01: оны, сарын
-_date_m      s'ari#N
+_date_y      'Oni2        // 2020.09.01: оны, сарын
+_date_m      s'ari2N
 _hour        ts'ag
 _hour_from   ts'aga:s
 _min_from    m'inU#ta:s
@@ -273,21 +273,21 @@ _0Mfr   a:s
 // No entry after a long vowel (зургааг, долоог, наяг, зууг).
 _0ac    i:g
 _1ac    i:g
-_2ac    i#g
-_3ac    i#g
+_2ac    i2g
+_3ac    i2g
 _4ac    i:g
-_5ac    i#g
-_8ac    i#g
+_5ac    i2g
+_8ac    i2g
 _9ac    i:g
-_10ac   i#g
+_10ac   i2g
 _20ac   i:g
 _30ac   i:g
 _40ac   i:g
 _50ac   i:g
-_60ac   i#g
-_70ac   i#g
+_60ac   i2g
+_70ac   i2g
 _90ac   i:g
-_0Mac   i#g
+_0Mac   i2g
 _1C0v   'zU:G2
 _2C0v   'xOjO#r||'zU:G2
 _3C0v   'gUrva#N||'zU:G2
@@ -384,23 +384,23 @@ _0M4    'ix'naja:d
 
 // Decimal fractions name the tenths, hundredths etc. first (NUM_DFRACTION_6):
 // 7,4 is долоо аравны дөрөв, 0,25 тэг зууны хорин тав.
-_0Z1    'ara#vni#||
-_0Z2    'zU:ni#||
-_0Z3    'mJaNga#ni#||
-_0Z4    'arva#m||'mJaNga#ni#||
-_0Z5    'zU:m||'mJaNga#ni#||
+_0Z1    'ara#vni2||
+_0Z2    'zU:ni2||
+_0Z3    'mJaNga#ni2||
+_0Z4    'arva#m||'mJaNga#ni2||
+_0Z5    'zU:m||'mJaNga#ni2||
 
 // Case endings after a number or an acronym ("10-нд", "17-ны", "5-аас", "ЭМЯ-нд"): part of the word before,
-// so short and unstressed (alone, a written ы would be a stressed first-syllable [iː]).
+// so unstressed, with the ы of a later syllable (alone, a written ы would be a stressed first-syllable [iː]).
 нд      nd
-ны      ni# $u
+ны      ni2 $u
 ний     ni: $u
-ын      i#N $u
+ын      i2N $u
 ийн     i:N $u
-ыг      i#g $u
+ыг      i2g $u
 ийг     i:g $u
-ныг     ni#g $u
-тын     ti#N $u
+ныг     ni2g $u
+тын     ti2N $u
 гаад    ga:d $u
 аас     a:s $u
 ээс     e:s $u
@@ -464,34 +464,34 @@ _0Z5    'zU:m||'mJaNga#ni#||
 (нт ийн)    нийтийн тооллын $text $allcaps
 
 // Fractions say the denominator first, in the genitive: 1/2 хоёрны нэг, 3/4 дөрөвний гурав.
-(1 / 2)     'xOjO#rni#||'neg
-(1 / 3)     'gUra#vni#||'neg
-(2 / 3)     'gUra#vni#||'xOjO#r
+(1 / 2)     'xOjO#rni2||'neg
+(1 / 3)     'gUra#vni2||'neg
+(2 / 3)     'gUra#vni2||'xOjO#r
 (1 / 4)     'd8r8#vni:||'neg
 (2 / 4)     'd8r8#vni:||'xOjO#r
 (3 / 4)     'd8r8#vni:||'gUra#v
-(1 / 5)     'tavni#||'neg
-(2 / 5)     'tavni#||'xOjO#r
-(3 / 5)     'tavni#||'gUra#v
-(4 / 5)     'tavni#||'d8r8#v
-(1 / 6)     'zUrga:ni#||'neg
-(2 / 6)     'zUrga:ni#||'xOjO#r
-(3 / 6)     'zUrga:ni#||'gUra#v
-(4 / 6)     'zUrga:ni#||'d8r8#v
-(5 / 6)     'zUrga:ni#||'tav
-(1 / 7)     'dOlO:ni#||'neg
-(2 / 7)     'dOlO:ni#||'xOjO#r
-(3 / 7)     'dOlO:ni#||'gUra#v
-(4 / 7)     'dOlO:ni#||'d8r8#v
-(5 / 7)     'dOlO:ni#||'tav
-(6 / 7)     'dOlO:ni#||'zUrga:
-(1 / 8)     'naImni#||'neg
-(2 / 8)     'naImni#||'xOjO#r
-(3 / 8)     'naImni#||'gUra#v
-(4 / 8)     'naImni#||'d8r8#v
-(5 / 8)     'naImni#||'tav
-(6 / 8)     'naImni#||'zUrga:
-(7 / 8)     'naImni#||'dOlO:
+(1 / 5)     'tavni2||'neg
+(2 / 5)     'tavni2||'xOjO#r
+(3 / 5)     'tavni2||'gUra#v
+(4 / 5)     'tavni2||'d8r8#v
+(1 / 6)     'zUrga:ni2||'neg
+(2 / 6)     'zUrga:ni2||'xOjO#r
+(3 / 6)     'zUrga:ni2||'gUra#v
+(4 / 6)     'zUrga:ni2||'d8r8#v
+(5 / 6)     'zUrga:ni2||'tav
+(1 / 7)     'dOlO:ni2||'neg
+(2 / 7)     'dOlO:ni2||'xOjO#r
+(3 / 7)     'dOlO:ni2||'gUra#v
+(4 / 7)     'dOlO:ni2||'d8r8#v
+(5 / 7)     'dOlO:ni2||'tav
+(6 / 7)     'dOlO:ni2||'zUrga:
+(1 / 8)     'naImni2||'neg
+(2 / 8)     'naImni2||'xOjO#r
+(3 / 8)     'naImni2||'gUra#v
+(4 / 8)     'naImni2||'d8r8#v
+(5 / 8)     'naImni2||'tav
+(6 / 8)     'naImni2||'zUrga:
+(7 / 8)     'naImni2||'dOlO:
 (1 / 9)     'j8sni:||'neg
 (2 / 9)     'j8sni:||'xOjO#r
 (3 / 9)     'j8sni:||'gUra#v
@@ -500,15 +500,15 @@ _0Z5    'zU:m||'mJaNga#ni#||
 (6 / 9)     'j8sni:||'zUrga:
 (7 / 9)     'j8sni:||'dOlO:
 (8 / 9)     'j8sni:||'naIm
-(1 / 10)    'ara#vni#||'neg
-(2 / 10)    'ara#vni#||'xOjO#r
-(3 / 10)    'ara#vni#||'gUra#v
-(4 / 10)    'ara#vni#||'d8r8#v
-(5 / 10)    'ara#vni#||'tav
-(6 / 10)    'ara#vni#||'zUrga:
-(7 / 10)    'ara#vni#||'dOlO:
-(8 / 10)    'ara#vni#||'naIm
-(9 / 10)    'ara#vni#||'j8s
+(1 / 10)    'ara#vni2||'neg
+(2 / 10)    'ara#vni2||'xOjO#r
+(3 / 10)    'ara#vni2||'gUra#v
+(4 / 10)    'ara#vni2||'d8r8#v
+(5 / 10)    'ara#vni2||'tav
+(6 / 10)    'ara#vni2||'zUrga:
+(7 / 10)    'ara#vni2||'dOlO:
+(8 / 10)    'ara#vni2||'naIm
+(9 / 10)    'ara#vni2||'j8s
 
 
 // ============================================================
@@ -658,8 +658,8 @@ _??     t'emde#g        // another sign
 // "та нар": the plural нар after та is unstressed and short (the speaker's а 30-40 ms); stressed, its а
 // was heard as long ("танаар"). After "та": a phrase entry must follow its first word's own entry.
 (та нар)      t'a||n%ar
-(та нарын)    t'a||n%ari#N
-(та нарыг)    t'a||n%ari#g
+(та нарын)    t'a||n%ari2N
+(та нарыг)    t'a||n%ari2g
 (та нарт)     t'a||n%art
 (та нартай)   t'a||n%artaI
 (та нараас)   t'a||n%ara:s

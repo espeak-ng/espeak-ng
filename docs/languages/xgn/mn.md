@@ -42,7 +42,8 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 | ө | `8` | o | front |
 | ү | `y` | u | front |
 | и | `i` | i | neutral |
-| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters and ий are long; ы is long [iː] in the first syllable, short after it |
+| аа оо уу ээ өө үү ий ы | `a:` … `i:` | aː … iː | doubled letters and ий are long; ы is long [iː] in the first syllable |
+| ы after the first syllable | `i2` | i | written [i] as in WikiPron, but held like ий there, not reduced: speakers hold it 70 ms in -ын -ыг (ий 60 and 90 ms, a reduced vowel 30–40 ms) |
 | иа иу, final ио | `i^a:` … | i̯aː … | glide + long vowel (ангиа, хорио); the glide has its own [j] frames (`j_j`), since the vowel's start replaces й's |
 | ай | `aI` | ɛː | a steady long fronted vowel (WikiPron; Svantesson et al. 2005) |
 | ой уй эй үй | `OI UI eI yI` | | vowel + й, gliding toward [i] |
@@ -62,9 +63,11 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
 - **Durations** follow the narrator: first-syllable short vowels about 60 ms, long vowels about
   120 ms, reduced vowels about 40 ms. A vowel directly before a pause is about 1.7 times as long
   (`length_mods_mn` in `setlengths.c`): long vowels about 170 ms.
-  Two lengths follow the male Common Voice and FLEURS speakers instead: reduced vowels are a quarter longer
-  (а a half), because at this voice's slower tempo they were short for their neighbours, and ээ inside a word is
-  1.5 times э (it was 1.24 times; those speakers have 1.8).
+  Three lengths follow the male Common Voice and FLEURS speakers instead: reduced vowels are a quarter longer
+  (а a half), because at this voice's slower tempo they were short for their neighbours, ээ inside a word is
+  1.5 times э (it was 1.24 times; those speakers have 1.8), and the vowel that ends a one-syllable word: the и of
+  би чи is 110 ms (43 Common Voice speakers hold it 100 and 80 ms; fitted to the narrator's 300 ms it was 226 ms,
+  longer than the ий of бий), the э of вэ бэ 120 and 170 ms (speakers 110 and 170 ms; it was 76 and 126 ms).
 
 - **Formants and edges.** Every vowel is three pieces (files in `phsource/mongolian/ve/`): a start chosen by the sound
   before it (`VowelStart`), a held centre, and an ending chosen by the sound after it (`VowelEnding`), in a procedure
@@ -263,6 +266,10 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
   28; 6 and 11 before `Gx`). Speakers' г before т is a fricative too, so part of the spelling comes from the word,
   which the recognizer does not always find. в between vowels is still heard as р, г or л in four of ten cases (30 of
   49 right), в before a pause as г, м or й in three of ten (22 of 30 right).
+- After р л н в speakers' г before a vowel has no silent closure, only 20–50 ms of voiced narrowing; the voice's
+  has a closure. Four trials without the silence or with the narrowing were not recognised better (70 sentences
+  with such г: letter error 12.0 % as it is, 12.2–13.1 % in the trials; between vowels the weak г was written р),
+  so it is left as it is.
 - п is still weak: a recognizer writes it right 13 times of 36 and takes it for т in most of the rest. Its release is
   as dark as speakers', but the vowel after it starts as after any other consonant; the 34 recordings of п were too
   few to measure that start.
@@ -291,15 +298,20 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 - `tests/mongolian_*.c`: programs that synthesize through the library and read only the samples:
   `audio_validation` (clipping, bursts near full scale, clicks, DC offset, long silences, durations), `deterministic_output` (the same
   text gives the same samples, whatever was spoken before), `prosody` (where the voice is silent inside an
-  utterance, and whether it ends high or low), `performance` (95 % of the sentences at a real-time factor of
+  utterance, whether it ends high or low, and how long a one-syllable word sounds), `performance` (95 % of the sentences at a real-time factor of
   0.25 or less) and `fuzz` (seeded malformed input; `MONGOLIAN_FUZZ_ITERATIONS` sets how many). The last two
   are built on Unix only.
 
 When changing Mongolian, also check that no other language's output changes. The engine
-options above are only enabled for `mn`. Two engine changes apply to every language: each utterance starts
+options above are only enabled for `mn`. Three engine changes apply to every language: each utterance starts
 from the same synthesizer state (`WavegenStartUtterance`: the same text gives the same samples whatever was
-spoken before, and a variant's echo of the previous utterance no longer leaks into the next), and a
-`.replace` match is started afresh at a character the clause loop reads again (`RestartSubstituteChar`).
+spoken before, and a variant's echo of the previous utterance no longer leaks into the next), a
+`.replace` match is started afresh at a character the clause loop reads again (`RestartSubstituteChar`), and
+a text is finished only when the wave generator has delivered the end of its sound (`Synthesize`: the rest of a
+variant's echo was cut off at the end of a buffer, without `espeakENDPAUSE` about 1 % of full scale above zero
+with `mn+f3`, and with it too once the end pause is shorter than the echo, from about 350 words a minute:
+`en+f3 -s 480` ended 72 ms early. Only that end is new: the samples before it are the same, and voices without
+an echo give the same output at every speed).
 Run the tests once with `-DUSE_EMOJI=OFF` too.
 
 ## References
