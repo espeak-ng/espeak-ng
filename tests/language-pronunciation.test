@@ -401,6 +401,9 @@ test_phon tk "tYRkm'WntSW
 t'YRkmWn n'ili" "Türkmençe, Türkmen dili" "Latn"
 test_phon tr "piZ'amaL@ hast'a j'a:@z SofW*'E tSabudZ'ak Jyv&nd'I
 SISlid'E_:_: byj'Yk tS'Wp j@:@nLa*'@" "Pijamalı hasta yağız şoföre çabucak güvendi. Şişli’de büyük çöp yığınları." "Latn"
+test_phon tr "'evEt h'aj@R n'as@L S'ImdI j'a*@n b'ugYn s'OnRa b'&lkI h'em&n" "evet hayır nasıl şimdi yarın bugün sonra belki hemen" "non-final stress"
+test_phon tr "aLm'andZa a*'aptSa bULg'aRdZa fRans'@zdZa InJil'IzdZE Ispanj'OLdZa itaLj'andZa Zap'OndZa R'UstSa" "Almanca Arapça Bulgarca Fransızca İngilizce İspanyolca İtalyanca Japonca Rusça" "language names"
+test_phon tr "s'@f@R sek'Iz dok'Uz ot'Uz sEks'&n dOks'an" "sıfır sekiz dokuz otuz seksen doksan" "number words"
 test_phon tt "b0rL'Vq keSel'&r d'& 0z'0t h'&m 'yz 0brujLAr'V h'&m xoquqLAr'V jAGVnn'An t'iN bup'Vp tuAp'Ar
 0L0rG'A 0q'VL h'&m wWZ;d'An birelQ'&n h'&m b'&rb&rsen'& q0r0t'A tuGAnnArS;'A mWnAs&b&tt'& buLVrG'A tieSl'&r" "Барлык кешеләр дә азат һәм үз абруйлары һәм хокуклары ягыннан тиң бупып туапар. Аларга акыл һәм вөҗдан бирелгән һәм бәр-бәрсенә карата туганнарча мөнасәбәттә булырга тиешләр." "Cyrl"
 test_phon ur "t.#'Vnd. m'e~

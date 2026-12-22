@@ -33,6 +33,12 @@ test_phon lv "p'ietsi s'eSdesmit tS'etRi s'imts d'ivdesmit tR'i:s tS'etRi t'u:ks
 test_phon it "dz'E*o_| 'items" "0 items" "NUM_SINGLE_VOWEL"
 test_phon sk "dv'ana:st; t;'isi:ts_! t@-*'ist'o St'i*itsat;p'&t;" "12345" "mixed"
 
+echo "... tr (Turkish)"
+
+test_phon tr "s'@f@R b'iR ic'i 'ytS d'WRt b'ES aLt'@ jed'i sec'Iz dok'uz" "0 1 2 3 4 5 6 7 8 9" "units"
+test_phon tr "'on jiRm'i ot'uz k'@Rk ell'i aLtm'@S jetm'iS seks'En doks'an" "10 20 30 40 50 60 70 80 90" "tens"
+test_phon tr ",ondok'uz doks'an dok'uzj'yz dok'uz" "19 90 909" "nines"
+
 echo "... ru (Russian decimal fractions, issue #2577)"
 
 test_phon ru "n'ol; _:'i_:dv;In'A_:tsVt; t'ys;itS; t@-r;'ista# s'o@-rV#kp;'At;_stV#t'ys;itS;nYx" "0,12345"
