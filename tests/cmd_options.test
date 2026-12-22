@@ -17,3 +17,5 @@ wi:; A@ t'EstIN l'aInlENT wi:; A@ t'EstIN l'aInlENT l'aIk D'Is" "We are
 We are testing
 We are testing linelength
 We are testing linelength like this" "Linelength" "-l 15"
+test_phon en "h@l'oU w'3:ld
+d'0t" "Hello world." "Final punctuation is announced (#866)" "--punct"

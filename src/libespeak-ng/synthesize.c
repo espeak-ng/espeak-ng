@@ -37,6 +37,7 @@
 #include "intonation.h"           // for CalcPitches
 #include "mbrola.h"               // for MbrolaGenerate, mbrola_name
 #include "phoneme.h"              // for PHONEME_TAB, phVOWEL, phLIQUID, phN...
+#include "readclause.h"           // for SplitCharPending
 #include "setlengths.h"           // for CalcLengths
 #include "soundicon.h"               // for soundicon_tab, n_soundicon
 #include "synthdata.h"            // for InterpretPhoneme, GetEnvelope, Inte...
@@ -1560,7 +1561,7 @@ int SpeakNextClause(int control)
 		return 0;
 	}
 
-	if (text_decoder_eof(p_decoder)) {
+	if (text_decoder_eof(p_decoder) && !SplitCharPending()) {
 		skipping_text = false;
 		return 0;
 	}
