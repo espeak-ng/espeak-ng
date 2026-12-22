@@ -1023,6 +1023,16 @@ _re)	name		_^_en
         o (rr      o         // zorro
    C)   o (me_     o         // atome, chrome
   _C)   o (me_     O         // Rome tome
+        o (Ces_    O         // notes votes codes
+        o (Ches_   O         // poches
+        o (gnes_   O         // rognes
+        o (gue_    O         // dialogue drogue
+        o (gues_   O         // dialogues
+        o (que_    O         // époque toque
+        o (ques_   O         // époques
+   C)   o (mes_    o         // atomes chromes
+  _C)   o (mes_    O         // Romes tomes
+   C)   o (ses_    o         // roses choses
         o (sA      o         // position
         o (zA      o         // Mozilla
         o (tr      o         // votre

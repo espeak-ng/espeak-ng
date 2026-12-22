@@ -131,6 +131,13 @@ test_phon fi "l'orun s'aNNem p'ieneksI h'yYdyksI j'&iv&t s'uomeN k'irjaimet" "Lo
 test_phon fr "byv'e d@- s@- (en)w'Iski(fr) k@ l@- patr'O~ Z'yZ fam'Y
 sa m@- f'E p'Wr d@- fEt'e nO'El l'a
 syr sEt 'il bizarO'id u yn m'Er e sa- m'o:m es'E d@- m@- ty'e_! av,Ek W~ gat'o a la- sig'y bryl'e" "Buvez de ce whisky que le patron juge fameux. Ça me fait peur de fêter noël là, sur cette île bizarroïde où une mère et sa môme essaient de me tuer avec un gâteau à la cigüe brûlé." "Latn"
+test_phon fr "n'Ot n'Ot v'Ot v'Ot k'Od k'Od" "note notes vote votes code codes" "Latn"
+test_phon fr "ek'Ol p'OS kl'OS protok'Ol" "écoles poches cloches protocoles" "Latn"
+test_phon fr "djal'Og dr'Og ep'Ok t'Ok" "dialogue drogue époque toque" "Latn"
+test_phon fr "djal'Og" "dialogues" "Latn"
+test_phon fr "ep'Ok" "époques" "Latn"
+test_phon fr "at'om" "atomes" "Latn"
+test_phon fr "r'oz" "roses" "Latn"
 test_phon ga "d'u@skIl; 'i:@s@ 'u:rva#k n@ h'o:iQ\"@ b'anIh@ p'o:r 'e:v@ ,0g@s 'A:a#v" "D’fhuascail Íosa Úrmhac na hÓighe Beannaithe pór Éava agus Ádhaimh" "Latn"
 test_phon gd "m'us d'a:g_:_: k;'E:d;'u:n@ R'O:b 'i: l^'e 'ob" "Mus d’fhàg Cèit-Ùna ròp Ì le ob." "Latn"
 test_phon gn "m,aym'a_| ,yByp'o**a_| o'u k'o_| yB'y_| 'a**i_| ,in^ap,yty_!y**'e h'a_| ,ete'i~Sa t,eko**,uBiS,a**eNd'a h'a_| ,akat'uap,e J^,eQu,e**ek'ope
