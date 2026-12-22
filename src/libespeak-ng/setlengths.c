@@ -417,7 +417,8 @@ void CalcLengths(Translator *tr)
 		switch (type)
 		{
 		case phPAUSE:
-			last_pitch = 0;
+			if (!((tr->langopts.word_gap & 0x40) && (p->ph->code == phonPAUSE_VSHORT)))
+				last_pitch = 0;
 			break;
 		case phSTOP:
 			last_pitch = 0;
@@ -703,6 +704,18 @@ void CalcLengths(Translator *tr)
 					p->env = env2;
 				} else
 					prev->env = PITCHfall;
+
+				if (tr->langopts.sonorant_glide_onset && (ix >= 2) && (prev->type == phLIQUID) && !prev->newword) {
+					PHONEME_LIST *onset = &phoneme_list[ix-2];
+					if ((onset->type == phLIQUID) || (onset->type == phNASAL)) {
+						// the sonorant takes the first half of the movement into the vowel, the glide the second
+						int middle = (last_pitch + pitch_start) / 2;
+						onset->pitch1 = last_pitch;
+						onset->pitch2 = middle;
+						onset->env = prev->env;
+						prev->pitch1 = middle;
+					}
+				}
 
 				prev->length = length_mod;
 

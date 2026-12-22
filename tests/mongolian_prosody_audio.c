@@ -17,9 +17,9 @@
  */
 
 // The phrasing of the mn voice, measured on the samples it produces: where
-// it is silent inside an utterance, whether its last syllable ends high
-// or low, and how long a short word sounds. Nothing here reads the phonemes
-// the translator chose.
+// it is silent inside an utterance, how far its pitch moves, whether its last
+// syllable ends high or low, and how long a short word sounds. Nothing here
+// reads the phonemes the translator chose.
 
 #include "config.h"
 #include "test_assert.h"
@@ -43,8 +43,16 @@ enum {
 	// The voice's pitch stays between these; three of the longest periods fit the window.
 	LOWEST_PITCH_HZ = 60,
 	HIGHEST_PITCH_HZ = 400,
-	PITCH_WINDOW = 3 * SAMPLE_RATE / LOWEST_PITCH_HZ
+	PITCH_WINDOW = 3 * SAMPLE_RATE / LOWEST_PITCH_HZ,
+	// the pitch contour is read every 10 ms
+	PITCH_STEP = SAMPLE_RATE / 100
 };
+
+// A stretch is voiced when it is this much like itself one period later.
+static const double VOICED_LIKENESS = 0.9;
+
+// A voiced consonant whose pitch moves a semitone in a period is this much like itself, noise less.
+static const double MOVING_PITCH_LIKENESS = 0.6;
 
 // A stop's closure is silent for up to about 0.15 s; a pause between phrases is longer.
 static const double PHRASE_PAUSE_SECONDS = 0.2;
@@ -105,24 +113,30 @@ static double longest_inner_silence(const char *text)
 	return (double)longest / SAMPLE_RATE;
 }
 
-// The pitch of the last PITCH_WINDOW samples before the final silence, in Hz:
-// the lag at which that stretch is most like itself.
-static double final_pitch(const char *text)
+static int peak_level(void)
 {
-	speak(text);
-
-	// the last 10 ms that reach a tenth of the utterance's peak: the end of the last vowel
 	int peak = 0;
 	for (size_t i = 0; i < capture.count; i++) {
 		if (abs(capture.samples[i]) > peak)
 			peak = abs(capture.samples[i]);
 	}
-	size_t end = capture.count;
-	while (end > (size_t)PITCH_WINDOW && abs(capture.samples[end - 1]) < peak / 10)
-		end--;
-	TEST_ASSERT(end > (size_t)PITCH_WINDOW);
-	const short *window = &capture.samples[end - PITCH_WINDOW];
+	return peak;
+}
 
+// Whether PITCH_WINDOW samples reach a tenth of the utterance's peak: a quieter stretch has no pitch to read.
+static bool sounds(const short *window, int peak)
+{
+	for (int i = 0; i < PITCH_WINDOW; i++) {
+		if (abs(window[i]) >= peak / 10)
+			return true;
+	}
+	return false;
+}
+
+// The pitch of PITCH_WINDOW samples in Hz: the lag at which the stretch is most like itself.
+// `likeness` is 1 for a stretch that repeats exactly.
+static double pitch_of(const short *window, double *likeness)
+{
 	double best_likeness = 0;
 	int best_lag = 0;
 	for (int lag = SAMPLE_RATE / HIGHEST_PITCH_HZ; lag <= SAMPLE_RATE / LOWEST_PITCH_HZ; lag++) {
@@ -134,14 +148,99 @@ static double final_pitch(const char *text)
 			energy_a += (double)window[i] * window[i];
 			energy_b += (double)window[i + lag] * window[i + lag];
 		}
-		double likeness = product / sqrt(energy_a * energy_b + 1);
-		if (likeness > best_likeness) {
-			best_likeness = likeness;
+		double this_likeness = product / sqrt(energy_a * energy_b + 1);
+		if (this_likeness > best_likeness) {
+			best_likeness = this_likeness;
 			best_lag = lag;
 		}
 	}
 	TEST_ASSERT(best_lag > 0);
+	*likeness = best_likeness;
 	return (double)SAMPLE_RATE / best_lag;
+}
+
+// The pitch of the last PITCH_WINDOW samples before the final silence, in Hz.
+static double final_pitch(const char *text)
+{
+	speak(text);
+
+	// the last 10 ms that reach a tenth of the utterance's peak: the end of the last vowel
+	int peak = peak_level();
+	size_t end = capture.count;
+	while (end > (size_t)PITCH_WINDOW && abs(capture.samples[end - 1]) < peak / 10)
+		end--;
+	TEST_ASSERT(end > (size_t)PITCH_WINDOW);
+
+	double likeness;
+	return pitch_of(&capture.samples[end - PITCH_WINDOW], &likeness);
+}
+
+static int compare_doubles(const void *a, const void *b)
+{
+	double difference = *(const double *)a - *(const double *)b;
+	return (difference > 0) - (difference < 0);
+}
+
+// How far the pitch moves in an utterance: from the 5th to the 95th percentile of
+// its voiced stretches, in semitones.
+static double pitch_range_semitones(const char *text)
+{
+	speak(text);
+
+	int peak = peak_level();
+	size_t capacity = capture.count / PITCH_STEP + 1;
+	double *pitches = malloc(capacity * sizeof(double));
+	TEST_ASSERT(pitches != NULL);
+
+	size_t voiced = 0;
+	for (size_t start = 0; start + PITCH_WINDOW <= capture.count; start += PITCH_STEP) {
+		const short *window = &capture.samples[start];
+		if (!sounds(window, peak))
+			continue;
+
+		double likeness;
+		double pitch = pitch_of(window, &likeness);
+		if (likeness >= VOICED_LIKENESS)
+			pitches[voiced++] = pitch;
+	}
+	TEST_ASSERT(voiced >= 20);
+
+	qsort(pitches, voiced, sizeof(double), compare_doubles);
+	double low = pitches[voiced / 20];
+	double high = pitches[voiced - 1 - voiced / 20];
+	free(pitches);
+	return 12 * log2(high / low);
+}
+
+// The deepest fall of the pitch from one voiced stretch to the next one that follows within 80 ms, in semitones:
+// a tune falls a few semitones in a syllable, only a break in the pitch falls further in so short a time.
+// For utterances of vowels and voiced consonants: a consonant whose pitch moves is less like itself than a vowel.
+static double steepest_pitch_fall(const char *text)
+{
+	speak(text);
+
+	const size_t reach = 8 * PITCH_STEP;
+	int peak = peak_level();
+	double steepest = 0;
+	double previous_pitch = 0;
+	size_t previous_start = 0;
+	for (size_t start = 0; start + PITCH_WINDOW <= capture.count; start += PITCH_STEP) {
+		const short *window = &capture.samples[start];
+		if (!sounds(window, peak))
+			continue;
+		double likeness;
+		double pitch = pitch_of(window, &likeness);
+		if (likeness < MOVING_PITCH_LIKENESS)
+			continue;
+		if (previous_pitch > 0 && start - previous_start <= reach) {
+			double fall = 12 * log2(previous_pitch / pitch);
+			if (fall > steepest)
+				steepest = fall;
+		}
+		previous_pitch = pitch;
+		previous_start = start;
+	}
+	return steepest;
 }
 
 static void test_pauses_at_punctuation(void)
@@ -171,6 +270,30 @@ static void test_pause_after_a_conjunction(void)
 
 	TEST_ASSERT(after_conjunction >= PHRASE_PAUSE_SECONDS);
 	TEST_ASSERT(without < PHRASE_PAUSE_SECONDS);
+}
+
+static void test_pitch_of_a_statement_moves_as_far_as_a_speakers(void)
+{
+	// 85 speakers reading 1219 sentences move 8.0 semitones in a sentence (quartiles 6.3 and 10.0);
+	// with a rise of 6 semitones into every word's second syllable the voice moved 13.4, which a listener
+	// heard as waving
+	double range = pitch_range_semitones("Өнөөдөр цаг агаар сайхан байна.");
+	printf("pitch range of a statement %.1f semitones\n", range);
+
+	TEST_ASSERT(range < 10.0);
+}
+
+static void test_front_word_is_a_little_higher_than_a_back_word(void)
+{
+	// Speakers say a word with э ө ү 0.5 to 0.7 semitones higher than one with а о у (the first and the second
+	// vowel of 7700 words of 85 speakers); the voice said it 2 to 2.5 higher
+	double front = final_pitch("дээ.");
+	double back = final_pitch("даа.");
+	double raise = 12 * log2(front / back);
+	printf("final pitch: front word %.0f Hz, back word %.0f Hz, %.1f semitones higher\n", front, back, raise);
+
+	TEST_ASSERT(raise > 0.2);
+	TEST_ASSERT(raise < 1.0);
 }
 
 static void test_question_particle_ends_high(void)
@@ -225,6 +348,31 @@ static void test_final_e_of_a_one_syllable_word_is_held(void)
 	TEST_ASSERT(we > 0.97 * wa);
 }
 
+static void test_pitch_runs_on_from_word_to_word(void)
+{
+	// Speakers' м н л в р й that starts a word after a vowel is as high as the vowel it leads into (0.0 semitones,
+	// quartiles -1.2 and +0.8; 2505 tokens of 85 speakers). The voice's fell 4 to 10 semitones under the previous
+	// word's end and rose again, in every word, because the 1 ms word boundary counted as a pause
+	double before_j = steepest_pitch_fall("Энэ юу вэ?");
+	double before_n = steepest_pitch_fall("Манай найз ирнэ.");
+	printf("steepest fall of the pitch within 80 ms: Энэ юу вэ %.1f semitones, Манай найз ирнэ %.1f\n", before_j, before_n);
+
+	TEST_ASSERT(before_j < 4);
+	TEST_ASSERT(before_n < 4);
+}
+
+static void test_pitch_does_not_dip_between_a_sonorant_and_its_glide(void)
+{
+	// Speakers' pitch from м н л р through й into the vowel has no dip (0.1 semitones over the lower end; 112
+	// tokens of 85 speakers). The voice's sonorant fell to 4 semitones under the vowel, 7 under the word before.
+	double in_lj = steepest_pitch_fall("Манай лянхуа.");
+	double in_nj = steepest_pitch_fall("Манай няалдав.");
+	printf("steepest fall of the pitch within 80 ms: Манай лянхуа %.1f semitones, Манай няалдав %.1f\n", in_lj, in_nj);
+
+	TEST_ASSERT(in_lj < 4);
+	TEST_ASSERT(in_nj < 4);
+}
+
 int main(int argc, char **argv)
 {
 	(void)argc;
@@ -236,10 +384,14 @@ int main(int argc, char **argv)
 	test_pauses_at_punctuation();
 	test_no_pause_inside_a_phrase();
 	test_pause_after_a_conjunction();
+	test_front_word_is_a_little_higher_than_a_back_word();
+	test_pitch_of_a_statement_moves_as_far_as_a_speakers();
 	test_question_particle_ends_high();
 	test_content_question_ends_low();
 	test_short_final_vowel_is_shorter_than_the_long_one();
 	test_final_e_of_a_one_syllable_word_is_held();
+	test_pitch_runs_on_from_word_to_word();
+	test_pitch_does_not_dip_between_a_sonorant_and_its_glide();
 
 	synth_capture_free(&capture);
 	TEST_ASSERT(espeak_Terminate() == EE_OK);

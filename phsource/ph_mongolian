@@ -1708,6 +1708,16 @@ phoneme &
   FMT(mongolian/a_pal)
 endphoneme
 
+// я after м н (мянга, нягт): speakers release the nasal straight into a front vowel that opens, its second
+// formant at 2000 Hz at the release and 1700 Hz 80 ms later (85 speakers, 112 tokens). ja_pal is a_pal that
+// starts there. As a glide and а (J a) a recognizer heard the word without its nasal (мянга as янга).
+phoneme &^
+  ipa ʲa
+  vwl flag2 starttype #e endtype #e
+  length 125
+  FMT(mongolian/ja_pal)
+endphoneme
+
 phoneme &:
   ipa aː
   vwl flag2 starttype #a endtype #i
@@ -1743,6 +1753,11 @@ endphoneme
 // words (about 2.3 kHz). Voiceless unaspirated stop after a pause (VOT about 20 ms), voiced
 // approximant between voiced sounds, weak and mostly unreleased before a consonant.
 // After the aspirated т WikiPron writes the unaspirated г as [ɢ] [ɡ] (даатгал, бэлтгэл, нийтгэх, сэтгүүл: 10:3).
+// The releases of г carry no more noise above 2.5 kHz than speakers': q_burst, q_burst_round and q_once are
+// ustop/q and ustop/q_u with 8 dB less from 3 kHz up, g_burst has 8 dB less from 3 kHz and 11 dB less from 5 kHz.
+// The strongest 20 ms of speakers' г lies 27 and 32 dB under their vowels in 2.5-4.5 and 4.5-7.5 kHz before a vowel
+// of a back word, 24 and 28 dB at the start of one, 26 and 34 dB at the start of a front word (85 speakers, 4400
+// tokens); the unfiltered releases were 7 to 11 dB over that and were heard as a noise behind the voice.
 phoneme G      // back stop
   ipa k
   IF prevPh(t) OR prevPh(tN) THEN
@@ -1756,7 +1771,7 @@ phoneme G      // back stop
     // word-final before a vowel-initial word (уг угсаа), narrator (18): voiced through, 60 ms, hardly a burst (0.8-1.5 kHz
     // -40 dB re the vowel); the silent closure with the full burst (-17 dB) was heard as л р
     CALL breathless_fading_closure
-    WAV(ustop/q, 50)
+    WAV(mongolian/q_burst, 50)
   ENDIF
   IF PreVoicing THEN
     // a word-initial г inside a phrase (after word_gap's _|) has a voiced closure in the reference speaker,
@@ -1767,9 +1782,9 @@ phoneme G      // back stop
     FMT(mongolian/closure_g, 1)
   ENDIF
   IF nextPh(#u) OR nextPh(#o) THEN
-    WAV(ustop/q_u, 140)
+    WAV(mongolian/q_burst_round, 140)
   ENDIF
-  WAV(ustop/q, 130)
+  WAV(mongolian/q_burst, 130)
 endphoneme
 
 phoneme g1     // front stop
@@ -1783,7 +1798,7 @@ phoneme g1     // front stop
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   IF nextPh(_|) THEN   // as G; with the burst under 60 the front г was heard as н (хөрөнгийг, иаковыг)
     CALL breathless_fading_closure
-    WAV(mongolian/g_burst, 120)
+    WAV(mongolian/g_burst, 80)
   ENDIF
   IF PreVoicing THEN
     IF prevPh(_|) THEN   // as G
@@ -1794,7 +1809,7 @@ phoneme g1     // front stop
   IF nextPh(#u) OR nextPh(#o) THEN
     WAV(mongolian/g_burst_round, 120)
   ENDIF
-  WAV(mongolian/g_burst, 150)
+  WAV(mongolian/g_burst, 125)   // speakers' front г at a word start: 0.6-2.5 kHz -20 dB re the vowel, above 2.5 kHz -26; at 150 it was 6 and 2 dB over
 endphoneme
 
 // WikiPron writes г between vowels as [ɣ] after a short vowel or a diphthong written V+i (184:37), and as [k]
@@ -1809,7 +1824,7 @@ phoneme G2     // back, between voiced sounds
       ipa k
     ENDIF
   ENDIF
-  vcd uvl stp
+  vcd uvl stp prevoice   // voiced through after р л н в: speakers are not silent there (lowest level 17 dB under the vowel, 300 tokens)
   lengthmod 5
   Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
   Vowelout f1=0  f2=1350 -50 0  f3=-150 80
@@ -1829,14 +1844,14 @@ phoneme g2     // front, between voiced sounds
       ipa k
     ENDIF
   ENDIF
-  vcd vel stp
+  vcd vel stp prevoice   // as G2
   lengthmod 5
   Vowelin  f1=0  f2=1800 -100 50  f3=-100 80
   Vowelout f1=0  f2=2300 0 150  f3=-100 80
-  IF PreVoicing THEN
-    FMT(mongolian/closure_g, 150)
-  ENDIF
-  FMT(g/g, 150) addWav(mongolian/g_mid, 150)
+  // no voiced closure before it and half the noise: speakers' front г between voiced sounds is a continuant (40 ms at
+  // 5 dB under the vowels, 29 dB less above 2.5 kHz; 85 speakers). With the closure's dip to -19 dB a recognizer wrote
+  // д for it 47 times in 200 sentences, without it 11
+  FMT(g/g, 150) addWav(mongolian/g_mid, 75)
 endphoneme
 
 phoneme G3     // back, before a consonant
@@ -1851,11 +1866,13 @@ phoneme G3     // back, before a consonant
     IF prevPh(U) OR prevPh(U:) OR prevPh(O) OR prevPh(O:) OR prevPh(O#) THEN
       // after о у the narrator's burst is low: 0.8-1.5 kHz -28 dB re the vowel, 1.5-2.5 kHz -39 (91 tokens); g_burst put
       // 1.5-2.5 kHz at -21, as bright as his д (бог heard as бод)
-      WAV(mongolian/g_burst_round, 120)
+      WAV(mongolian/g_burst_round, 65)
     ENDIF
-    WAV(mongolian/g_burst, 150)
+    // 85 speakers' word-final г: its strongest 20 ms lies 18 to 24 dB under the vowel at 0.6-2.5 kHz and 30 to 32 dB
+    // at 2.5-4.5 kHz (770 tokens); at 150 the burst was 4 to 10 and 6 to 8 dB over that, a click after the word
+    WAV(mongolian/g_burst, 80)
   ENDIF
-  WAV(ustop/q, 90)   // word-final г was nearly silent at 24 (байгааг heard as байгаад, байгаан)
+  WAV(mongolian/q_burst, 90)   // word-final г was nearly silent at 24 (байгааг heard as байгаад, байгаан)
 endphoneme
 
 phoneme g3     // front, before a consonant or at the end
@@ -1865,7 +1882,7 @@ phoneme g3     // front, before a consonant or at the end
   Vowelout f1=0  f2=2300 0 50  f3=-100 80
   CALL fading_closure
   IF thisPh(isWordEnd) THEN
-    WAV(mongolian/g_burst, 150)   // as G3
+    WAV(mongolian/g_burst, 80)   // as G3
   ENDIF
   WAV(mongolian/g_burst, 90)   // as for G3: at 30 the release was nearly silent
 endphoneme
@@ -1964,6 +1981,12 @@ phoneme l
   ELIF thisPh(isWordEnd) THEN
     length 95   // the speaker's word-final л is 80 ms (aligner; 50 at 70 voiced, 95 at 110 with noise)
     FMT(mongolian/sonorant/l_, 80) addWav(mongolian/l_noise, 96)   // 4 dB up as before a pause; periodicity: speaker 0.48 word-finally (0.73 at 160/12, 0.66 at 80/30)
+  ELIF nextPh(l) THEN
+    // лл is one friction: 85 speakers' is 105 ms (their л 80), voiceless (periodicity 0.2-0.3, under 600 Hz 21-25 dB
+    // under the vowel), and its noise falls 4 dB inside it at most. As the л before a consonant and a voiced second
+    // л the noise fell 14 dB after 40 ms and came back: two sounds, ажилладаг heard as ажигладаг. Longer, with a
+    // first half of 67 ms (one narrator's лл is 178 ms), a recognizer wrote лх
+    FMT(mongolian/sonorant/l_, 25) addWav(mongolian/l_noise, 136)
   ELIF nextPh(d) THEN
     // before д the narrator's л stays voiced (241 tokens: 2.5-8 kHz -29..-31 dB re the vowel, periodicity 0.5); with the
     // noise it has before other consonants (-18..-20 dB) word-final лд was heard as лт (илд, сэтгэлд)
@@ -1974,6 +1997,8 @@ phoneme l
     FMT(mongolian/sonorant/l_, 10) addWav(mongolian/l_noise, 136)
   ELIF nextPh(isNotVowel) THEN
     FMT(mongolian/sonorant/l_, 50) addWav(mongolian/l_noise, 136)   // 6 dB up: it was 7 dB under the narrator's (-16 vs -9 dB re the vowel); periodicity: speaker 0.32 before a consonant (0.64 at 100/9, 0.44 at 40/40)
+  ELIF prevPh(l) THEN
+    FMT(mongolian/sonorant/l@, 12) addWav(mongolian/l_noise, 120)   // the second half of лл: the same friction
   ELIF prevPh(isVowel) THEN
     // between vowels the speaker's л is 60 ms (70 measured 80, heard as лл: долоо, болоод, галан)
     length 70   // between vowels: shorter than this it was heard as the р tap (л -> р 17 of 600 sentences)
@@ -2047,6 +2072,13 @@ phoneme v
                        // come from the list with v ("5 байна" like тав байна)
   ENDIF
   length 60   // the reference speaker's в is about 50 ms between vowels, 60 ms before a consonant
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(ts) OR nextPh(s) OR nextPh(S) OR nextPh(x) OR nextPh(k) OR nextPh(p) OR nextPh(f) THEN
+    // before т ч ц с ш х mostly breath: 85 speakers' в there lies 9 dB under the utterance, 17 dB of it less above
+    // 2.5 kHz, 12 dB less under 500 Hz (331 tokens); the murmur below (-6, -34, -5 dB) was written м or р by a
+    // recognizer (гэвч as гэрч, төвшинд as төмшинд): в right 45 of 70 times, 61 with this. Before ж з д г л р
+    // speakers' в is that murmur (voiced through, 28-30 dB less above 2.5 kHz)
+    FMT(mongolian/v, 45) addWav(h/hu, 200)
+  ENDIF
   IF nextPh(isNotVowel) THEN
     FMT(mongolian/v, 110) addWav(h/hu, 70)   // before a consonant: the speaker's periodicity 0.54, espeak's 0.75 at 170 without breath
   ENDIF
@@ -2244,6 +2276,11 @@ procedure t_release
     WAV(mongolian/t_back, 150)   // и ы after т carry no flag: the vowel before decides, as below
   ELIF nextPh(isVowel) AND prevPhW(isLiquid) THEN
     WAV(mongolian/t_front, 150)
+  ELIF nextPh(isVowel) AND thisPh(isWordStart) AND nextVowel(isFlag2) THEN
+    // at a word start before а о у the full 30 ms: 85 speakers' т after a pause has 17-39 ms to the voice, and with
+    // the 22 ms one a recognizer wrote д for it 35 times of 167 (9 with this). Not in front words: the 39 ms
+    // t_front there was written з г к (15 more than the д it saved); not inside words (141 -> 135 of 162 right)
+    WAV(mongolian/t_back, 135)
   ELIF nextPh(isVowel) AND nextVowel(isFlag2) THEN
     WAV(mongolian/t_back_short, 135)
   ELIF nextPh(isVowel) AND nextVowel(isFlag1) THEN
@@ -2261,14 +2298,16 @@ procedure t_release
     // after м 73); the 30 ms t_back at 70 measured 20 ms at -19..-26 dB (words ending in мт нт recognised 9 -> 13 of 19:
     // хамт was heard as ханд; in рт лт 18 -> 21 of 42).
     // isPause2 is also true inside a word before a consonant other than р л: there (алтны, артны, хамтдаа) the same
-    // release plays, not measured on the narrator (т inside words wrong 7 -> 5 times in 600 sentences with it)
-    WAV(ustop/t_, 196)
+    // release plays, not measured on the narrator (т inside words wrong 7 -> 5 times in 600 sentences with it).
+    // 85 speakers' word-final т: its strongest 20 ms above 2.5 kHz lies 20 dB under the vowel and the noise lasts
+    // 100 ms (150 tokens); these releases last 50 ms and lie 15 dB under it (at 196 and 105 they lay 11 dB under, a click)
+    WAV(ustop/t_, 110)
   ELIF nextPh(isPause2) AND prevVowel(isFlag2) THEN
     // word-final т before a consonant or a pause: the speaker's release is short (VOT 8-21 ms) and dark (2-7 kHz share
     // over the т -10 to -26 dB; ustop/t_, 55 ms of noise, measured -3)
-    WAV(mongolian/t_back, 105)
+    WAV(mongolian/t_back, 60)
   ELIF nextPh(isPause2) THEN
-    WAV(mongolian/t_front, 105)
+    WAV(mongolian/t_front, 60)
   ELIF nextPh(r) THEN
     WAV(mongolian/t_r, 150)
   ENDIF
@@ -2449,7 +2488,9 @@ phoneme n
   ELIF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(mongolian/sonorant/nj)
   ELIF prevPh(isPause) OR prevPh(n) THEN
-    length 50
+    // Speakers hold н before a vowel 60 ms, at a word start too (quartiles 40 to 80; 2100 tokens of 85); with
+    // the murmur of the vowel start this gives 90 ms. Shorter (70 ms) a recognizer lost more words.
+    length 20
     FMT(mongolian/_n, 100)
   // Ueta 2020: a nasal is 42-54 ms before the aspirated т ц ч and 81-92 ms before the lenis б д г з ж
   // (з ж г are vls here, so voicing cannot tell them apart); ŋ and м follow the same pattern.
@@ -2570,7 +2611,7 @@ phoneme m
   IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
     FMT(mongolian/sonorant/mj)
   ELIF prevPh(isPause) THEN
-    length 42
+    length 15   // with the murmur of the vowel start 80 ms, as speakers' м before a vowel (840 tokens of 85)
     FMT(mongolian/_m, 100)
   // About 5 dB quieter before a pause than before the next word.
   ELIF nextPh(isPause) AND next2Ph(isPause) THEN
@@ -2659,6 +2700,10 @@ phoneme s
   IF thisPh(isWordStart) THEN
     length 130
     WAV(mongolian/s_init, 154)   // s_pal fitted to the speaker's word-initial с spectrum
+  ENDIF
+  IF nextPh(s) THEN
+    // сс: 85 speakers' is 1.3 times their с (123 ms against 92), the narrator's 1.5 times; two whole с were twice one
+    length 40
   ENDIF
   WAV(mongolian/s_mid, 120)   // s_continue fitted to the speaker's other с
 endphoneme
@@ -2806,7 +2851,15 @@ phoneme d0
   lengthmod 2
   Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
-  WAV(ustop/t_unasp, 180)
+  // 85 speakers' д at a word start: its strongest 20 ms above 2.5 kHz lies 20 dB under the vowel (360 tokens); at 180
+  // the release was 15 dB over that, a click
+  IF prevPh(isPause) THEN
+    // after a pause speakers' voice starts 6-10 ms after the burst (т: 17-39 ms). The engine plays any sample for at
+    // least 20 ms and loops a shorter one, which made 21 ms of noise of the 14 ms ustop/t_unasp, as long as т's.
+    // d_release is its first 7 ms at the end of 20 ms: the vowel follows the burst at once
+    WAV(mongolian/d_release, 45)
+  ENDIF
+  WAV(ustop/t_unasp, 45)
 endphoneme
 
 phoneme d

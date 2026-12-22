@@ -20,7 +20,7 @@ test_phon mn "'ire:d_:_| j'avla:_| 'yzwe#l_:_| s'aIN_|" "ирээд явлаа �
 
 # Endings written after a hyphen.
 test_phon mn "t'avni2_| 'arwa#N_| tN'avni2_| t'avna:s_| t'avni2g3_| z'U:ti2N_| tN'avxa#N_|" "5-ны 15-ны 5-наас 5-ныг 100-тын 5-хан" "a number's ending joins it: тавны, арван тавны, тавнаас"
-test_phon mn "n'eg3ni:_| G'Ura#vni2_| z'UrG2a:ni2_| x'Ori#ni2_| n'eg3_| mJ'aNG2a#ni2_|" "1-ний 3-ны 6-ны 20-ны 1000-ны" "the stem before -ны and -ний"
+test_phon mn "n'eg3ni:_| G'Ura#vni2_| z'UrG2a:ni2_| x'Ori#ni2_| n'eg3_| m'&^NG2a#ni2_|" "1-ний 3-ны 6-ны 20-ны 1000-ны" "the stem before -ны and -ний"
 test_phon mn "t'avdU#G2a:rt_| n'eg2dy#g2e:rt_| z'U:G2a:d_| x'OjU:la:_|" "5-рт 1-рт 100-гаад 2-уулаа" "ordinal with a case ending, approximate number, collective"
 test_phon mn "'ame#ri#ki:N_| n'eg2dse#N_| 'UlsGi:N_| n'eg2dse#N_| 'ynde#stni:_| b'aIG2U:lla#G2i:N_| xJ'azGa:rla#G2dma#l_| x'arJU:tsla#G2a#taI_| k'Ompa#n^Gi:N_|" "АНУ-гийн НҮБ-ын ХХК-гийн" "an acronym's ending has no stress of its own"
 test_phon mn "(en)f'eIsbUk(mn)i:N_| (en)b'i:_| b'i:_| s'i:(mn)Gi:N_|" "Facebook-ийн BBC-гийн" "a Latin-script word's ending has no stress of its own"

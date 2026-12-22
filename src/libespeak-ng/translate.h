@@ -371,6 +371,7 @@ typedef struct {
 // bit 3=don't use linking phoneme
 // bit4=longer pause before STOP, VSTOP,FRIC
 // bit5=length of a final vowel doesn't depend on the next phoneme
+// bit6=a very short word gap does not break the pitch: a voiced consonant after it goes on from the last vowel's pitch
 	int word_gap;
 	int clause_pause_percent; // length of the pauses at punctuation, % (0 = 100)
 	int vowel_pause;
@@ -585,6 +586,9 @@ typedef struct {
 	// Pitch units added to every syllable of a front-harmony word (first harmony vowel has
 	// phoneme flag1, not flag2). 0 for none.
 	int front_harmony_pitch_raise;
+	// A sonorant before a glide and a vowel in one word (Mongolian лянхуа, няалдах) shares the glide's pitch movement
+	// into that vowel; without it the sonorant falls like one that closes a syllable.
+	bool sonorant_glide_onset;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

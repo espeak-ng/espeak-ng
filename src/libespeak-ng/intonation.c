@@ -951,7 +951,7 @@ static void RaiseLongFirstMorae(SYLLABLE *syllable_tab, const int *syl_ph, int n
 }
 
 // Languages with vowel harmony whose front-harmony words are said higher (Khalkha Mongolian:
-// about 1.2 semitones on the first syllable, 1.8 on the second, against back-harmony words).
+// 0.7 semitones on the first syllable, 0.5 on the second, against back-harmony words).
 // The first vowel with a harmony flag decides the word: flag1 front, flag2 back; a word whose
 // vowels are all neutral is front.
 static void RaiseFrontHarmonyWords(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int raise)

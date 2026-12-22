@@ -1188,6 +1188,19 @@ static bool IsBetweenNumbers(const char *after, unsigned int c, unsigned int pre
 	       && isdigit((unsigned char)source[sign_ix - 2]) && isdigit((unsigned char)after[1]);
 }
 
+// Is the slash that ends at `after` between two Cyrillic words of two letters or more: "эцэг/эх", "хүн/км²"?
+static bool IsBetweenCyrillicWords(const char *after, unsigned int prev_in, unsigned int next_in)
+{
+	const ptrdiff_t slash_ix = (after - source) - 1;
+	int before_prev;
+	int after_next;
+	if (!IsCyrillic(prev_in) || !IsCyrillic(next_in) || (slash_ix < 4))
+		return false;
+	utf8_in2(&before_prev, &source[slash_ix - 3], 1);
+	utf8_in(&after_next, &after[2]);
+	return IsCyrillic(before_prev) && IsCyrillic(after_next);
+}
+
 // "4.175 хувийн", "3.305 сая": a single group of three digits before a percent or a scale word is a decimal. The word
 // may have a case ending (хувиар, саяас); хувьцаа, хувцас and саяхан are other words.
 static bool BeforePercentOrScale(const char *p)
@@ -1699,6 +1712,10 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		// a slash is read only between two letters or two digits (м/с, 1/2)
 		if ((c == '/') && !((iswalpha(prev_in) && iswalpha(next_in)) || (iswdigit(prev_in) && iswdigit(next_in))))
 			return 8; // ignore this character
+		// "эцэг/эх", "хүн/км²": between two Mongolian words it parts them and is not read; between two single
+		// letters it is said (у/м)
+		if ((c == '/') && IsBetweenCyrillicWords(ptr, prev_in, next_in))
+			return ' ';
 		// "TCP/IP", "SSL/TLS", "I/O": between two Latin words it parts them and is not read (209 per 200K sentences)
 		if ((c == '/') && !IsCyrillic(prev_in) && !IsCyrillic(next_in) && iswalpha(prev_in))
 			return ' ';

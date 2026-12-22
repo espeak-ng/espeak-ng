@@ -391,55 +391,63 @@ endtune
 
 
 // Mongolian (Khalkha). Every word's first syllable carries the stress and is
-// the low one: the pitch rises into the second syllable and drops at the next
-// word's first syllable; the first word of a clause starts lowest and rises highest
-// (onset 36: at 24 an utterance started at 76 Hz, creaky).
-// With the voice's "pitch 36 168" (median 147 Hz, the mbspeech narrator 140) the
-// 10-90 % range is 12.4 semitones (narrator 16) and the rise into the second vowel
-// +4.2 (narrator: median +1.5, sd 5.5). The strong rise marks where words start:
-// on the MMS recognizer a quarter smaller rise cost 1.2 points of character error,
-// a flatter head with alternating levels 4.4 points. Statements end about 3 st under
-// the word before (narrator -3.0) and no lower than his usual low (about 85 Hz).
+// the lower one: the pitch rises a little into the second syllable and steps down
+// at the next word. The values follow 85 speakers reading 1219 sentences (Common
+// Voice and FLEURS, pitch of each vowel against the sentence's median vowel, in
+// semitones): the first word rises from +1.2 to +3.7, a word of the first half
+// from 0.0 to +0.9, of the second half from -1.1 to -0.1, and from one word's last
+// vowel to the next word's first the pitch steps down 1.5. A sentence moves 8.0
+// between its 5th and 95th percentile (quartiles 6.3 and 10.0). A rise of 6 into
+// every second syllable, which a recognizer had preferred, made 13.4 of that and
+// was heard as waving.
+// The numbers sit at the speakers' height (their median pitch 124 Hz, the voice's
+// 120): 13 higher, a recognizer wrote 16.2 % of the letters of 100 sentences wrong,
+// here 14.5 %. The stressed syllable rises 4: falling 2, as speakers' first vowels
+// do from their first third to their last, it wrote 17.1 % wrong.
+// Statements end 3.0 under the median (last word -3.2 to -3.0).
 tune s_mn
-prehead   46 57
-headenv   rise 12
-head       4 60 42 32 24
-onset     36 66 56
-headextend 0 63 38 13 0
-nucleus0 fall 54 40
-nucleus  fall 52 42 40 36
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 44 36
+nucleus  fall 43 38 39 38
 endtune
 
+// Before a comma speakers stay level, 0.3 to 0.6 under the median, and the next
+// word starts 0.5 higher (123 commas).
 tune c_mn
-prehead   46 57
-headenv   rise 12
-head       4 60 40 32 24
-onset     36 66 56
-headextend 0 63 38 13 0
-nucleus0 fall-rise  60 30
-nucleus  fall-rise2 58 32 36 52
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 53 50
+nucleus  fall 52 50 53 54
 endtune
 
-// Yes/no questions end high and level: the narrator's last word -0.3 st (18 questions),
-// a statement's -3.3; the particle уу/үү marks the question.
+// Yes/no questions do not fall at the end: the particle уу/үү stays level with the
+// word before it, 2.0 under the median in 16 speakers (21 questions, upper quartile
+// -1.5) and 0.3 under it in the mbspeech narrator (18); here 1.1 under.
 tune q_mn
-prehead   46 57
-headenv   rise 12
-head       4 60 42 32 24
-onset     36 66 56
-headextend 0 63 38 13 0
-nucleus0 fall 62 54
-nucleus  fall 60 54 54 50
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 52 47
+nucleus  fall 50 46 47 45
 endtune
 
-// Exclamations: the statement shape with a higher start to the final fall; the same floor (the old values,
-// written for pitch 80 140, reached 230 Hz and a creaky 50 Hz on the new scale).
+// Exclamations: the statement shape with a higher start to the final fall; they end 3.3 under
+// the median (14 exclamations).
 tune e_mn
-prehead   46 57
-headenv   rise 12
-head       4 60 42 32 24
-onset     36 66 56
-headextend 0 63 38 13 0
-nucleus0 fall  70 40
-nucleus  fall  66 42 40 36
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall  53 34
+nucleus  fall  51 38 37 35
 endtune

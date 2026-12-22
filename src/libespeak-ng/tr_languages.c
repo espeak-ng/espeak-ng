@@ -322,6 +322,7 @@ static Translator *NewTranslator(void)
 	tr->langopts.statement_tune_particles = NULL;
 	tr->langopts.accent_mora_long_length = 0;
 	tr->langopts.front_harmony_pitch_raise = 0;
+	tr->langopts.sonorant_glide_onset = false;
 
 	SetLengthMods(tr, 201);
 
@@ -1302,7 +1303,7 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.stress_flags = S_NO_AUTO_2 | S_NO_EOC_LENGTHEN;
 		tr->langopts.lengthen_tonic = 0;
 		tr->langopts.param[LOPT_SUFFIX] = 1;
-		tr->langopts.word_gap = 1; // natural word gap
+		tr->langopts.word_gap = 0x41; // natural word gap, 1 ms long (`_|` in ph_mongolian): the pitch runs on across it
 		tr->langopts.clause_pause_percent = 145; // the narrator's pauses at commas 340 ms, inside sentences 400 (espeak 250)
 		tr->langopts.vowel_pause = 1;
 		tr->langopts.numbers = NUM_OMIT_1_HUNDRED | NUM_DFRACTION_6 | NUM_ALLOW_SPACE | NUM_ROMAN | NUM_ROMAN_CAPITALS | NUM_ROMAN_ORDINAL; // 1 000 000 as well as 1,000,000; XXI зуун is хорин нэгдүгээр; 7,4 is долоо аравны дөрөв
@@ -1317,6 +1318,9 @@ Translator *SelectTranslator(const char *name)
 			"дахь", "дэх", "дах", "дэхь", "дахин", "хүртэлх", "гаран", "гэхэд", "дээр", "дээш", "доош", "дотор", "илүү", "биш", "бөгөөд", "юмуу", // гурав дахь, тав дахин
 			"байна", "байсан", "байгаа", "байх", "байдаг", "байв", "байжээ", "байлаа", // тав байна
 			"болж", "боллоо", "болсон", "болгож", "болоод", "болжээ", "болов", "болно", "болох", "болгох", "болтлоо", // дөрөв болж
+			"болгосон", "болгов", "болголоо", "болгоно", "болгожээ", "болгоод", "болгон", // хорин нэг болгосон
+			"бүртгэгдсэн", "бүртгэгдэж", "гоолдсон", "гоолдож", "гоолджээ", "ангилдаг", "ангилна", "ангилж", // тав гоолдсон
+			"түрүүлж", "батлагдсан", "хоноод", "ялж", "ялсан", "хувааж",
 			"хүрэхгүй", "хүрсэн", "хүрч", "хүрээд", "хүрнэ", "хүрлээ", "хүрэв", "хүрчээ", "хүрэх", // зуу хүрэхгүй
 			"давж", "давсан", "даван", "давлаа", "гарсан", // тавь давсан
 			"наслах", "наслахдаа", "насалсан", "наслаад", "насалж", "насалжээ", "насалдаг", "насална", // дал наслах
@@ -1359,7 +1363,8 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.question_particles = question_particles_mn;
 		tr->langopts.statement_tune_particles = statement_tune_particles_mn;
 		tr->langopts.accent_mora_long_length = 110; // long vowels 136-170, diphthongs 122-160, short 60-88
-		tr->langopts.front_harmony_pitch_raise = 11; // about 1.3 semitones at 115 Hz
+		tr->langopts.front_harmony_pitch_raise = 3; // 0.8 semitones at the tunes' height: 85 speakers say such words 0.5 to 0.7 higher
+		tr->langopts.sonorant_glide_onset = true; // speakers' pitch has no dip from м н л р through й into the vowel (112 tokens of 85)
 
 		tr->langopts.max_initial_consonants = 3;
 		SetLengthMods(tr, 6); // vowels lengthen before a pause

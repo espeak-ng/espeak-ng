@@ -207,7 +207,7 @@ _80v    'naj
 далаад  dala:d
 ерээд   j8re:d
 зуугаад zU:ga:d
-мянгаад mJaNga:d
+мянгаад m&^Nga:d
 хориод  xOri^O:d
 тавиад  tavi^a:d
 наяад   naja:d
@@ -297,8 +297,8 @@ _6C0v   'zUrga:N||'zU:G2
 _7C0v   'dOlO:N||'zU:G2
 _8C0v   'naIma#N||'zU:G2
 _9C0v   'j8s8#N||'zU:G2
-_0M1v   'mJaNg
-_0M1d   'mJaNga#     // 1000-нд мянганд, 5000-ны таван мянганы
+_0M1v   'm&^Ng
+_0M1d   'm&^Nga#     // 1000-нд мянганд, 5000-ны таван мянганы
 
 // Ordinals, "3-р" or "3 дугаар": the suffix follows the harmony of the last word.
 // "12 дугаар сар" is said as "12-р сар" (арван хоёрдугаар): дугаар is the unstressed ending of the number.
@@ -340,8 +340,8 @@ _6Co    'zUrga:N||'zU:dU#G2a:r
 _7Co    'dOlO:N||'zU:dU#G2a:r
 _8Co    'naIma#N||'zU:dU#G2a:r
 _9Co    'j8s8#N||'zU:dU#G2a:r
-_1M1o   'mJaNga#dU#G2a:r
-_0M1o   'mJaNga#dU#G2a:r   // 2000-р хоёр мянгадугаар
+_1M1o   'm&^Nga#dU#G2a:r
+_0M1o   'm&^Nga#dU#G2a:r   // 2000-р хоёр мянгадугаар
 _0M2o   'saja#dU#G2a:r     // 1000000-р нэг саядугаар
 _0M3o   'terbUmdU#G2a:r
 _0M4o   'ix'naja:ddU#G2a:r
@@ -368,10 +368,10 @@ _7C0    'dOlO:N||'zU:
 _8C0    'naIma#N||'zU:
 _9C0    'j8s8#N||'zU:
 
-_1MA1   'mJaNg
-_0MA1   'mJaNg
-_0M1    'mJaNg
-_0M1e   'mJaNga#N
+_1MA1   'm&^Ng
+_0MA1   'm&^Ng
+_0M1    'm&^Ng
+_0M1e   'm&^Nga#N
 _1MA2   'saj
 _0MA2   'saj
 _0M2    'saj
@@ -386,9 +386,9 @@ _0M4    'ix'naja:d
 // 7,4 is долоо аравны дөрөв, 0,25 тэг зууны хорин тав.
 _0Z1    'ara#vni2||
 _0Z2    'zU:ni2||
-_0Z3    'mJaNga#ni2||
-_0Z4    'arva#m||'mJaNga#ni2||
-_0Z5    'zU:m||'mJaNga#ni2||
+_0Z3    'm&^Nga#ni2||
+_0Z4    'arva#m||'m&^Nga#ni2||
+_0Z5    'zU:m||'m&^Nga#ni2||
 
 // Case endings after a number or an acronym ("10-нд", "17-ны", "5-аас", "ЭМЯ-нд"): part of the word before,
 // so unstressed, with the ы of a later syllable (alone, a written ы would be a stressed first-syllable [iː]).
@@ -417,6 +417,8 @@ _0Z5    'zU:m||'mJaNga#ni2||
 // Replacement text, so that the unit sounds as the written-out word does and takes endings (5 км-ийн километрийн).
 // The single letters м г л ш after a number are in mn_rules. No comment after $text: it would be read as text.
 // га is the hectare (12 мянган га), м/с wind speed; the tokenizer splits "120 м2" into м and 2;
+// a unit with its slash is the unit: the slash of мг/л, км/с is not read (the л с г after it are in mn_rules); of
+// two entries that fit, the later one is taken, so the longer ones stand after the unit's own;
 // 25°C is written with a Latin or a Cyrillic letter.
 км      километр $text
 см      сантиметр $text
@@ -437,9 +439,19 @@ _0Z5    'zU:m||'mJaNga#ni2||
 (м вт)  мегаватт $text
 (к в)   киловольт $text
 сек     секунд $text
+(мг /)      миллиграмм $text
+(мкг /)     микрограмм $text
+(кг /)      килограмм $text
+(мл /)      миллилитр $text
+(км /)      километр $text
+(м /)       метр $text
+(л /)       литр $text
+(тн /)      тонн $text
 (м / с)     метр секунд $text
 (км / цаг)  километр цаг $text
 (км / ц)    километр цаг $text
+(кг / м)    килограмм метр $text
+(кг / м 3)  килограмм метр куб $text
 (м 2)       метр квадрат $text
 (км 2)      километр квадрат $text
 (м 3)       метр куб $text
@@ -530,15 +542,15 @@ _<      baga'temdeg
 ++      pl'aspl'as       // C++ си плас плас
 (ми г)  m'ig1            // МиГ-21: the tokenizer parts the capital Г from Ми
 %       xUvJ             $max3
-(% д)       x'Uvd       // "10%-д" хувьд: the ending joins хувь
+(% д)       x'UvJd      // "10%-д" хувьд: the ending joins хувь, and is said as on the word
 (% ийн)     x'Uvi:N
 (% ийг)     x'Uvi:g
 (% ыг)      x'Uvi:g
-(% аар)     x'Uvja:r
-(% иар)     x'Uvja:r
-(% аас)     x'Uvja:s
-(% иас)     x'Uvja:s
-(% тай)     x'UvtaI
+(% аар)     x'Uvi^a:r
+(% иар)     x'Uvi^a:r
+(% аас)     x'Uvi^a:s
+(% иас)     x'Uvi^a:s
+(% тай)     x'UvJtaI
 =       tentsy:         $max3
 #       Sar
 /       zUra:s          $max3
