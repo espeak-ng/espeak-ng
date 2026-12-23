@@ -801,7 +801,7 @@ static int RomanValue(const char *word, const char **end)
 	static const char roman_numbers[] = "ixcmvld";
 	static const int roman_values[] = { 1, 10, 100, 1000, 5, 50, 500 };
 
-	while ((c = *word) != ' ' && c) {
+	while ((c = (unsigned char)*word) != ' ' && c) {
 		word++;
 		if ((p2 = strchr(roman_numbers, c)) == NULL)
 			return 0;

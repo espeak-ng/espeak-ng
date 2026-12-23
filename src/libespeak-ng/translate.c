@@ -1228,7 +1228,9 @@ static bool IsEndingOnAcronym(const Translator *tr, const char *ending)
 // Is the letter that ends at `after` the first of such an ending: do two capitals stand before it?
 static bool StartsEndingOnAcronym(const Translator *tr, const char *after)
 {
-	int letter, capital1, capital2;
+	int letter;
+	int capital1;
+	int capital2;
 	const char *ending = after - utf8_in2(&letter, after - 1, 1);
 
 	if (ending <= source)
