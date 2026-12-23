@@ -419,7 +419,8 @@ void CalcLengths(Translator *tr)
 		switch (type)
 		{
 		case phPAUSE:
-			last_pitch = 0;
+			if (!((tr->langopts.word_gap & 0x40) && (p->ph->code == phonPAUSE_VSHORT)))
+				last_pitch = 0;
 			break;
 		case phSTOP:
 			last_pitch = 0;
@@ -706,6 +707,18 @@ void CalcLengths(Translator *tr)
 				} else
 					prev->env = PITCHfall;
 
+				if (tr->langopts.sonorant_glide_onset && (ix >= 2) && (prev->type == phLIQUID) && !prev->newword) {
+					PHONEME_LIST *onset = &phoneme_list[ix-2];
+					if ((onset->type == phLIQUID) || (onset->type == phNASAL)) {
+						// the sonorant takes the first half of the movement into the vowel, the glide the second
+						int middle = (last_pitch + pitch_start) / 2;
+						onset->pitch1 = last_pitch;
+						onset->pitch2 = middle;
+						onset->env = prev->env;
+						prev->pitch1 = middle;
+					}
+				}
+
 				prev->length = length_mod;
 
 				prev->amp = p->amp;
@@ -793,13 +806,30 @@ static const unsigned char length_mods_equal[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT
 	110, 120, 100, 110, 110, 110, 110, 110, 110, 110
 };
 
-static const unsigned char *const length_mod_tabs[6] = {
+// Mongolian: a vowel directly before a pause is about 1.6-1.8 times its length elsewhere
+// (read Khalkha narrator: long vowels 170 ms before a pause, 106 ms without the lengthening).
+static const unsigned char length_mods_mn[LENGTH_MOD_LIMIT * LENGTH_MOD_LIMIT] = {
+//	a    ,    t    s    n    d    z    r    N    <- next
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // a  <- next2
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // ,
+	110, 210, 100, 110, 100, 110, 110, 110, 100, 110, // t
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // s
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // n
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // d
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // z
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // r
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110, // N
+	110, 210, 100, 110, 110, 110, 110, 110, 110, 110
+};
+
+static const unsigned char *const length_mod_tabs[7] = {
 	length_mods_en,
 	length_mods_en,    // 1
 	length_mods_en0,   // 2
 	length_mods_equal, // 3
 	length_mods_equal, // 4
-	length_mods_equal  // 5
+	length_mods_equal, // 5
+	length_mods_mn     // 6
 };
 
 void SetLengthMods(Translator *tr, int value)

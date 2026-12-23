@@ -911,6 +911,75 @@ static void CalcPitches_Tone(Translator *tr)
 	}
 }
 
+static bool NextSyllableInSameWord(const int *syl_ph, int st)
+{
+	for (int ix = syl_ph[st] + 1; ix <= syl_ph[st+1]; ix++) {
+		if (phoneme_list[ix].newword)
+			return false;
+	}
+	return true;
+}
+
+static unsigned char RaisedPitch(int pitch, int raise)
+{
+	return (pitch + raise > 254) ? 254 : pitch + raise;
+}
+
+// Languages whose accent is a rise over the first two morae (Mongolian). Their tunes give a
+// word's stressed first syllable the low pitch and the next syllables the high one, so after a
+// short first vowel the peak is on the second syllable. A long vowel holds both morae: raise it
+// so that its own rise reaches the second syllable's pitch. Words that do not rise (the tonic and
+// its tail) are left alone.
+static void RaiseLongFirstMorae(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int long_length)
+{
+	for (int st = 0; st < n_st - 1; st++) {
+		SYLLABLE *s1 = &syllable_tab[st];
+		const SYLLABLE *s2 = &syllable_tab[st+1];
+		if (s1->stress < PRIMARY || s1->stress >= PRIMARY_LAST || s2->stress >= PRIMARY)
+			continue;
+		if (phoneme_list[syl_ph[st]].ph->std_length * 2 < long_length)
+			continue;
+		if (s2->pitch1 <= s1->pitch1)
+			continue;
+		if (!NextSyllableInSameWord(syl_ph, st))
+			continue;
+
+		const int raise = s2->pitch1 - s1->pitch1;
+		s1->pitch1 = s2->pitch1;
+		s1->pitch2 = RaisedPitch(s1->pitch2, raise);
+	}
+}
+
+// Languages with vowel harmony whose front-harmony words are said higher (Khalkha Mongolian:
+// 0.7 semitones on the first syllable, 0.5 on the second, against back-harmony words).
+// The first vowel with a harmony flag decides the word: flag1 front, flag2 back; a word whose
+// vowels are all neutral is front.
+static void RaiseFrontHarmonyWords(SYLLABLE *syllable_tab, const int *syl_ph, int n_st, int raise)
+{
+	int word_start = 0;
+	while (word_start < n_st) {
+		int word_end = word_start + 1;
+		while (word_end < n_st && NextSyllableInSameWord(syl_ph, word_end - 1))
+			word_end++;
+
+		bool front = true;
+		for (int st = word_start; st < word_end; st++) {
+			const unsigned int flags = phoneme_list[syl_ph[st]].ph->phflags;
+			if (flags & (phFLAG1 | phFLAG2)) {
+				front = (flags & phFLAG1) != 0;
+				break;
+			}
+		}
+		if (front) {
+			for (int st = word_start; st < word_end; st++) {
+				syllable_tab[st].pitch1 = RaisedPitch(syllable_tab[st].pitch1, raise);
+				syllable_tab[st].pitch2 = RaisedPitch(syllable_tab[st].pitch2, raise);
+			}
+		}
+		word_start = word_end;
+	}
+}
+
 void CalcPitches(Translator *tr, int clause_type)
 {
 	// clause_type: 0=. 1=, 2=?, 3=! 4=none
@@ -933,7 +1002,8 @@ void CalcPitches(Translator *tr, int clause_type)
 	PHONEME_TAB *ph;
 	int ph_end = n_phoneme_list;
 
-	SYLLABLE syllable_tab[N_PHONEME_LIST];
+	SYLLABLE syllable_tab[N_PHONEME_LIST] = { 0 }; // pitches are defined even where a tune leaves a syllable out
+	int syl_ph[N_PHONEME_LIST]; // phoneme_list index of each syllable
 	n_st = 0;
 	n_primary = 0;
 	for (ix = 0; ix < (n_phoneme_list-1); ix++) {
@@ -942,6 +1012,7 @@ void CalcPitches(Translator *tr, int clause_type)
 		if (p->synthflags & SFLAG_SYLLABLE) {
 			syllable_tab[n_st].env = PITCHfall;
 			syllable_tab[n_st].nextph_type = phoneme_list[ix+1].type;
+			syl_ph[n_st] = ix;
 			syllable_tab[n_st++].stress = p->stresslevel;
 
 			if (p->stresslevel >= 4)
@@ -1052,6 +1123,11 @@ void CalcPitches(Translator *tr, int clause_type)
 		count_pitch_vowels(syllable_tab, st_start, st_ix, n_st);
 		calc_pitches(syllable_tab, option, st_start, st_ix, group_tone);
 	}
+
+	if (tr->langopts.accent_mora_long_length > 0)
+		RaiseLongFirstMorae(syllable_tab, syl_ph, n_st, tr->langopts.accent_mora_long_length);
+	if (tr->langopts.front_harmony_pitch_raise > 0)
+		RaiseFrontHarmonyWords(syllable_tab, syl_ph, n_st, tr->langopts.front_harmony_pitch_raise);
 
 	// unpack pitch data
 	st_ix = 0;

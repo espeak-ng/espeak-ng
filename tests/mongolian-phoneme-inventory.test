@@ -1,0 +1,28 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): the letters of the alphabet and the phonemes of phsource/ph_mongolian.
+
+# Each letter of the alphabet reaches a sound.
+test_phon mn "'am_| 'em_| 'im_| 'Om_| 'Um_| '8m_| 'ym_|" "ам эм им ом ум өм үм" "the seven short vowels"
+test_phon mn "'a:w_| 'e:dZ_| 'i:m_| 'U:l_| '8:r_| 'y:l_| t'O:_|" "аав ээж ийм уул өөр үүл тоо" "the seven long vowels"
+test_phon mn "'aIl_| 'OIr_| 'UIl_| 'yIl_| 'eI_|" "айл ойр уйл үйл эй" "the diphthongs ай ой уй үй; эй is a long э"
+test_phon mn "b'al_| w'aG2O#N_| G'ar_| d'al_| dZ'ar_| z'am_| k'art_| l'am_| m'al_| n'am_| p'ar_| r'aSa:N_| s'ar_| t'al_| f'Ot_| x'ar_| ts'as_| tSh'ana#r_| S'ar_| SJ'Otka#_|" "бал вагон гар дал жар зам карт лам мал нам пар рашаан сар тал фото хар цас чанар шар щётка" "every consonant letter at the start of a word"
+test_phon mn "j'as_| j'Os_| jUm_| j'8s_| 'aj_| 'OjO#x_| 'ajU:l_|" "яс ёс юм ес ая оёх аюул" "the iotated vowel letters"
+test_phon mn "'axi2m_| m'O&rJ_| j'awi:_|" "ахын морь явъя" "ы, ь and ъ"
+test_phon mn "b'e_| w'e_| g1'e_| d'e_| dZ'e_| z'e_| k'a_| 'el_| 'em_| p'e_| 'er_| 'es_| t'e_| 'ef_| x'e_| ts'e_| tSh'e_| S'a_| 'en_|" "Б В Г Д Ж З К Л М П Р С Т Ф Х Ц Ч Ш Н" "a capital consonant letter alone is said by its name"
+
+
+# Each phoneme of phsource/ph_mongolian can be asked for by name.
+test_phon mn "ma_| me_| mi_| mO_| m8_| mU_| m'y_|" "[[ma me mi mO m8 mU my]]" "short vowels by name"
+test_phon mn "ma:_| me:_| mi:_| mO:_| m8:_| mU:_| m'y:_|" "[[ma: me: mi: mO: m8: mU: my:]]" "long vowels by name"
+test_phon mn "maI_| meI_| mOI_| mUI_| m'yI_|" "[[maI meI mOI mUI myI]]" "diphthongs by name"
+test_phon mn "t'ami2m_|" "[[tami2m]]" "the ы of a later syllable by name"
+test_phon mn "tama#m_| tNeme#m_| tNimi#m_| tNOmO#m_| tN8m8#m_| tNUmU#m_| tN'ymy#m_|" "[[tama#m teme#m timi#m tOmO#m t8m8#m tUmU#m tymy#m]]" "reduced vowels by name"
+test_phon mn "me8_| me8#m_| me^_| me^#m_| m&_| m&:_| mO:^_| mO&_| m'O&:_|" "[[me8 me8#m me^ me^#m m& m&: mO:^ mO& mO&:]]" "the е vowels and the fronted а о by name"
+test_phon mn "aGa_| eg1e_| aG2a_| eg2e_| aG3_| eg3_| aGqa_| 'aG2a_|" "[[aGa eg1e aG2a eg2e aG3 eg3 aGqa aga]]" "the allophones of г by name"
+test_phon mn "ala_| ara_| awa_| axa_| axgta_| aGxta_| atsa_| antsNa_| aza_| 'adZa_|" "[[ala ara ava axa axgta aGxta atsa antsNa aza adZa]]" "consonants by name"
+test_phon mn "ata_| antNa_| atSha_| antShNa_| ana_| aN_| ama_| an^a_| al^a_| at;'a_|" "[[ata antNa atSha antShNa ana aN ama an^a al^a at;a]]" "consonants by name"
+test_phon mn "aSa_| asa_| aja_| aJa_| ai^a_| aba_| ad0a_| ada_| apa_| aka_| awa_| 'aw#a_|" "[[aSa asa aja aJa ai^a aba ad0a ada apa aka awa aw#a]]" "consonants by name"
+

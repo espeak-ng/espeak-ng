@@ -95,7 +95,7 @@ To check, what languages are supported by distributed version, run `espeak-ng --
 | `inc`       | `mr`              | Indic                 | Marathi                     |                        |
 | `miz`       | `mto`             | Mixe-Zoquean          | Totontepec Mixe             |                        |
 | `azc`       | `nci`             | Uto-Aztecan           | Nahuatl                     | Classical              |
-| `xgn`       | `mn`              | Mongolic              | Mongolian                   |                        |
+| `xgn`       | `mn`              | Mongolic              | Mongolian                   | Khalkha                |
 | `inc`       | `ne`              | Indic                 | Nepali                      |                        |
 | `gmq`       | `nb`              | North Germanic        | Norwegian Bokmål            |                        |
 | `trk`       | `nog`             | Turkic                | Nogai                       |                        |

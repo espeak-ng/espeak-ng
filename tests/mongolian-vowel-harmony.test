@@ -1,0 +1,17 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): vowel harmony in endings, reduced vowels and number forms.
+
+# The vowels of an ending and the reduced vowels follow the vowel class of the stem.
+test_phon mn "'axa:s_| G'ara:r_| n'OmO:s_| x'OtO:r_|" "ахаас гараар номоос хотоор" "back-vowel stems: -аас -аар, -оос -оор"
+test_phon mn "'exgtShe:s_| g1'ere:r_| '8vl8:s_| '8dr8:r_|" "эгчээс гэрээр өвлөөс өдрөөр" "front-vowel stems: -ээс -ээр, -өөс -өөр"
+test_phon mn "'ama#rxa#N_| 'OlO#N_| 'eme#GxteI_| '8d8#r_|" "амархан олон эмэгтэй өдөр" "the reduced vowel copies the class: a# O# e# 8#"
+test_phon mn "x'OtU:d_| g1'ery:d_| 'axi2Nx_| 'exgtShi:Nx_|" "хотууд гэрүүд ахынх эгчийнх" "-ууд and -үүд, -ынх and -ийнх"
+test_phon mn "j'avsa#N_| 'irse#N_| 'OrsO#N_| '8xgs8#N_|" "явсан ирсэн орсон өгсөн" "the past -сан -сэн -сон -сөн"
+test_phon mn "n'eg2dy#g2e:r_| x'OjO#rdU#G2a:r_| G'Ura#vdU#G2a:r_| d'8r8#vdy#g2e:r_| t'avdU#G2a:r_| z'UrG2a:dU#G2a:r_| d'OlO:dU#G2a:r_| n'aImdU#G2a:r_| j'8sd0y#g2e:r_| 'ara#vdU#G2a:r_|" "1-р 2-р 3-р 4-р 5-р 6-р 7-р 8-р 9-р 10-р" "the ordinal is -дугаар after back vowels, -дүгээр after front vowels"
+test_phon mn "n'eg2e:s_| x'OjO#rO:s_| G'Urwa:s_| d'8rw8:s_| t'awa:s_| z'UrG2a:G2a:s_| d'OlO:G2O:s_| n'aIma:s_| j'8s8:s_| 'arwa:s_|" "1-ээс 2-оос 3-аас 4-өөс 5-аас 6-аас 7-оос 8-аас 9-өөс 10-аас" "a number's ablative as written"
+test_phon mn "n'eg2e:s_| x'OjO#rO:s_| G'Urwa:s_| d'8rw8:s_| t'awa:s_| z'UrG2a:G2a:s_| d'OlO:G2O:s_| n'aIma:s_| j'8s8:s_| 'arwa:s_|" "нэгээс хоёроос гурваас дөрвөөс таваас зургаагаас долоогоос наймаас есөөс арваас" "the same forms in words"
+test_phon mn "x'Ori^O:d_| G'UtSha:d_| d'8tSh8:d_| t'avi^a:d_| dZ'ara:d_| d'ala:d_| n'aja:d_| j'8re:d_|" "20-иод 30-аад 40-өөд 50-иад 60-аад 70-аад 80-аад 90-ээд" "approximate tens"
+

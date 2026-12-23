@@ -371,7 +371,9 @@ typedef struct {
 // bit 3=don't use linking phoneme
 // bit4=longer pause before STOP, VSTOP,FRIC
 // bit5=length of a final vowel doesn't depend on the next phoneme
+// bit6=a very short word gap does not break the pitch: a voiced consonant after it goes on from the last vowel's pitch
 	int word_gap;
+	int clause_pause_percent; // length of the pauses at punctuation, % (0 = 100)
 	int vowel_pause;
 	int stress_rule; // see #defines for STRESSPOSN_*
 
@@ -474,6 +476,7 @@ typedef struct {
 
 #define NUM2_THOUSANDS_VAR_BITS    0x000001c0 // use different forms of thousand, million, etc (M MA MB)
 #define NUM2_SWAP_THOUSANDS        0x00000200 // say "thousand" and "million" before its number, not after
+#define NUM2_PHONE_PAIRS           0x00000400 // an 8-digit number from 7-9 (99112233, 9911-2233) is a phone number, read in pairs
 #define NUM2_ORDINAL_NO_AND        0x00000800 // don't say 'and' between tens and units for ordinal numbers
 #define NUM2_MULTIPLE_ORDINAL      0x00001000 // use ordinal form of hundreds and tens as well as units
 #define NUM2_NO_TEEN_ORDINALS      0x00002000 // don't use 11-19 numbers to make ordinals
@@ -485,6 +488,15 @@ typedef struct {
 #define NUM2_ORDINAL_DROP_VOWEL    0x00080000 // drop final vowel from cardial number before adding ordinal suffix (currently only tens and units)
 #define NUM2_ZERO_TENS             0x00100000 // say zero tens
 #define NUM2_FRACTION_FEMININE     0x00200000 // use feminine units in decimal fractions
+#define NUM2_ATTRIBUTIVE           0x00400000 // use the _%de form of the final unit when a word follows the number
+#define NUM2_ROMAN_SINGLE_NATIVE   0x00800000 // a single Roman letter is a number when a non-Latin word follows ("V сар")
+#define NUM2_RANGE_FROM            0x01000000 // "3-25": the first number takes the _3fr "from" ending (Mongolian гурваас)
+#define NUM2_CLOCK                 0x02000000 // "18:27" before a word with a _min_<word> entry is hours and minutes
+#define NUM2_NO_LEADING_ZERO       0x04000000 // "03" is said as 3
+#define NUM2_COMMA_DECIMAL         0x08000000 // "7,4 хувь", "0,125": a comma between two numbers is a decimal point unless they are a list (see CommaDecimalDigits)
+#define NUM2_DATE_DOTS             0x10000000 // "2020.09.01", "05.13-ны": a date with _date_y, _date_m words; "2020-09-01", "2020/09/01" are read as it
+#define NUM2_CURRENCY_SIGN_FIRST   0x20000000 // "$100", "€50": a currency sign typed before its amount is read after it
+#define NUM2_DIGIT_ENTRY_WHOLE     0x40000000 // an entry for a digit and the next words ("(1 / 2)") matches only a one-digit number, not the end of "24/7"
 
 #define NUM2_THOUSANDPLEX_VAR_THOUSANDS 0x00000002
 #define NUM2_THOUSANDPLEX_VAR_MILLIARDS 0x00000008
@@ -541,6 +553,42 @@ typedef struct {
 	int lengthen_tonic;   // lengthen the tonic syllable
 	int suffix_add_e;      // replace a suffix (which has the SUFX_E flag) with this character
 	bool lowercase_sentence;	// when true, a period . causes a sentence stop even if next character is lowercase
+	bool spell_caps_cluster;	// an all-capitals word in a lower case clause that starts with two consonants or ends in three is spelled (an acronym)
+	const char * const *caps_word_endings;	// spell_caps_cluster: the three consonants that end loanwords, which are words in capitals too ("ТЕКСТ", "МИНИСТР"); NULL-terminated, NULL means none
+	const char * const *caps_word_onsets;	// spell_caps_cluster: the two consonants that start loanwords, which are words in capitals too when a vowel follows ("СПОРТ", "КЛУБ"); NULL-terminated, NULL means none
+	bool unstressed_hyphen_endings;	// a word joined by a hyphen to a number, an acronym or a Latin-script word is its case ending ("5-наас", "АНУ-гийн"): no stress of its own
+
+	// NUM2_ATTRIBUTIVE: UTF-8 words after which a numeral keeps its isolated form
+	// (particles such as юм: "5 юм" is тав юм). NULL-terminated; NULL means none.
+	const char * const *attributive_stop_words;
+
+	// UTF-8 strings that only the words for ordinals hold (Mongolian дугаар: "гуравдугаар", "дугаарт"). A number
+	// before such a word is not its attribute, and numbers listed before it are not a decimal fraction.
+	// NULL-terminated; NULL means none.
+	const char * const *ordinal_word_parts;
+
+	// UTF-8 words that after a number and a space can only be its ending, written
+	// without the hyphen ("1975 аас" for "1975-аас"). NULL-terminated; NULL means none.
+	const char * const *number_ending_words;
+
+	// UTF-8 clause-final particles that make a question without "?" (Mongolian
+	// уу/үү). NULL-terminated; NULL keeps punctuation-only intonation.
+	const char * const *question_particles;
+
+	// UTF-8 clause-final particles of content questions, which keep the statement
+	// tune even with "?" (Mongolian вэ/бэ). NULL-terminated; NULL for none.
+	const char * const *statement_tune_particles;
+
+	// The accent rises over the first two morae: a vowel with a phoneme "length" of at least
+	// this is two morae, and a long first vowel rises to the pitch of the word's second
+	// syllable. 0 for none.
+	int accent_mora_long_length;
+	// Pitch units added to every syllable of a front-harmony word (first harmony vowel has
+	// phoneme flag1, not flag2). 0 for none.
+	int front_harmony_pitch_raise;
+	// A sonorant before a glide and a vowel in one word (Mongolian лянхуа, няалдах) shares the glide's pitch movement
+	// into that vowel; without it the sonorant falls like one that closes a syllable.
+	bool sonorant_glide_onset;
 } LANGUAGE_OPTIONS;
 
 typedef struct {

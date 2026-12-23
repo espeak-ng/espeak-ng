@@ -531,9 +531,10 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 		h = ((p->freq - p->left) / pitch) + 1;
 		if (h <= 0) h = 1;
 
-		for (f = pitch*h; f < fp; f += pitch)
+		// at a very low pitch a peak's skirt reaches past the last harmonic of the table
+		for (f = pitch*h; (f < fp) && (h < MAX_HARMONIC); f += pitch)
 			htab[h++] += PeakShape(fp-f, p->left) * p->height;
-		for (; f < fhi; f += pitch)
+		for (; (f < fhi) && (h < MAX_HARMONIC); f += pitch)
 			htab[h++] += PeakShape(f-fp, p->right) * p->height;
 	}
 
@@ -545,7 +546,7 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 	if (h2 > 0) {
 		x = y/h2;
 		h = 1;
-		while (y > 0) {
+		while ((y > 0) && (h < MAX_HARMONIC)) {
 			htab[h++] += y;
 			y -= x;
 		}
@@ -590,6 +591,23 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks, int pitch, int *htab, int control)
 	return hmax; // highest harmonic number
 }
 
+// Position in the pitch flutter table and count of voiced cycles (for voice roughness). With the echo and breath
+// memories they are the synthesizer's state that outlasts an utterance.
+static int Flutter_ix = 0;
+static int cycle_count = 0;
+
+void WavegenStartUtterance(void)
+{
+	// The same text gives the same sound whatever was spoken before it in this session.
+	Flutter_ix = 0;
+	cycle_count = 0;
+	memset(echo_buf, 0, sizeof(echo_buf));
+	echo_head = (echo_head - echo_tail + N_ECHO_BUF) % N_ECHO_BUF; // the echo delay stays
+	echo_tail = 0;
+	for (int pk = 0; pk < N_PEAKS; pk++)
+		rbreath[pk].x1 = rbreath[pk].x2 = 0;
+}
+
 static void AdvanceParameters(void)
 {
 	// Called every 64 samples to increment the formant freq, height, and widths
@@ -598,7 +616,6 @@ static void AdvanceParameters(void)
 
 	int x = 0;
 	int ix;
-	static int Flutter_ix = 0;
 
 	// advance the pitch
 	wdata.pitch_ix += wdata.pitch_inc;
@@ -761,7 +778,6 @@ static int Wavegen(int length, int modulation, bool resume, frame_t *fr1, frame_
 	int modn_amp = 1, modn_period;
 	static int agc = 256;
 	static int h_switch_sign = 0;
-	static int cycle_count = 0;
 	static int amplitude2 = 0; // adjusted for pitch
 
 	// continue until the output buffer is full, or

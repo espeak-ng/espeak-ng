@@ -1,0 +1,31 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): readings of ordinary words by the rules of dictsource/mn_rules.
+
+# Golden references. The words of the first block are frequent words that cover every letter and the
+# commonest letter pairs, and whose reading agrees sound for sound with the WikiPron transcription
+# of the word (Wiktionary; compared in IPA, see docs/languages/xgn/mn.md).
+test_phon mn "'avtO#ma#Si#na:r_| x'ymy:si:Nxe:_| z'alU:tShU:di2N_| tN'8g2r8#g28:r_| b'aIra#nd_| dZ'ily:de#d_|" "автомашинаар хүмүүсийнхээ залуучуудын төгрөгөөр байранд жилүүдэд" "agrees with WikiPron"
+test_phon mn "w'irU#steI_| z'UrG2a:dU#G2a:r_| n'eg2dy#g2e:r_| k'OmpjU#te^#r_| m'ONG2O#li2N_| x'UlG2aIla#x_|" "вирустэй зургаадугаар нэгдүгээр компьютер монголын хулгайлах" "agrees with WikiPron"
+test_phon mn "x'yni:g3_| b'yxe#N_| tN'emtsNe#x_| 'Ulsa:s_| G'aIxa#ltaI_| 'avtO#bU#sni2_| '8vtShi#N_|" "хүнийг бүхэн тэмцэх улсаас гайхалтай автобусны өвчин" "agrees with WikiPron"
+test_phon mn "x'OjO#rdU#G2a:r_| j'a:m_| 'OrlO#Gq_| x'yndre#l_| x'ymy:se:s_| d'a:tGa#l_| 'yIltShly:le#x_|" "хоёрдугаар яам орлого хүндрэл хүмүүсээс даатгал үйлчлүүлэх" "agrees with WikiPron"
+test_phon mn "'aG2a:rt_| '8:ri:N_| tN'8g2r8#g2i:N_| s'Um_| n'Om_| G'Ura#w_| '8Ng3_| m'8rd8#x_| t'OG2lO:m_| f'ilO#sO#f_|" "агаарт өөрийн төгрөгийн сум ном гурав өнгө мөрдөх тоглоом философи" "agrees with WikiPron"
+
+# One line for each rule family.
+test_phon mn "s'aIxa#N_| 'ama#rxa#N_| '8n8:d8#r_| 'eme#GxteI_| 'OlO#N_| 'yze#sg1e#le#N_|" "сайхан амархан өнөөдөр эмэгтэй олон үзэсгэлэн" "a short vowel after the first syllable is reduced"
+test_phon mn "x'a:n_| G'adn_| s'alx_| b'aIn_| x'ara#NxUI_|" "хаана гадна салхи байна харанхуй" "a final short vowel after б г м н т х is not said"
+test_phon mn "'ax_| 'a:w_| 'e:dZ_| '8w8:_| 'eme:_| x'y:_| 'Oxi#N_|" "ах аав ээж өвөө эмээ хүү охин" "kinship words: long vowels keep their length"
+test_phon mn "x'yN_| s'aIN_| 'ON_| n'eg2e#N_| x'aN_|" "хүн сайн он нэгэн хан" "final н is [ŋ]"
+test_phon mn "n'ar_| n'eg1_| 'en_|" "нар нэг энэ" "н before a vowel is [n]"
+test_phon mn "m'O&rJ_| '&mJ_| x'&rJ_| t'avJ_| x'O&nJ_| t'OlJ_|" "морь амь харь тавь хонь толь" "ь palatalises the consonant and fronts а о"
+test_phon mn "'aj_| 'OjO#x_| 'ajU:l_| b'aja#r_| x'aja#G3_|" "ая оёх аюул баяр хаяг" "я ё ю after a vowel"
+test_phon mn "j'e8vrO#p_| j'e8vrO#_| j'8s_| j'8r8:l_|" "европ евро ес ерөөл" "е is [je] in loanwords, [jө] at the start of native words"
+test_phon mn "t'Om_| m'e^ta#l_| G2r'am_| k'as_|" "тонн металл грамм касс" "a doubled letter in a loanword is one sound"
+test_phon mn "x'OjU:la:_| x'OjU:l_|" "хоёулаа хоёул" "ё and у are one long vowel"
+test_phon mn "w'inO_| k'inO#_|" "вино кино" "these loanwords keep their final vowel"
+test_phon mn "p'e^nni#_| d'UG2a#ri#_| x'Obbi#_| l'Obbi#_|" "Пенни Дугарри хобби лобби" "a final и after a doubled consonant is said: a foreign name or loanword"
+test_phon mn "'ita#l^_| 'aNG3_| k'Ompa#n^_|" "Итали анги компани" "a final и after one consonant stays silent"
+test_phon mn "m'aNG2O#_| k'azi#nO#_| 'avtO#_| x'ONG3_| b'Odn_| x'OIn_|" "манго казино авто хонго бодно хойно" "a final о is silent only after о: no native word has it after another vowel"
+

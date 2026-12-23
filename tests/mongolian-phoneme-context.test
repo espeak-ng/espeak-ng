@@ -1,0 +1,20 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): sounds that depend on their neighbours.
+
+# The same letter is a different sound by its place in the word and by its neighbours.
+test_phon mn "G'ar_| g1'er_| 'aG2a:r_| 'eg2e:_| b'aG3_| b'ele#g3_|" "гар гэр агаар эгээ баг бэлэг" "г: uvular with back vowels, velar with front vowels, weak between vowels and at the end"
+test_phon mn "ts'axt_| b'axgS_| t'OGxtO:x_| x'ere#xgse#l_|" "цагт багш тогтоох хэрэгсэл" "г before т ш с is a fricative, before т one that starts voiced"
+test_phon mn "'aw_| 'awa#x_| t'aw_| n'evt_|" "ав авах тав нэвт" "в is [w] before a vowel and at the end of a word"
+test_phon mn "t'aw_| b'aIn_| tN'aw_| b'aIn_|" "тав байна 5 байна" "в at the end of a word keeps [w] before the next word, also for a number"
+test_phon mn "s'aIm_| b'aIn_| x'ym_| b'yr_| 'eme#m_| m'al_|" "сайн байна хүн бүр эмэн мал" "final н is [m] before б м п of the next word"
+test_phon mn "'aNGi#d_| x'aNG2aI_| x'ONx_|" "ангид хангай хонх" "н before г х is [ŋ]"
+test_phon mn "x'yN_| 'ami2N_| s'aIN_| U:_|" "хүн амын сайн уу" "final н before a vowel-initial word"
+test_phon mn "'arwa#N_| tsN'aG_| 'arwa#N_| tN'awa#N_| z'U:N_| tShN'UlU:_|" "арван цаг арван таван зуун чулуу" "ц т ч after a nasal start without their own burst of breath"
+test_phon mn "'ar_| g1'er_| 'arts_|" "ар гэр арц" "р"
+test_phon mn "'al_| x'al_| m'8lx8#x_|" "ал хал мөлхөх" "л"
+test_phon mn "'en_| n'Om_| 'ert_| 'ire#w_|" "энэ ном эрт ирэв" "a 1 ms boundary separates the words"
+test_phon mn "tSh'adda#G3_| b'OddO#G3_|" "чаддаг боддог" "a doubled д"
+

@@ -456,6 +456,7 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 	option_endpause = flags & espeakENDPAUSE;
 
 	count_samples = 0;
+	WavegenStartUtterance();
 
 	espeak_ng_STATUS status;
 	if (translator == NULL) {
@@ -473,11 +474,12 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 
 	SpeakNextClause(0);
 
+	bool text_finished = false;
 	for (;;) {
 		out_ptr = outbuf;
 		out_end = &outbuf[outbuf_size];
 		event_list_ix = 0;
-		WavegenFill();
+		bool wave_finished = WavegenFill();
 
 		length = (out_ptr - outbuf)/2;
 		count_samples += length;
@@ -496,29 +498,32 @@ static espeak_ng_STATUS Synthesize(unsigned int unique_identifier, const void *t
 			return ENS_SPEECH_STOPPED;
 		}
 
-		if (Generate(phoneme_list, &n_phoneme_list, 1) == 0) {
+		if (!text_finished && Generate(phoneme_list, &n_phoneme_list, 1) == 0) {
 			if (WcmdqUsed() == 0) {
 				// don't process the next clause until the previous clause has finished generating speech.
 				// This ensures that <audio> tag (which causes end-of-clause) is at a sound buffer boundary
-
-				event_list[0].type = espeakEVENT_LIST_TERMINATED;
-				event_list[0].unique_identifier = my_unique_identifier;
-				event_list[0].user_data = my_user_data;
-
-				if (SpeakNextClause(1) == 0) {
-					finished = 0;
-					if ((my_mode & ENOUTPUT_MODE_SPEAK_AUDIO) == ENOUTPUT_MODE_SPEAK_AUDIO) {
-						if (dispatch_audio(NULL, 0, NULL) < 0)
-							return ENS_AUDIO_ERROR;
-					} else if (synth_callback)
-						finished = synth_callback(NULL, 0, event_list); // NULL buffer ptr indicates end of data
-					if (finished) {
-						SpeakNextClause(2); // stop
-						return ENS_SPEECH_STOPPED;
-					}
-					return ENS_OK;
-				}
+				text_finished = SpeakNextClause(1) == 0;
 			}
+		}
+
+		// After the last clause the wave generator can still hold the end of the sound (the rest of an echo):
+		// the text is done only when that has been delivered too.
+		if (text_finished && wave_finished) {
+			event_list[0].type = espeakEVENT_LIST_TERMINATED;
+			event_list[0].unique_identifier = my_unique_identifier;
+			event_list[0].user_data = my_user_data;
+
+			finished = 0;
+			if ((my_mode & ENOUTPUT_MODE_SPEAK_AUDIO) == ENOUTPUT_MODE_SPEAK_AUDIO) {
+				if (dispatch_audio(NULL, 0, NULL) < 0)
+					return ENS_AUDIO_ERROR;
+			} else if (synth_callback)
+				finished = synth_callback(NULL, 0, event_list); // NULL buffer ptr indicates end of data
+			if (finished) {
+				SpeakNextClause(2); // stop
+				return ENS_SPEECH_STOPPED;
+			}
+			return ENS_OK;
 		}
 	}
 }
