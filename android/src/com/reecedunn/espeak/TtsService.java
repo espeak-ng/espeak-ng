@@ -479,6 +479,14 @@ public class TtsService extends TextToSpeechService {
         mCallback = callback;
         mCallback.start(mEngine.getSampleRate(), mEngine.getAudioFormat(), mEngine.getChannelCount());
 
+        // TalkBack sends empty text to flush speech when recording starts.
+        // File synthesis still needs the format, but native synthesis would
+        // emit silent samples and trigger playback.
+        if (text.isEmpty()) {
+            mCallback.done();
+            return;
+        }
+
         mEngine.setVoice(voice, settings.getVoiceVariant());
 
         int rate = settings.getRate();
