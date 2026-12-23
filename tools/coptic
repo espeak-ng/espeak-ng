@@ -421,7 +421,7 @@ def read_lexicon(filename):
         ),
         file=sys.stderr,
     )
-    return lexicon
+    return lexicon, frozenset(native)
 
 
 def lookup(lexicon, form):
@@ -461,9 +461,12 @@ def strip_overlines(spelling):
     return "".join(letters), frozenset(overlined)
 
 
-def rules(forms):
+def rules(forms, native):
     """(group letter, match, phonemes, rule line) for every loan."""
     result = []
+    # a loan that ends a native word (ⲟⲩⲧⲉ in ⲛⲟⲩⲧⲉ) must not match inside it;
+    # more than two letters before it are a compound on the loan (ⲟⲩⲁⲙⲯⲩⲭⲏ)
+    native_endings = frozenset(word[i:] for word in native for i in (1, 2))
 
     def add(match, contexts, ph):
         result.append((match[0], match, ph, "\t" + contexts.format(match) + "\t" + ph))
@@ -481,7 +484,7 @@ def rules(forms):
             for spelling in sorted(clitic_spellings(form) - {form}):
                 letters, overlined = strip_overlines(spelling)
                 add(spelling, "_) {0} (_", phonemes(letters, None, overlined))
-        elif n >= 2:
+        elif n >= 2 and form not in native_endings:
             add(form, "{0} (_", phonemes(form, accent))
         else:
             add(form, "_) {0} (_", phonemes(form, accent))
@@ -566,12 +569,12 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
 
-    lexicon = read_lexicon(sys.argv[1])
+    lexicon, native = read_lexicon(sys.argv[1])
     forms = surface_forms(lexicon)
     print("{0} surface forms".format(len(forms)), file=sys.stderr)
 
     dictsource = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dictsource")
-    write_rules(os.path.join(dictsource, "cop_rules"), rules(forms))
+    write_rules(os.path.join(dictsource, "cop_rules"), rules(forms, native))
     write_list(os.path.join(dictsource, "cop_list"))
 
 

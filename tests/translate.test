@@ -433,6 +433,11 @@ test_phon cop "@cn- pk'ah t@ kat@ pr'om@" "ⲉϫⲛ̅ ⲡⲕⲁϩ ⲇⲉ ⲕⲁ�
 test_phon cop-x-b "@cn- pk'ah d@ kat@ pr'om@" "ⲉϫⲛ̅ ⲡⲕⲁϩ ⲇⲉ ⲕⲁⲧⲁ ⲡⲣⲱⲙⲉ"
 # native words
 test_phon cop "r'om@" "ⲣⲱⲙⲉ"
+# a loan (ⲟⲩⲧⲉ) must not match inside a native word, but loans still take prefixes
+test_phon cop "n'ut@" "ⲛⲟⲩⲧⲉ"
+test_phon cop "m'ut@" "ⲙⲟⲩⲧⲉ"
+test_phon cop "pn'ut@" "ⲡⲛⲟⲩⲧⲉ"
+test_phon cop "t@ps@k2'i" "ⲧⲉⲯⲩⲭⲏ"
 test_phon cop-x-b "r'omi" "ⲣⲱⲙⲓ"
 test_phon cop-x-b "s'ot@m" "ⲥⲱⲧⲉⲙ"
 test_phon cop-x-b "n'iB@n" "ⲛⲓⲃⲉⲛ"
