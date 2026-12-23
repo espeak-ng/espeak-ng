@@ -113,6 +113,11 @@ static const struct kept_input {
 	// Read before the words of the clause: a case ending after a hyphen that
 	// is the first word, so that no word comes before it.
 	{ espeakCHARS_UTF8, "/-р" },
+	// A prosody value that no int holds, and the product of two large ones.
+	{ espeakCHARS_UTF8 | espeakSSML, "<speak><prosody pitch=\"99999999999%\">үг</prosody></speak>" },
+	{ espeakCHARS_UTF8 | espeakSSML,
+	  "<speak><prosody rate=\"1e9\"><prosody rate=\"1e9\" volume=\"+1e9Hz\">үг</prosody></prosody></speak>" },
+	{ espeakCHARS_UTF8 | espeakSSML, "<speak><prosody range=\"+9999st\" pitch=\"nan\">үг</prosody></speak>" },
 };
 
 // splitmix64
@@ -523,13 +528,11 @@ static void speak_input(const struct fuzz_input *input, struct synth_capture *ca
 }
 
 // The kept inputs come first, then the generated ones.
-static struct fuzz_position position_after(const struct fuzz_run *run, uint64_t inputs_done)
+static void set_position_after(struct fuzz_position *position, const struct fuzz_run *run, uint64_t inputs_done)
 {
-	struct fuzz_position position;
-	memset(&position, 0, sizeof(position)); // the whole of it goes through the pipe
-	position.is_kept = inputs_done < COUNT_OF(kept_inputs);
-	position.number = position.is_kept ? inputs_done : run->first + (inputs_done - COUNT_OF(kept_inputs));
-	return position;
+	memset(position, 0, sizeof(*position)); // the whole of it goes through the pipe, the padding too
+	position->is_kept = inputs_done < COUNT_OF(kept_inputs);
+	position->number = position->is_kept ? inputs_done : run->first + (inputs_done - COUNT_OF(kept_inputs));
 }
 
 // Runs in the child, which tells its parent each input before it speaks it.
@@ -542,8 +545,9 @@ static int run_inputs(const struct fuzz_run *run, int progress_pipe)
 	TEST_ASSERT(synth_capture_initialize() == SAMPLE_RATE);
 
 	for (uint64_t done = 0; done < COUNT_OF(kept_inputs) + run->iterations; done++) {
-		struct fuzz_position position = position_after(run, done);
+		struct fuzz_position position;
 
+		set_position_after(&position, run, done);
 		TEST_ASSERT(write(progress_pipe, &position, sizeof(position)) == (ssize_t)sizeof(position));
 		load_input(&input, run, position);
 		speak_input(&input, &capture, &totals);

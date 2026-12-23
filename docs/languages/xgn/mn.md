@@ -399,7 +399,7 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
   are built on Unix only.
 
 When changing Mongolian, also check that no other language's output changes. The engine
-options above are only enabled for `mn`. Three engine changes apply to every language: each utterance starts
+options above are only enabled for `mn`. Four engine changes apply to every language: each utterance starts
 from the same synthesizer state (`WavegenStartUtterance`: the same text gives the same samples whatever was
 spoken before, and a variant's echo of the previous utterance no longer leaks into the next), a
 `.replace` match is started afresh at a character the clause loop reads again (`RestartSubstituteChar`), and
@@ -407,7 +407,8 @@ a text is finished only when the wave generator has delivered the end of its sou
 variant's echo was cut off at the end of a buffer, without `espeakENDPAUSE` about 1 % of full scale above zero
 with `mn+f3`, and with it too once the end pause is shorter than the echo, from about 350 words a minute:
 `en+f3 -s 480` ended 72 ms early. Only that end is new: the samples before it are the same, and voices without
-an echo give the same output at every speed).
+an echo give the same output at every speed), and an SSML prosody value is kept within a million (`ProsodyValue`:
+`pitch="99999999999%"` and the product of two large values did not fit an int, found by the fuzz test).
 Run the tests once with `-DUSE_EMOJI=OFF` too.
 
 ## References

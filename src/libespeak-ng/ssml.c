@@ -157,6 +157,19 @@ static int attrcopy_utf8(char *buf, const wchar_t *pw, int len)
 	return ix;
 }
 
+// The largest value that a prosody attribute sets ("99999999999%", "1e9", "+9999st"). With it the sum of a value and a
+// speech parameter stays inside an int.
+#define MAX_PROSODY_VALUE 1000000
+
+static int ProsodyValue(double value)
+{
+	if (value > MAX_PROSODY_VALUE)
+		return MAX_PROSODY_VALUE;
+	if (value < -MAX_PROSODY_VALUE)
+		return -MAX_PROSODY_VALUE;
+	return (int)value;
+}
+
 static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 {
 	int sign = 0;
@@ -173,7 +186,7 @@ static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 		sign = -1;
 	}
 	value = (double)wcstod(pw, &tail);
-	if (tail == pw) {
+	if ((tail == pw) || isnan(value)) {
 		// failed to find a number, return 100%
 		*value_out = 100;
 		return 2;
@@ -182,7 +195,7 @@ static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 	if (*tail == '%') {
 		if (sign != 0)
 			value = 100 + (sign * value);
-		*value_out = (int)value;
+		*value_out = ProsodyValue(value);
 		return 2; // percentage
 	}
 
@@ -190,19 +203,19 @@ static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 		double x;
 		// convert from semitones to a  frequency percentage
 		x = pow((double)2.0, (double)((value*sign)/12)) * 100;
-		*value_out = (int)x;
+		*value_out = ProsodyValue(x);
 		return 2; // percentage
 	}
 
 	if (param_type == espeakRATE) {
 		if (sign == 0)
-			*value_out = (int)(value * 100);
+			*value_out = ProsodyValue(value * 100);
 		else
-			*value_out = 100 + (int)(sign * value * 100);
+			*value_out = ProsodyValue(100 + (sign * value * 100));
 		return 2; // percentage
 	}
 
-	*value_out = (int)value;
+	*value_out = ProsodyValue(value);
 	return sign;   // -1, 0, or 1
 }
 
@@ -567,10 +580,11 @@ static void SetProsodyParameter(int param_type, const wchar_t *attr1, PARAM_STAC
 			sp->parameter[param_type] = value; // absolute value in Hz
 		else if (sign == 2) {
 			// change specified as percentage or in semitones
-			sp->parameter[param_type] = (speech_parameters[param_type] * value)/100;
+			const long long scaled = ((long long)speech_parameters[param_type] * value)/100;
+			sp->parameter[param_type] = ProsodyValue((double)scaled);
 		} else {
 			// change specified as plus or minus Hz
-			sp->parameter[param_type] = speech_parameters[param_type] + (value*sign);
+			sp->parameter[param_type] = ProsodyValue(speech_parameters[param_type] + (value*sign));
 		}
 	}
 }

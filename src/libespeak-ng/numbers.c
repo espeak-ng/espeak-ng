@@ -1781,8 +1781,10 @@ static int CommaDecimalDigits(Translator *tr, const char *word, int n_digits, lo
 	while (*next == ' ')
 		next++;
 	int c;
-	int c2;
-	utf8_in(&c2, next + utf8_in(&c, next));
+	int c2 = 0;
+	const int c_len = utf8_in(&c, next);
+	if (c != 0)
+		utf8_in(&c2, next + c_len); // nothing is read after the end of the text
 	bool decimal;
 	if ((wtab_remaining > 2) && (wtab[2].flags & FLAG_HYPHEN)) {
 		// a date or ordinal ending on rising numbers is a list ("17,18-ны", "9,10-нд", "1,2-р"), another ending follows a decimal ("4,1-тэй")
