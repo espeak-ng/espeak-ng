@@ -1563,7 +1563,9 @@ phoneme a:
   ipa aː
   vwl flag2 starttype #a endtype #a
   length 146
-  IF thisPh(isWordEnd) THEN
+  // the word-final lengths of аа өө уу үү hold before a pause only: inside a phrase speakers' are 70-110 ms, no longer
+  // than before a consonant inside a word (85 speakers; held everywhere they were 150-160 ms)
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
     length 185   // word-final аа: speaker 140 ms (aligner; 110 at 146)
   ENDIF
   CALL edges_a_long
@@ -1573,7 +1575,8 @@ endphoneme
 phoneme e:
   ipa eː
   vwl flag1 starttype #e endtype #e
-  length 170   // 1.6 times э inside a word, as the male speakers (90 against 50 ms); at 139 it was 1.24 times
+  length 155   // 1.5 times э inside a word (the male speakers 1.6 times, 90 against 50 ms; at 139 it was 1.24 times); at 170
+  // it lasted 120-130 ms before a consonant, over the 115-120 ms that the longest quarter of 85 speakers' ээ starts at
   IF thisPh(isWordEnd) THEN
     length 105   // word-final ээ: speaker 130 ms (aligner; 170 at 139)
   ENDIF
@@ -1614,7 +1617,7 @@ phoneme 8:
   IF thisPh(isWordStart) THEN
     length 188   // speaker 169 ms word-initially, 120 measured
   ENDIF
-  IF thisPh(isWordEnd) THEN
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
     length 185   // word-final өө: speaker 120 ms (aligner; 90 at 139)
   ENDIF
   CALL edges_oe_long
@@ -1628,7 +1631,7 @@ phoneme U:
   IF thisPh(isWordStart) THEN
     length 157   // speaker 160 ms word-initially, 149 measured
   ENDIF
-  IF thisPh(isWordEnd) THEN
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
     length 168   // word-final уу: speaker 140 ms (aligner; 120 at 146)
   ENDIF
   CALL edges_u_long
@@ -1648,7 +1651,7 @@ phoneme y:
   IF NOT thisPh(isFirstVowel) THEN
     length 85   // later syllables (-гүй, хүмүүс): speaker 90 ms (aligner; 120 at 136, 110 at 102)
   ENDIF
-  IF thisPh(isWordEnd) THEN
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
     length 157   // word-final үү: speaker 150 ms (aligner; 130 at 136)
   ENDIF
   CALL edges_y_long
@@ -2698,7 +2701,7 @@ phoneme s
   Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
   length 104   // speaker 110-130 ms (aligner; 90-105 at 84; s_mid lengthened to 110 ms, same spectrum)
   IF thisPh(isWordStart) THEN
-    length 130
+    length 115   // 150 ms; at 130 it lasted 170 ms, 85 speakers' word-initial с up to 145-155
     WAV(mongolian/s_init, 154)   // s_pal fitted to the speaker's word-initial с spectrum
   ENDIF
   IF nextPh(s) THEN

@@ -348,6 +348,36 @@ static void test_final_e_of_a_one_syllable_word_is_held(void)
 	TEST_ASSERT(we > 0.97 * wa);
 }
 
+static void test_final_long_vowel_is_held_only_before_a_pause(void)
+{
+	// Inside a phrase speakers' word-final аа өө last 70 to 90 ms, no longer than before a consonant inside a word;
+	// only before a pause are they held (140 ms and more). The same two words in both orders measure it: with the
+	// long vowel last the utterance is longer by that hold.
+	double aa_inside = sounding_seconds("ахаа мал");
+	double aa_last = sounding_seconds("мал ахаа");
+	double oe_inside = sounding_seconds("өөрөө ир");
+	double oe_last = sounding_seconds("ир өөрөө");
+	printf("ахаа мал %.3f s, мал ахаа %.3f s, өөрөө ир %.3f s, ир өөрөө %.3f s\n", aa_inside, aa_last, oe_inside, oe_last);
+
+	TEST_ASSERT(aa_last - aa_inside > 0.15);
+	TEST_ASSERT(oe_last - oe_inside > 0.15);
+}
+
+static void test_long_e_and_initial_s_are_no_longer_than_speakers(void)
+{
+	// Before a consonant 85 speakers' ээ lasts up to 115-120 ms and э 50-60: ээ adds 50 to 70 ms to the word.
+	// Their word-initial с lasts up to 145-155 ms; the з of the same word, a short affricate, measures it here.
+	double teer = sounding_seconds("тээр");
+	double ter = sounding_seconds("тэр");
+	double sar = sounding_seconds("сар");
+	double zar = sounding_seconds("зар");
+	printf("тээр %.3f s, тэр %.3f s, сар %.3f s, зар %.3f s\n", teer, ter, sar, zar);
+
+	TEST_ASSERT(teer - ter > 0.05);
+	TEST_ASSERT(teer - ter < 0.08);
+	TEST_ASSERT(sar - zar < 0.04);
+}
+
 static void test_pitch_runs_on_from_word_to_word(void)
 {
 	// Speakers' м н л в р й that starts a word after a vowel is as high as the vowel it leads into (0.0 semitones,
@@ -373,6 +403,23 @@ static void test_pitch_does_not_dip_between_a_sonorant_and_its_glide(void)
 	TEST_ASSERT(in_nj < 4);
 }
 
+static void test_pause_after_a_topic_particle_in_a_long_stretch(void)
+{
+	// readers stop 0.2 s or more after the topic particles нь and бол 4 times in 10 when the particle is the fourth
+	// word or later since the last mark and three words or more follow before the next (743 cases), seldom otherwise
+	double after_n = longest_inner_silence("Манай сургуулийн шинэ багш нь өнөөдөр хичээлээ эрт эхэлсэн.");
+	double after_bol = longest_inner_silence("Монгол улсын нийслэл хот бол хамгийн хүйтэн нийслэл юм.");
+	double early = longest_inner_silence("Шинэ багш нь өнөөдөр хичээлээ эрт эхэлсэн.");
+	double late = longest_inner_silence("Манай сургуулийн шинэ багш нь эрт ирсэн.");
+	printf("silence after нь in a long stretch %.3f s, after бол %.3f s, after нь as third word %.3f s, two words before the end %.3f s\n",
+	       after_n, after_bol, early, late);
+
+	TEST_ASSERT(after_n >= PHRASE_PAUSE_SECONDS);
+	TEST_ASSERT(after_bol >= PHRASE_PAUSE_SECONDS);
+	TEST_ASSERT(early < PHRASE_PAUSE_SECONDS);
+	TEST_ASSERT(late < PHRASE_PAUSE_SECONDS);
+}
+
 int main(int argc, char **argv)
 {
 	(void)argc;
@@ -384,12 +431,15 @@ int main(int argc, char **argv)
 	test_pauses_at_punctuation();
 	test_no_pause_inside_a_phrase();
 	test_pause_after_a_conjunction();
+	test_pause_after_a_topic_particle_in_a_long_stretch();
 	test_front_word_is_a_little_higher_than_a_back_word();
 	test_pitch_of_a_statement_moves_as_far_as_a_speakers();
 	test_question_particle_ends_high();
 	test_content_question_ends_low();
 	test_short_final_vowel_is_shorter_than_the_long_one();
 	test_final_e_of_a_one_syllable_word_is_held();
+	test_final_long_vowel_is_held_only_before_a_pause();
+	test_long_e_and_initial_s_are_no_longer_than_speakers();
 	test_pitch_runs_on_from_word_to_word();
 	test_pitch_does_not_dip_between_a_sonorant_and_its_glide();
 

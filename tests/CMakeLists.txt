@@ -59,6 +59,7 @@ compiled_test(mongolian_audio_validation)
 compiled_test(mongolian_consonant_audio)
 compiled_test(mongolian_deterministic_output)
 compiled_test(mongolian_prosody_audio)
+compiled_test(mongolian_vowel_audio)
 if (UNIX)
   # fork, clock_gettime and getrusage
   compiled_test(mongolian_fuzz)

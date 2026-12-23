@@ -77,6 +77,13 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
   м and н at a word start are 80 and 90 ms (they were 110 and 125 ms): 85 speakers hold м before a vowel 80 ms and н
   60 ms, at a word start as after a vowel (840 and 2100 tokens). н at 70 ms cost a recognizer words (15.4 % of the
   letters of 100 sentences wrong against 14.8 %), so it stays at 90.
+  A long аа өө уу үү that ends a word has its final length only before a pause. Inside a phrase the next word follows
+  after 1 ms and the vowel is as long as inside a word (ахаа before мал 135 ms shorter than before a pause): speakers
+  hold it 70–110 ms there, the voice held it 150–160 ms. ээ before a consonant is 115 ms (it was 120–130 ms) and a
+  word-initial с 150 ms (it was 170 ms; 85 speakers' с at a word start up to 145–155 ms). With the three changes 30
+  duration measures lie outside the speakers' range instead of 34, and a recognizer gets more letters right
+  (87.9 % against 87.3 %). Shortening every short vowel to the speakers' 50–60 ms cost a recognizer 2 to 3 words
+  in a hundred, so the other lengths stay.
 
 - **Formants and edges.** Every vowel is three pieces (files in `phsource/mongolian/ve/`): a start chosen by the sound
   before it (`VowelStart`), a held centre, and an ending chosen by the sound after it (`VowelEnding`), in a procedure
@@ -91,6 +98,14 @@ Khalkha has seven short vowels, their long counterparts, and diphthongs.
   recognizer then wrote уу in a first syllable right 76 % of the time instead of 70 on the development sentences and
   81 % instead of 68 on sentences of other speakers, and үү as often as before. Moving every vowel to
   those speakers' medians made the recognizer worse (15.5 % of letters wrong became 17.1 %).
+  The close vowels stand at the lower edge of the speakers' range, not at its middle: the middle half of 85 speakers'
+  first formants starts at 350 to 400 Hz for у, at about 290 for ү and үү, 280 for ий and a reduced и, 345 for ээ and
+  320 to 340 for ө өө, and the narrator-fitted pieces lay 5 to 40 Hz under those edges (66 of the 1799 measures that
+  compare the voice with the speakers were first formants out of range). The first peak of у уу ү үү ө өө ээ эй үй ий
+  and of reduced и у ү is 10 to 60 Hz higher than fitted (у 344 to 402 in the pieces, 368 measured), which leaves 22
+  out of range and the recognizer's letters as they were (15.2 % wrong against 15.3 %). At the speakers' medians
+  (у 440, ү 335 Hz) the recognizer wrote ө for ү and о for у more often (ү right 88 % instead of 92, у 85 instead of
+  89): in a first syllable the two speaker groups' own ү and ө, and у and о, lie 5 to 20 Hz apart.
   Where the same words spoken by the male Common Voice and FLEURS speakers and by the narrator all bend a formant
   another way than the merged piece does (at least 35 Hz in each group and 70 Hz on average, 25 word pairs or more),
   that neighbour has a piece of its own, the merged piece moved by the measured gap: а after г к (second formant
@@ -176,6 +191,11 @@ speakers' pitch stays within 0.1 semitones from the sonorant through й into the
   `front_harmony_pitch_raise`).
 - A short pause follows words that end a clause: converbs in -аад -ээд -оод -өөд, the conditional -вал -вэл, бол, нь,
   ба, болон, бас, но, тэд.
+- After the topic particles нь and бол the phrase breaks (0.3 s) when the particle is the fourth word or later since
+  the last punctuation mark and three words or more follow (`$alt` in `mn_list`): readers stop there 4 times in 10,
+  the most of any place without a mark, and seldom in a shorter stretch. Readers pause 2.7 times as often as the
+  voice did; with this break its pauses agree with a reader's 93 % as well as two readers agree with each other
+  (85 % before).
 - Pauses at punctuation are 145 % of espeak's (`clause_pause_percent`), toward the narrator's: he pauses about
   340 ms at a comma, where espeak has 250.
 - First syllables carry almost no extra loudness. The last word of a sentence keeps its loudness: faded as the
@@ -197,7 +217,7 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 | Input | Reading | Mechanism |
 |---|---|---|
 | 5 км, 21 цагт | таван километр, хорин нэгэн цагт | `NUM2_ATTRIBUTIVE`: the last unit takes its attributive form (`_Ne`) before a noun; `_1ex` keeps a lone 1 as нэг |
-| 5 юм | тав юм | `attributive_stop_words`: particles keep the plain form |
+| 5 юм, 98 байгаагаас, 3 байхад | тав юм, ерэн найм байгаагаас, гурав байхад | `attributive_stop_words`: particles and the forms of байх keep the plain form |
 | 115 дугаарт, 3 дугаар, 70 наслах | зуун арван тав дугаарт, гурав дугаар, дал наслах | `ordinal_word_parts` (дугаар, дүгээр) and the verb наслах: they follow a name, an ordinal or an age, not a count |
 | 2020 гуравдугаар сар | хоёр мянга хорь гуравдугаар сар | the same option: a number before a word for an ordinal is a year or a name |
 | А4 цаас, Ми-8 | а дөрөв цаас, ми найм | a number written onto a letter or hyphenated to a word is part of a name and keeps the plain form |
@@ -240,6 +260,23 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 | 25°C, −5°C, 5°С-ийн, 2-5°С -аар | хорин таван градус, хасах таван градус, таван градусын, хоёроос таван градусаар | °C with a Latin or a Mongolian С is one sign, read градус: the endings written after it follow that word (аар 6, аас 4, т 2 against д 2, ийн 1 in 200K sentences) |
 | 25°Cийн, 25°Сын | хорин таван градусын | an ending typed onto the sign is read as after a hyphen |
 | 3 x 4, 3×4 | гурав үржих дөрөв | x, х or × between two numbers |
+| 4х100 метр, 26х9.5 метрийн | дөрөв үржих зуун метр, … ес аравны таван метрийн | the number after the sign counts the noun that follows |
+| 1,5-2 дахин, 2.8-3.5 кг, 1-1.5 метр | нэг аравны таваас хоёр дахин, хоёр аравны наймаас гурав аравны таван килограмм, нэгээс нэг аравны таван метр | a range with a decimal on either side: the fraction takes the from case. The two sides are compared by value (0.25-0.5 is a range, 3.5-2.8 is not) |
+| 2—14см | хоёроос арван дөрвөн сантиметр | a long dash between two numbers is a range, as a hyphen |
+| 14.7 дугаар зүйл, 33.1 дэх хэсэг, хуулийн 3.1-д | арван дөрвийн долоо дугаар зүйл, гучин гурвын нэг дэх хэсэг, хуулийн гурвын нэгд | a law's article and its part (`IsSectionNumber`): the first number is a genitive (`_Nge`) before a word with a `_sect_<word>` entry, and after one with a `_law_<word>` entry when no counted noun follows (зүйлийн 2.5 хувь stays a decimal) |
+| Зураг 1.5-д, Хүснэгт 2.3 үзүүлэв | зураг нэг цэг тавд, хүснэгт хоёр цэг гурав үзүүлэв | the number after a word with a `_fig_<word>` entry is a label: read with its dot, and it does not count the noun after it |
+| оройны 16.30 хүртэл, 9-ний 23.00, сарын 5-нд 01:00 | оройны арван зургаан цаг гучин минут хүртэл, есний хорин гурван цаг, сарын тавнд нэг цаг | a clock time written with a dot or without the word цаг, after a word for the time of day or the ending of a day of the month (`_clock_<word>` entries; `_min` is the minute word). сангийн 2.5 хувь stays a decimal |
+| өнөөдөр /2013-11-17/ | … хоёр мянга арван гурван оны арван нэгдүгээр сарын арван долоо | a date between slashes is read as a date |
+| Windows 10 үйлдлийн систем, Intel 8086 суурьтай, H.265 стандарт | Windows арав үйлдлийн систем, … зургаа суурьтай, … тав стандарт | the number after a Latin-script name of two or more letters, or written onto a Latin letter and a dot, is part of the name and keeps the plain form (`IsNumberOfLatinName`; 280 of 353 in 200K sentences). Before a word with a `_count_<word>` entry it counts (Radcliffe 23 сая хүн, Messenger 40 минутын) |
+| 3D хэвлэл, 5G сүлжээ, 4K дэлгэц | гурав D хэвлэл, тав G сүлжээ, дөрөв K дэлгэц | one capital Latin letter written onto the number makes a label of it (`IsLabelWithLetter`; 123 in 200K sentences); two letters or more are a unit (16GB арван зургаан GB) |
+| Шальке-04 | Шальке тэг дөрөв | the number of a name keeps its leading zero |
+| байна.5 хүн ирэв | байна. таван хүн ирэв | a sentence end typed without a space does not make a name of the number |
+| 1-с дээш, 5-с, 31.35%-с | нэгээс дээш, таваас, … гучин таван хувиас | a lone с after a number or the percent sign is the from case, said in full |
+| 8% -ийн санал, 80% -д | найман хувийн санал, наян хувьд | an ending typed after a space and a hyphen joins the percent sign |
+| 187 (7.9%)-гоор өссөн | зуун наян долоогоор (долоо аравны есөн хувь) өссөн | the ending typed after a share in brackets is the ending of the number before the brackets (`MoveEndingBeforeBracketedShare`; 10 in 200K sentences); after a word it is the share's (мянга (21.7%)-аар: … долоон хувиар) |
+| 800МГц-ийн, 50 Гц, 5 кГц, 2.4 ГГц | найман зуун мегагерцийн, тавин герц, таван килогерц, хоёр аравны дөрвөн гигагерц | frequency units; ГЦ in capitals is not the unit and is spelled |
+| 900 кПа, 1,2 МПа, 1013 гПа | есөн зуун килопаскаль, нэг аравны хоёр мегапаскаль, … гектопаскаль | pressure units |
+| 32 м/кв, 500 кв км | гучин хоёр метр квадрат, таван зуун квадрат километр | кв is квадрат |
 
 ## Text conventions
 
@@ -266,17 +303,25 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
   миллиграмм литр, 8 км/с, 2 т/га): the unit with its slash is an entry of `mn_list`, the single letters л с г after
   it are rules of `mn_rules`.
 - **Quotes and brackets** before a hyphenated ending ("коронавирус"-ийн, (АНУ)-ыг) do not cause a pause.
+  An ending typed onto the closing quote (“хар зах”ын), or after it with a space and a hyphen (“Монгол” -ын), is said
+  with the word (16 per 200K sentences). The ending ы after a quoted name is unstressed and short, as in сонины.
 - **Variant letters.** й and ё typed with combining marks, and the Cyrillic fita ѳ typed for ө,
   are normalised in the `.replace` section of `mn_rules`. The Kazakh letters қ ғ ң ә ұ і һ are read there as
   к г н э у и х (Қазақстан, Нұрсұлтан); unlisted, such a word was spelled out with the letter's code.
 - **Latin letters in Cyrillic words.** A Latin letter that looks like a Cyrillic one (a c e o p x y,
   A B C E H K M O P T X, and Y for Ү) inside a Cyrillic word is read as that letter, and a Latin v typed
   for ү is ү (vйл, хvн, and the particle vv). A v beside another Latin letter stays Latin (TVийн, Kyivт).
+  Two such small letters in a row after a Mongolian letter are read the same way (баруунaaс, зуpaг), and so is the
+  whole word cap typed for сар (44 per 200K sentences). The letter ѐ is typed for ё (хоѐр; 24 per 200K sentences).
   Zero-width characters and soft hyphens are dropped.
 - **Mongolian letters in Latin words.** The other way round, a Mongolian letter typed for the Latin one it looks
   like (Сovid, Аpple, СNN, facebоok: 165 per 200K sentences) is read as that Latin letter. The word must have a
   Latin letter that no Mongolian letter looks like, and no letter that only Mongolian has before its last Latin
   letter; Mongolian letters after that are an ending (chatаас).
+- **Latin words.** A Latin word before a Mongolian ending keeps its letters (PCийн, iPhoneийн). The capital that
+  ends a name in mixed case is not a Roman number (MERS-CoV). The ampersand is said энд, as in R&B and in company
+  names. A Greek letter in a Mongolian text has its Mongolian name (β бета).
+- **Abbreviations.** (ж.нь) is жишээ нь and (Ө.х) is өөрөөр хэлбэл (25 per 200K sentences).
 - **Other scripts.** A Chinese, Japanese or Hebrew character is named in Mongolian (`_zh`, `_ja`, `_he`: хятад
   үсэг, япон үсэг, еврей үсэг), a letter of any other script is үсэг (`_?A`) and its code and an unknown sign тэмдэг (`_??`).
 
@@ -344,8 +389,10 @@ Number reading uses several options that only `mn` sets (see `translate.h`).
 - `tests/mongolian_*.c`: programs that synthesize through the library and read only the samples:
   `audio_validation` (clipping, bursts near full scale, clicks, DC offset, long silences, durations), `deterministic_output` (the same
   text gives the same samples, whatever was spoken before), `prosody` (where the voice is silent inside an
-  utterance, how far its pitch moves, whether it ends high or low, how long a one-syllable word sounds, and that
+  utterance, how far its pitch moves, whether it ends high or low, how long a one-syllable word sounds, that a
+  final long vowel is held only before a pause, and that
   the pitch does not break between words or between a sonorant and its й),
+  `vowel_audio` (the first formant of у ү үү ий lies at the lower edge of the speakers' range, not under it and not at its middle),
   `consonant_audio` (the noise above 2.5 kHz of г's release, of a word-final г and т and of д after a pause; no silence
   between р and г; no break in the friction of лл; the length of сс against с; a front vowel after the nasal of мя ня; how long м н hold at a word start), `performance` (95 % of the sentences at a real-time factor of
   0.25 or less) and `fuzz` (seeded malformed input; `MONGOLIAN_FUZZ_ITERATIONS` sets how many). The last two

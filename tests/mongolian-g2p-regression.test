@@ -25,5 +25,7 @@ test_phon mn "j'e8vrO#p_| j'e8vrO#_| j'8s_| j'8r8:l_|" "европ евро ес
 test_phon mn "t'Om_| m'e^ta#l_| G2r'am_| k'as_|" "тонн металл грамм касс" "a doubled letter in a loanword is one sound"
 test_phon mn "x'OjU:la:_| x'OjU:l_|" "хоёулаа хоёул" "ё and у are one long vowel"
 test_phon mn "w'inO_| k'inO#_|" "вино кино" "these loanwords keep their final vowel"
+test_phon mn "p'e^nni#_| d'UG2a#ri#_| x'Obbi#_| l'Obbi#_|" "Пенни Дугарри хобби лобби" "a final и after a doubled consonant is said: a foreign name or loanword"
+test_phon mn "'ita#l^_| 'aNG3_| k'Ompa#n^_|" "Итали анги компани" "a final и after one consonant stays silent"
 test_phon mn "m'aNG2O#_| k'azi#nO#_| 'avtO#_| x'ONG3_| b'Odn_| x'OIn_|" "манго казино авто хонго бодно хойно" "a final о is silent only after о: no native word has it after another vowel"
 

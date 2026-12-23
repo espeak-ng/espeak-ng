@@ -25,6 +25,7 @@
 	й	й	// й and ё typed with a combining breve / diaeresis (common in news text)
 	ё	ё
 	ѳ	ө	// Cyrillic fita, typed for ө by some keyboards
+	ѐ	ё	// typed for ё (хоѐр, ѐстой)
 	є	ө	// Ukrainian letters, typed for ө ү with older keyboard layouts
 	ї	ү
 	қ	к	// Kazakh letters (names from Bayan-Ölgii and Kazakhstan): the nearest Mongolian letter; unlisted, the
@@ -73,6 +74,20 @@
         иу      i^U:
         L01L02) и (_     // final и after a consonant is silent
         L01L02L02) и (_
+        // after a doubled consonant it is said: a foreign name or loanword (Пенни, Дугарри, хобби; WikiPron лобби)
+        L01бб) и (_++  i
+        L01гг) и (_++  i
+        L01дд) и (_++  i
+        L01зз) и (_++  i
+        L01кк) и (_++  i
+        L01лл) и (_++  i
+        L01мм) и (_++  i
+        L01нн) и (_++  i
+        L01пп) и (_++  i
+        L01рр) и (_++  i
+        L01сс) и (_++  i
+        L01тт) и (_++  i
+        L01фф) и (_++  i
         L04) ио (д_  i^O:  // converb орхиод, like тавиад (narrator 80-100 ms)
         -) ио (д_    i^O:  // after a number: 20-иод хориод (not the word иод)
         L02) ио (_   i^O:  // final ио is long (хорио, дохио, морио; WikiPron 4:0)

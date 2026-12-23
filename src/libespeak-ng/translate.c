@@ -1060,6 +1060,26 @@ static bool IsInLatinWordWithLookalikes(const char *after)
 	return latin_only && (letter <= last_latin) && ((first_mongolian_only == NULL) || (first_mongolian_only > last_latin));
 }
 
+// "баруунaaс", "зуpaг": is the small Latin letter that ends at `after` one of a run typed for the Mongolian letters they
+// look like? The run follows a Mongolian letter, and a Mongolian letter or the end of the word follows it.
+static bool IsInLookalikeRunAfterMongolian(const char *after)
+{
+	const char *first = after - 1;
+	const char *end = after;
+	int before;
+	int next;
+
+	while ((first > source) && (first[-1] >= 'a') && (CyrillicLookalike(first[-1]) != 0))
+		first--;
+	while ((*end >= 'a') && (CyrillicLookalike(*end) != 0))
+		end++;
+	if (first <= source)
+		return false;
+	utf8_in2(&before, first - 1, 1);
+	utf8_in(&next, end);
+	return IsCyrillic(before) && (IsCyrillic(next) || !iswalpha(next));
+}
+
 // Older fonts had no ү, and texts typed with them have a Latin v in its place (хvн, vнэ, дvv, "тийм vv"; 1000 per 200K
 // sentences of news). Is the v or V that ends at `after` such a letter? It is when it, or the v's it stands among,
 // touch a Mongolian letter and no Latin one ("TVийн" and "Kyivт" keep their v), and as the particle "vv" on its own.
@@ -1085,6 +1105,17 @@ static bool IsVTypedForUe(const char *after)
 	if (IsCyrillic(before) || IsCyrillic(next))
 		return !(iswalpha(before) && !IsCyrillic(before)) && !(iswalpha(next) && !IsCyrillic(next));
 	return !iswalpha(before) && !iswalpha(next) && (end - first == 2) && (memcmp(first, "vv", 2) == 0);
+}
+
+// The length in bytes of the run of letters that starts here
+static int LetterRunLength(const char *text)
+{
+	int c;
+	int len = 0;
+
+	while (utf8_in(&c, &text[len]), iswalpha(c))
+		len += utf8_in(&c, &text[len]);
+	return len;
 }
 
 // The length in bytes of the word that starts here (letters up to the next character that is not one) if it is an ending
@@ -1136,6 +1167,37 @@ static void JoinSpacedEnding(const Translator *tr, char *after_word)
 	after_word[0] = '-';
 	memmove(&after_word[1], ending, ending_len);
 	memset(&after_word[1 + ending_len], ' ', text_after - &after_word[1 + ending_len]);
+}
+
+// "187 (7.9%)-гоор", "5,798 (25.4%)-аар": the ending typed after a share in brackets is written for the number before
+// the brackets (10 per 200K sentences). The text after that number is rewritten in place as "187-гоор (7.9%)".
+static void MoveEndingBeforeBracketedShare(char *after_number)
+{
+	char share[24];
+	const char *p = &after_number[2];
+
+	while (IsDigit09(*p) || (*p == '.') || (*p == ','))
+		p++;
+	if ((p == &after_number[2]) || (p[0] != '%') || (p[1] != ')') || (p[2] != '-'))
+		return;
+	const size_t share_len = &p[2] - after_number; // " (7.9%)"
+	const int ending_len = LetterRunLength(&p[3]);
+	if ((ending_len == 0) || (share_len > sizeof(share)))
+		return;
+	memcpy(share, after_number, share_len);
+	memmove(after_number, &p[2], 1 + ending_len);
+	memcpy(&after_number[1 + ending_len], share, share_len);
+}
+
+// "мянга (21.7%)-аар": after a word, the ending typed after a share in brackets is the share's (3 per 200K sentences).
+// The text after the percent sign is rewritten in place as "-аар)".
+static void MoveEndingIntoBracket(char *after_percent)
+{
+	const int ending_len = LetterRunLength(&after_percent[2]);
+	if (ending_len == 0)
+		return;
+	memmove(after_percent, &after_percent[1], 1 + ending_len);
+	after_percent[1 + ending_len] = ')';
 }
 
 // "Эх орон"-36, "Учиртай гурван толгой"-1934: a number after a closing quote or bracket and a hyphen is not a minus
@@ -1475,10 +1537,13 @@ static void DotYearFirstDate(char *year)
 static void DotYearFirstDates(char *clause)
 {
 	int prev = ' ';
+	int before_prev = ' ';
 
 	for (char *p = clause; *p != 0; ) {
-		if (!iswalnum(prev) && (prev != '.') && (prev != '-') && (prev != '/') && (prev != ','))
+		const bool after_opening_slash = (prev == '/') && !iswalnum(before_prev); // "/2013-11-17/": slashes as brackets
+		if (after_opening_slash || (!iswalnum(prev) && (prev != '.') && (prev != '-') && (prev != '/') && (prev != ',')))
 			DotYearFirstDate(p);
+		before_prev = prev;
 		p += utf8_in(&prev, p);
 	}
 }
@@ -1686,6 +1751,13 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		// not after a Mongolian word: there the ending is one that a text about grammar cites ("нь -ын", 74 per 200K sentences)
 		if ((iswalnum(c) || (c == 0x2103)) && ((next_in == ' ') || (next_in == '-')) && !(IsCyrillic(c) && iswlower(c))) // also after ℃ ("5°С -аар")
 			JoinSpacedEnding(tr, ptr);
+		// "8% -ийн", "“Монгол” -ын": also after the percent sign and after the quote that closes a name (72 per 200K sentences)
+		if (((c == '%') || (((c == '"') || (c == 0x201d) || (c == 0xbb)) && iswalnum(prev_in))) && (next_in == ' '))
+			JoinSpacedEnding(tr, ptr);
+		if (iswdigit(c) && (ptr[0] == ' ') && (ptr[1] == '('))
+			MoveEndingBeforeBracketedShare(ptr);
+		if ((c == '%') && (ptr[0] == ')') && (ptr[1] == '-'))
+			MoveEndingIntoBracket(ptr);
 		if (iswalpha(c))
 			JoinNumberOverClosingMark(ptr);
 		if (iswdigit(c) && (ptr[0] == ' '))
@@ -1729,11 +1801,17 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
 		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
 			return 8;
+		// "“хар зах”ын": the ending is typed onto the closing quote (16 per 200K sentences)
+		if (((c == '"') || (c == 0x201d) || (c == 0xbb)) && IsCyrillic(prev_in) && (EndingLength(tr, ptr) > 0))
+			return '-';
 		// "10–15 хоног", "5–аас": an en dash typed between two numbers or letters without spaces is a hyphen (191 per
 		// 200K sentences)
 		if ((c == 0x2013) && iswalpha(prev_in) && iswdigit(next_in) && StartsNumberRange(ptr))
 			return ' '; // "La–20-25%": the dash parts a word from a range, it does not make the range a name's number
 		if ((c == 0x2013) && iswalnum(prev_in) && iswalnum(next_in))
+			return '-';
+		// "2—14 см", "1871—1918": a long dash between two digits is a range's hyphen too; between words it parts clauses
+		if ((c == 0x2014) && iswdigit(prev_in) && iswdigit(next_in))
 			return '-';
 		// web pages leave zero width spaces and direction marks inside words (112 per 200K sentences), which would split them
 		if ((c == 0x200b) || (c == 0x200e) || (c == 0x200f))
@@ -1772,6 +1850,8 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 		if ((CyrillicLookalike(c) != 0) && !in_latin_word && (IsCyrillic(prev_in) || IsCyrillic(next_in))
 		    && (IsCyrillic(prev_in) || !iswalpha(prev_in)) && (IsCyrillic(next_in) || !iswalpha(next_in)))
 			return CyrillicLookalike(c);
+		if ((c >= 'a') && (CyrillicLookalike(c) != 0) && !in_latin_word && IsInLookalikeRunAfterMongolian(ptr))
+			return CyrillicLookalike(c);
 		if ((c == 'Y') && (next_in == 'v') && IsVTypedForUe(&ptr[1]))
 			return 0x4ae; // "Yvнийг": Ү before a v typed for ү
 		if (((c == 'v') || (c == 'V')) && IsVTypedForUe(ptr))
@@ -1808,6 +1888,14 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
 static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
+
+// Mongolian readers break the phrase after a topic particle (marked $alt in mn_list: нь, бол) when it is the fourth
+// word or later of its clause and three words or more follow
+static bool FollowsTopicParticleInLongStretch(const Translator *tr, int word_index, int word_count)
+{
+	return (tr->translator_name == L('m', 'n')) && (tr->prev_dict_flags[0] & FLAG_ALT_TRANS)
+	       && (word_index >= 4) && (word_count - word_index >= 3);
+}
 
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
@@ -2591,6 +2679,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				words[ix+1].flags |= FLAG_DELETE_WORD;
 		} else {
 			pre_pause = 0;
+
+			if (FollowsTopicParticleInLongStretch(tr, ix, word_count) && (words[ix].pre_pause < 4))
+				words[ix].pre_pause = 4; // the pause before a $brk word
 
 			dict_flags = TranslateWord2(tr, word, &words[ix], word_count - ix, words[ix].pre_pause);
 

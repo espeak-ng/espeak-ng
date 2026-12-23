@@ -242,11 +242,98 @@ _date_m      s'ari2N
 _hour        ts'ag
 _hour_from   ts'aga:s
 _min_from    m'inU#ta:s
+_min         m'inU#t      // the minute word of a time without a clock word
 _min_цаг     m'inU#t
 _min_цагт    m'inU#ta#d
 _min_цагийн  m'inU#ti:N
 _min_цагаас  m'inU#ta:s
 _min_цагаар  m'inU#ta:r
+// _clock_<word>: after a word for the time of day or the ending of a day of the month, "16.30" is a clock time though
+// no clock word follows it (оройны 16.30 хүртэл, 9-ний 23.00). The entry's phonemes are not said.
+_clock_өглөө     _
+_clock_өглөөний  _
+_clock_өдрийн    _
+_clock_үдийн     _
+_clock_хойш      _    // үдээс хойш 14.30
+_clock_орой      _
+_clock_оройн     _
+_clock_оройны    _
+_clock_шөнө      _
+_clock_шөнийн    _
+_clock_ны        _
+_clock_ний       _
+_clock_нд        _
+// The number of a law's article and its part, "14.7": the first number is a genitive (арван дөрвийн долоо) before a
+// word with a _sect_<word> entry, and after one with a _law_<word> entry when no counted noun follows (хуулийн 3.1-д).
+// Three numbers keep their dots (3.1.2 гурав цэг нэг цэг хоёр).
+// The entries' phonemes are not said; _Nge is the genitive ending on the _Nv stem.
+_sect_дугаар   _
+_sect_дүгээр   _
+_sect_дахь     _
+_sect_дэх      _
+_sect_дах      _
+_sect_дэхь     _
+_law_хуулийн   _
+_law_зүйлийн   _
+_law_хэсгийн   _
+_law_заалтын   _
+_law_журмын    _
+_law_дүрмийн   _
+// A figure's or a table's number after a word with a _fig_<word> entry keeps its dot and is not a count
+// ("Зураг 1.5-д" нэг цэг тавд, "Хүснэгт 2.3" хоёр цэг гурав). The entries' phonemes are not said.
+_fig_зураг     _
+_fig_хүснэгт   _
+// The number after a Latin-script name is part of the name and does not count the noun after it ("Windows 10 үйлдлийн
+// систем" арав, "Intel 8086 суурьтай" зургаа: 280 of 353 in 200K sentences), unless that word has a _count_<word>
+// entry ("Radcliffe 23 сая", "Messenger 40 минутын"). The entries' phonemes are not said.
+_count_сая        _
+_count_саяын      _
+_count_тэрбум     _
+_count_мянга      _
+_count_мянган     _
+_count_хувь       _
+_count_хувийг     _
+_count_хувийн     _
+_count_хувиар     _
+_count_минут      _
+_count_минутын    _
+_count_секунд     _
+_count_цаг        _
+_count_цагийн     _
+_count_сар        _
+_count_сарын      _
+_count_жил        _
+_count_жилийн     _
+_count_өдөр       _
+_count_өдрийн     _
+_count_удаа       _
+_count_хүн        _
+_count_төгрөг     _
+_count_төгрөгийн  _
+_count_доллар     _
+_count_долларын   _
+_count_гаран      _
+_0ge    i:N
+_1ge    i:N
+_2ge    i2N
+_3ge    i2N
+_4ge    i:N
+_5ge    i2N
+_6ge    i:N
+_7ge    i:N
+_8ge    i2N
+_9ge    i:N
+_10ge   i2N
+_20ge   i:N
+_30ge   i:N
+_40ge   i:N
+_50ge   i:N
+_60ge   i2N
+_70ge   i2N
+_80ge   i:N
+_90ge   i:N
+_0Cge   i:N
+_0Mge   i2N
 
 _0fr    e:s
 _1fr    e:s
@@ -398,6 +485,7 @@ _0Z5    'zU:m||'m&^Nga#ni2||
 ын      i2N $u
 ийн     i:N $u
 ыг      i2g $u
+ы       i2 $u
 ийг     i:g $u
 ныг     ni2g $u
 тын     ti2N $u
@@ -438,6 +526,15 @@ _0Z5    'zU:m||'m&^Nga#ni2||
 // мВт in news text is the power stations' МВт (11 of 11 in 200K sentences), not милливатт
 (м вт)  мегаватт $text
 (к в)   киловольт $text
+гц      герц $text
+// ГЦ in capitals is another abbreviation (4 of 8 in 200K sentences); it keeps its letters' names (the later entry wins)
+гц      g1,ets'e $allcaps
+(к гц)  килогерц $text
+мгц     мегагерц $text
+ггц     гигагерц $text
+(к па)  килопаскаль $text
+мпа     мегапаскаль $text
+(г па)  гектопаскаль $text
 сек     секунд $text
 (мг /)      миллиграмм $text
 (мкг /)     микрограмм $text
@@ -461,6 +558,11 @@ _0Z5    'zU:m||'m&^Nga#ni2||
 (дм 3)      дециметр куб $text
 ккал        k'ilO#ka#lO#ri#
 мкв         метр квадрат $text
+// сар typed in Latin look-alike letters, 44 per 200K sentences (the English word is not used in Mongolian text)
+cap         сар $text
+
+// кв alone is квадрат ("500 кв км", "32 м/кв", "418 кв."), 35 of 39 in 200K sentences; киловольт is written кВ
+кв          квадрат $text
 (м . кв)    метр квадрат $text
 (кв . м)    метр квадрат $text
 
@@ -468,6 +570,7 @@ _0Z5    'zU:m||'m&^Nga#ni2||
 (г . м)     гэх мэт $text
 (д . т . д) далайн түвшнээс дээш $text
 (ж . нь)    жишээ нь $text
+(ө . х)     өөрөөр хэлбэл $text
 мэө         манай эриний өмнөх $text $allcaps
 мэ          манай эриний $text $allcaps
 (мэ ний)    манай эриний $text $allcaps
@@ -528,7 +631,7 @@ _0Z5    'zU:m||'m&^Nga#ni2||
 // ============================================================
 
 _`      aksent
-&       ampe#rsa#nd
+&       end
 _'      apostrOf
 \       UrU:g'zUra:s
 _>      ix'temdeg
@@ -550,6 +653,7 @@ _<      baga'temdeg
 (% иар)     x'Uvi^a:r
 (% аас)     x'Uvi^a:s
 (% иас)     x'Uvi^a:s
+(% с)       x'Uvi^a:s   // "31.35%-с": the from case written short
 (% тай)     x'UvJtaI
 =       tentsy:         $max3
 #       Sar
@@ -583,6 +687,16 @@ _,      taslal
 ¢       цент $text
 §       зүйл $text
 µ       микро $text
+// Greek letters in a Mongolian text have their Mongolian names (β бета, not the Greek voice's вита); the final vowels are said
+α       'alJfa#
+β       b'e^ta#
+γ       G'amma#
+δ       d'e^lJta#
+θ       t'e^ta#
+λ       l'ambda#
+π       p'i
+σ       s'igma#
+ω       'Ome^#G2a#
 ½       хагас $text
 ¼       дөрөвний нэг $text
 ¾       дөрөвний гурав $text
@@ -616,7 +730,7 @@ _??     t'emde#g        // another sign
 уу      U: $u
 үү      y: $u
 вэ      ve $u
-нь      n_: $u       // one nasal, no vowel (WikiPron n; speakers hold it about 110 ms), then a short pause: readers stop 0.2 s or more after нь 31 % of the time (925 cases, three corpora; median gap 100 ms). With a short vowel before it (e#n, WikiPron's other form) a recognizer found it more often (74 against 39 of 99), but the native reviewer heard that as wrong and the bare nasal as right
+нь      n_: $u $alt  // $alt: a topic particle, the engine breaks the phrase after it in a long stretch (4 times in 10 for readers). One nasal, no vowel (WikiPron n; speakers hold it about 110 ms), then a short pause: readers stop 0.2 s or more after нь 31 % of the time (925 cases, three corpora; median gap 100 ms). With a short vowel before it (e#n, WikiPron's other form) a recognizer found it more often (74 against 39 of 99), but the native reviewer heard that as wrong and the bare nasal as right
 ч       tSh $u        // no vowel (WikiPron tɕʰ)
 даа     da: $u
 дээ     de: $u
@@ -684,7 +798,7 @@ _??     t'emde#g        // another sign
 
 (сайн байна уу)  s'aIN||b'aInU:   // сайн keeps its own stress (heard as one blur when joined)
 за      za:     // said long (WikiPron tsaː)
-бол     bOl_:        // readers stop 0.2 s or more after the topic бол 33 % of the time (150 cases; median gap 120 ms)
+бол     bOl_: $alt   // $alt as нь. Readers stop 0.2 s or more after the topic бол 33 % of the time (150 cases; median gap 120 ms)
 бас     bas_:
 // Not converbs: no pause after -аад
 нэлээд  nele:d
