@@ -61,6 +61,13 @@ static void test_ssml_edge_cases(void)
 	synth("<emphasis level=\"bogus\">hi</emphasis>", espeakSSML | espeakCHARS_UTF8);
 	synth("<speak><voice xml:lang=\"fr\">a<voice xml:lang=\"de\">b</voice>c d</voice></speak>", espeakSSML | espeakCHARS_UTF8);
 	synth("x &abc\xC5\x95 y", espeakSSML | espeakCHARS_UTF8);
+	// Oversized SSML numbers must saturate/clamp, not wrap negative or
+	// invoke float-cast-overflow (UBSan) in prosody parsing.
+	synth("<speak>hello <break time=\"2147483648\"/> world</speak>", espeakSSML | espeakCHARS_UTF8);
+	synth("<speak><prosody rate=\"1e20%\">hello</prosody></speak>", espeakSSML | espeakCHARS_UTF8);
+	synth("<speak><prosody rate=\"inf%\">hello</prosody></speak>", espeakSSML | espeakCHARS_UTF8);
+	synth("<speak><prosody pitch=\"nan\">hello</prosody></speak>", espeakSSML | espeakCHARS_UTF8);
+	synth("<speak><voice variant=\"9999999999\" age=\"9999999999\">hello</voice></speak>", espeakSSML | espeakCHARS_UTF8);
 }
 
 static void test_punctuation_list_overflow(void)
