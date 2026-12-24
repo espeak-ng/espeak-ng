@@ -122,6 +122,10 @@ test_phon es "b,eNxam'im piDj'o 'una BeB'iDa De k'iwi; i f**'esa
 no'e
 sim b,erQu'EnTa
 la m'as ,ekskis'ita tSamp'an^a Del men'u" "Benjamín pidió una bebida de kiwi y fresa; Noé, sin vergüenza, la más exquisita champaña del menú." "Latn"
+# a clause in capitals doesn't spell out unknown words, so VIH (HIV) needs $abbrev
+test_phon es ",uBe,i;'atSe" "VIH"
+test_phon es ",uBe,i;'atSe B'aRR2a s'iDa" "VIH/SIDA"
+test_phon es-419 "B,e,i;'atSe" "VIH"
 test_phon et "p'8dU1r z'agrebi tS'ellom,&Ngijaf'Yl^jetonist ts'iko k'ylmetas k'ehvas kar'a:Zis" "Põdur Zagrebi tšellomängija-följetonist Ciqo külmetas kehvas garaažis." "Latn"
 test_phon eu  "giz'onem'akum,e Quzt'i;,ak 'aske jaI'otz,en di**'a
 du'intas,un ,eta esk'uBiD,e BerB'e**,ak Dit'uztel,a
