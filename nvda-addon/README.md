@@ -20,6 +20,20 @@ and its settings stay available.
    and interrupting with Control. Repeat after switching synthesizers.
    Include the add-on version from NVDA's log in bug reports.
 
+## Compare fast speech methods
+
+Press NVDA+Control+V and select **Fast speech method** just after **Rate boost**.
+**Sonic** (the default) compresses the audio. **Native** adjusts eSpeak's
+own timing. The selection is saved in the active NVDA configuration profile
+and takes effect on the next utterance. It leaves the rate and rate boost
+unchanged.
+
+To compare both methods, enable rate boost and set the rate to 60%.
+With the desktop keyboard layout, press NVDA+Control+Right Arrow until
+you hear “Fast speech method”. Use NVDA+Control+Up Arrow for Native and
+NVDA+Control+Down Arrow for Sonic. On the laptop layout add Shift to each
+of these arrow shortcuts.
+
 ## Build on Windows
 
 Use a separate build directory with Visual Studio's x64 C++ tools, CMake
@@ -52,7 +66,7 @@ ctest --test-dir build-nvda -C Release -R "^nvda-" --output-on-failure
 The tests check the archive, exercise the staged driver with simulated NVDA
 commands and run synchronous synthesis through the staged DLL on Windows.
 Cross builds skip the DLL test. To run the driver and engine tests with a
-Linux shared build from the repository root, use
+Sonic-enabled Linux shared build from the repository root, use
 
 ```sh
 python3 -B nvda-addon/tests/test_driver.py nvda-addon/addon \

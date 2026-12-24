@@ -23,6 +23,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <math.h>
 #include <stdint.h>
@@ -894,26 +895,37 @@ int ProcessSsmlTag(wchar_t *xml_buf, char *outbuf, int *outix, int n_outbuf, cha
 			value = break_value[value];
 		}
 		if ((attr2 = GetSsmlAttribute(px, "time")) != NULL) {
-			value2 = attrnumber(attr2, 0, 1);   // pause in mS
-
-			value2 = value2 * speech_parameters[espeakSSML_BREAK_MUL] / 100;
+			int64_t milliseconds = attrnumber(attr2, 0, 1);
+			milliseconds = milliseconds * speech_parameters[espeakSSML_BREAK_MUL] / 100;
+			if (milliseconds < 0)
+				milliseconds = 0;
+			if (milliseconds > INT_MAX)
+				milliseconds = INT_MAX;
 
 			int wpm = speech_parameters[espeakRATE];
-			espeak_SetParameter(espeakRATE, wpm, 0);
-
-			#if USE_LIBSONIC
-			if (wpm >= espeakRATE_MAXIMUM) {
-				// Compensate speedup with libsonic, see function SetSpeed()
-				double sonic = ((double)wpm)/espeakRATE_NORMAL;
-				value2 = value2 * sonic;
+			int short_pause_limit = 200;
+			// A prosody change may still be queued during asynchronous synthesis.
+			SPEED_FACTORS native_factors = { 0 };
+			GetNativeSpeedFactors(wpm, &native_factors);
+			const SPEED_FACTORS *factors = &native_factors;
+			if (factors->native_rate > espeakRATE_MAXIMUM) {
+				milliseconds = milliseconds * factors->native_rate / espeakRATE_MAXIMUM;
+				// PauseLength switches to clause timing at 200 ms (20 ten-ms units).
+				short_pause_limit = 20;
+			} else {
+				espeak_SetParameter(espeakRATE, wpm, 0);
+				factors = &speed;
+#if USE_LIBSONIC
+				if (param_stack[0].parameter[espeakUSE_SONIC] && wpm >= espeakRATE_MAXIMUM)
+					milliseconds *= (double)wpm / espeakRATE_NORMAL;
+#endif
 			}
-			#endif
 
-			// compensate for speaking speed to keep constant pause length, see function PauseLength()
-			// 'value' here is x 10mS
-			value = (value2 * 256) / (speed.clause_pause_factor * 10);
-			if (value < 200)
-				value = (value2 * 256) / (speed.pause_factor * 10);
+			// Compensate for PauseLength() and encode the result in ten-ms units.
+			int duration = milliseconds > INT_MAX / 256 ? INT_MAX / 256 : (int)milliseconds;
+			value = (duration * 256) / (factors->clause_pause_factor * 10);
+			if (value < short_pause_limit)
+				value = (duration * 256) / (factors->pause_factor * 10);
 
 			if (terminator == 0)
 				terminator = CLAUSE_NONE;

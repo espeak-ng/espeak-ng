@@ -57,6 +57,12 @@ or text is spoken from stdin, read separately one line by line at a time.
   * `-s <integer>`:
     Speed in words per minute, default is 175.
 
+  * `--speed-method=<native|sonic>`:
+    Choose how to speed up fast speech. The native method shortens sounds
+    during formant synthesis. The sonic method uses libsonic to compress
+    synthesized audio. Builds with libsonic default to sonic. Other builds
+    use native timing.
+
   * `-v <voice name>`:
     Use voice file of this name from espeak-ng-data/voices. A variant can be
     specified using <voice>+<variant>, such as af+m3.

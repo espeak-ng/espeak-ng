@@ -77,6 +77,8 @@ static const char *help_text =
     "\t   Write speech to this WAV file, rather than speaking it directly\n"
     "-b\t   Input text encoding, 1=UTF8, 2=8 bit, 4=16 bit \n"
     "-m\t   Interpret SSML markup, and ignore other < > tags\n"
+    "--speed-method=<native|sonic>\n"
+    "\t   Choose native timing or libsonic for fast speech (default: sonic if available)\n"
     "--ssml-break=<percentage>\n"
     "\t   Set SSML break time multiplier, default is 100\n"
     "-q\t   Quiet, don't produce any speech (may be useful with -x)\n"
@@ -334,6 +336,7 @@ int main(int argc, char **argv)
 		{ "compile-phonemes", optional_argument, 0, 0x110 },
 		{ "load",    no_argument,       0, 0x111 },
 		{ "ssml-break", required_argument, 0, 0x112 },
+		{ "speed-method", required_argument, 0, 0x113 },
 		{ 0, 0, 0, 0 }
 	};
 
@@ -355,6 +358,7 @@ int main(int argc, char **argv)
 
 	int volume = -1;
 	int speed = -1;
+	int use_sonic = -1;
 	int pitch = -1;
 	int pitch_range = -1;
 	int wordgap = -1;
@@ -599,6 +603,16 @@ int main(int argc, char **argv)
 		case 0x112: // --ssml-break
 			ssml_break = atoi(optarg2);
 			break;
+		case 0x113: // --speed-method
+			if (strcmp(optarg2, "native") == 0)
+				use_sonic = 0;
+			else if (strcmp(optarg2, "sonic") == 0)
+				use_sonic = 1;
+			else {
+				fprintf(stderr, "--speed-method expects native or sonic\n");
+				return EXIT_FAILURE;
+			}
+			break;
 		default:
 			return EXIT_FAILURE;
 		}
@@ -674,6 +688,16 @@ int main(int argc, char **argv)
 	}
 
 	// set any non-default values of parameters. This must be done after espeak_Initialize()
+	if (use_sonic >= 0) {
+		result = espeak_ng_SetParameter(espeakUSE_SONIC, use_sonic, 0);
+		if (result != ENS_OK) {
+			if (result == ENS_NOT_SUPPORTED)
+				fprintf(stderr, "--speed-method=sonic requires a build with libsonic\n");
+			else
+				espeak_ng_PrintStatusCodeMessage(result, stderr, NULL);
+			return EXIT_FAILURE;
+		}
+	}
 	if (speed > 0)
 		espeak_SetParameter(espeakRATE, speed, 0);
 	if (volume >= 0)

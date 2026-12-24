@@ -20,6 +20,9 @@
         Description: When enabled, triples the selected speech rate.
     -->
   <string name="setting_rate_boost">Rate boost (3x)</string>
+  <string name="setting_use_sonic">Use Sonic for fast speech</string>
+  <string name="setting_sonic_timing">Sonic speeds up the generated audio</string>
+  <string name="setting_native_timing">eSpeak shortens sounds during synthesis</string>
   <!--
         Source: Dialog text.
         Description: Status message shown when installing voice data.
