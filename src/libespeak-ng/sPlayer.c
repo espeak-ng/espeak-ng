@@ -94,6 +94,8 @@ static void fillSpeechPlayerFrame(WGEN_DATA *wdata, voice_t *wvoice, frame_t * e
 }
 
 void KlattInitSP(void) {
+	// A second espeak_Initialize() without espeak_Terminate() gets here with the old player.
+	KlattFiniSP();
 	speechPlayerHandle=speechPlayer_initialize(22050);
 }
 
