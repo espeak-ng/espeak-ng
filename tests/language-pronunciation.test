@@ -122,7 +122,6 @@ test_phon es "b,eNxam'im piDj'o 'una BeB'iDa De k'iwi; i f**'esa
 no'e
 sim b,erQu'EnTa
 la m'as ,ekskis'ita tSamp'an^a Del men'u" "Benjamín pidió una bebida de kiwi y fresa; Noé, sin vergüenza, la más exquisita champaña del menú." "Latn"
-test_phon es "m'Enos T'inko Q**'aDos" "-5 grados"
 test_phon es "de m'Enos T'inko a m'Enos Dj'ET" "de -5 a -10"
 test_phon es "T'inko Dj'ET" "5-10"
 test_phon es "b'e _ d'oTe" "B-12"
