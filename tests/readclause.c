@@ -137,6 +137,35 @@ test_embedded_command_punctuation_list()
 }
 
 static void
+test_embedded_command_punctuation_repeated()
+{
+	printf("testing repeated embedded punctuation commands ... buffer bound\n");
+
+	// Each "\001B0" adds 3 spaces to the clause. ReadClause must end the clause
+	// when it is full, and read the text after the commands in the next one.
+	char text[N_TR_SOURCE + 128];
+	int i = 0;
+	while (i < N_TR_SOURCE - 300)
+		text[i++] = 'a';
+	for (int n = 0; n < 113; n++) {
+		text[i++] = 0x01; // CTRL_EMBEDDED
+		text[i++] = 'B';
+		text[i++] = '0';
+	}
+	strcpy(&text[i], "end");
+
+	TEST_ASSERT(set_text(text, "en") == ENS_OK);
+
+	charix_top = 0;
+	TEST_ASSERT(ReadClause(translator, source, charix, &charix_top, N_TR_SOURCE, &tone2, voice_change_name) == CLAUSE_NONE);
+	TEST_ASSERT(strlen(source) < N_TR_SOURCE);
+
+	charix_top = 0;
+	TEST_ASSERT(ReadClause(translator, source, charix, &charix_top, N_TR_SOURCE, &tone2, voice_change_name) == CLAUSE_EOF);
+	TEST_ASSERT(strstr(source, "end") != NULL);
+}
+
+static void
 test_ssml_unterminated_entity()
 {
 	printf("testing SSML ... unterminated entity\n");
@@ -565,6 +594,7 @@ main(int argc, char **argv)
 	test_latin();
 	test_latin_sentence();
 	test_embedded_command_punctuation_list();
+	test_embedded_command_punctuation_repeated();
 	test_ssml_unterminated_entity();
 
 	test_greek();
