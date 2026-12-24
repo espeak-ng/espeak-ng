@@ -714,6 +714,10 @@ int main(int argc, char **argv)
 			exit(EXIT_FAILURE);
 		}
 		filesize = GetFileLength(filename);
+		if (filesize < 0) {
+			fprintf(stderr, "Failed to read file '%s'\n", filename);
+			exit(EXIT_FAILURE);
+		}
 		f_text = fopen(filename, "r");
 		if (f_text == NULL) {
 			fprintf(stderr, "Failed to read file '%s'\n", filename);
