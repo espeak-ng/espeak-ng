@@ -5,6 +5,13 @@
 # word lookup
 test_phon en "h@l'oU" "hello"
 
+# en: ss is [z] in scissors, dissolve and brassiere, and stays [s] in the words next to them
+test_phon en "s'Iz3z s'Iz3 s'Iz3d s'IS@n" "scissors scissor scissored scission"
+test_phon en-US "s'Iz3z s'Iz3 s'Iz3d s'IS@n" "scissors scissor scissored scission"
+test_phon en "dI2z'0lv dI2z'0lvz dI2z'0lvIN d,Is@l'u:S@n" "dissolve dissolves dissolving dissolution"
+test_phon en "br'azi@ br'azi@z" "brassiere brassieres"
+test_phon en-US "br@z'i@3 br@z'i@3z" "brassiere brassieres"
+
 # correct word stress
 test_phon en "s'VmTIN Imp'o@t@nt" "something important"
 
