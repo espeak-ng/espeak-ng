@@ -1392,6 +1392,7 @@ U+20	fAsele_
 استرج	estRedZ
 استرداد	esteRdAd
 استرس	esteRes
+استرست	esteResat
 استرسزا	esteReszA
 استرلاب	ostoRlAb
 استرلیز	esteRliz
@@ -5027,6 +5028,7 @@ U+20	fAsele_
 جافشنگ	dZAfeSang
 جالباسی	dZAlebAsi
 جامدادی	dZAmedAdi
+جامپ	dZAmp
 جانباختگی	dZAnbAxtegi
 جانبو	dZAmbo
 جانستان	dZAnsetAn
@@ -5113,6 +5115,7 @@ U+20	fAsele_
 جرثوم	dZoRsum
 جرج	dZoRdZ
 جرجان	dZoRdZAn
+جرجیو	dZoRdZijo
 جرد	dZaRed
 جردن	dZoRdan
 جرز	dZeRz
@@ -5279,6 +5282,8 @@ U+20	fAsele_
 جودو	dZodo
 جورج	dZoRdZ
 جورجیا	dZoRdZijA
+جورجینا	dZoRdZinA
+جورجیو	dZoRdZijo
 جورهمسری	dZuRhamsaRi
 جوز	dZo:z
 جوزا	dZo:zA
@@ -9891,6 +9896,7 @@ U+20	fAsele_
 فیلیپس	filips
 فیلیکس	filiks
 فینتک	fintek
+فینلی	finli
 فینگر	fingeR
 فینگرینگ	fingeRing
 فینیشر	finiSeR
@@ -10216,7 +10222,8 @@ U+20	fAsele_
 لآلی	la?Ali
 لئو	le?o
 لئون	le?on
-لئوناردو	le_onARdo
+لئونارد	le?onARd
+لئوناردو	le?onARdo
 لائیسیت	lA?isit
 لاابالی	lAobAli
 لابد	lAbod
@@ -13592,6 +13599,7 @@ U+20	fAsele_
 هدف	hadaf
 هدفشان	hadafeSAn
 هدفون	hed'fo:n
+هدلایت	hedlAjt
 هدنرس	hedneRs
 هدهد	hodhod
 هدی	hodA
@@ -14242,7 +14250,7 @@ U+20	fAsele_
 پابرهن	pAbeRahn
 پابلو	pAblo
 پابند	pAband
-پاتختی	pAtaxti
+پاتخت	pAtaxt
 پاترول	pAtRol
 پاترون	pAtRon
 پاتریوت	pAtRijot
@@ -15296,6 +15304,7 @@ U+20	fAsele_
 ژانویه	ZAnvije:
 ژانگولر	ZAnguleR
 ژاپن	ZApon
+ژاکت	ZAkat
 ژاکلین	ZAklin
 ژتون	Zeton
 ژرفانگر	ZaRfAnegaR
@@ -16029,6 +16038,7 @@ U+20	fAsele_
 کوالکام	kuAlkAm
 کوانتوم	kuAntom
 کوبالت	kobAlt
+کوت	ko:t
 کوته	kutah
 کوثر	ko:saR
 کودتا	kudetA
@@ -16365,6 +16375,7 @@ U+20	fAsele_
 گزاریم	gozA:Rim
 گزانتوفیل	gezAntofil
 گزانتین	gezAntin
+گزت	gazat
 گزد	gazad
 گزر	gozaR
 گزراند	gozaRAnd
@@ -16373,6 +16384,9 @@ U+20	fAsele_
 گزش	gazeS
 گزشت	go'zaSt
 گزشتن	gozaStan
+گزم	gazam
+گزمه	gazme:
+گزمۀ	gazmeje
 گزند	gazand
 گزنفون	gezenofon
 گزنه	gazane
