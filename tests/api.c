@@ -819,8 +819,8 @@ test_espeak_number_options()
 	TEST_ASSERT(espeak_SetNumberOptions(0x10) == EE_INTERNAL_ERROR);
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 
-	char *default_decimal = number_options_phonemes("de", "1.55", 0);
-	char *whole_decimal = number_options_phonemes("de", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
+	char *default_decimal = number_options_phonemes("en", "1.55", 0);
+	char *whole_decimal = number_options_phonemes("en", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
 	TEST_ASSERT(strcmp(default_decimal, whole_decimal) != 0);
 
 	char *colon_time = number_options_phonemes("en", "9:00", 0);
