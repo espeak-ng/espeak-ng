@@ -380,8 +380,12 @@ werd	$u
 // English loanwords, pronounced the way Dutch speakers say them
 account	@k'VUnt
 accounts	@k'VUnts
+accountje	@k'VUnt;@
+accountjes	@k'VUnt;@s
 app	Ep
 apps	Eps
+appje	'Epj@
+appjes	'Epj@s
 backspace	b'Ekspe:s
 backup	b'Ek8p
 backups	b'Ek8ps
@@ -400,6 +404,9 @@ displays	dIspl'e:s
 download	d'VUnlo:t
 downloads	d'VUnlo:ts
 downloaden	d'VUnlo:d@n
+downloadt	d'VUnlo:t
+downloadde	d'VUnlo:d@
+downloadden	d'VUnlo:d@n
 gedownload	Q@d'VUnlo:t
 geüpdatet	Q@'8pde:t@t
 geupdatet	Q@'8pde:t@t
@@ -414,13 +421,20 @@ highlight	h'Ajl,Ajt
 highlights	h'Ajl,Ajts
 insert	'Ins8rt
 iphone	'Ajfo:n
+iphones	'Ajfo:ns
 (i phone)	'Ajfo:n
 keyboard	k'ibO:rt
+keyboards	k'ibO:rts
 layout	le:j'VUt
 login	l'OQIn
 mail	me:l
 mails	me:ls
 mailen	m'e:l@n
+mailt	me:lt
+mailde	m'e:ld@
+mailden	m'e:ld@n
+mailtje	m'e:lt;@
+mailtjes	m'e:lt;@s
 gemaild	Q@m'e:lt
 meeting	m'itIN
 meetings	m'itINs
@@ -436,8 +450,14 @@ scanner	sk'En@r
 screen	skrin
 screenreader	skr'inrid@r
 screenreaders	skr'inrid@rs
+screenshot	skr'inSOt
+screenshots	skr'inSOts
 scroll	skro:l
 scrollen	skr'o:l@n
+scrolt	skro:lt
+scrolde	skr'o:ld@
+scrolden	skr'o:ld@n
+gescrold	Q@skr'o:lt
 scrollbalk	skr'o:lbAlk
 server	s'8rv@r
 servers	s'8rv@rs
@@ -448,14 +468,21 @@ spam	spEm
 speaker	sp'ik@r
 speakers	sp'ik@rs
 speech	spitS
+speeches	sp'itSIs
 spotify	sp'Otif,Aj
 store	stO:r
 streamen	str'im@n
+streamt	strimt
+streamde	str'imd@
+streamden	str'imd@n
+gestreamd	Q@str'imt
 streaming	str'imIN
 thread	trEt
 threads	trEts
 tool	tul
 tools	tuls
+tooltje	t'ult;@
+tooltjes	t'ult;@s
 toolbar	t'ulbA:r
 touch	t8tS
 touche	tuS@
@@ -464,9 +491,24 @@ touchscreen	t'8tSskrin
 update	'8pde:t
 updates	'8pde:ts
 updaten	'8pde:t@n
+updatet	'8pde:t
+updatete	'8pde:t@
+updateten	'8pde:t@n
+updater	'8pde:t@r
 upgrade	'8pQre:t
+upgrades	'8pQre:ts
+upgraden	'8pQre:d@n
+upgradet	'8pQre:t
+upgradede	'8pQre:d@
+upgradeden	'8pQre:d@n
+geüpgraded	Q@'8pQre:t
+geüpgradet	Q@'8pQre:t
+geupgraded	Q@'8pQre:t
 upload	'8plo:t
 uploaden	'8plo:d@n
+uploadt	'8plo:t
+uploadde	'8plo:d@
+uploadden	'8plo:d@n
 whats	v#Ats
 whatsapp	v#'Ats,Ep
 (whats app)	v#'Ats,Ep
@@ -477,9 +519,11 @@ bluetooth	_^_EN
 
 // Pronounce as English
 
+adware _^_EN
 android  _^_EN
 airlines _^_EN
 base    _^_EN
+bloatware _^_EN
 delete	_^_EN
 crash _^_EN
 escape	_^_EN
@@ -492,6 +536,7 @@ firmware _^_EN
 freeware _^_EN
 home	_^_EN
 game	_^_EN
+groupware _^_EN
 hardware        _^_EN
 homepage	_^_EN
 items	_^_EN

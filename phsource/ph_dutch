@@ -112,7 +112,7 @@ phoneme O~
 endphoneme
 
 
-// English vowels, for the first part of compounds such as softwarebedrijf
+// English vowels, for compounds with an English part such as softwarebedrijf
 
 phoneme 0
   import_phoneme en/0
@@ -126,8 +126,10 @@ phoneme A@
   import_phoneme en/A@
 endphoneme
 
-phoneme e@
-  import_phoneme en/e@
+phoneme e@    // as en/e@, but without a linking r before a vowel
+  vwl starttype #e endtype #@
+  length 230
+  FMT(vowel/ee_1)
 endphoneme
 
 

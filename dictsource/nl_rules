@@ -5,7 +5,6 @@
 
 // Suffix rule: SUFX_E  eg. S2e  means double the vowel before the final consonant
 
-.L30 soft hard firm mal ransom spy free share middle  // English words in -ware
 .L01  g k
 .L02  _ t_ d_ de_ den_  nen_ // verb endings ('nen' for 'scannen')
 .L03  b h j l m p r v w
@@ -47,11 +46,11 @@
           _) a (dress+++    a:
           _) adress (en      a:dr'Es    // linking -en-: adressenlijst
           _) adres (@P5   a:dr'Es
-          _) af (C@P2     'Af
-          _) affich       %AfiS
           _) account (C@P7 @k'VUnt   // English first part: accountnaam (nl-loanwords)
           @) account (_    @k,VUnt   // English last part: gebruikersaccount
           @) account (s_   @k,VUnt
+          _) af (C@P2     'Af
+          _) affich       %AfiS
           _) af (rika     a:f
              age (_       'a:Z@
              ages (_S1    s
@@ -543,6 +542,9 @@
              f (d         v
              
           _) familie (@P7 fa:m'ili
+          _) firmware (P8  f'3:mwe@   // English -ware, first part: firmwareversie (nl-loanwords)
+          @) firmware (_S8 f,3:mwe@   // ... last part
+          _) freeware (P8  fr'iwe@   // English -ware, first part: freewareprogramma (nl-loanwords)
           _) focus (C@P5  f'o:k8s        // compound first element, stressed (nl-compound-stress)
           _) focus (se      f'o:k8         // not a compound (nl-compound-stress exc)
           _) focus (s@P5    f'o:k8         // compound, final consonant not doubled (nl-compound-stress exc)
@@ -557,7 +559,6 @@
           _) fiets (ce@P5   f'it           // compound, final consonant not doubled (nl-compound-stress exc)
           _) fiets (ci@P5   f'it           // compound, final consonant not doubled (nl-compound-stress exc)
           _) fiets (je_     f'its          // diminutive, not a compound (nl-compound-stress exc)
-          _) firmware (P8 f'3:mwe@   // English first part: firmwareversie (nl-loanwords)
 
 
 .group g
@@ -642,8 +643,8 @@
 
           C) hand (_S4    h'Ant
           _) handicap     hEndikEp
-          _) hardware (P8 h'A@dwe@   // English first part: hardwareversnelling (nl-loanwords)
-          @) hardware (_S8 h,A@dwe@  // English last part: computerhardware
+          _) hardware (P8  h'A@dwe@   // English -ware, first part: hardwareversnelling (nl-loanwords)
+          @) hardware (_S8 h,A@dwe@   // ... last part
           _) her (@P3     hEr
           _) her (der     hEr
           _) her (ds      hEr
@@ -893,7 +894,9 @@
              m            m
           m) m
 
-          _) malware (P7  m'alwe@    // English first part: malwarescanner (nl-loanwords)
+          _) malware (P7   m'alwe@   // English -ware, first part: malwarescanner (nl-loanwords)
+          @) malware (_S7  m,alwe@   // ... last part
+          _) middleware (P10 m'Id@lw,e@   // English -ware, first part: middlewarelaag (nl-loanwords)
             management    ma:nIdZm@nt
          _) mee (@P3      m'e:
          _) mee (rC       mI:
@@ -1135,7 +1138,8 @@
           C) r (A         r
              rr          *r
 
-          _) ransomware (P10 r'ans@mw,e@ // English first part: ransomwaregroep (nl-loanwords)
+          _) ransomware (P10 r'ans@mw,e@   // English -ware, first part: ransomwaregroep (nl-loanwords)
+          @) ransomware (_S10 r,ans@mwe@   // ... last part
              route        rut@  // route(s)
           _) rond (C@P4  r'Ont          // compound first element, stressed (nl-compound-stress)
           _) rond (de      r'Ont          // not a compound (nl-compound-stress exc)
@@ -1217,10 +1221,13 @@
           @) ssi (o       S
         CAr) sie (_       =zi
 
+          _) shareware (P9 S'e@we@   // English -ware, first part: sharewareversie (nl-loanwords)
+          _) software (P8  s'0ftwe@   // English -ware, first part: softwarebedrijf (nl-loanwords)
+          @) software (_S8 s,0ftwe@   // ... last part
+          @) software      s,0ftwe@   // ... in the middle: beveiligingssoftwarepakket
+          _) spyware (P7   sp'Ajwe@   // English -ware, first part: spywareprogramma (nl-loanwords)
+          @) spyware (_S7  sp,Ajwe@   // ... last part
           _) sport (en    sp'Ort     // linking -en-: not split before it
-          _) software (P8 s'0ftwe@   // English first part: softwarebedrijf (nl-loanwords)
-          @) software (_S8 s,0ftwe@  // English last part: beveiligingssoftware
-          _) spyware (P7  sp'Ajwe@   // English first part: spywareprogramma (nl-loanwords)
           _) sport (@P5   sp'Ort
           _) stads (@P5   st'Ats
           _) stage (@P5   st'a:Z@
@@ -1512,7 +1519,6 @@
 
 
 .group w
-         L30) ware         we@        // English, further on in a compound: antimalware
           _) whatsapp     v#'Ats,Ep
              w            v#
              w (X         w
