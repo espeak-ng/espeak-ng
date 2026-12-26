@@ -1877,7 +1877,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			break;
 		case NUM_DFRACTION_3:
 			// Romanian decimal fractions
-			if ((decimal_count <= 9) && (word[n_digits] != '0')) {
+			if ((decimal_count <= 4) && (word[n_digits] != '0')) {
 				LookupNum3(tr, atoi(&word[n_digits]), buf1, false, 0, 0);
 				len = strlen(buf1);
 				if (ph_cur + len + 1 > ph_out_end)
