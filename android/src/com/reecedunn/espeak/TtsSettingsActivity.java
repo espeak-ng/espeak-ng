@@ -548,7 +548,7 @@ public class TtsSettingsActivity extends PreferenceActivity {
         pref.setTitle(R.string.setting_number_dot);
         pref.setSummary(R.string.setting_number_dot_summary);
         pref.setKey(VoiceSettings.PREF_NUMBER_DOT);
-        pref.setDefaultValue(true);
+        pref.setDefaultValue(false);
         pref.setPersistent(true);
         return pref;
     }
