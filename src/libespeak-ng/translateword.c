@@ -204,6 +204,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 	int first_char;
 	int last_char = 0;
 	int prefix_flags = 0;
+	bool stem_flags = false; // dictionary_flags belong to the part after the prefix
 	bool more_suffixes;
 	bool confirm_prefix;
 	int spell_word;
@@ -552,6 +553,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 				if (dictionary_flags[0] == 0) {
 					dictionary_flags[0] = dictionary_flags2[0];
 					dictionary_flags[1] = dictionary_flags2[1];
+					stem_flags = (dictionary_flags2[0] != 0);
 				} else
 					prefix_flags = 1;
 				if (found == false) {
@@ -611,6 +613,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 						if (dictionary_flags[0] == 0) {
 							dictionary_flags[0] = dictionary_flags2[0];
 							dictionary_flags[1] = dictionary_flags2[1];
+							stem_flags = (prefix_phonemes[0] != 0);
 						}
 					}
 					if (found == false) {
@@ -700,6 +703,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			snprintf(word_phonemes, size_word_phonemes, "%s%s%s", unpron_phonemes, prefix_phonemes, phonemes);
 
 			word_phonemes[N_WORD_PHONEMES-1] = 0;
+			if (stem_flags)
+				dictionary_flags[0] &= ~0xf; // the stress position was for the stem, not for the whole word
 			SetWordStress(tr, word_phonemes, dictionary_flags, -1, 0);
 		} else {
 			// stress position affects the whole word, including prefix

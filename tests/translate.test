@@ -344,6 +344,14 @@ test_phon it "dev'EsseRe v'eRo" "dev'essere vero"
 test_phon it "kwand'ERo p'ik:olo" "quand'ero piccolo"
 test_phon it "sot:'Oli;o bU'Ono" "sott'olio buono"
 
+# Dutch: a stress number in nl_list for the last part of a compound counts for that part, not for the whole word
+test_phon nl "k'ErstpAk,Et" "kerstpakket"
+test_phon nl "l'I:rpro:s,Es" "leerproces"
+test_phon nl "l'Andm,EIn" "landmijn"
+test_phon nl "kv#,a:lit'EItskOntr,o:l@" "kwaliteitscontrole"
+# ... while a number for the whole word still does
+test_phon nl "Q@fr,it'yrd,@" "gefrituurde"
+
 # https://github.com/espeak-ng/espeak-ng/issues/1507
 test_phon ml "k'a
 t'a
