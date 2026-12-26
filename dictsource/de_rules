@@ -29,6 +29,9 @@
 // Minutes
 .L06 0 1 2 3 4 5
 
+// "ch..." which may follow "ss" (not "s" + "sch...")
+.L07 chanc charak chef_ chemi chen china chines chip_ chirurg chor_ chör chrom chron
+
 // This file is UTF-8 encoded
 
 // Normalize Unicode Latin-1 Supplement.
@@ -1092,6 +1095,9 @@ formal) ie         =I@
      A) s (_       z
         ss         s
         sst (@     sSt
+        s (sch     s         // Arbeitsschutz
+     C) s (schenk  s         // Unternehmensschenkung
+        ss (L07+   s         // Küsschen, Abschlusschance
 
      _) s (cA      s    // allow _sc
      _) s (cr      s    // allow _scr

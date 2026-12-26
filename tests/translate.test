@@ -81,6 +81,13 @@ test_phon nl "n'a:dENk@n" "nadenken"
 test_phon nl "b@r'IxtvEnst@r" "berichtvenster"
 test_phon nl "Q@l'8kv#Ens@n" "gelukwensen"
 
+# German: s + sch where two words are joined
+test_phon de "_!'arbaItsS,Uts" "Arbeitsschutz"
+test_phon de "g@S'ICtsSr,aIbUN" "Geschichtsschreibung"
+# ... but not ss + ch
+test_phon de "k'ysC@n" "Küsschen"
+test_phon de "_!'apSl,UsSA~s@" "Abschlusschance"
+
 # bug: https://github.com/nvaccess/nvda/issues/7740
 test_phon ta "'il." "ள்"
 test_phon my "kon'i" "7"
