@@ -44,6 +44,7 @@
 #include "voice.h"                // for voice, voice_t
 #include "speech.h"               // for MAKE_MEM_UNDEFINED
 #include "translateword.h"
+#include "numbers.h"
 
 static int CalcWordLength(int source_index, int charix_top, short int *charix, WORD_TAB *words, int word_count);
 static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char *word, int *flags, unsigned char *p, char *word_phonemes);
@@ -1566,6 +1567,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					sbuf[ix++] = ' ';
 					words[word_count].start++;
 				}
+			} else if (c == '.' && (GetNumberOptions() & espeakNUMBER_PRESERVE_DOT) && iswdigit(prev_in) && IsAlpha(next_in)) {
+				// Keep the dot in identifiers such as m4.ir.
 			} else if (c == '.') {
 				if (prev_out == '.') {
 					// multiple dots, separate by spaces. Note >3 dots has been replaced by elipsis
@@ -1578,6 +1581,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					if (IsSpace(next_in) || (next_in == '-'))
 						c = ' '; // remove the dot if it's followed by a space or hyphen, so that it's not pronounced
 				}
+			} else if (c == ':' && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) && iswdigit(prev_in) && iswdigit(next_in)) {
+				// Treat the separator in a numeric time as a word boundary.
+				c = ' ';
+				space_inserted = true;
 			} else if (c == '\'') {
 				if (((prev_in == '.' && next_in == 's') || iswalnum(prev_in)) && IsAlpha(next_in)) {
 					// between two letters, or in an abbreviation (eg. u.s.a.'s). Consider the apostrophe as part of the word
