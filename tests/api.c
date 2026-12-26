@@ -819,19 +819,19 @@ test_espeak_number_options()
 	TEST_ASSERT(espeak_SetNumberOptions(0x10) == EE_INTERNAL_ERROR);
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 
-	char *default_decimal = number_options_phonemes("en", "1.55", 0);
-	char *whole_decimal = number_options_phonemes("en", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
+	char *default_decimal = number_options_phonemes("fa", "1.55", 0);
+	char *whole_decimal = number_options_phonemes("fa", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
 	TEST_ASSERT(strcmp(default_decimal, whole_decimal) != 0);
 
-	char *colon_time = number_options_phonemes("en", "9:00", 0);
-	char *paused_time = number_options_phonemes("en", "9:00", espeakNUMBER_TIME_WITHOUT_COLON);
+	char *colon_time = number_options_phonemes("fa", "9:00", 0);
+	char *paused_time = number_options_phonemes("fa", "9:00", espeakNUMBER_TIME_WITHOUT_COLON);
 	TEST_ASSERT(strcmp(colon_time, paused_time) != 0);
 
-	char *plain_identifier = number_options_phonemes("en", "m4.ir", 0);
-	char *dotted_identifier = number_options_phonemes("en", "m4.ir", espeakNUMBER_PRESERVE_DOT);
+	char *plain_identifier = number_options_phonemes("fa", "m4.ir", 0);
+	char *dotted_identifier = number_options_phonemes("fa", "m4.ir", espeakNUMBER_PRESERVE_DOT);
 	TEST_ASSERT(strcmp(plain_identifier, dotted_identifier) != 0);
 
-	char *english_number = number_options_phonemes("de", "125", espeakNUMBER_ENGLISH);
+	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
 	char *native_english_number = number_options_phonemes("en", "125", 0);
 	TEST_ASSERT(strcmp(english_number, native_english_number) == 0);
 
