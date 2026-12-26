@@ -829,6 +829,7 @@ test_espeak_number_options()
 
 	char *plain_identifier = number_options_phonemes("fa", "m4.ir", 0);
 	char *dotted_identifier = number_options_phonemes("fa", "m4.ir", espeakNUMBER_PRESERVE_DOT);
+	fprintf(stderr, "m4.ir default=[%s] preserve=[%s]\\n", plain_identifier, dotted_identifier);
 	TEST_ASSERT(strcmp(plain_identifier, dotted_identifier) != 0);
 
 	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
