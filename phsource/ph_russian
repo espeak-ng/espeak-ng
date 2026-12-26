@@ -16,8 +16,50 @@ phoneme g
 endphoneme
 
 
+// Palatalized labials pull the preceding vowel toward a more fronted
+// articulation. Keep the consonant release free of a separate glide.
+procedure ru_soft_labial
+  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+    Vowelout f1=0 f2=2000 100 350 f3=0 80 rms=30
+  ENDIF
+endprocedure
+
+// Without a preceding vowel, use a fronted release in the п or ф itself.
 phoneme p
-  import_phoneme consonants/p-
+  vls blb stp
+  lengthmod 2
+  IF prevPhW(isNotVowel) AND nextPhW(;) AND next2Ph(isNotVowel) THEN
+    WAV(ustop/p_ru_soft)
+  ENDIF
+  CALL consonants/p-
+  CALL ru_soft_labial
+endphoneme
+
+phoneme b
+  vcd blb stp
+  lengthmod 5
+  voicingswitch p
+  CALL base1/b
+  CALL ru_soft_labial
+endphoneme
+
+phoneme f
+  vls lbd frc
+  lengthmod 3
+  voicingswitch v
+  IF prevPhW(isNotVowel) AND nextPhW(;) AND next2Ph(isNotVowel) THEN
+    WAV(ufric/f_ru_soft)
+  ENDIF
+  CALL base1/f
+  CALL ru_soft_labial
+endphoneme
+
+phoneme v
+  vcd lbd frc
+  lengthmod 6
+  voicingswitch f
+  CALL base1/v
+  CALL ru_soft_labial
 endphoneme
 
 
@@ -36,10 +78,19 @@ endphoneme
 
 
 phoneme l
- liquid rfx
+ liquid rfx flag1  // This л supplies its own soft ending before a non-vowel.
  ipa ɭ
  lengthmod 7
  length 40
+ IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+   // Use the ordinary lateral duration after e-type vowels and in clusters.
+   IF prevPhW(#e) OR prevPhW(isNotVowel) THEN
+     FMT(l^/l_ru_soft)
+   ENDIF
+   VowelEnding(l^/l_ru_soft, -55)
+   length 60
+   FMT(l^/l_ru_soft)
+ ENDIF
  FMT(l^/l_rfx)
 endphoneme
 
@@ -65,6 +116,32 @@ phoneme s;
   import_phoneme en/s
 endphoneme
 
+
+// Use the preceding vowel to cue soft н before a consonant or pause.
+phoneme n
+  vcd alv nas
+  lengthmod 4
+  IF nextPhW(;) AND next2Ph(isNotVowel) THEN
+    IF next2PhW(isSibilant) THEN
+      Vowelout f1=2 f2=2000 100 350 f3=0 80 rms=20 brk
+      IF KlattSynth THEN
+        FMT(klatt/n)
+      ENDIF
+      FMT(n/n_)
+    ENDIF
+    // After a consonant, put the cue in the release of the nasal itself.
+    IF prevPhW(isNotVowel) THEN
+      IF KlattSynth THEN
+        FMT(klatt/n^)
+      ENDIF
+      FMT(n/n_ru_cluster)
+    ENDIF
+    CALL base1/n
+    Vowelout f1=2 f2=1750 0 200 f3=-100 80 rms=20 brk colr=1
+    RETURN
+  ENDIF
+  CALL base1/n
+endphoneme
 
 phoneme n_
   import_phoneme en/n
@@ -534,3 +611,44 @@ phoneme R4
   FMT(r3/r_ru2) addWav(r3/r_ru, 50)
 endphoneme
 
+
+
+// Palatalization mark after a consonant (боль, день, кровь, только). The base ";" vanishes
+// before anything but a vowel, so word-final and pre-consonant soft consonants came out hard.
+phoneme ;
+  liquid pzd
+  lengthmod 0
+
+  IF prevPh(#i) THEN
+    ipa NULL
+  ENDIF
+
+  IF nextPh(isNotVowel) AND prevPh(isVowel) THEN
+    ChangePhoneme(NULL)
+  ENDIF
+
+  IF nextPh(isNotVowel) THEN
+    ipa ʲ
+    // The ru-lv table has its own л and still uses this glide.
+    IF prevPhW(l) AND NOT prevPhW(isFlag1) THEN
+      FMT(j2/xj2)
+    ENDIF
+  ENDIF
+
+  NextVowelStarts
+    VowelStart(j2/j2@)
+    VowelStart(j2/j2a)
+    VowelStart(j2/j2e)
+    VowelStart(j2/j2i)
+    VowelStart(j2/j2o)
+    VowelStart(j2/j2u)
+  EndSwitch
+
+  IF prevPh(#i) THEN
+    VowelEnding(j2/xj2, -40)
+  ENDIF
+
+  IF prevPh(isPause) THEN
+    FMT(j2/_j2)
+  ENDIF
+endphoneme

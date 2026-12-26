@@ -97,6 +97,7 @@ tests/libfuzzrunner.so*
 # build output
 
 *.html
+!nvda-addon/addon/doc/*/readme.html
 
 src/espeak-ng.1
 src/speak-ng.1
@@ -124,6 +125,7 @@ tests/*.check
 !tests/windows-data.test
 !tests/windows-installer.test
 !tests/voices.test
+!tests/truncated-data.test
 
 espeak-ng.pc
 
