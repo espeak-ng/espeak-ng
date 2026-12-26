@@ -57,8 +57,12 @@ set(DICT_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dictsource)
 
 file(MAKE_DIRECTORY "${DATA_DIST_DIR}")
 file(MAKE_DIRECTORY "${DICT_TMP_DIR}")
-file(COPY "${DATA_SRC_DIR}/lang" DESTINATION "${DATA_DIST_DIR}")
-file(COPY "${DATA_SRC_DIR}/voices/!v" DESTINATION "${DATA_DIST_DIR}/voices")
+# Track edits as well as additions to the uncompiled voice data.
+file(GLOB_RECURSE _voice_files CONFIGURE_DEPENDS RELATIVE "${DATA_SRC_DIR}"
+  "${DATA_SRC_DIR}/lang/*" "${DATA_SRC_DIR}/voices/!v/*")
+foreach(_file IN LISTS _voice_files)
+  configure_file("${DATA_SRC_DIR}/${_file}" "${DATA_DIST_DIR}/${_file}" COPYONLY)
+endforeach()
 file(COPY "${PHONEME_SRC_DIR}" DESTINATION "${DATA_DIST_ROOT}")
 
 set(ESPEAK_RUN_ENV ${CMAKE_COMMAND} -E env "ESPEAK_DATA_PATH=${DATA_DIST_ROOT}")
@@ -115,6 +119,17 @@ add_custom_command(
 list(APPEND _dict_targets)
 list(APPEND _mbr_targets)
 
+# NVDA already expands emoji using its own CLDR data.
+if(BUILD_NVDA_ADDON)
+  set(_emoji_default OFF)
+else()
+  set(_emoji_default ON)
+endif()
+option(USE_EMOJI "Include emoji names in compiled dictionaries" ${_emoji_default})
+if(NOT USE_EMOJI AND DICT_TMP_DIR STREQUAL DICT_SRC_DIR)
+  message(FATAL_ERROR "Disabling emoji requires an out-of-source build")
+endif()
+
 foreach(_dict_name ${_dict_compile_list})
   set(_dict_target "${DATA_DIST_DIR}/${_dict_name}_dict")
   set(_dict_deps "")
@@ -134,10 +149,15 @@ foreach(_dict_name ${_dict_compile_list})
   elseif(EXISTS "${DICT_SRC_DIR}/${_dict_name}_listx")
     list(APPEND _dict_deps "${DICT_SRC_DIR}/${_dict_name}_listx")
   endif()
-  if(EXISTS "${DICT_SRC_DIR}/${_dict_name}_emoji")
+  if(USE_EMOJI AND EXISTS "${DICT_SRC_DIR}/${_dict_name}_emoji")
     list(APPEND _dict_deps "${DICT_SRC_DIR}/${_dict_name}_emoji")
+  elseif(NOT DICT_TMP_DIR STREQUAL DICT_SRC_DIR)
+    file(REMOVE "${DICT_TMP_DIR}/${_dict_name}_emoji")
   endif()
 
+  # Also rebuild on Make and Visual Studio when the selected inputs change.
+  set(_inputs "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/${_dict_name}.inputs")
+  file(GENERATE OUTPUT "${_inputs}" CONTENT "${_dict_deps}\n")
   add_custom_command(
     OUTPUT "${_dict_target}"
     COMMAND ${CMAKE_COMMAND} -E copy ${_dict_deps} "${DICT_TMP_DIR}/"
@@ -147,6 +167,7 @@ foreach(_dict_name ${_dict_compile_list})
       ${ESPEAK_BIN_DEP}
       "${DATA_DIST_DIR}/phondata"
       "${DATA_DIST_DIR}/intonations"
+      "${_inputs}"
       ${_dict_deps}
   )
 endforeach()
