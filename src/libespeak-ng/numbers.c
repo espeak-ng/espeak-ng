@@ -1797,7 +1797,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		max_decimal_count = 2;
 		decimal_mode = (tr->langopts.numbers & NUM_DFRACTION_BITS);
 		if (number_options & espeakNUMBER_DECIMAL_AS_NUMBER)
-			decimal_mode = NUM_DFRACTION_3;
+			decimal_mode = 8; // reserved internal mode; do not alter existing language mode 3
 		switch (decimal_mode)
 		{
 		case NUM_DFRACTION_4:
@@ -1876,7 +1876,19 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			n_digits += decimal_count;
 			break;
 		case NUM_DFRACTION_3:
-			// Read the complete decimal part as one cardinal number.
+			// Romanian decimal fractions (preserve the existing language behaviour).
+			if ((decimal_count <= 4) && (word[n_digits] != '0')) {
+				LookupNum3(tr, atoi(&word[n_digits]), buf1, false, 0, 0);
+				len = strlen(buf1);
+				if (ph_cur + len + 1 > ph_out_end)
+					goto stop;
+				strcpy(ph_cur, buf1);
+				ph_cur += len;
+				n_digits += decimal_count;
+			}
+			break;
+		case 8:
+			// Optional mode: read the complete decimal part as one cardinal number.
 			if ((decimal_count > 0) && LookupDecimal(tr, &word[n_digits], decimal_count, buf1, sizeof(buf1))) {
 				len = strlen(buf1);
 				if (ph_cur + len + 1 > ph_out_end)
