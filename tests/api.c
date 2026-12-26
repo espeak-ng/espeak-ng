@@ -835,7 +835,14 @@ test_espeak_number_options()
 	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
 	char *native_english_number = number_options_phonemes("en", "125", 0);
 	fprintf(stderr, "English option=[%s] native English=[%s]\\n", english_number, native_english_number);
-	TEST_ASSERT(strcmp(english_number, native_english_number) == 0);
+	// The Persian voice must switch to the English phoneme table for this
+	// number, then switch back. TextToPhonemes exposes those table changes
+	// as (en) and (fa) markers; compare the actual English pronunciation.
+	const size_t native_english_length = strlen(native_english_number);
+	TEST_ASSERT(strncmp(english_number, "(en)", 4) == 0);
+	TEST_ASSERT(strlen(english_number) == native_english_length + 8);
+	TEST_ASSERT(strncmp(english_number + 4, native_english_number, native_english_length) == 0);
+	TEST_ASSERT(strcmp(english_number + 4 + native_english_length, "(fa)") == 0);
 
 	free(default_decimal);
 	free(whole_decimal);
