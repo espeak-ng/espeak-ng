@@ -353,6 +353,13 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			}
 
 			found = TranslateNumber(tr, word1, phonemes, phonemes + sizeof(phonemes), dictionary_flags, wtab, wtab_remaining, 0);
+			if (phonemes[0] == phonSWITCH) {
+				// Preserve the language-switch marker and its language code. The
+				// normal stress processing below treats the code as phonemes and
+				// corrupts it (for example, "en" becomes "e\\x06n").
+				strcpy(word_phonemes, phonemes);
+				return 0;
+			}
 		}
 
 		if (!found && ((wflags & FLAG_UPPERS) != FLAG_FIRST_UPPER)) {
