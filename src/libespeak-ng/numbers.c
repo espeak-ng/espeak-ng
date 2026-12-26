@@ -1974,6 +1974,9 @@ stop:
 
 int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
+	if (number_options & espeakNUMBER_ENGLISH)
+		fprintf(stderr, "NUMBER_DEBUG TranslateNumber: word=%.*s translator=%x dict=%s numbers=%x numbers2=%x options=%x\\n",
+			(int)strcspn(word1, " "), word1, tr->translator_name, tr->dictionary_name, tr->langopts.numbers, tr->langopts.numbers2, number_options);
 	if ((option_sayas == SAYAS_DIGITS1) || (wtab[0].flags & FLAG_INDIVIDUAL_DIGITS))
 		return 0; // speak digits individually
 
