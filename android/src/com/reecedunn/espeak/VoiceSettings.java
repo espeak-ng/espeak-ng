@@ -178,7 +178,7 @@ public class VoiceSettings {
         int options = 0;
         if ("number".equals(mPreferences.getString(PREF_NUMBER_DECIMAL, "digits"))) options |= 0x01;
         if ("without_colon".equals(mPreferences.getString(PREF_NUMBER_TIME, "colon"))) options |= 0x02;
-        if (mPreferences.getBoolean(PREF_NUMBER_DOT, true)) options |= 0x04;
+        if (mPreferences.getBoolean(PREF_NUMBER_DOT, false)) options |= 0x04;
         if ("english".equals(mPreferences.getString(PREF_NUMBER_LANGUAGE, "voice"))) options |= 0x08;
         return options;
     }
