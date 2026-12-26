@@ -14,6 +14,9 @@ Translate 'لَّهِ'
 Translate 'إِنَّ'
 Translate 'الْمُتَّقِينَ'
 Translate 'ْمُتَّقِينَ'"
+test_replace ar "رَبُّكَ حَقًّا" "Translate 'رَبُّكَ'
+Translate 'حَقًّا'
+Translate 'حَقّ'"
 
 ##### bs: Bosnian
 
