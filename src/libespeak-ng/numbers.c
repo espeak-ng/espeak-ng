@@ -1614,7 +1614,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		ordinal = CheckDotOrdinal(tr, word, &word[ix], wtab, wtab_remaining, 0);
 	}
 
-	if ((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
+	if ((word[ix] == '.') && !((number_options & espeakNUMBER_PRESERVE_DOT) && IsAlpha((unsigned char)word[ix+1])) && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
 		// remove dot unless followed by another number
 		word[ix] = 0;
 	}
