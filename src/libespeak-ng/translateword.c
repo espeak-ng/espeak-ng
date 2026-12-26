@@ -334,7 +334,13 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 		}
 
 		if (!found && iswdigit(first_char)) {
+			if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+				fprintf(stderr, "NUMBER_DEBUG before _0lang: word=%.*s translator=%x dict=%s numbers=%x numbers2=%x wflags=%x\\n",
+					word_length, word1, tr->translator_name, tr->dictionary_name, tr->langopts.numbers, tr->langopts.numbers2, wtab->flags);
 			Lookup(tr, "_0lang", word_phonemes, size_word_phonemes);
+			if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+				fprintf(stderr, "NUMBER_DEBUG after _0lang: first=%u switch=%u\\n",
+					(unsigned char)word_phonemes[0], (unsigned char)phonSWITCH);
 			if (word_phonemes[0] == phonSWITCH)
 				return 0;
 
