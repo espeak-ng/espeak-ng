@@ -796,6 +796,58 @@ test_espeak_set_parameter_punctuation_and_capitals()
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
+static char *
+number_options_phonemes(const char *voice, const char *text, int options)
+{
+	TEST_ASSERT(espeak_SetVoiceByName(voice) == EE_OK);
+	TEST_ASSERT(espeak_SetNumberOptions(options) == EE_OK);
+	const void *input = text;
+	const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+	TEST_ASSERT(phonemes != NULL);
+	char *result = strdup(phonemes);
+	TEST_ASSERT(result != NULL);
+	return result;
+}
+
+static void
+test_espeak_number_options()
+{
+	printf("testing configurable number-reading options\n");
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+
+	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_OPTIONS_MASK) == EE_OK);
+	TEST_ASSERT(espeak_SetNumberOptions(0x10) == EE_INTERNAL_ERROR);
+	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
+
+	char *default_decimal = number_options_phonemes("de", "1.55", 0);
+	char *whole_decimal = number_options_phonemes("de", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
+	TEST_ASSERT(strcmp(default_decimal, whole_decimal) != 0);
+
+	char *colon_time = number_options_phonemes("en", "9:00", 0);
+	char *paused_time = number_options_phonemes("en", "9:00", espeakNUMBER_TIME_WITHOUT_COLON);
+	TEST_ASSERT(strcmp(colon_time, paused_time) != 0);
+
+	char *plain_identifier = number_options_phonemes("en", "m4.ir", 0);
+	char *dotted_identifier = number_options_phonemes("en", "m4.ir", espeakNUMBER_PRESERVE_DOT);
+	TEST_ASSERT(strcmp(plain_identifier, dotted_identifier) != 0);
+
+	char *english_number = number_options_phonemes("de", "125", espeakNUMBER_ENGLISH);
+	char *native_english_number = number_options_phonemes("en", "125", 0);
+	TEST_ASSERT(strcmp(english_number, native_english_number) == 0);
+
+	free(default_decimal);
+	free(whole_decimal);
+	free(colon_time);
+	free(paused_time);
+	free(plain_identifier);
+	free(dotted_identifier);
+	free(english_number);
+	free(native_english_number);
+
+	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -812,6 +864,7 @@ main(int argc, char **argv)
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
 	test_espeak_set_parameter_punctuation_and_capitals();
+	test_espeak_number_options();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.
