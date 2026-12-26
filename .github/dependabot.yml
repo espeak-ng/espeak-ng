@@ -11,3 +11,11 @@ updates:
           - "*"  # Group all Actions updates into a single larger pull request
     schedule:
       interval: weekly
+  - package-ecosystem: gradle
+    directory: /android
+    groups:
+      gradle:
+        patterns:
+          - "*"
+    schedule:
+      interval: weekly
