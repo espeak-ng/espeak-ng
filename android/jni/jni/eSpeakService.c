@@ -358,6 +358,13 @@ JNICALL Java_com_reecedunn_espeak_SpeechSynthesis_nativeGetParameter(
 }
 
 JNIEXPORT jboolean
+JNICALL Java_com_reecedunn_espeak_SpeechSynthesis_nativeSetNumberOptions(
+    JNIEnv *env, jobject object, jint options) {
+  if (DEBUG) LOGV("%s(options=%d)", __FUNCTION__, options);
+  return espeak_SetNumberOptions((int)options) == EE_OK ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean
 JNICALL Java_com_reecedunn_espeak_SpeechSynthesis_nativeSetPunctuationCharacters(
     JNIEnv *env, jobject object, jstring characters) {
   if (DEBUG) LOGV("%s)", __FUNCTION__);
