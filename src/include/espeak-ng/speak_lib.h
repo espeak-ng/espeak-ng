@@ -38,7 +38,7 @@
 #define ESPEAK_API
 #endif
 
-#define ESPEAK_API_REVISION  13
+#define ESPEAK_API_REVISION  14
 /*
 Revision 2
    Added parameter "options" to eSpeakInitialize()
@@ -405,6 +405,13 @@ ESPEAK_API espeak_ERROR espeak_Char(wchar_t character);
          /*  Speech Parameters  */
          /***********************/
 
+/* Optional number-reading behaviours. Zero preserves the language defaults. */
+#define espeakNUMBER_DECIMAL_AS_NUMBER  0x01
+#define espeakNUMBER_TIME_WITHOUT_COLON 0x02
+#define espeakNUMBER_PRESERVE_DOT       0x04
+#define espeakNUMBER_ENGLISH            0x08
+#define espeakNUMBER_OPTIONS_MASK       0x0f
+
 typedef enum {
   espeakSILENCE=0, /* internal use */
   espeakRATE=1,
@@ -435,6 +442,9 @@ typedef enum {
 extern "C"
 #endif
 ESPEAK_API espeak_ERROR espeak_SetParameter(espeak_PARAMETER parameter, int value, int relative);
+
+/* Configure optional number-reading behaviours. Zero keeps language defaults. */
+ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options);
 /* Sets the value of the specified parameter.
    relative=0   Sets the absolute value of the parameter.
    relative=1   Sets a relative value of the parameter.
