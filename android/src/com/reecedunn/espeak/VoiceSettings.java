@@ -37,6 +37,10 @@ public class VoiceSettings {
     public static final String PREF_PUNCTUATION_CHARACTERS = "espeak_punctuation_characters";
     public static final String PREF_RATE_BOOST = "espeak_rate_boost";
     public static final String PREF_UNICODE_NORMALIZATION = "espeak_unicode_normalization";
+    public static final String PREF_NUMBER_DECIMAL = "espeak_number_decimal";
+    public static final String PREF_NUMBER_TIME = "espeak_number_time";
+    public static final String PREF_NUMBER_DOT = "espeak_number_dot";
+    public static final String PREF_NUMBER_LANGUAGE = "espeak_number_language";
     public static final int RATE_BOOST_MULTIPLIER = 3;
 
     public static final String PRESET_VARIANT = "variant";
@@ -167,6 +171,16 @@ public class VoiceSettings {
                 break;
         }
         return settings;
+    }
+
+    /** Bit mask matching the public espeakNUMBER_* options. */
+    public int getNumberOptions() {
+        int options = 0;
+        if ("number".equals(mPreferences.getString(PREF_NUMBER_DECIMAL, "digits"))) options |= 0x01;
+        if ("without_colon".equals(mPreferences.getString(PREF_NUMBER_TIME, "colon"))) options |= 0x02;
+        if (mPreferences.getBoolean(PREF_NUMBER_DOT, true)) options |= 0x04;
+        if ("english".equals(mPreferences.getString(PREF_NUMBER_LANGUAGE, "voice"))) options |= 0x08;
+        return options;
     }
 
     public boolean isRateBoostEnabled() {
