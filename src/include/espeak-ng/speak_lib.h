@@ -408,7 +408,21 @@ ESPEAK_API espeak_ERROR espeak_Char(wchar_t character);
          /*  Speech Parameters  */
          /***********************/
 
-/* Optional number-reading behaviours. Zero preserves the language defaults. */
+/*
+ * Optional number-reading behaviours for espeak_SetNumberOptions().
+ * Pass zero to preserve the selected language's existing behaviour.
+ *
+ * espeakNUMBER_DECIMAL_AS_NUMBER: read all digits after the decimal separator
+ *   as one cardinal number rather than individually.
+ * espeakNUMBER_TIME_WITHOUT_COLON: use a word boundary instead of announcing
+ *   the colon between two digits in a time.
+ * espeakNUMBER_PRESERVE_DOT: retain a dot between a digit and following letters
+ *   in identifiers such as m4.ir.
+ * espeakNUMBER_ENGLISH: read numeric values using English number names.
+ *
+ * Set these options before submitting text for synthesis. The options apply
+ * to subsequent text translations until changed.
+ */
 #define espeakNUMBER_DECIMAL_AS_NUMBER  0x01
 #define espeakNUMBER_TIME_WITHOUT_COLON 0x02
 #define espeakNUMBER_PRESERVE_DOT       0x04
