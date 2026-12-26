@@ -3,6 +3,7 @@
 
 // Suffix rule: SUFX_E  eg. S2e  means double the vowel before the final consonant
 
+.L30 soft hard firm mal ransom spy free share middle  // English words in -ware
 .L01  g k
 .L02  _ t_ d_ de_ den_  nen_ // verb endings ('nen' for 'scannen')
 
@@ -217,10 +218,6 @@
              ee           e:
              eeuw         eU
              eu           Y:
-       @war) e (upd                // software update: the e of -ware is silent (nl-loanwords)
-       @war) e (upl
-      ftwar) e (_                  // software, hardware: also when -update is split off as a suffix
-      rdwar) e (_
 
          &C) e (_S1qd     @
         KAC) e (_S1e      @   // remove 'e' and double the vowel
@@ -953,6 +950,8 @@
 
 
 .group w
+         L30) ware         v#Er       // softwareupdate, hardwareversnelling
+          _) whatsapp     v#'Ats,Ep
              w            v#
              w (X         w
              w (CK        w
