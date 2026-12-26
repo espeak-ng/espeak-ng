@@ -226,7 +226,15 @@ static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *w
 	char *phonemes = words_phonemes;
 
 
+	if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+		fprintf(stderr, "NUMBER_DEBUG wrapper enter: word=%.*s translator=%x dict=%s flags=%x depth=%d\\n",
+			(int)strcspn(word_start, " "), word_start, tr->translator_name, tr->dictionary_name,
+			wtab ? wtab->flags : 0, depth);
 	int flags = TranslateWord3(tr, word_start, wtab, wtab_remaining, word_out, &any_stressed_words, current_alphabet, word_phonemes, sizeof(word_phonemes));
+	if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+		fprintf(stderr, "NUMBER_DEBUG wrapper exit: word=%.*s translator=%x flags=%x first=%u phonemes=%s\\n",
+			(int)strcspn(word_start, " "), word_start, tr->translator_name, flags,
+			(unsigned char)word_phonemes[0], word_phonemes);
 	if (flags & FLAG_TEXTMODE && word_out) {
 		// Ensure that start of word rules match with the replaced text,
 		// so that emoji and other characters are pronounced correctly.
@@ -532,16 +540,28 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 					new_language = ESPEAKNG_DEFAULT_VOICE;
 
 				switch_phonemes = SetTranslator2(new_language);
+				if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+					fprintf(stderr, "NUMBER_DEBUG switch: word=%.*s lang=%s switch_phonemes=%d translator2=%p dict=%s numbers=%x numbers2=%x flags_before=%x\\n",
+						word_copy_len, word_copy, new_language, switch_phonemes, (void *)translator2,
+						translator2 ? translator2->dictionary_name : "(null)",
+						translator2 ? translator2->langopts.numbers : 0,
+						translator2 ? translator2->langopts.numbers2 : 0, wtab[0].flags);
 
 				if (switch_phonemes >= 0) {
 					// re-translate the word using the new translator
 					wtab[0].flags |= FLAG_TRANSLATOR2;
+					if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+						fprintf(stderr, "NUMBER_DEBUG before translator2: word=%.*s flags=%x phonemes_first=%u\\n",
+							word_copy_len, word_copy, wtab[0].flags, (unsigned char)p[0]);
 					if (word_replaced[2] != 0) {
 						word_replaced[0] = 0; // byte before the start of the word
 						word_replaced[1] = ' ';
 						flags = TranslateWordWithBounds(translator2, &word_replaced[1], wtab, wtab_remaining, NULL, 0);
 					} else
 						flags = TranslateWordWithBounds(translator2, word, wtab, wtab_remaining, &word_replaced[2], 0);
+					if (GetNumberOptions() & espeakNUMBER_ENGLISH)
+						fprintf(stderr, "NUMBER_DEBUG after translator2: flags=%x word_phonemes_first=%u word_phonemes=%s\\n",
+							flags, (unsigned char)word_phonemes[0], word_phonemes);
 				}
 
 				if (p[0] != phonSWITCH)
