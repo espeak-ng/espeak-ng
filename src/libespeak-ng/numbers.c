@@ -1968,6 +1968,7 @@ int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end,
 			return 0;
 		ph_out[0] = phonSWITCH;
 		strcpy(ph_out + 1, "en");
+		*flags |= FLAG_FOUND;
 		return 1;
 	}
 
