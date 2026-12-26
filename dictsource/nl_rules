@@ -407,6 +407,7 @@
              f (d         v
              
           _) familie (@P7 fa:m'ili
+          _) firmware (P8 f'3:mwe@   // English first part: firmwareversie (nl-loanwords)
 
 
 .group g
@@ -462,6 +463,8 @@
 
           C) hand (_S4    h'Ant
           _) handicap     hEndikEp
+          _) hardware (P8 h'A@dwe@   // English first part: hardwareversnelling (nl-loanwords)
+          @) hardware (_S8 h,A@dwe@  // English last part: computerhardware
           _) her (@P3     hEr
           _) her (der     hEr
           _) her (ds      hEr
@@ -613,6 +616,7 @@
              m            m
           m) m
 
+          _) malware (P7  m'alwe@    // English first part: malwarescanner (nl-loanwords)
             management    ma:nIdZm@nt
          _) mee (@P3      m'e:
          _) mee (rC       mI:
@@ -777,6 +781,7 @@
           C) r (A         r
              rr          *r
 
+          _) ransomware (P10 r'ans@mw,e@ // English first part: ransomwaregroep (nl-loanwords)
              route        rut@  // route(s)
 
 .group re
@@ -837,6 +842,9 @@
           @) ssi (o       S
         CAr) sie (_       =zi
 
+          _) software (P8 s'0ftwe@   // English first part: softwarebedrijf (nl-loanwords)
+          @) software (_S8 s,0ftwe@  // English last part: beveiligingssoftware
+          _) spyware (P7  sp'Ajwe@   // English first part: spywareprogramma (nl-loanwords)
           _) sport (@P5   sp'Ort
           _) stads (@P5   st'Ats
           _) stage (@P5   st'a:Z@
@@ -950,7 +958,7 @@
 
 
 .group w
-         L30) ware         v#Er       // softwareupdate, hardwareversnelling
+         L30) ware         we@        // English, further on in a compound: antimalware
           _) whatsapp     v#'Ats,Ep
              w            v#
              w (X         w

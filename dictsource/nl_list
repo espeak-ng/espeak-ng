@@ -474,6 +474,8 @@ enterprise _^_EN
 entertainment _^_EN
 exploit _^_EN
 fact    _^_EN
+firmware _^_EN
+freeware _^_EN
 home	_^_EN
 game	_^_EN
 hardware        _^_EN
@@ -483,6 +485,7 @@ jaws    _^_EN
 laptop	_^_EN
 malware _^_EN
 medical _^_EN
+middleware _^_EN
 milkshake _^_EN
 multitouch _^_EN
 netbook nEtbuk
@@ -493,11 +496,14 @@ online _^_EN
 player	_^_EN
 patch _^_EN
 race _^_EN
+ransomware _^_EN
 research _^_EN
 site _^_EN
 sites _^_EN
+shareware _^_EN
 software _^_EN
 speak 	_^_EN
+spyware _^_EN
 the	D@
 time _^_EN
 tweaker tv#ik@r
@@ -1121,7 +1127,7 @@ koket		$2
 kroket		$2
 loket		$2
 musket		$2
-pakket		$2
+pakket		pAk'Et   // phonemes, not $2: the flag would set the stress of a whole compound (nl-loanwords)
 parket		$2
 piket		$2
 raket		$2
