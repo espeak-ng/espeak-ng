@@ -20,6 +20,14 @@
 #define ENDIAN_H_COMPAT_SHIM
 #pragma once
 
+#ifndef __has_include_next // MSVC has no __has_include_next
+#	define __has_include_next(header) 0
+#endif
+
+#ifndef __has_builtin // Older compilers have no __has_builtin
+#	define __has_builtin(name) 0
+#endif
+
 #if __has_include_next(<endian.h>)
 #	pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
 #	include_next <endian.h>
@@ -122,6 +130,40 @@
 #   define htole64(x) LE_64(x)
 #   define be64toh(x) BE_64(x)
 #   define le64toh(x) LE_64(x)
+#elif defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && defined(__ORDER_BIG_ENDIAN__) && \
+      (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ || __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__) && \
+      __has_builtin(__builtin_bswap16) && __has_builtin(__builtin_bswap32) && __has_builtin(__builtin_bswap64)
+#	include <stdint.h>
+#	ifndef BYTE_ORDER
+#		define BYTE_ORDER __BYTE_ORDER__
+#	endif
+#	ifndef BIG_ENDIAN
+#		define BIG_ENDIAN __ORDER_BIG_ENDIAN__
+#	endif
+#	ifndef LITTLE_ENDIAN
+#		define LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN__
+#	endif
+#	if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#		define htobe16(x) __builtin_bswap16(x)
+#		define htobe32(x) __builtin_bswap32(x)
+#		define htobe64(x) __builtin_bswap64(x)
+#		define htole16(x) ((uint16_t)(x))
+#		define htole32(x) ((uint32_t)(x))
+#		define htole64(x) ((uint64_t)(x))
+#	else
+#		define htole16(x) __builtin_bswap16(x)
+#		define htole32(x) __builtin_bswap32(x)
+#		define htole64(x) __builtin_bswap64(x)
+#		define htobe16(x) ((uint16_t)(x))
+#		define htobe32(x) ((uint32_t)(x))
+#		define htobe64(x) ((uint64_t)(x))
+#	endif
+#	define be16toh(x) htobe16(x)
+#	define be32toh(x) htobe32(x)
+#	define be64toh(x) htobe64(x)
+#	define le16toh(x) htole16(x)
+#	define le32toh(x) htole32(x)
+#	define le64toh(x) htole64(x)
 #else
 #	error platform not supported
 #endif
