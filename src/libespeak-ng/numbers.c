@@ -1986,7 +1986,11 @@ int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end,
 		return 1;
 	}
 
-	if (tr->langopts.numbers != 0)
+	// The English alternate translator is selected specifically to read
+	// numbers in English. Some English voices do not set langopts.numbers,
+	// so allow the normal cardinal-number path when this option is active.
+	if ((tr->langopts.numbers != 0)
+			|| ((number_options & espeakNUMBER_ENGLISH) && (tr->translator_name == L('e', 'n'))))
 		return TranslateNumber_1(tr, word1, ph_out, ph_out_end, flags, wtab, wtab_remaining, control);
 	return 0;
 }
