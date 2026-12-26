@@ -834,6 +834,7 @@ test_espeak_number_options()
 
 	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
 	char *native_english_number = number_options_phonemes("en", "125", 0);
+	fprintf(stderr, "English option=[%s] native English=[%s]\\n", english_number, native_english_number);
 	TEST_ASSERT(strcmp(english_number, native_english_number) == 0);
 
 	free(default_decimal);
