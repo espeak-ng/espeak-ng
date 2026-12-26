@@ -489,6 +489,9 @@ ESPEAK_API int espeak_GetParameter(espeak_PARAMETER parameter, int current);
 #ifdef __cplusplus
 extern "C"
 #endif
+/* Set optional number-reading behaviours; zero preserves language defaults. */
+ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options);
+
 ESPEAK_API espeak_ERROR espeak_SetPunctuationList(const wchar_t *punctlist);
 /* Specified a list of punctuation characters whose names are to be spoken when the
    value of the Punctuation parameter is set to "some".
