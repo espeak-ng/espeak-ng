@@ -338,7 +338,9 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if (word_phonemes[0] == phonSWITCH)
 				return 0;
 
-			if ((tr->langopts.numbers2 & NUM2_ENGLISH_NUMERALS) && !(wtab->flags & FLAG_CHAR_REPLACED)) {
+			if ((tr->langopts.numbers2 & NUM2_ENGLISH_NUMERALS)
+					&& (tr->translator_name != L('e', 'n'))
+					&& !(wtab->flags & FLAG_CHAR_REPLACED)) {
 				// for this language, speak English numerals (0-9) with the English voice
 				sprintf(word_phonemes, "%c", phonSWITCH);
 				return 0;
