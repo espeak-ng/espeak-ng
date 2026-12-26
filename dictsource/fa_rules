@@ -44,8 +44,8 @@
 		۸	8
 		٩	9
 		۹	9
-		٬	،
-		٫	،
+		٬	,	// U+066C ARABIC THOUSANDS SEPARATOR: normalize to the engine's default thousands separator.
+		٫	.	// U+066B ARABIC DECIMAL SEPARATOR: normalize to the engine's default decimal separator.
 		٪	%
 		ٴ	ٔ
 		ـ	
