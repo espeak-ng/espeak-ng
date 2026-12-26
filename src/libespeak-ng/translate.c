@@ -1455,7 +1455,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					if (wcschr(tr->punct_within_word, prev_out) == 0)
 						letter_count = 0; // don't reset count for an apostrophy within a word
 
-					if ((prev_out != ' ') && (wcschr(tr->punct_within_word, prev_out) == 0)) {
+					if ((prev_out != ' ') && (wcschr(tr->punct_within_word, prev_out) == 0)
+					    && !((GetNumberOptions() & espeakNUMBER_PRESERVE_DOT) && (prev_out == '.') && iswdigit(sbuf[ix-2]))) {
 						// start of word, insert space if not one there already
 						c = ' ';
 						space_inserted = true;
