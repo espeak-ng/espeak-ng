@@ -1876,9 +1876,8 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			n_digits += decimal_count;
 			break;
 		case NUM_DFRACTION_3:
-			// Romanian decimal fractions
-			if ((decimal_count <= 4) && (word[n_digits] != '0')) {
-				LookupNum3(tr, atoi(&word[n_digits]), buf1, false, 0, 0);
+			// Read the complete decimal part as one cardinal number.
+			if ((decimal_count > 0) && LookupDecimal(tr, &word[n_digits], decimal_count, buf1, sizeof(buf1))) {
 				len = strlen(buf1);
 				if (ph_cur + len + 1 > ph_out_end)
 					goto stop;
@@ -1963,6 +1962,9 @@ stop:
 
 int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
+	if ((option_sayas == SAYAS_DIGITS1) || (wtab[0].flags & FLAG_INDIVIDUAL_DIGITS))
+		return 0; // speak digits individually
+
 	if ((number_options & espeakNUMBER_ENGLISH) && (tr->translator_name != L('e', 'n'))) {
 		if (ph_out + 4 > ph_out_end)
 			return 0;
@@ -1971,9 +1973,6 @@ int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end,
 		*flags |= FLAG_FOUND;
 		return 1;
 	}
-
-	if ((option_sayas == SAYAS_DIGITS1) || (wtab[0].flags & FLAG_INDIVIDUAL_DIGITS))
-		return 0; // speak digits individually
 
 	if (tr->langopts.numbers != 0)
 		return TranslateNumber_1(tr, word1, ph_out, ph_out_end, flags, wtab, wtab_remaining, control);
