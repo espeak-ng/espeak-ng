@@ -174,6 +174,17 @@ static size_t PreviousUtf8Position(const char *text, size_t position, int *chara
 	return previous;
 }
 
+static int GetNumberScriptLanguage(int c)
+{
+	if ((c >= '0') && (c <= '9'))
+		return L('e', 'n');
+	if ((c >= 0x0660) && (c <= 0x0669))
+		return L('a', 'r');
+	if ((c >= 0x06f0) && (c <= 0x06f9))
+		return L('f', 'a');
+	return 0;
+}
+
 static bool IsClockBoundary(int c)
 {
 	int digit;
@@ -1396,6 +1407,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 	words[0].start = ix;
 	words[0].flags = 0;
+	words[0].number_language = 0;
 
 	words[0].length = CalcWordLength(source_index, charix_top, charix, words, 0);
 
@@ -1423,6 +1435,15 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		} else {
 			source_index += utf8_in(&cc, &source[source_index]);
 			c = cc;
+			{
+				int digit_language = GetNumberScriptLanguage(c);
+				if (digit_language != 0) {
+					if (words[word_count].number_language == 0)
+						words[word_count].number_language = (short int)digit_language;
+					else if (words[word_count].number_language != digit_language)
+						words[word_count].number_language = -1; // mixed digit scripts: keep current voice
+				}
+			}
 		}
 
 		if (c == 0) {
@@ -1851,6 +1872,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				word_count++;
 				words[word_count].start = ix;
 				words[word_count].flags = 0;
+				words[word_count].number_language = 0;
 
 				words[word_count].length = CalcWordLength(source_index, charix_top, charix, words, word_count);
 
