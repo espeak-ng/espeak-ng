@@ -404,6 +404,23 @@ int SetTranslator3(const char *new_language)
 	return SetAlternateTranslator(new_language, &translator3, translator3_language);
 }
 
+static int RaiseCapitalPitch(void)
+{
+	// indicate a capital letter by raising the pitch, returns the pitch raise or 0
+	int pitch_raised;
+
+	if ((option_capitals <= 2) || (embedded_ix >= N_EMBEDDED_LIST-6))
+		return 0;
+
+	if (embedded_flag)
+		embedded_list[embedded_ix-1] &= ~0x80; // already embedded command before this word, remove terminator
+	if ((pitch_raised = option_capitals) == 3)
+		pitch_raised = 20; // default pitch raise for capitals
+	embedded_list[embedded_ix++] = EMBED_P+0x40+0x80 + (pitch_raised << 8); // raise pitch
+	embedded_flag = SFLAG_EMBEDDED;
+	return pitch_raised;
+}
+
 static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_remaining, int pre_pause)
 {
 	int flags = 0;
@@ -475,17 +492,8 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 		}
 	}
 
-	if (word_flags & FLAG_FIRST_UPPER) {
-		if ((option_capitals > 2) && (embedded_ix < N_EMBEDDED_LIST-6)) {
-			// indicate capital letter by raising pitch
-			if (embedded_flag)
-				embedded_list[embedded_ix-1] &= ~0x80; // already embedded command before this word, remove terminator
-			if ((pitch_raised = option_capitals) == 3)
-				pitch_raised = 20; // default pitch raise for capitals
-			embedded_list[embedded_ix++] = EMBED_P+0x40+0x80 + (pitch_raised << 8); // raise pitch
-			embedded_flag = SFLAG_EMBEDDED;
-		}
-	}
+	if (word_flags & FLAG_FIRST_UPPER)
+		pitch_raised = RaiseCapitalPitch();
 
 	p = (unsigned char *)word_phonemes;
 	if (word_flags & FLAG_PHONEMES) {
@@ -516,6 +524,11 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 
 		if ((flags & FLAG_COMBINE) && (wtab_remaining > 1) && !(wtab[1].flags & FLAG_PHONEMES)) {
 			CombineFlag(tr, wtab, wtab_remaining, word, &flags, p, word_phonemes);
+			if ((flags & FLAG_SKIPWORDS) && (wtab[1].flags & FLAG_FIRST_UPPER) && !(word_flags & FLAG_FIRST_UPPER)) {
+				// the combined word starts with a preposition, but the capital letter is in the word that follows
+				word_flags |= FLAG_FIRST_UPPER;
+				pitch_raised = RaiseCapitalPitch();
+			}
 		}
 
 		if (p[0] == phonSWITCH) {
