@@ -372,9 +372,13 @@ static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *w
 			wtab ? wtab->flags : 0, depth);
 	int flags = TranslateWord3(tr, word_start, wtab, wtab_remaining, word_out, &any_stressed_words, current_alphabet, word_phonemes, sizeof(word_phonemes));
 	if (GetNumberOptions() & espeakNUMBER_PRESERVE_DOT)
-		fprintf(stderr, "DOT_TRANSLATE word=[%.*s] flags=%x phonemes=[%s] wflags=%x\\n",
-			(int)strcspn(word_start, " "), word_start, flags, word_phonemes,
-			wtab ? wtab[0].flags : 0);
+		fprintf(stderr, "DOT_TRANSLATE word=[%.*s] lang=%x dict=%s flags=%x wflags=%x bytes=%02x,%02x,%02x,%02x,%02x,%02x,%02x,%02x\\n",
+			(int)strcspn(word_start, " "), word_start, tr->translator_name, tr->dictionary_name,
+			flags, wtab ? wtab[0].flags : 0,
+			(unsigned char)word_phonemes[0], (unsigned char)word_phonemes[1],
+			(unsigned char)word_phonemes[2], (unsigned char)word_phonemes[3],
+			(unsigned char)word_phonemes[4], (unsigned char)word_phonemes[5],
+			(unsigned char)word_phonemes[6], (unsigned char)word_phonemes[7]);
 	if (GetNumberOptions() & espeakNUMBER_ENGLISH)
 		fprintf(stderr, "NUMBER_DEBUG wrapper exit: word=%.*s translator=%x flags=%x first=%u phonemes=%s\n",
 			(int)strcspn(word_start, " "), word_start, tr->translator_name, flags,
