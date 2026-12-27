@@ -445,6 +445,12 @@ test_phon bg "(en)f'Ut str'Vt(bg)" "foot strut" "Latn as English"
 test_phon fa "(en)f'Ut str'Vt(fa)" "foot strut" "Latn as English"
 test_phon ka "(en)f'Ut str'Vt(ka)" "foot strut" "Latn as English"
 
+##### German words with -eur.
+
+test_phon de "fri:z'Y:RIn r,e:dakt'Y:RIn@n _|,IndZ@nj'Y:RIn@n" "Friseurin Redakteurinnen Ingenieurinnen" "de -eurin"
+test_phon de "_|,Amat'Y:rfUNk b'aUIndZ@nj,Y:r _|,IndZ@nj'Y:rby:R,o:" "Amateurfunk Bauingenieur Ingenieurbüro" "de -eur in compounds"
+test_phon de "_!'Ab@nt,OYR3 f'e:lb@,URtaIl,UN St'OY3" "Abenteurer Fehlbeurteilung Steuer" "de eu in words which are not -eur"
+
 ##### Lexical Set tests (phoneme coverage).
 
 test_phon de "dr'Uk3 l'amp@ kOmpj'u:t3 St'Ern St'Ern@" "drucker lampe computer stern sterne" "Lexical Sets"
