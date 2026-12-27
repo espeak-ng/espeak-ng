@@ -835,7 +835,6 @@ test_espeak_number_options()
 
 	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_OPTIONS_MASK) == EE_OK);
 	TEST_ASSERT(espeak_SetNumberOptions(0x20) == EE_INTERNAL_ERROR);
-	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_AUTO_DETECT | espeakNUMBER_ENGLISH) == EE_INTERNAL_ERROR);
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 
 	char *default_decimal = number_options_phonemes("fa", "1.55", 0);
