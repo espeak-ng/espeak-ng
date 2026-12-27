@@ -6,36 +6,42 @@
 
 phoneme 1   //  ngang tone: level
   stress
+  ipa ˧
   Tone(20,35, envelope/i_risefall,NULL) //40,5,envelope/p_level, NULL) //40 45
 endphoneme
 
 
 phoneme 2   //  huyền tone: low falling
   stress
+  ipa ˨˩
   Tone(10,20  , envelope/p_fall, NULL) //20
 endphoneme
 
 
 phoneme 3   //  sắc Tone(rising
   stress
+  ipa ˧˥
   Tone(45,80, envelope/p_rise, NULL) // 30 50
 endphoneme
 
 
 phoneme 4   //  hỏi Tone(curve (dipping rising)
   stress
+  ipa ˨˩˦
   Tone(45,50, envelope/p_fallrise,envelope/vi_5amp) // 28,58
 endphoneme
 
 
 phoneme 5   //  ngã tone: broken (creaking rising)
   stress
+  ipa ˨˩˦
   Tone(30,75, envelope/p_214, NULL) //20,80, envelope/p_214, envelope/vi_5amp) // 28,58
 endphoneme
 
 
 phoneme 6   //  nặng Tone(drop  (constricted)
   stress
+  ipa ˨˩˨
   //length 150 // ignore because it make too short sound 75  // reduce the length of the vowel
   Tone(20,25, envelope/p_512,NULL)  // envelope/vi_6amp) 10 5
 endphoneme
@@ -43,6 +49,7 @@ endphoneme
 
 phoneme 7   //  Tone(1 (ngang) at end of clause
   stress
+  ipa ˧
   Tone(40,42, envelope/p_fall, NULL) //20,  30, envelope/p_fall, NULL)
 endphoneme
 
