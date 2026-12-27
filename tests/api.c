@@ -815,8 +815,6 @@ test_time_separator_option_case(const char *text, int should_remove_colon)
 	char *default_output = number_options_phonemes("fa", text, 0);
 	char *time_output = number_options_phonemes("fa", text, espeakNUMBER_TIME_WITHOUT_COLON);
 
-	fprintf(stderr, "TIME_DEBUG input=[%s] should_remove=%d default=[%s] option=[%s]\n",
-		text, should_remove_colon, default_output, time_output);
 	if (should_remove_colon) {
 		TEST_ASSERT(strcmp(default_output, time_output) != 0);
 	} else {
@@ -867,8 +865,6 @@ test_espeak_number_options()
 	char *undotted_identifier = number_options_phonemes("fa", "m4ir", espeakNUMBER_PRESERVE_DOT);
 	char *plain_ip = number_options_phonemes("fa", "192.168.1.1", 0);
 	char *preserved_ip = number_options_phonemes("fa", "192.168.1.1", espeakNUMBER_PRESERVE_DOT);
-	fprintf(stderr, "DOT_DEBUG m4.ir=[%s] prefix=[%s] undotted=[%s]\\n",
-		dotted_identifier, identifier_prefix, undotted_identifier);
 	TEST_ASSERT(strcmp(dotted_identifier, identifier_prefix) != 0);
 	TEST_ASSERT(strcmp(dotted_identifier, number_with_trailing_dot) != 0);
 	TEST_ASSERT(strcmp(dotted_identifier, undotted_identifier) != 0);
@@ -886,7 +882,6 @@ test_espeak_number_options()
 
 	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
 	char *native_english_number = number_options_phonemes("en", "125", 0);
-	fprintf(stderr, "English option=[%s] native English=[%s]\\n", english_number, native_english_number);
 	// The Persian voice must switch to the English phoneme table for this
 	// number, then switch back. TextToPhonemes exposes those table changes
 	// as (en) and (fa) markers; compare the actual English pronunciation.
