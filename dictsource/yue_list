@@ -19,9 +19,13 @@ _7X     cat1sap6||
 _8X     baat3sap6||
 _9X     gau2sap6||
 _0C     baak3||
-_0M1    cin1||                 // 1,000
-_0M2    baak3maan6||             // 10,000
-_0M3    jik1||                     // 100,000,000
+_0M0    cin1||                 // 10^3
+_0M1    maan6||                // 10^4
+_0M2    jik1||                 // 10^8
+_2M0    loeng5cin1||
+_2M1    loeng5maan6||
+_2M2    loeng5jik1||
+_dpt    dim2||
 // Character column of following list is the same as zh_list
 // corresponding jyutping is generated using online tool
 // https://cantonesetojyutping.appspot.com/canto 

@@ -1682,8 +1682,8 @@ Translator *SelectTranslator(const char *name)
 		tr->langopts.listx = 1; // compile *_listx after *_list
 		if (name2 == L3('y', 'u', 'e')) {
 			tr->langopts.numbers = NUM_DEFAULT;
-			tr->langopts.numbers2 = NUM2_ZERO_TENS;
-			tr->langopts.break_numbers = BREAK_INDIVIDUAL;
+			tr->langopts.numbers2 = NUM2_ZERO_TENS | NUM2_ONE_TEN | NUM2_MYRIADS;
+			tr->langopts.break_numbers = BREAK_MYRIADS;
 		}
 	}
 		break;
