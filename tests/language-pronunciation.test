@@ -347,6 +347,43 @@ test_phon pl ",agj,Ed'E
 ,Em,Em'Es
 p,Ek,ap'E" "AGD, RTV, SMS, MMS, PKP"
 test_phon pl "t,EmpERat'uRa#_ m'inus tS'y" "temperatura -3"
+test_phon pl "ObR'aZ;iw_
+vyR'aZ;its;
+vOZ;'imy
+nOS;'imy
+muS;'imy
+l'iS;im_
+pS;'im_
+z_,intERpREt'Ova#ts;
+ROz'igRa#ts;
+d,EzinfORm'atsja#_
+b,Ezimj'Enny
+m'aksim,um_
+s'inus" "obraził, wyrazić, wozimy, nosimy, musimy, lisim, psim, zinterpretować, rozigrać, dezinformacja, bezimienny, maksimum, sinus"
+test_phon pl "n,ajbEz,idE'Ovy
+p,Ozinstal'Ova#ts;
+p,OzintEgR'Ova#ts;
+p,OziRyt'Ova#ts;
+p,Ozid,Entyfik'Ova#ts;
+p,OROz,instalOv'yva#ts;
+zz'ipuj
+ROzz'ipuj
+m'Essim_
+R'Ossim_
+p'assim_
+v'Ebzin_
+pS;'its
+p,OZ;im'Ovy
+w'aS;its" "najbezideowy, pozinstalować, pozintegrować, pozirytować, pozidentyfikować, porozinstalowywać, zzipuj, rozzipuj, Messim, Rossim, passim, webzin, psic, pozimowy, łasic"
+test_phon pl "p,OzignOR'Ova#ts;
+p,Oziluz'Ova#ts;
+p,OziR,On^iz'Ova#ts;
+p,OzizOl'Ova#ts;
+v,yzip'Ova#ts;
+z,azip'Ova#ts;
+nEm'Ezis
+f'izis
+mu'Ezzin_" "pozignorować, poziluzować, pozironizować, pozizolować, wyzipować, zazipować, Nemezis, fizis, muezzin"
 test_phon pl "ul'itsa
 kf;at'Ova#_
 tEl'EfOn dOm'Ovy

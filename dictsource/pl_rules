@@ -751,6 +751,25 @@ _anasta) si (L03_  sj
      s) si (mem_   =i
      s) si (mie_   =i
      s) si (mo_    =i
+     @) si (m_     S;i
+     @) si (mi_    S;i
+     @) si (my_    S;i
+     _p) si (m     S;i
+   _mak) si (m     si
+     @) si (c_     S;i
+     _p) si (c_    S;i
+     _a) si (c_    si
+    _ba) si (c_    si
+    _mu) si (c_    si
+   _phy) si (c_    si
+ _foren) si (c_    si
+_intrin) si (c_    si
+      s) si (c_    si
+      s) si (m_    si
+      s) si (mi_   si
+      s) si (my_   si
+        si (deł    S;i
+    _no) si (grosz S;i
         si (ng     si
         si (nus    si
         si (q      si
@@ -957,7 +976,48 @@ _prakt) y (L01_    =y
         zi (m+     Z;i
      _) zi (C      z_i
   _nie) zi (C      z_i
-        zi (C      zi
+        zi (ng     zi
+   fan) zi (n      zi
+   web) zi (n      zi
+     z) zi (p      zi
+    _po) zi (d     zi
+ _niepo) zi (d     zi
+    _po) zi (g     zi
+ _niepo) zi (g     zi
+    _po) zi (l     zi
+ _niepo) zi (l     zi
+    _po) zi (n     zi
+ _niepo) zi (n     zi
+    _po) zi (r     zi
+ _niepo) zi (r     zi
+    _po) zi (z     zi
+ _niepo) zi (z     zi
+    _na) zi (pow   zi
+    _na) zi (puj   zi
+    _po) zi (pow   zi
+    _po) zi (puj   zi
+    _wy) zi (pow   zi
+    _wy) zi (puj   zi
+    _za) zi (pow   zi
+    _za) zi (puj   zi
+  _neme) zi (s_    zi
+    _fi) zi (s_    zi
+  _enta) zi (s_    zi
+ _lache) zi (s_    zi
+  _muez) zi (n     zi
+_isonia) zi (d     zi
+  _poro) zi (C     zi
+_nieporo) zi (C    zi
+    _be) zi (C     zi
+ _niebe) zi (C     zi
+ _najbe) zi (C     zi
+_nienajbe) zi (C   zi
+    _de) zi (C     zi
+ _niede) zi (C     zi
+   _zde) zi (C     zi
+_niezde) zi (C     zi
+    _ro) zi (C     zi
+ _niero) zi (C     zi
 
      _) z (_c      s
      _) z (_f      s
