@@ -2883,7 +2883,7 @@ int LookupDictList(Translator *tr, char **wordptr, char *ph_out, unsigned int *f
 		if (*word2 == '_') word2++;
 		len = utf8_in(&letter, word2);
 		LookupAccentedLetter(tr, letter, ph_out, N_PHONEME_BYTES);
-		found = word2 + len;
+		found = *wordptr + (word2 - word) + len; // word is a copy of the start of *wordptr
 	}
 
 	if (found == 0 && length >= 2) {
