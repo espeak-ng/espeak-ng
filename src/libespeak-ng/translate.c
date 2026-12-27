@@ -47,7 +47,8 @@
 
 static int CalcWordLength(int source_index, int charix_top, short int *charix, WORD_TAB *words, int word_count);
 static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char *word, int *flags, unsigned char *p, char *word_phonemes);
-static void SwitchLanguage(char *word, char *word_phonemes);
+static void SwitchLanguage(const char *word, char *out);
+static void ReplaceSwitchNameWithTableNumber(char *phonemes);
 static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_remaining, char *word_out, int depth);
 
 Translator *translator = NULL; // the main translator
@@ -495,6 +496,7 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 			SwitchLanguage(word, word_phonemes);
 		} else {
 			EncodePhonemes(word, word_phonemes, &bad_phoneme);
+			ReplaceSwitchNameWithTableNumber(word_phonemes);
 		}
 
 		flags = FLAG_FOUND;
@@ -2002,28 +2004,44 @@ static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char
 	}
 }
 
-static void SwitchLanguage(char *word, char *word_phonemes) {
+static void EncodeTableSwitch(char *out, const char *name, size_t len)
+{
 	char lang_name[12];
-	int ix;
+	int table = -1;
 
-	word += 3;
-
-	for (ix = 0;;) {
-		int  c1;
-		c1 = *word++;
-		if ((c1 == ' ') || (c1 == 0))
-			break;
-		if (ix < (int)sizeof(lang_name) - 1)
-			lang_name[ix++] = tolower((unsigned char)c1);
+	if (len == 0) {
+		name = ESPEAKNG_DEFAULT_VOICE;
+		len = strlen(name);
 	}
-	lang_name[ix] = 0;
-
-	if ((ix = LookupPhonemeTable(lang_name)) > 0) {
-		SelectPhonemeTable(ix);
-		word_phonemes[0] = phonSWITCH;
-		word_phonemes[1] = ix;
-		word_phonemes[2] = 0;
+	if (len < sizeof(lang_name)) {
+		for (size_t ix = 0; ix < len; ix++)
+			lang_name[ix] = (char)tolower((unsigned char)name[ix]);
+		lang_name[len] = 0;
+		table = LookupPhonemeTable(lang_name);
 	}
+
+	out[0] = 0;
+	if (table > 0) {
+		out[0] = phonSWITCH;
+		out[1] = (char)table;
+		out[2] = 0;
+	}
+}
+
+static void SwitchLanguage(const char *word, char *out)
+{
+	const char *name = word + 3;
+	EncodeTableSwitch(out, name, strcspn(name, " |"));
+	if (out[0] == phonSWITCH)
+		SelectPhonemeTable((unsigned char)out[1]);
+}
+
+static void ReplaceSwitchNameWithTableNumber(char *phonemes)
+{
+	char *sw = strchr(phonemes, phonSWITCH);
+
+	if (sw != NULL)
+		EncodeTableSwitch(sw, sw + 1, strcspn(sw + 1, "|"));
 }
 
 void InitText(int control)
