@@ -39,6 +39,14 @@ To install precompiled binaries of eSpeak NG on Windows:
 
 2. Execute downloaded installer package.
 
+If you use MSYS2, run this command in the UCRT64 shell to install
+[eSpeak NG](https://packages.msys2.org/base/mingw-w64-espeak-ng):
+
+    pacman -S mingw-w64-ucrt-x86_64-espeak-ng
+
+The package manager also installs
+[pcaudiolib](https://packages.msys2.org/base/mingw-w64-pcaudiolib) as a dependency.
+
 ## Error solutions
 
 ## Problems with pcaudiolib
