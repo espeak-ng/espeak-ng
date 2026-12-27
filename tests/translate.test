@@ -101,6 +101,40 @@ dv'A (en)s'i:(ru) v'os;im; t'otS;ka# vOs;Ims'ot dv'A_:tsat;d;'evI3t; t'ys;itS;_!
 # A deleted phoneme at the start of a word should preserve the sourceix property.
 test_phon en-GB-x-gbcwmd "aI 'av" "I have"
 
+# Dutch: English loanwords pronounced the way Dutch speakers say them
+test_phon nl "_!'8pde:t" "update"
+test_phon nl "d'VUnlo:t" "download"
+test_phon nl "br'VUz@r" "browser"
+test_phon nl "_!'Ep" "app"
+test_phon nl "skr'o:l@n" "scrollen"
+test_phon nl "v#'Ats,Ep" "WhatsApp"
+test_phon nl "v#'Ats,EpQr,up" "whatsappgroep"
+test_phon nl "f'e:sbuk" "Facebook"
+test_phon nl "s'8rv@r" "server"
+test_phon nl "sIst'e:m_|,8pde:t" "systeemupdate"
+test_phon nl "(en)s'0ftwe@(nl)'8pde:t" "software-update"
+test_phon nl "s'0ftwe@_|,8pde:t" "softwareupdate"
+test_phon nl "s'0ftwe@d,VUnlo:t" "softwaredownload"
+test_phon nl "s'0ftwe@pAk,Et" "softwarepakket"
+test_phon nl "sIst'e:ms,0ftwe@" "systeemsoftware"
+test_phon nl "(en)f'3:mwe@(nl)" "firmware"
+test_phon nl "f'3:mwe@_|,8pde:t" "firmwareupdate"
+test_phon nl "r'ut@rf,3:mwe@" "routerfirmware"
+test_phon nl "h'A@dwe@,Ond@rd,e:l@n" "hardwareonderdelen"
+test_phon nl "m'alwe@sk,En@r" "malwarescanner"
+test_phon nl "r'ans@mw,e@Qr,up" "ransomwaregroep"
+test_phon nl "sp'Ajwe@pro:Qr,Ama:" "spywareprogramma"
+test_phon nl "v#'ErkpAk,Et" "werkpakket"
+test_phon nl "d'VUnlo:d@" "downloadde"
+test_phon nl "_|@k'VUnt;@" "accountje"
+test_phon nl "_!'8pde:tm,EldIN" "updatemelding"
+test_phon nl "v#'Ebbr,VUz@r" "webbrowser"
+test_phon nl "m'e:Ils,8rv@r" "mailserver"
+# ... without changing Dutch words built on the same letters
+test_phon nl "t'uS@" "touche"
+test_phon nl "zv#'a:r@" "zware"
+test_phon nl "r,e:z@rv'I:r@n" "reserveren"
+
 # A deleted phonSWITCH should preserve the sourceix property of the deleted phoneme.
 test_phon hyw "'a g@rn'am" "A Կրնամ"
 
