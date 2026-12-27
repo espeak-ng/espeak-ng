@@ -1745,8 +1745,19 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		}
 	}
 
-	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0))
-		Lookup(tr, "_.", ph_append, sizeof(ph_append));
+	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0)) {
+		if (Lookup(tr, "_.", ph_append, sizeof(ph_append)) == 0
+				&& (number_options & espeakNUMBER_PRESERVE_DOT)
+				&& (wtab_remaining > 1) && (wtab[1].flags & FLAG_NOSPACE)
+				&& (word[n_digits+1] == ' ')
+				&& (((word[n_digits+2] >= 'a') && (word[n_digits+2] <= 'z'))
+					|| ((word[n_digits+2] >= 'A') && (word[n_digits+2] <= 'Z')))) {
+			// Some dictionaries define the number-following dot as "_.";
+			// when they don't, use the normal punctuation entry for a dotted
+			// number-letter identifier such as "4.ir".
+			Lookup(tr, ".", ph_append, sizeof(ph_append));
+		}
+	}
 
 	if (thousandplex == 0) {
 		char *p2;
