@@ -32,7 +32,7 @@ jobs:
             osver: 22.04
             sys: linux-gnu
           - os: macos
-            osver: 26
+            osver: 26-intel
             sys: apple-darwin25
           - os: macos
             compiler: clang
