@@ -236,7 +236,7 @@ static bool IsClockTimeSeparator(const char *text, size_t colon_position)
 	}
 
 	if (start > 0) {
-		size_t previous = PreviousUtf8Position(text, start, &c);
+		PreviousUtf8Position(text, start, &c);
 		if (!IsClockBoundary(c))
 			return false;
 	}
