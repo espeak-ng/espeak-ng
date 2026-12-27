@@ -257,29 +257,11 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 
 	spell_word = 0;
 
-	// A Latin suffix immediately following a preserved dot after a number
-	// is an identifier, not an ordinary word (eg. "m4.ir"). Spell its
-	// letters individually so "ir" is read as I-R, not as the English word
-	// /ɜːr/. FLAG_NOSPACE records that the suffix was attached to the dot.
-	if ((GetNumberOptions() & espeakNUMBER_PRESERVE_DOT)
-			&& (wflags & FLAG_NOSPACE)
-			&& (((word_start[-1] == ' ') && (word_start[-2] == '.')
-				&& (word_start[-3] >= '0') && (word_start[-3] <= '9'))
-				|| ((word_start[-1] == '.') && (word_start[-2] >= '0')
-					&& (word_start[-2] <= '9')))) {
-		char *suffix;
-		bool letters_only = true;
-
-		for (suffix = word1; (*suffix != 0) && (*suffix != ' '); suffix++) {
-			if (!(((*suffix >= 'a') && (*suffix <= 'z'))
-					|| ((*suffix >= 'A') && (*suffix <= 'Z')))) {
-				letters_only = false;
-				break;
-			}
-		}
-		if (letters_only && (suffix > word1))
-			spell_word = 1;
-	}
+	/* Multi-letter Latin suffixes stay on the normal dictionary/rules path.
+	 * For Persian, the Latin-script rules switch the whole word to English;
+	 * forcing spell_word here would turn a suffix such as "com" into three
+	 * separately spoken letter names.
+	 */
 
 	if ((word_length == 1) && (wflags & FLAG_TRANSLATOR2)) {
 		// retranslating a 1-character word using a different language, say its name
