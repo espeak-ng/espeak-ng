@@ -815,12 +815,13 @@ test_time_separator_option_case(const char *text, int should_remove_colon)
 	char *default_output = number_options_phonemes("fa", text, 0);
 	char *time_output = number_options_phonemes("fa", text, espeakNUMBER_TIME_WITHOUT_COLON);
 
-	fprintf(stderr, "TIME_DEBUG input=[%s] should_remove=%d default=[%s] option=[%s]\\n",
+	fprintf(stderr, "TIME_DEBUG input=[%s] should_remove=%d default=[%s] option=[%s]\n",
 		text, should_remove_colon, default_output, time_output);
-	if (should_remove_colon)
+	if (should_remove_colon) {
 		TEST_ASSERT(strcmp(default_output, time_output) != 0);
-	else
+	} else {
 		TEST_ASSERT(strcmp(default_output, time_output) == 0);
+	}
 
 	free(default_output);
 	free(time_output);
@@ -878,8 +879,6 @@ test_espeak_number_options()
 
 	free(default_decimal);
 	free(whole_decimal);
-	free(colon_time);
-	free(paused_time);
 	free(plain_identifier);
 	free(dotted_identifier);
 	free(english_number);
