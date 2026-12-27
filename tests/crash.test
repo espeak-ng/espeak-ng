@@ -37,6 +37,11 @@ test_crash cve-2023-49992
 test_crash cve-2023-49993
 test_crash cve-2023-49994
 
+# --load only finds a voice file in the current directory
+printf 'language cmn\ndictionary af\n' > accent-voice
+test_crash_stdin accent-textmode-trace '\303\241 \303\251 12 \303\241' --load -v accent-voice -X -q
+rm -f accent-voice
+
 test_crash_vector dotted-abbrev-stack-oob -v en
 test_crash_vector dotted-abbrev-skipwords-oob -v en
 test_crash_vector dotted-abbrev-textmode-oob -v es -m
