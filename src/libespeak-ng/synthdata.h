@@ -61,6 +61,13 @@ int PhonemeCode(unsigned int mnem);
 void SelectPhonemeTable(int number);
 int  SelectPhonemeTableName(const char *name);
 
+#if defined(BYTE_ORDER) && BYTE_ORDER == BIG_ENDIAN
+// between the byte order of the voice data files and that of this machine
+void SwapShorts(unsigned short *p, int n);
+void SwapPhonemeTab(PHONEME_TAB *ph);
+void SwapSpectSeq(SPECT_SEQ *seq, bool klatt);
+#endif
+
 extern int n_tunes;
 extern TUNE *tunes;
 

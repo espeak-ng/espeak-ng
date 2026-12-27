@@ -63,6 +63,51 @@ int phoneme_tab_number = 0;
 
 int seq_len_adjust;
 
+#ifdef ARCH_BIG
+// The voice data files are little-endian on all machines, so that one set of them serves every platform.
+static unsigned short Swap2(unsigned short v) { return (unsigned short)((v >> 8) | (v << 8)); }
+static unsigned int Swap4(unsigned int v) { return (v >> 24) | ((v >> 8) & 0xff00) | ((v << 8) & 0xff0000) | (v << 24); }
+
+void SwapShorts(unsigned short *p, int n)
+{
+	for (int ix = 0; ix < n; ix++)
+		p[ix] = Swap2(p[ix]);
+}
+
+void SwapPhonemeTab(PHONEME_TAB *ph)
+{
+	ph->mnemonic = Swap4(ph->mnemonic);
+	ph->phflags = Swap4(ph->phflags);
+	ph->program = Swap2(ph->program);
+}
+
+void SwapSpectSeq(SPECT_SEQ *seq, bool klatt)
+{
+	SPECT_SEQK *seqk = (SPECT_SEQK *)seq;
+
+	SwapShorts((unsigned short *)&seq->length_total, 1);
+	for (int ix = 0; ix < seq->n_frames; ix++) {
+		// frflags is followed by ffreq[7]
+		SwapShorts((unsigned short *)(klatt ? &seqk->frame[ix].frflags : &seq->frame[ix].frflags), 1);
+		SwapShorts((unsigned short *)(klatt ? seqk->frame[ix].ffreq : seq->frame[ix].ffreq), 7);
+	}
+}
+#endif
+
+// Returns the formant frames at this address in phondata.
+static SPECT_SEQ *GetSpectSeq(int addr)
+{
+	SPECT_SEQ *seq = (SPECT_SEQ *)(&phondata_ptr[addr]);
+#ifdef ARCH_BIG
+	// swapped when they are first used; sqflags is always 0 in the file
+	if (seq->sqflags == 0) {
+		SwapSpectSeq(seq, (Swap2(seq->frame[0].frflags) & FRFLAG_KLATT) != 0);
+		seq->sqflags = 1;
+	}
+#endif
+	return seq;
+}
+
 static espeak_ng_STATUS ReadPhFile(void **ptr, const char *fname, int *size, espeak_ng_ERROR_CONTEXT *context)
 {
 	if (!ptr) return EINVAL;
@@ -113,6 +158,7 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 	int ix;
 	int version;
 	int length = 0;
+	int phonindex_size = 0;
 	int phontab_size = 0;
 	int phondata_size = 0;
 	int rate;
@@ -122,14 +168,19 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 	espeak_ng_STATUS status;
 	if ((status = ReadPhFile((void **)&phoneme_tab_data, "phontab", &phontab_size, context)) != ENS_OK)
 		return status;
-	if ((status = ReadPhFile((void **)&phoneme_index, "phonindex", NULL, context)) != ENS_OK)
+	if ((status = ReadPhFile((void **)&phoneme_index, "phonindex", &phonindex_size, context)) != ENS_OK)
 		return status;
 	if ((status = ReadPhFile((void **)&phondata_ptr, "phondata", &phondata_size, context)) != ENS_OK)
 		return status;
 	if ((status = ReadPhFile((void **)&tunes, "intonations", &length, context)) != ENS_OK)
 		return status;
 	wavefile_data = (unsigned char *)phondata_ptr;
-	n_tunes = length / sizeof(TUNE);
+	n_tunes = length / sizeof(TUNE); // a TUNE has only bytes in use
+#ifdef ARCH_BIG
+	SwapShorts(phoneme_index, phonindex_size / 2);
+#else
+	(void)phonindex_size;
+#endif
 
 	// read the version number and sample rate from the first 8 bytes of phondata
 	version = 0; // bytes 0-3, version number
@@ -167,6 +218,10 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 		memcpy(phoneme_tab_list[ix].name, p, N_PHONEME_TAB_NAME);
 		p += N_PHONEME_TAB_NAME;
 		phoneme_tab_list[ix].phoneme_tab_ptr = (PHONEME_TAB *)p;
+#ifdef ARCH_BIG
+		for (int j = 0; j < n_phonemes; j++)
+			SwapPhonemeTab((PHONEME_TAB *)p + j);
+#endif
 		p += (n_phonemes * sizeof(PHONEME_TAB));
 	}
 
@@ -236,7 +291,7 @@ frameref_t *LookupSpect(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,
 
 	MAKE_MEM_UNDEFINED(&frames_buf, sizeof(frames_buf));
 
-	seq = (SPECT_SEQ *)(&phondata_ptr[fmt_params->fmt_addr]);
+	seq = GetSpectSeq(fmt_params->fmt_addr);
 	seqk = (SPECT_SEQK *)seq;
 	nf = seq->n_frames;
 
@@ -280,7 +335,7 @@ frameref_t *LookupSpect(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,
 	if (fmt_params->fmt2_addr != 0) {
 		// a secondary reference has been returned, which is not a wavefile
 		// add these spectra to the main sequence
-		seq2 = (SPECT_SEQ *)(&phondata_ptr[fmt_params->fmt2_addr]);
+		seq2 = GetSpectSeq(fmt_params->fmt2_addr);
 		seqk2 = (SPECT_SEQK *)seq2;
 
 		// first frame of the addition just sets the length of the last frame of the main seq

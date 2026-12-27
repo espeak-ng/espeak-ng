@@ -1068,6 +1068,9 @@ static espeak_ng_STATUS LoadSpect(CompileContext *ctx, const char *path, int con
 		seqk_out.length_total = seq_out.length_total;
 
 		ix = (char *)(&seqk_out.frame[seqk_out.n_frames]) - (char *)(&seqk_out);
+#ifdef ARCH_BIG
+		SwapSpectSeq((SPECT_SEQ *)&seqk_out, true);
+#endif
 		fwrite(&seqk_out, ix, 1, ctx->f_phdata);
 		while (ix & 3)
 		{
@@ -1077,6 +1080,9 @@ static espeak_ng_STATUS LoadSpect(CompileContext *ctx, const char *path, int con
 		}
 	} else {
 		ix = (char *)(&seq_out.frame[seq_out.n_frames]) - (char *)(&seq_out);
+#ifdef ARCH_BIG
+		SwapSpectSeq(&seq_out, false);
+#endif
 		fwrite(&seq_out, ix, 1, ctx->f_phdata);
 		while (ix & 3)
 		{
@@ -2139,6 +2145,9 @@ static int CompilePhoneme(CompileContext *ctx, int compile_phoneme)
 
 		if (compile_phoneme == 0)
 			ctx->proc_addr[ctx->n_procs++] =  ftell(ctx->f_phindex) / sizeof(unsigned short);
+#ifdef ARCH_BIG
+		SwapShorts(ctx->prog_buf, ctx->prog_out - ctx->prog_buf);
+#endif
 		fwrite(ctx->prog_buf, sizeof(unsigned short), ctx->prog_out - ctx->prog_buf, ctx->f_phindex);
 	}
 
@@ -2187,6 +2196,9 @@ static void WritePhonemeTables(CompileContext *ctx)
 				// this bit is set temporarily to incidate a local phoneme, declared in
 				// in the current phoneme file
 				p[j].phflags &= ~phLOCAL;
+#ifdef ARCH_BIG
+				SwapPhonemeTab(&p[j]); // p is not used again
+#endif
 				fwrite(&p[j], sizeof(PHONEME_TAB), 1, ctx->f_phtab);
 			}
 		}
