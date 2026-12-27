@@ -2003,7 +2003,17 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		} else {
 			pre_pause = 0;
 
+			if (GetNumberOptions() & espeakNUMBER_PRESERVE_DOT) {
+				fprintf(stderr, "DOT_WORD before ix=%d count=%d word=[%.*s] wflags=%x next=[%.*s] nextflags=%x\\n",
+					ix, word_count, (int)strcspn(word, " "), word, words[ix].flags,
+					(ix + 1 < word_count) ? (int)strcspn(&sbuf[words[ix+1].start], " ") : 0,
+					(ix + 1 < word_count) ? &sbuf[words[ix+1].start] : "", 
+					(ix + 1 < word_count) ? words[ix+1].flags : 0);
+			}
 			dict_flags = TranslateWord2(tr, word, &words[ix], word_count - ix, words[ix].pre_pause);
+			if (GetNumberOptions() & espeakNUMBER_PRESERVE_DOT)
+				fprintf(stderr, "DOT_WORD after ix=%d dict=%x skip=%d out=[%.*s]\\n",
+					ix, dict_flags, dictionary_skipwords, (int)strcspn(word, " "), word);
 
 			if (pre_pause > words[ix+1].pre_pause) {
 				words[ix+1].pre_pause = pre_pause;
