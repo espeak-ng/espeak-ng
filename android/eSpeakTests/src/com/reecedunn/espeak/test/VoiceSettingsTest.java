@@ -611,6 +611,10 @@ public class VoiceSettingsTest extends TextToSpeechTestCase
         editor.putString(VoiceSettings.PREF_NUMBER_LANGUAGE, "auto");
         editor.commit();
         assertThat(settings.getNumberOptions() & 0x18, is(0x10));
+
+        editor.putString(VoiceSettings.PREF_NUMBER_LANGUAGE, "voice");
+        editor.commit();
+        assertThat(settings.getNumberOptions() & 0x18, is(0));
     }
 
     // Mixed (Old and New) Settings
