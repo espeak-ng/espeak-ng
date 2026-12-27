@@ -231,11 +231,15 @@ static int TranslateWordWithBounds(Translator *tr, char *word_start, WORD_TAB *w
 		// so that emoji and other characters are pronounced correctly.
 		// The buffer allows for a space inserted after every character of
 		// the replacement by SegmentReplacement().
-		char word[2+N_WORD_BYTES*2];
+		// The word is padded with the same three bytes as sbuf and Lookup():
+		// TranslateWord3() steps back over one of them to prefix a tts:key
+		// name with '_', and TranslateRoman() then reads two more.
+		char word[3+N_WORD_BYTES*2];
 		word[0] = 0;
 		word[1] = ' ';
-		SegmentReplacement(tr, word_out, word+2, sizeof(word)-2);
-		word_out = word+2;
+		word[2] = ' ';
+		SegmentReplacement(tr, word_out, word+3, sizeof(word)-3);
+		word_out = word+3;
 
 			bool first_word = true;
 			int available = N_WORD_PHONEMES;
