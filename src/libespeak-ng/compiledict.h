@@ -21,6 +21,8 @@
 #ifndef ESPEAK_NG_COMPILEDICT_H
 #define ESPEAK_NG_COMPILEDICT_H
 
+#include <stddef.h>                    // for size_t
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -30,7 +32,8 @@ char *DecodeRule(const char *group_chars,
 		int group_length,
 		char *rule,
 		int control,
-		char *output);
+		char *output,
+		size_t output_size);
 
 void print_dictionary_flags(unsigned int *flags,
 		char *buf,
