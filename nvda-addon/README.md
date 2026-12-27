@@ -61,3 +61,25 @@ python3 -B nvda-addon/tests/test_driver.py nvda-addon/addon \
 
 The test player captures audio in memory. Use the manual checks above to
 verify device playback and speech navigation inside NVDA.
+
+## Translating the add-on into other languages
+You can always contribute to the development of this add-on by adding translations of the help documentation and the add-on description into other languages. This will improve the user experience even more.
+
+### Translating the Help Documentation
+To translate the add-on's help documentation, you need:
+1. Find the file at addon/doc/en/readme.html and copy it to the clipboard;
+2. Return to the addon/doc folder and create a folder named after the language code you want to translate (e.g., fr for French);
+3. Paste the readme.html file you just copied to the clipboard into the new addon/doc/fr folder;
+4. Open the file in any text editor (Notepad, Notepad++, etc.) and translate it into the desired language;
+5. Once the translation is complete, save the file.
+
+### Translate the add-on description
+To add a translation of the add-on description into a new language, you need:
+1. Find the manifest.ini.in file in the nvda-addon folder and open it with any text editor (Notepad, Notepad++, etc.);
+2. Copy the line description = "Test an upstream build of eSpeak NG alongside NVDA's built-in synthesizer." from the file to the clipboard;
+3. Go to the addon/locale folder and create a folder there named after the language code you want to translate (for example, fr for French);
+4. In the newly created addon/locale/fr folder, create a manifest.ini file and open it with any text editor (Notepad, Notepad++, etc.);
+5. Insert the line description = "Test an upstream build of eSpeak NG alongside NVDA's built-in synthesizer." into the newly created file, replacing the text within the quotation marks with the corresponding translation into the new language.
+6. When finished, save the file.
+
+**Note:** In the line beginning with description, after the = sign, quotation marks are required on both sides of the add-on description text. So, you only need to replace the original English text with your translation; do not remove the quotation marks!

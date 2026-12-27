@@ -20,6 +20,7 @@ file(REMOVE_RECURSE "${stage}")
 configure_file("${source}/manifest.ini.in" "${stage}/manifest.ini" @ONLY)
 file(COPY "${source}/addon/doc" "${source}/../COPYING" "${source}/../COPYING.APACHE"
   "${source}/../COPYING.BSD2" "${source}/../COPYING.UCD" DESTINATION "${stage}")
+  file(COPY "${source}/addon/locale" DESTINATION "${stage}")
 file(COPY "${source}/addon/synthDrivers" DESTINATION "${stage}"
   FILES_MATCHING PATTERN "*.py" PATTERN "__pycache__" EXCLUDE)
 configure_file("${DLL}" "${driver}/espeak-ng-dev.dll" COPYONLY)
@@ -31,7 +32,7 @@ file(COPY ${dictionaries} "${DATA}/phondata" "${DATA}/phonindex" "${DATA}/phonta
   "${DATA}/intonations" "${source}/../espeak-ng-data/lang" DESTINATION "${runtime}")
 file(COPY "${source}/../espeak-ng-data/voices/!v" DESTINATION "${runtime}/voices")
 execute_process(COMMAND "${CMAKE_COMMAND}" -E tar cf "${bundle}" --format=zip
-    manifest.ini doc synthDrivers COPYING COPYING.APACHE COPYING.BSD2 COPYING.UCD
+    manifest.ini doc locale synthDrivers COPYING COPYING.APACHE COPYING.BSD2 COPYING.UCD
   WORKING_DIRECTORY "${stage}" RESULT_VARIABLE status)
 if(NOT status EQUAL 0)
   message(FATAL_ERROR "Failed to create ${bundle}")
