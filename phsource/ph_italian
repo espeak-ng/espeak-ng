@@ -97,6 +97,7 @@ endphoneme
 
 phoneme I
   vwl starttype #i endtype #i
+  ipa i
   length 145
   IfNextVowelAppend(;)
   FMT(vowel/i_7)
@@ -140,6 +141,7 @@ endphoneme
 
 phoneme U
   vwl starttype #u endtype #u
+  ipa u
   length 140
   FMT(vowel/u_bck2)
 endphoneme
@@ -147,20 +149,44 @@ endphoneme
 
 phoneme aU
   vwl starttype #a endtype #u
+  ipa au
   length 270
   FMT(vdiph/au_4)
 endphoneme
 
 phoneme aI
   vwl starttype #a endtype #i
+  ipa ai
   length 250
   FMT(vdiph/ai)
 endphoneme
 
+phoneme eI
+  vwl starttype #e endtype #i
+  ipa ei
+  length 250
+  FMT(vdiph/ei)
+endphoneme
+
+phoneme EI
+  vwl starttype #e endtype #i
+  ipa ɛi
+  length 230
+  FMT(vdiph/eei)
+endphoneme
+
 phoneme oI
   vwl starttype #o endtype #i
+  ipa oi
   length 230
   FMT(vdiph/oi)
+endphoneme
+
+phoneme uI
+  vwl starttype #u endtype #i
+  ipa ui
+  length 240
+  FMT(vdiph/ui)
 endphoneme
 
 

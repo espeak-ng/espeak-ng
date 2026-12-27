@@ -180,6 +180,9 @@ test_phon it "k'allo" "callo" "Latn"
 test_phon it "k'allI" "calli" "Latn"
 test_phon it "r'i:dIN" "reading" "Latn"
 test_phon it ",a:,Effek'ap:a" "afk" "Latn"
+# Italian --ipa output has no ɪ or ʊ: unstressed i and u, and diphthongs
+test_phon it "fˌɔsti ˌɛri un wˈɔmo nuˈɔvo" "fosti eri un uomo nuovo" "" "--ipa"
+test_phon it "dˌei ormˈai aumˈentino bˈoi skˈaut plˈɛi lˈuis" "dei ormai aumentino boyscout play lewis" "" "--ipa"
 test_phon ja ",ir\`oh,anihoh'eto
 t_s\\,ir\`inur\`'uo
 w,akaj,otar\`'eso
