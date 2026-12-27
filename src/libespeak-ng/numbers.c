@@ -80,7 +80,8 @@ static int number_options;
 
 ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options)
 {
-	if (options & ~espeakNUMBER_OPTIONS_MASK)
+	if ((options & ~espeakNUMBER_OPTIONS_MASK) ||
+	    ((options & espeakNUMBER_AUTO_DETECT) && (options & espeakNUMBER_ENGLISH)))
 		return EE_INTERNAL_ERROR;
 	number_options = options;
 	return EE_OK;
@@ -1996,26 +1997,46 @@ stop:
 
 int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
-	if (number_options & espeakNUMBER_ENGLISH)
-		fprintf(stderr, "NUMBER_DEBUG TranslateNumber: word=%.*s translator=%x dict=%s numbers=%x numbers2=%x options=%x\n",
-			(int)strcspn(word1, " "), word1, tr->translator_name, tr->dictionary_name, tr->langopts.numbers, tr->langopts.numbers2, number_options);
+	const char *requested_language = NULL;
+	int requested_language_id = 0;
+
 	if ((option_sayas == SAYAS_DIGITS1) || (wtab[0].flags & FLAG_INDIVIDUAL_DIGITS))
 		return 0; // speak digits individually
 
-	if ((number_options & espeakNUMBER_ENGLISH) && (tr->translator_name != L('e', 'n'))) {
-		if (ph_out + 4 > ph_out_end)
+	if (number_options & espeakNUMBER_AUTO_DETECT) {
+		switch (wtab[0].number_language) {
+		case L('e', 'n'):
+			requested_language = "en";
+			requested_language_id = L('e', 'n');
+			break;
+		case L('f', 'a'):
+			requested_language = "fa";
+			requested_language_id = L('f', 'a');
+			break;
+		case L('a', 'r'):
+			requested_language = "ar";
+			requested_language_id = L('a', 'r');
+			break;
+		}
+	} else if (number_options & espeakNUMBER_ENGLISH) {
+		requested_language = "en";
+		requested_language_id = L('e', 'n');
+	}
+
+	if (requested_language && (tr->translator_name != requested_language_id)) {
+		size_t language_length = strlen(requested_language);
+		if (ph_out + language_length + 2 > ph_out_end)
 			return 0;
 		ph_out[0] = phonSWITCH;
-		strcpy(ph_out + 1, "en");
+		strcpy(ph_out + 1, requested_language);
 		*flags |= FLAG_FOUND;
 		return 1;
 	}
 
-	// The English alternate translator is selected specifically to read
-	// numbers in English. Some English voices do not set langopts.numbers,
-	// so allow the normal cardinal-number path when this option is active.
-	if ((tr->langopts.numbers != 0)
-			|| ((number_options & espeakNUMBER_ENGLISH) && (tr->translator_name == L('e', 'n'))))
+	// Some English voices do not set langopts.numbers. The selected English
+	// number voice must still use the ordinary cardinal-number path.
+	if ((tr->langopts.numbers != 0) ||
+	    (requested_language && (tr->translator_name == requested_language_id)))
 		return TranslateNumber_1(tr, word1, ph_out, ph_out_end, flags, wtab, wtab_remaining, control);
 	return 0;
 }
