@@ -810,6 +810,23 @@ number_options_phonemes(const char *voice, const char *text, int options)
 }
 
 static void
+test_time_separator_option_case(const char *text, int should_remove_colon)
+{
+	char *default_output = number_options_phonemes("fa", text, 0);
+	char *time_output = number_options_phonemes("fa", text, espeakNUMBER_TIME_WITHOUT_COLON);
+
+	fprintf(stderr, "TIME_DEBUG input=[%s] should_remove=%d default=[%s] option=[%s]\\n",
+		text, should_remove_colon, default_output, time_output);
+	if (should_remove_colon)
+		TEST_ASSERT(strcmp(default_output, time_output) != 0);
+	else
+		TEST_ASSERT(strcmp(default_output, time_output) == 0);
+
+	free(default_output);
+	free(time_output);
+}
+
+static void
 test_espeak_number_options()
 {
 	printf("testing configurable number-reading options\n");
@@ -823,9 +840,24 @@ test_espeak_number_options()
 	char *whole_decimal = number_options_phonemes("fa", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
 	TEST_ASSERT(strcmp(default_decimal, whole_decimal) != 0);
 
-	char *colon_time = number_options_phonemes("fa", "9:00", 0);
-	char *paused_time = number_options_phonemes("fa", "9:00", espeakNUMBER_TIME_WITHOUT_COLON);
-	TEST_ASSERT(strcmp(colon_time, paused_time) != 0);
+	/* Recognized clock formats: one/two digit hours, 24-hour time,
+	 * optional AM/PM, optional seconds, and Persian digits. */
+	test_time_separator_option_case("8:41", 1);
+	test_time_separator_option_case("08:41", 1);
+	test_time_separator_option_case("20:41", 1);
+	test_time_separator_option_case("8:41 PM", 1);
+	test_time_separator_option_case("12:34:56", 1);
+	test_time_separator_option_case("۸:۴۱", 1);
+
+	/* Network addresses, ports, identifiers, and invalid times keep their
+	 * normal colon pronunciation even while the clock option is enabled. */
+	test_time_separator_option_case("192.168.1.1:8080", 0);
+	test_time_separator_option_case("example.com:443", 0);
+	test_time_separator_option_case("192.168.1.1:53", 0);
+	test_time_separator_option_case("192.168.1.1:08:41", 0);
+	test_time_separator_option_case("2001:db8::8:41", 0);
+	test_time_separator_option_case("25:61", 0);
+	test_time_separator_option_case("13:00 PM", 0);
 
 	char *plain_identifier = number_options_phonemes("fa", "m4.ir", 0);
 	char *dotted_identifier = number_options_phonemes("fa", "m4.ir", espeakNUMBER_PRESERVE_DOT);
