@@ -22,6 +22,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <math.h>
 #include <stdint.h>
@@ -29,6 +30,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+#if USE_LIBSNDFILE
+#include <samplerate.h>
+#include <sndfile.h>
+#endif
 
 #include <espeak-ng/espeak_ng.h>
 #include <espeak-ng/speak_lib.h>
@@ -45,12 +51,157 @@ int n_soundicon_tab = 0;
 SOUND_ICON soundicon_tab[N_SOUNDICON_TAB];
 
 
+static espeak_ng_STATUS StoreSoundIcon(int index, unsigned char *p, int length);
+
+// Returns 1 for mono 16 bit WAV at the synthesis sample rate, 0 if it needs conversion, -errno on error.
+static int IsNativeFormat(const char *fname)
+{
+	int header[3];
+	FILE *f = fopen(fname, "rb");
+
+	if (f == NULL)
+		return -errno;
+	if (fseek(f, 20, SEEK_SET) == -1) {
+		int error = errno;
+		fclose(f);
+		return -error;
+	}
+	for (int ix = 0; ix < 3; ix++)
+		header[ix] = Read4Bytes(f);
+	fclose(f);
+	return header[0] == 0x10001 && header[1] == samplerate && header[2] == samplerate*2;
+}
+
+#if USE_LIBSNDFILE
+#define MAX_CONVERTED_FRAMES ((INT_MAX - 44) / (2 * sizeof(float)))
+
+static float *DecodeMono(const char *fname, sf_count_t *frames, int *rate)
+{
+	SF_INFO info = { 0 };
+	SNDFILE *sf = sf_open(fname, SFM_READ, &info);
+
+	if (sf == NULL)
+		return NULL;
+	if (info.frames <= 0 || info.channels <= 0 || (uint64_t)info.frames > MAX_CONVERTED_FRAMES) {
+		sf_close(sf);
+		return NULL;
+	}
+	float *mixed = malloc(info.frames * sizeof(float));
+	float *frame = malloc(info.channels * sizeof(float));
+	sf_count_t n = 0;
+	while (mixed && frame && n < info.frames && sf_readf_float(sf, frame, 1) == 1) {
+		float sum = 0;
+		for (int ch = 0; ch < info.channels; ch++)
+			sum += frame[ch];
+		mixed[n++] = sum / info.channels;
+	}
+	int error = sf_error(sf);
+	sf_close(sf);
+	free(frame);
+	if (mixed == NULL || n == 0 || error != SF_ERR_NO_ERROR) {
+		free(mixed);
+		return NULL;
+	}
+	*frames = n;
+	*rate = info.samplerate;
+	return mixed;
+}
+
+static float *ResampleMono(float *in, sf_count_t frames, int rate, sf_count_t *out_frames)
+{
+	if (rate == samplerate) {
+		*out_frames = frames;
+		return in;
+	}
+	double ratio = (double)samplerate / rate;
+	double wanted = frames * ratio + 16;
+	if (wanted > MAX_CONVERTED_FRAMES) {
+		free(in);
+		return NULL;
+	}
+	long capacity = (long)wanted;
+	float *out = malloc(capacity * sizeof(float));
+	SRC_DATA data = { .data_in = in, .input_frames = frames, .data_out = out,
+	                  .output_frames = capacity, .src_ratio = ratio };
+	int failed = out == NULL || src_simple(&data, SRC_SINC_MEDIUM_QUALITY, 1) != 0;
+	free(in);
+	if (failed) {
+		free(out);
+		return NULL;
+	}
+	*out_frames = data.output_frames_gen;
+	return out;
+}
+
+static void PutLE(unsigned char *p, uint32_t value, int bytes)
+{
+	for (int ix = 0; ix < bytes; ix++)
+		p[ix] = (value >> (8 * ix)) & 0xff;
+}
+
+static unsigned char *BuildWav(const float *samples, sf_count_t frames, int *length)
+{
+	uint32_t data_size = (uint32_t)frames * 2;
+	unsigned char *p = malloc(44 + data_size);
+
+	if (p == NULL)
+		return NULL;
+	memcpy(p, "RIFF", 4);
+	PutLE(p + 4, 36 + data_size, 4);
+	memcpy(p + 8, "WAVEfmt ", 8);
+	PutLE(p + 16, 16, 4);
+	PutLE(p + 20, 1, 2);
+	PutLE(p + 22, 1, 2);
+	PutLE(p + 24, samplerate, 4);
+	PutLE(p + 28, samplerate * 2, 4);
+	PutLE(p + 32, 2, 2);
+	PutLE(p + 34, 16, 2);
+	memcpy(p + 36, "data", 4);
+	PutLE(p + 40, data_size, 4);
+	for (sf_count_t ix = 0; ix < frames; ix++) {
+		float v = samples[ix] * 32767.0f;
+		if (v > 32767.0f)
+			v = 32767.0f;
+		else if (v < -32768.0f)
+			v = -32768.0f;
+		PutLE(p + 44 + 2 * ix, (uint32_t)(int16_t)lrintf(v), 2);
+	}
+	*length = 44 + data_size;
+	return p;
+}
+
+static espeak_ng_STATUS ConvertSoundFile(const char *fname, unsigned char **data, int *length)
+{
+	// Decode a file with a known frame count to mono 16 bit WAV at the synthesis sample rate.
+	sf_count_t frames = 0;
+	sf_count_t out_frames = 0;
+	int rate = 0;
+	float *mono = DecodeMono(fname, &frames, &rate);
+
+	if (mono == NULL)
+		return EINVAL;
+	float *out = ResampleMono(mono, frames, rate, &out_frames);
+	if (out == NULL)
+		return ENOMEM;
+	*data = BuildWav(out, out_frames, length);
+	free(out);
+	return *data == NULL ? ENOMEM : ENS_OK;
+}
+#else
+static espeak_ng_STATUS ConvertSoundFile(const char *fname, unsigned char **data, int *length)
+{
+	(void)fname;
+	*data = NULL;
+	*length = 0;
+	return ENS_NOT_SUPPORTED;
+}
+#endif
+
 static espeak_ng_STATUS LoadSoundFile(const char *fname, int index, espeak_ng_ERROR_CONTEXT *context)
 {
 	FILE *f;
 	unsigned char *p;
 	int length;
-	char fname_temp[N_PATH_BUF];
 	char fname2[N_PATH_BUF];
 
 	if (fname == NULL) {
@@ -67,82 +218,44 @@ static espeak_ng_STATUS LoadSoundFile(const char *fname, int index, espeak_ng_ER
 		fname = fname2;
 	}
 
-	fname_temp[0] = 0;
+	int native = IsNativeFormat(fname);
+	if (native < 0)
+		return create_file_error_context(context, -native, fname);
 
-	f = NULL;
-	if ((f = fopen(fname, "rb")) != NULL) {
-		int ix;
-		int header[3];
-
-		if (fseek(f, 20, SEEK_SET) == -1) {
-			int error = errno;
-			fclose(f);
-			return create_file_error_context(context, error, fname);
-		}
-
-		for (ix = 0; ix < 3; ix++)
-			header[ix] = Read4Bytes(f);
-
-		// if the sound file is not mono, 16 bit signed, at the correct sample rate, then convert it
-		if ((header[0] != 0x10001) || (header[1] != samplerate) || (header[2] != samplerate*2)) {
-			fclose(f);
-			f = NULL;
-
-#if HAVE_MKSTEMP
-			strcpy(fname_temp, "/tmp/espeakXXXXXX");
-			int fd_temp;
-			if ((fd_temp = mkstemp(fname_temp)) >= 0)
-				close(fd_temp);
-#else
-			strcpy(fname_temp, tmpnam(NULL));
-#endif
-
-//			sprintf(command, "sox \"%s\" -r %d -c1 -b 16 -t wav %s\n", fname, samplerate, fname_temp);
-//			if (system(command) == 0)
-				fname = fname_temp;
-		}
+	if (!native) {
+		espeak_ng_STATUS status = ConvertSoundFile(fname, &p, &length);
+		return status == ENS_OK ? StoreSoundIcon(index, p, length) : status;
 	}
 
-	if (f == NULL) {
-		f = fopen(fname, "rb");
-		if (f == NULL)
-			return create_file_error_context(context, errno, fname);
-	}
+	f = fopen(fname, "rb");
+	if (f == NULL)
+		return create_file_error_context(context, errno, fname);
 
 	length = GetFileLength(fname);
 	if (length < 0) { // length == -errno
 		fclose(f);
 		return create_file_error_context(context, -length, fname);
 	}
-	if (fseek(f, 0, SEEK_SET) == -1) {
-		int error = errno;
-		fclose(f);
-		return create_file_error_context(context, error, fname);
-	}
 	if (length < 44) {
 		fclose(f);
-		if (fname_temp[0])
-			remove(fname_temp);
 		return EINVAL;
 	}
 	if ((p = malloc(length)) == NULL) {
 		fclose(f);
-		if (fname_temp[0])
-			remove(fname_temp);
 		return ENOMEM;
 	}
 	if (fread(p, 1, length, f) != (size_t)length) {
 		int error = errno;
 		fclose(f);
-		if (fname_temp[0])
-			remove(fname_temp);
 		free(p);
 		return create_file_error_context(context, error, fname);
 	}
 	fclose(f);
-	if (fname_temp[0])
-		remove(fname_temp);
+	return StoreSoundIcon(index, p, length);
+}
 
+static espeak_ng_STATUS StoreSoundIcon(int index, unsigned char *p, int length)
+{
 	// The header's data-size field is untrusted, so bound it by the bytes read.
 	unsigned int data_size = (unsigned int)p[40] | ((unsigned int)p[41] << 8)
 	                       | ((unsigned int)p[42] << 16) | ((unsigned int)p[43] << 24);

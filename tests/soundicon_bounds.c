@@ -94,12 +94,76 @@ static void test_table_full(void)
 	TEST_ASSERT(n_soundicon_tab == N_SOUNDICON_TAB);
 }
 
+static void put_le(unsigned char *p, uint32_t value, int bytes)
+{
+	for (int ix = 0; ix < bytes; ix++)
+		p[ix] = (value >> (8 * ix)) & 0xff;
+}
+
+// Write a silent 16 bit WAV with the given channel count and sample rate.
+static void write_pcm_wav(const char *fname, int channels, int rate, int frames)
+{
+	size_t data_size = (size_t)frames * channels * 2;
+	unsigned char *p = calloc(1, HEADER_SIZE + data_size);
+	FILE *f = fopen(fname, "wb");
+
+	TEST_ASSERT(p != NULL && f != NULL);
+	memcpy(p, "RIFF", 4);
+	put_le(p + 4, 36 + data_size, 4);
+	memcpy(p + 8, "WAVEfmt ", 8);
+	put_le(p + 16, 16, 4);
+	put_le(p + 20, 1, 2);
+	put_le(p + 22, channels, 2);
+	put_le(p + 24, rate, 4);
+	put_le(p + 28, rate * channels * 2, 4);
+	put_le(p + 32, channels * 2, 2);
+	put_le(p + 34, 16, 2);
+	memcpy(p + 36, "data", 4);
+	put_le(p + 40, data_size, 4);
+	TEST_ASSERT(fwrite(p, 1, HEADER_SIZE + data_size, f) == HEADER_SIZE + data_size);
+	fclose(f);
+	free(p);
+}
+
+static void test_other_format_converted(void)
+{
+	char fname[512];
+	int index;
+
+	scratch_path(fname, sizeof(fname), "stereo44k");
+	write_pcm_wav(fname, 2, 44100, 4410);
+	index = LoadSoundFile2(fname);
+#if USE_LIBSNDFILE
+	TEST_ASSERT(index >= 0);
+	TEST_ASSERT(soundicon_tab[index].length >= 2200 && soundicon_tab[index].length <= 2210);
+#else
+	TEST_ASSERT(index == -1);
+#endif
+	remove(fname);
+}
+
+static void test_unreadable_audio_rejected(void)
+{
+	char fname[512];
+
+	scratch_path(fname, sizeof(fname), "garbage");
+	write_wav(fname, HEADER_SIZE + 4, 4); // lacks the RIFF marker
+	TEST_ASSERT(LoadSoundFile2(fname) == -1);
+	remove(fname);
+	write_pcm_wav(fname, 2, 44100, 0);
+	TEST_ASSERT(LoadSoundFile2(fname) == -1);
+	remove(fname);
+}
+
 int main(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
 
 #ifndef _WIN32
+	samplerate = 22050;
+	test_other_format_converted();
+	test_unreadable_audio_rejected();
 	samplerate = 0; // matches the zeroed sample rate fields in write_wav()
 	test_truncated_header_rejected();
 	test_claimed_length_clamped();
