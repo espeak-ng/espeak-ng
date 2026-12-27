@@ -515,6 +515,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 	int punct_data = 0;
 	bool is_end_clause;
 	int announced_punctuation = 0;
+	bool c1_replaced = false;
 	bool stressed_word = false;
 	int end_clause_after_tag = 0;
 	int end_clause_index = 0;
@@ -714,8 +715,10 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 
 		linelength++;
 
-		 if (IgnoreOrReplaceChar(tr, &c1) == true)
-		    continue;
+		const int c1_before_replace = c1;
+		if (IgnoreOrReplaceChar(tr, &c1) == true)
+			continue;
+		c1_replaced = (c1 != c1_before_replace);
 
 
 		if (iswalnum(c1))
@@ -854,7 +857,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 
 			// don't announce punctuation for the alternative text inside inside <audio> ... </audio>
 			if (c1 == 0xe000+'<')  c1 = '<';
-			if (option_punctuation && iswpunct(c1) && (audio_text == false)) {
+			if (option_punctuation && iswpunct(c1) && (audio_text == false) && !c1_replaced) {
 				// option is set to explicitly speak punctuation characters
 				// if a list of allowed punctuation has been set up, check whether the character is in it
 				if ((option_punctuation == 1) || (wcschr(option_punctlist, c1) != NULL)) {

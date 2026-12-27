@@ -17,3 +17,6 @@ wi:; A@ t'EstIN l'aInlENT wi:; A@ t'EstIN l'aInlENT l'aIk D'Is" "We are
 We are testing
 We are testing linelength
 We are testing linelength like this" "Linelength" "-l 15"
+
+test_phon fa "miR'avam" "می‌روم" "fa ZWNJ is not announced" "--punct"
+test_phon fa "mi (en) h,aIf@n (fa)R'avam" "می-روم" "fa hyphen is announced" "--punct"
