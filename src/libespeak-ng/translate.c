@@ -143,6 +143,146 @@ char *strchr_w(const char *s, int c)
 	return strchr((char *)s, c); // (char *) is needed for Borland compiler
 }
 
+static bool GetClockDigit(int c, int *digit)
+{
+	if ((c >= '0') && (c <= '9')) {
+		*digit = c - '0';
+		return true;
+	}
+	if ((c >= 0x0660) && (c <= 0x0669)) {
+		*digit = c - 0x0660;
+		return true;
+	}
+	if ((c >= 0x06f0) && (c <= 0x06f9)) {
+		*digit = c - 0x06f0;
+		return true;
+	}
+	if ((c >= 0xff10) && (c <= 0xff19)) {
+		*digit = c - 0xff10;
+		return true;
+	}
+	return false;
+}
+
+static size_t PreviousUtf8Position(const char *text, size_t position, int *character)
+{
+	size_t previous = position - 1;
+
+	while ((previous > 0) && (((unsigned char)text[previous] & 0xc0) == 0x80))
+		previous--;
+	utf8_in(character, &text[previous]);
+	return previous;
+}
+
+static bool IsClockBoundary(int c)
+{
+	int digit;
+	return !GetClockDigit(c, &digit) && !IsAlpha(c) &&
+		(c != '.') && (c != ':') && (c != '_') && (c != '-') &&
+		(c != '/') && (c != '\\');
+}
+
+static bool ReadClockDigits(const char *text, size_t *position, int minimum, int maximum, int *value)
+{
+	int count = 0;
+	int total = 0;
+
+	while (text[*position] != 0) {
+		int c;
+		int digit;
+		int nbytes = utf8_in(&c, &text[*position]);
+
+		if (!GetClockDigit(c, &digit))
+			break;
+		if (++count > maximum)
+			return false;
+		total = (total * 10) + digit;
+		*position += nbytes;
+	}
+
+	if (count < minimum)
+		return false;
+	*value = total;
+	return true;
+}
+
+/*
+ * Match a complete, standalone clock time before suppressing its colon.
+ * Accepted forms: H:MM, HH:MM, optional AM/PM, and optional seconds.
+ * Minutes/seconds are 00-59; 24-hour hours are 0-23 and 12-hour hours 1-12.
+ * Checking the whole token prevents IPs, ports, URLs, and identifiers from
+ * being mistaken for clock times.
+ */
+static bool IsClockTimeSeparator(const char *text, size_t colon_position)
+{
+	size_t start = colon_position;
+	size_t position;
+	size_t first_separator;
+	size_t second_separator = (size_t)-1;
+	int c;
+	int digit;
+	int hour;
+	int minute;
+	int second = 0;
+	bool has_ampm = false;
+
+	/* Find the beginning of the adjacent digit/colon sequence. */
+	while (start > 0) {
+		size_t previous = PreviousUtf8Position(text, start, &c);
+		if (GetClockDigit(c, &digit) || (c == ':'))
+			start = previous;
+		else
+			break;
+	}
+
+	if (start > 0) {
+		size_t previous = PreviousUtf8Position(text, start, &c);
+		if (!IsClockBoundary(c))
+			return false;
+	}
+
+	position = start;
+	if (!ReadClockDigits(text, &position, 1, 2, &hour) || (text[position] != ':'))
+		return false;
+	first_separator = position++;
+
+	if (!ReadClockDigits(text, &position, 2, 2, &minute) || (minute > 59))
+		return false;
+
+	if (text[position] == ':') {
+		second_separator = position++;
+		if (!ReadClockDigits(text, &position, 2, 2, &second) || (second > 59))
+			return false;
+	}
+
+	/* AM/PM may follow immediately or after whitespace. */
+	{
+		size_t suffix_position = position;
+		while ((text[suffix_position] == ' ') || (text[suffix_position] == '\t'))
+			suffix_position++;
+
+		if (((text[suffix_position] == 'A') || (text[suffix_position] == 'a') ||
+		     (text[suffix_position] == 'P') || (text[suffix_position] == 'p')) &&
+		    ((text[suffix_position + 1] == 'M') || (text[suffix_position + 1] == 'm'))) {
+			position = suffix_position + 2;
+			has_ampm = true;
+			if ((hour < 1) || (hour > 12))
+				return false;
+		}
+	}
+
+	if (!has_ampm && (hour > 23))
+		return false;
+
+	if (text[position] != 0) {
+		utf8_in(&c, &text[position]);
+		if (!IsClockBoundary(c))
+			return false;
+	}
+
+	return (colon_position == first_separator) || (colon_position == second_separator);
+}
+
 static bool ShouldSplitIdeographs(Translator *tr, int c, int prev)
 {
 	if (tr->langopts.ideographs && ((c > 0x3040) || (prev > 0x3040)))
@@ -1394,7 +1534,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			if (iswdigit(prev_out)) {
 				if (!iswdigit(c) && (c != '.') && (c != ',') && (c != ' ') &&
 				    !((c == ':') && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) &&
-				      iswdigit(prev_in) && iswdigit(next_in))) {
+				      IsClockTimeSeparator(source, prev_source_index))) {
 					c = ' '; // terminate digit string with a space
 					space_inserted = true;
 				}
@@ -1604,8 +1744,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					if (IsSpace(next_in) || (next_in == '-'))
 						c = ' '; // remove the dot if it's followed by a space or hyphen, so that it's not pronounced
 				}
-			} else if (c == ':' && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) && iswdigit(prev_in) && iswdigit(next_in)) {
-				// Treat the separator in a numeric time as a word boundary.
+			} else if (c == ':' && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) && IsClockTimeSeparator(source, prev_source_index)) {
+				// Treat a separator in a recognized clock-time format as a word boundary.
 				c = ' ';
 				space_inserted = true;
 			} else if (c == '\'') {
