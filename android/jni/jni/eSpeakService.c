@@ -96,7 +96,7 @@ static wchar_t *unicode_string(JNIEnv *env, jstring str)
 //@}
 
 #define LOG_TAG "eSpeakService"
-#define DEBUG true
+#define DEBUG false
 
 enum synthesis_result {
   SYNTH_CONTINUE = 0,
@@ -355,6 +355,12 @@ JNICALL Java_com_reecedunn_espeak_SpeechSynthesis_nativeGetParameter(
     JNIEnv *env, jobject object, jint parameter, jint current) {
   if (DEBUG) LOGV("%s(parameter=%d, pitch=%d)", __FUNCTION__, parameter, current);
   return espeak_GetParameter((espeak_PARAMETER)parameter, (int)current);
+}
+
+JNIEXPORT jboolean
+JNICALL Java_com_reecedunn_espeak_SpeechSynthesis_nativeSetNumberOptions(
+    JNIEnv *env, jobject object, jint options) {
+  return espeak_SetNumberOptions((int)options) == EE_OK ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jboolean

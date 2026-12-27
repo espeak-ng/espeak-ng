@@ -266,6 +266,7 @@ typedef struct {
 	unsigned char pre_pause;
 	unsigned short sourceix;
 	unsigned char length;
+	short int number_language; // detected digit language; -1 means mixed scripts
 } WORD_TAB;
 
 typedef struct {

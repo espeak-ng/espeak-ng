@@ -76,6 +76,20 @@ static int n_digit_lookup;
 static char *digit_lookup;
 static int speak_missing_thousands;
 static int number_control;
+static int number_options;
+
+ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options)
+{
+	if (options & ~espeakNUMBER_OPTIONS_MASK)
+		return EE_INTERNAL_ERROR;
+	number_options = options;
+	return EE_OK;
+}
+
+int GetNumberOptions(void)
+{
+	return number_options;
+}
 
 typedef struct {
 	const char *name;
@@ -1600,7 +1614,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		ordinal = CheckDotOrdinal(tr, word, &word[ix], wtab, wtab_remaining, 0);
 	}
 
-	if ((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
+	if ((word[ix] == '.') && !((number_options & espeakNUMBER_PRESERVE_DOT) && IsAlpha((unsigned char)word[ix+1])) && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
 		// remove dot unless followed by another number
 		word[ix] = 0;
 	}
@@ -1720,8 +1734,19 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		}
 	}
 
-	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0))
-		Lookup(tr, "_.", ph_append, sizeof(ph_append));
+	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0)) {
+		if (Lookup(tr, "_.", ph_append, sizeof(ph_append)) == 0
+				&& (number_options & espeakNUMBER_PRESERVE_DOT)
+				&& (wtab_remaining > 1) && (wtab[1].flags & FLAG_NOSPACE)
+				&& (word[n_digits+1] == ' ')
+				&& (((word[n_digits+2] >= 'a') && (word[n_digits+2] <= 'z'))
+					|| ((word[n_digits+2] >= 'A') && (word[n_digits+2] <= 'Z')))) {
+			// Some dictionaries define the number-following dot as "_.";
+			// when they don't, use the normal punctuation entry for a dotted
+			// number-letter identifier such as "4.ir".
+			Lookup(tr, ".", ph_append, sizeof(ph_append));
+		}
+	}
 
 	if (thousandplex == 0) {
 		char *p2;
@@ -1781,7 +1806,10 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			decimal_count++;
 
 		max_decimal_count = 2;
-		switch (decimal_mode = (tr->langopts.numbers & NUM_DFRACTION_BITS))
+		decimal_mode = (tr->langopts.numbers & NUM_DFRACTION_BITS);
+		if (number_options & espeakNUMBER_DECIMAL_AS_NUMBER)
+			decimal_mode = 8; // reserved internal mode; do not alter existing language mode 3
+		switch (decimal_mode)
 		{
 		case NUM_DFRACTION_4:
 			max_decimal_count = 5;
@@ -1859,9 +1887,20 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			n_digits += decimal_count;
 			break;
 		case NUM_DFRACTION_3:
-			// Romanian decimal fractions
+			// Romanian decimal fractions (preserve the existing language behaviour).
 			if ((decimal_count <= 4) && (word[n_digits] != '0')) {
 				LookupNum3(tr, atoi(&word[n_digits]), buf1, false, 0, 0);
+				len = strlen(buf1);
+				if (ph_cur + len + 1 > ph_out_end)
+					goto stop;
+				strcpy(ph_cur, buf1);
+				ph_cur += len;
+				n_digits += decimal_count;
+			}
+			break;
+		case 8:
+			// Optional mode: read the complete decimal part as one cardinal number.
+			if ((decimal_count > 0) && LookupDecimal(tr, &word[n_digits], decimal_count, buf1, sizeof(buf1))) {
 				len = strlen(buf1);
 				if (ph_cur + len + 1 > ph_out_end)
 					goto stop;
@@ -1946,10 +1985,46 @@ stop:
 
 int TranslateNumber(Translator *tr, char *word1, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
+	const char *requested_language = NULL;
+	int requested_language_id = 0;
+
 	if ((option_sayas == SAYAS_DIGITS1) || (wtab[0].flags & FLAG_INDIVIDUAL_DIGITS))
 		return 0; // speak digits individually
 
-	if (tr->langopts.numbers != 0)
+	if (number_options & espeakNUMBER_AUTO_DETECT) {
+		switch (wtab[0].number_language) {
+		case L('e', 'n'):
+			requested_language = "en";
+			requested_language_id = L('e', 'n');
+			break;
+		case L('f', 'a'):
+			requested_language = "fa";
+			requested_language_id = L('f', 'a');
+			break;
+		case L('a', 'r'):
+			requested_language = "ar";
+			requested_language_id = L('a', 'r');
+			break;
+		}
+	} else if (number_options & espeakNUMBER_ENGLISH) {
+		requested_language = "en";
+		requested_language_id = L('e', 'n');
+	}
+
+	if (requested_language && (tr->translator_name != requested_language_id)) {
+		size_t language_length = strlen(requested_language);
+		if (ph_out + language_length + 2 > ph_out_end)
+			return 0;
+		ph_out[0] = phonSWITCH;
+		strcpy(ph_out + 1, requested_language);
+		*flags |= FLAG_FOUND;
+		return 1;
+	}
+
+	// Some English voices do not set langopts.numbers. The selected English
+	// number voice must still use the ordinary cardinal-number path.
+	if ((tr->langopts.numbers != 0) ||
+	    (requested_language && (tr->translator_name == requested_language_id)))
 		return TranslateNumber_1(tr, word1, ph_out, ph_out_end, flags, wtab, wtab_remaining, control);
 	return 0;
 }
