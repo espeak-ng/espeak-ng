@@ -80,8 +80,7 @@ static int number_options;
 
 ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options)
 {
-	if ((options & ~espeakNUMBER_OPTIONS_MASK) ||
-	    ((options & espeakNUMBER_AUTO_DETECT) && (options & espeakNUMBER_ENGLISH)))
+	if (options & ~espeakNUMBER_OPTIONS_MASK)
 		return EE_INTERNAL_ERROR;
 	number_options = options;
 	return EE_OK;
