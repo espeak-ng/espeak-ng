@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://groups.io/g/espeak-ng
+    about: Questions about installing, using or integrating eSpeak NG. The mailing list reaches more users than an issue does.
+  # Maintainers: this link requires private vulnerability reporting (Settings > Code security). Verify it is enabled before merging, or remove the entry.
+  - name: Report a security problem
+    url: https://github.com/espeak-ng/espeak-ng/security/advisories/new
+    about: A crash or memory error that untrusted input can trigger. The report stays private until a fix is ready.
