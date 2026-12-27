@@ -122,6 +122,10 @@ test_phon es "b,eNxam'im piDj'o 'una BeB'iDa De k'iwi; i f**'esa
 no'e
 sim b,erQu'EnTa
 la m'as ,ekskis'ita tSamp'an^a Del men'u" "Benjamín pidió una bebida de kiwi y fresa; Noé, sin vergüenza, la más exquisita champaña del menú." "Latn"
+test_phon es "J^ut'ub J^ut'ub J^ut'ub J^ut'ub" "youtube Youtube YouTube YOUTUBE"
+test_phon es-419 "J^ut'ub J^ut'ub J^ut'ub J^ut'ub" "youtube Youtube YouTube YOUTUBE"
+test_phon es "s,aIent'ifik" "Scientific"
+test_phon es-419 "s,aIent'ifik" "Scientific"
 test_phon et "p'8dU1r z'agrebi tS'ellom,&Ngijaf'Yl^jetonist ts'iko k'ylmetas k'ehvas kar'a:Zis" "Põdur Zagrebi tšellomängija-följetonist Ciqo külmetas kehvas garaažis." "Latn"
 test_phon eu  "giz'onem'akum,e Quzt'i;,ak 'aske jaI'otz,en di**'a
 du'intas,un ,eta esk'uBiD,e BerB'e**,ak Dit'uztel,a
