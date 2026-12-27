@@ -374,7 +374,7 @@ unsigned int StringToWord(const char *string)
 	return word;
 }
 
-int towlower2(unsigned int c, Translator *translator)
+int towlower2(unsigned int c, const Translator *translator)
 {
 	// check for non-standard upper to lower case conversions
 	if (c == 'I' && translator->langopts.dotless_i)

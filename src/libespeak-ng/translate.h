@@ -86,6 +86,7 @@ extern "C"
 #define FLAG_VERB             0x10 // pronunciation for verb
 #define FLAG_NOUN             0x20 // pronunciation for noun
 #define FLAG_PAST             0x40 // pronunciation for past tense
+#define FLAG_NO_BREAK         0x80 // a '.' after this word does not end the clause
 #define FLAG_VERB_EXT        0x100 // extend the 'verb follows'
 #define FLAG_CAPITAL         0x200 // pronunciation if initial letter is upper case
 #define FLAG_ALLCAPS         0x400 // only if the word is all capitals
