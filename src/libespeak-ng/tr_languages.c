@@ -1211,6 +1211,11 @@ Translator *SelectTranslator(const char *name)
 	}
 		break;
 	case L('k', 'y'): // Kyrgyx
+		tr->letter_bits_offset = OFFSET_CYRILLIC;
+		memset(tr->letter_bits, 0, sizeof(tr->letter_bits));
+		SetLetterBits(tr, LETTERGP_A, (char *)ru_vowels);
+		SetLetterBits(tr, LETTERGP_C, (char *)ru_consonants);
+		SetLetterBits(tr, LETTERGP_VOWEL2, (char *)ru_vowels);
 		tr->langopts.numbers = NUM_DEFAULT;
 		break;
 	case L('l', 'a'): // Latin

@@ -27,6 +27,7 @@ updated languages:
 *  hu (Hungarian) -- Attila Hammer
 *  ko (Korean) -- harmlessman
 *  ku (Kurdish) -- austek
+*  ky (Kyrgyz) -- austek
 *  pt (Portuguese) -- Fabio Lima
 *  ru (Russian) -- Alexander Epaneshnikov, AlexanderKhalmaktanov, Danstiv, kirill-jjj, mitrokun
 *  sv (Swedish) -- Daniel Nylander
