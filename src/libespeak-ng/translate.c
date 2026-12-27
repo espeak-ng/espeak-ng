@@ -1392,7 +1392,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			}
 
 			if (iswdigit(prev_out)) {
-				if (!iswdigit(c) && (c != '.') && (c != ',') && (c != ' ')) {
+				if (!iswdigit(c) && (c != '.') && (c != ',') && (c != ' ') &&
+				    !((c == ':') && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) &&
+				      iswdigit(prev_in) && iswdigit(next_in))) {
 					c = ' '; // terminate digit string with a space
 					space_inserted = true;
 				}
