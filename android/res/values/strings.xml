@@ -96,9 +96,11 @@
   <string-array name="number_language_entries">
     <item>Use the current voice language (default)</item>
     <item>Speak numbers in English</item>
+    <item>Detect language from digit script automatically</item>
   </string-array>
   <string-array name="number_language_values">
     <item>voice</item>
     <item>english</item>
+    <item>auto</item>
   </string-array>
 </resources>
