@@ -1489,11 +1489,11 @@ static bool LookupDecimal(Translator *tr, const char *digits, int count, char *p
 				return false;
 			if (group > 0) {
 				if (exact)
-					sprintf(ph_out + used, "%s%c", scale, phonEND_WORD);
+					snprintf(ph_out + used, size - used, "%s%c", scale, phonEND_WORD);
 				else if (tr->langopts.numbers2 & NUM2_SWAP_THOUSANDS)
-					sprintf(ph_out + used, "%s%c%s%c", scale, phonEND_WORD, number, phonEND_WORD);
+					snprintf(ph_out + used, size - used, "%s%c%s%c", scale, phonEND_WORD, number, phonEND_WORD);
 				else
-					sprintf(ph_out + used, "%s%c%s%c", number, phonEND_WORD, scale, phonEND_WORD);
+					snprintf(ph_out + used, size - used, "%s%c%s%c", number, phonEND_WORD, scale, phonEND_WORD);
 			} else
 				strcpy(ph_out + used, number);
 			used += len;
