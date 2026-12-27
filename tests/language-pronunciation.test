@@ -439,6 +439,10 @@ test_phon mr "'o: c'i m'a:tra:" "ो" "mr vowel sign o"
 test_phon mr "'aU c'i m'a:tra:" "ौ" "mr vowel sign au"
 test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
 
+##### Ethiopic syllables read on their own.
+
+test_phon ti "lw'a mw'a rw'a" "ሏ ሟ ሯ" "ti eighth order"
+
 ##### Fallback to other languages in different scripts (language switch).
 
 test_phon bg "(en)f'Ut str'Vt(bg)" "foot strut" "Latn as English"
