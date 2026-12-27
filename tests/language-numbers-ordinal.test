@@ -27,3 +27,17 @@ d'esmitais g'ads" "1. gads. 2. gads. 3. gads. 4. gads. 5. gads. 6. gads. 7. gads
 test_phon lv "s'imtais g'ads
 t'u:kstuo:Sais g'ads
 d'evin^i t'u:kstuo:Sais g'ads" "100. gads. 1000. gads. 9000. gads"
+
+##### tr (Turkish)
+
+echo "... tr (Turkish)"
+test_phon tr "bi*indZ'i s@*'a icindZ'i s@*'a ytSyndZ'y s@*'a dWRdyndZ'y s@*'a bESindZ'i s@*'a aLt@ndZ'@ s@*'a jedindZ'i s@*'a secizindZ'i s@*'a dokuzundZ'u s@*'a" "1. sıra 2. sıra 3. sıra 4. sıra 5. sıra 6. sıra 7. sıra 8. sıra 9. sıra" "units"
+test_phon tr "onundZ'u s@*'a onbi*indZ'i s@*'a onicindZ'i s@*'a ,onytSyndZ'y s@*'a ,ondokuzundZ'u s@*'a" "10. sıra 11. sıra 12. sıra 13. sıra 19. sıra" "teens"
+test_phon tr "jiRmindZ'i s@*'a otuzundZ'u s@*'a k@Rk@ndZ'@ s@*'a ellindZ'i s@*'a aLtm@S@ndZ'@ s@*'a jetmiSindZ'i s@*'a seksEnindZ'i s@*'a doksan@ndZ'@ s@*'a" "20. sıra 30. sıra 40. sıra 50. sıra 60. sıra 70. sıra 80. sıra 90. sıra" "tens"
+test_phon tr "jyzyndZ'y s@*'a icijyzyndZ'y s@*'a 'ytSjyzyndZ'y s@*'a binindZ'i s@*'a" "100. sıra 200. sıra 300. sıra 1000. sıra" "large"
+test_phon tr "j'yz aLtm,@SjedindZ'i s@*'a ic'i b'in jiRm,iytSyndZ'y j'@L" "167. sıra 2023. yıl" "mixed"
+test_phon tr "bi*indZ'i_! vE icindZ'i s@n'@f" "1. ve 2. sınıf" "list"
+# an ordinal used as a noun
+test_phon tr "ja*@S'@ ytSyndZ'y oLa*'ak tam'amLad@" "Yarışı 3. olarak tamamladı."
+# a number at the end of the text is not an ordinal
+test_phon tr "s'@*ada b'ES" "Sırada 5."
