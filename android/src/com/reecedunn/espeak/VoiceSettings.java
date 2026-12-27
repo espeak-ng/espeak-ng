@@ -179,7 +179,9 @@ public class VoiceSettings {
         if ("number".equals(mPreferences.getString(PREF_NUMBER_DECIMAL, "digits"))) options |= 0x01;
         if ("without_colon".equals(mPreferences.getString(PREF_NUMBER_TIME, "colon"))) options |= 0x02;
         if (mPreferences.getBoolean(PREF_NUMBER_DOT, false)) options |= 0x04;
-        if ("english".equals(mPreferences.getString(PREF_NUMBER_LANGUAGE, "voice"))) options |= 0x08;
+        String numberLanguage = mPreferences.getString(PREF_NUMBER_LANGUAGE, "voice");
+        if ("english".equals(numberLanguage)) options |= 0x08;
+        else if ("auto".equals(numberLanguage)) options |= 0x10;
         return options;
     }
 
