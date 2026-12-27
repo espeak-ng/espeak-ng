@@ -84,6 +84,7 @@ shell_test(translate)
 set_tests_properties(translate PROPERTIES ENVIRONMENT "ESPEAK_USE_EMOJI=$<BOOL:${USE_EMOJI}>")
 shell_test(variants)
 shell_test(voices)
+shell_test(default-voice)
 shell_test(crash)
 
 # shell_test(windows-data)

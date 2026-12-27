@@ -1,0 +1,33 @@
+#!/bin/sh
+# docs/voices.md: a voice named "default" is used when no voice is specified.
+ESPEAK_BIN="`cd \`dirname "${ESPEAK_BIN:-src/espeak-ng}"\` && pwd`/`basename "${ESPEAK_BIN:-src/espeak-ng}"`"
+DATA_ROOT="${ESPEAK_DATA_PATH:-.}"
+
+WORK=`mktemp -d "${TMPDIR:-/tmp}/espeak-default-voice.XXXXXX"` || exit 1
+trap 'rm -rf "$WORK"' EXIT
+
+mkdir -p "$WORK/espeak-ng-data" || exit 1
+for f in phontab phonindex phondata intonations en_dict; do
+    cp "$DATA_ROOT/espeak-ng-data/$f" "$WORK/espeak-ng-data/" || exit 1
+done
+cp -R "$DATA_ROOT/espeak-ng-data/lang" "$DATA_ROOT/espeak-ng-data/voices" "$WORK/espeak-ng-data/" || exit 1
+
+check() {
+    echo -n "checking $1 ... "
+    RESULT=`ESPEAK_DATA_PATH="$WORK" "$ESPEAK_BIN" -xq $2 water 2>&1`
+    if [ "$RESULT" = "$3" ]; then
+        echo "passed"
+    else
+        echo "failed (expected '$3', got '$RESULT')"
+        exit 1
+    fi
+}
+
+# Without a "default" voice, en is used.
+check "no default voice" "" "w'O:t3"
+
+# en-US pronounces "water" with a flapped t, unlike en.
+cp "$WORK/espeak-ng-data/lang/gmw/en-US" "$WORK/espeak-ng-data/voices/default" || exit 1
+check "default voice" "" "w'O:t#3"
+check "default voice with -v default" "-v default" "w'O:t#3"
+check "default voice with -v en" "-v en" "w'O:t3"
