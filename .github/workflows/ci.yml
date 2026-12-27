@@ -32,7 +32,7 @@ jobs:
             osver: 22.04
             sys: linux-gnu
           - os: macos
-            osver: 26-intel
+            osver: 26
             sys: apple-darwin25
           - os: macos
             compiler: clang
@@ -136,7 +136,7 @@ jobs:
             config: valgrind
           - arch: riscv64
             config: valgrind
-
+          
           # Leak sanitizer is unavailable for cross-builds
           - arch: i386
             config: lsan
