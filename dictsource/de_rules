@@ -1134,6 +1134,7 @@ formal) ie         =I@
         sp (eich   Sp
         sp (err    Sp
         sph        sf
+        sp (iegel  Sp
         sp (iel    Sp
         sp (r      Sp
     &C) st (_S2    st
@@ -1149,16 +1150,26 @@ formal) ie         =I@
 //  _ver) st         St
         ste (ll    StE
      a) ste (ll    stE
+        st (adt    St
         st (ah     St
         st (art    St
         st (ä      St
+        st (edt    St
         st (eh     St
         stein (_	StaIn
         st (ö      St
+        st (off    St
+        st (offens st
+        st (offiz  st
+        st (oß     St
+        st (rahl   St
+        st (raß    St
+        st (reif   St
         st (rich   St
         st (ü      St
         st (uf	St
         st (uh     St
+        st (urm    St
         st (ung    st
 
         sachse	zaks@
@@ -1197,7 +1208,7 @@ formal) ie         =I@
         speed      _^_EN
   stau) ss         s
      _) st (ilA    st
-     @) straße (_S6 str,A:s@
+     @) straße (_S6 Str,A:s@
      _) street     _^_EN
         style      _^_EN
         süd (L04st z%y:t

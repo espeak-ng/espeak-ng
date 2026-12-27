@@ -95,7 +95,7 @@ test_phon da "kv'isd?elt,?&jVn@-_! sp'?isd@-_! j'?orb?E3- m?ED fl'WD@-_!
 m'?Ens s'?i3-k?uskl,?0wn@-n w'Olth?V_! sp'?el@-D@-_! p?O s,?yl?of'?on
 '?ER?W,?Ol" "Quizdeltagerne spiste jordbær med fløde, mens cirkusklovnen Walther spillede på xylofon. Ærøål." "Latn"
 test_phon de "v'Ikto:r j'A:kt tsv'Wlf b'OkskEmpf3 kv'e:r_:_: _|,y:b3 de:n gr'o:s@n z'ylt3 d'aIC
-h'aItsWlr,yksto:s,abdEmpf,UN" "Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich. Heizölrückstoßabdämpfung." "Latn"
+h'aItsWlr,ykSto:s,abdEmpf,UN" "Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich. Heizölrückstoßabdämpfung." "Latn"
 test_phon el "ks,escep'azo t'im bz,ixofT'ora vD,eliQm'i;a" "Ξεσκεπάζω τὴν ψυχοφθόρα βδελυγμία." "Grek"
 test_phon en "D@ kw'Ik br'aUn f'0ks dZ'Vmps ,oUv3 D@ l'eIzi d'0g" "The quick brown fox jumps over the lazy dog" "Latn"
 test_phon en "z,Edz'Edm@kb'VgIN" "zzmcbugging" "spelled letters with a prefix and suffix retain the stem"
@@ -438,6 +438,15 @@ test_phon mr "'aI c'i m'a:tra:" "ै" "mr vowel sign ai"
 test_phon mr "'o: c'i m'a:tra:" "ो" "mr vowel sign o"
 test_phon mr "'aU c'i m'a:tra:" "ौ" "mr vowel sign au"
 test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
+
+##### German st and sp in compounds and loanwords, and Komet.
+
+test_phon de "z'antStrA:l@n f'A:rStraIf@n l'amStE2t" "Sandstrahlen Fahrstreifen Lamstedt" "de compound st"
+test_phon de "b'Und@sStr,A:s@n z'u:t@lStr,A:s@ k'UnstStOf h'aUptStat" "Bundesstraßen Sutelstraße Kunststoff Hauptstadt" "de compound st"
+test_phon de "z'antStURm v'IntSto:s v'antSpi:g@l" "Sandsturm Windstoß Wandspiegel" "de compound st"
+test_phon de "v,EstOfEnz'i:v@ r,EstOfEnz'i:v@ g,astOfi:ts'i:r t'EstraIf@n kr'IstOf3" "Westoffensive Restoffensive Gastoffizier Testreifen Christoffer" "de st before a second word"
+test_phon de "_|,IndUstr'i: _|,Instru:m'Ent _|apstr'akt" "Industrie Instrument abstrakt" "de loanword st"
+test_phon de "ko:m'e:t ko:m'e:t@n" "Komet Kometen" "de Komet"
 
 ##### Fallback to other languages in different scripts (language switch).
 
