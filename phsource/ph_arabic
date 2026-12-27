@@ -11,7 +11,7 @@ endphoneme
 
 phoneme Z      // arabic ZAH
   vcd dnt frc
-  ipa ð
+  ipa ðˤ
   // following definition is taken from English D
   lengthmod 6
   Vowelout f1=0  f2=1700 -300 300  f3=-100 60  len=50
