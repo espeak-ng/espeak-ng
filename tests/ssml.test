@@ -131,7 +131,8 @@ h'aI
 j'u:
 a#g'En
 k'0m@
-h'i@3"
+h'i@3
+d'0t"
 test_phon en "$STYLE_NONE_EXPECTED" 'Hello, world. <tts:style field="punctuation" mode="none">Hi, you.</tts:style> Again, here.' "tts:style punctuation none" "-m --punct"
 ssml_audio_sha1() {
 	ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
