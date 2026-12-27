@@ -54,6 +54,7 @@ bug fixes:
 *  fixed reads of stale phoneme-table pointers after a mid-clause phoneme-table switch -- Alexander Epaneshnikov
 *  fixed crash when synthesizing mixed-script text that switches phoneme table mid-clause (e.g. a Latin word or ordinal under a non-Latin voice) -- Alexander Epaneshnikov
 *  fixed dictionary compilation leaking bogus entries from over-length list lines -- Ramees Muhammed
+*  fixed a "//" comment after a hyphenated dictionary entry, such as Hungarian "(ORTT-től)", being read as part of the replacement -- austek
 *  fixed Sinhala ZWJ conjunct clusters being read as separate letters instead of one conjunct -- Ramees Muhammed
 *  fixed Arabic text being spelled letter-by-letter under non-Arabic voices -- Ramees Muhammed
 *  fixed Russian decimal fractions to use feminine unit forms and numerators (e.g. "одна сотая", "две тысячных") -- Danil Kostenkov
