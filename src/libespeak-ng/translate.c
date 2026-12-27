@@ -176,7 +176,8 @@ static size_t PreviousUtf8Position(const char *text, size_t position, int *chara
 
 static int GetNumberScriptLanguage(int c)
 {
-	if ((c >= '0') && (c <= '9'))
+	if (((c >= '0') && (c <= '9')) || ((c >= 0xff10) && (c <= 0xff19)) ||
+	    ((c >= 0x1d7ce) && (c <= 0x1d7ff)))
 		return L('e', 'n');
 	if ((c >= 0x0660) && (c <= 0x0669))
 		return L('a', 'r');
