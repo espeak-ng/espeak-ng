@@ -177,16 +177,16 @@ _4	na:ngU
 _5	aIndU
 _6	a:RU
 _7	;e:z.U
-_8	;et.t.U
+_8	;et.:U
 _9	onbVd.U
-_10	pattU
+_10	pat:U
 _1X	padin
 _11	padinonRU
 _12	pVnnirVn.d.U
-_19	pattonbVdU
+_19	pat:onbVdU
 
 _20	irUbVdU
-_30	muppVdU	// முப்பது
+_30	mup:VdU	// முப்பது
 _40	na:RpVdU
 _50	aImbVdU
 _60	aRUbVdU
@@ -194,14 +194,14 @@ _70	;ez.UbVdU
 _80	;en.bVdU
 _90	ton.n.u:RU
 
-_2X	irUbVttU
-_3X	muppVttU
-_4X	na:RpVttU
-_5X	aImbVttU
-_6X	aRUbVttU
-_7X	;ez.UbVttU
-_8X	;en.bVttU
-_9X	ton.n.u:t.t.RU
+_2X	irUbVt:U
+_3X	mup:Vt:U
+_4X	na:RpVt:U
+_5X	aImbVt:U
+_6X	aRUbVt:U
+_7X	;ez.UbVt:U
+_8X	;en.bVt:U
+_9X	ton.n.u:t.:RU
 
 _1C0	nu:RU
 _2C0	irUnu:RU
@@ -213,23 +213,23 @@ _7C0	;ez.Unu:RU
 _8C0	;en.n.u:RU
 _9C0	tol.l.a:jirVm
 
-_1C	nu:t.t.Ri
-_2C	irUnu:t.t.Ri
-_3C	munnu:t.t.Ri
-_4C	na:nu:t.t.Ri
-_5C	aInu:t.t.Ri
-_6C	aRUnu:t.t.Ri
-_7C	;ez.Unu:t.t.Ri
-_8C	;en.n.u:t.t.Ri
-_9C	tol.l.a:jirVttU
+_1C	nu:t.:Ri
+_2C	irUnu:t.:Ri
+_3C	munnu:t.:Ri
+_4C	na:nu:t.:Ri
+_5C	aInu:t.:Ri
+_6C	aRUnu:t.:Ri
+_7C	;ez.Unu:t.:Ri
+_8C	;en.n.u:t.:Ri
+_9C	tol.l.a:jirVt:U
 
 _0M1x	a:jirVm
-_0M1	a:jirVttU
+_0M1	a:jirVt:U
 
 _0M2x	lVd.tSVm	// 100,000
 _1M2x	orUlVd.tSVm
-_0M2	lVd.tSVttU
-_1M2	orUlVd.tSVttU
+_0M2	lVd.tSVt:U
+_1M2	orUlVd.tSVt:U
 
 _0M3x	ko:d.i		// 10,000,000
 _1M3x	orUko:d.i
@@ -246,15 +246,15 @@ _4o	na:ng
 _5o	aInd
 _6o	a:R
 _7o	;e:z.
-_8o	;et.t.
+_8o	;et.:
 _9o	onbVd
-_10o	patt
+_10o	pat:
 _11o	padinonR
 _12o	pVnnirVn.d.
-_19o	pattonbVd
+_19o	pat:onbVd
 
 _20o	irUbVd
-_30o	muppVd	// முப்பது
+_30o	mup:Vd	// முப்பது
 _40o	na:RpVd
 _50o	aImbVd
 _60o	aRUbVd
