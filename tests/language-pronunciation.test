@@ -439,6 +439,13 @@ test_phon mr "'o: c'i m'a:tra:" "ो" "mr vowel sign o"
 test_phon mr "'aU c'i m'a:tra:" "ौ" "mr vowel sign au"
 test_phon mr "'O c'i m'a:tra:" "ॉ" "mr vowel sign oo"
 
+##### Symbol names.
+
+test_phon kk "'eLw p'Aj@z" "50%" "kk percent sign"
+test_phon kk "_:_:'eLw p'Aj@z" "(50%)" "kk percent sign in brackets"
+test_phon kk "'eLw p'Aj@zd'An" "50%-дан" "kk percent sign with a case ending"
+test_phon kk "n8m'I* b'es" "№5" "kk numero sign"
+
 ##### Fallback to other languages in different scripts (language switch).
 
 test_phon bg "(en)f'Ut str'Vt(bg)" "foot strut" "Latn as English"
