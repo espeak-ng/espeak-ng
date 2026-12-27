@@ -174,6 +174,34 @@ static size_t PreviousUtf8Position(const char *text, size_t position, int *chara
 	return previous;
 }
 
+static bool GetNumberDigit(int c, int *digit)
+{
+	static const int ranges[] = {
+		0x0030, 0x0660, 0x06f0, 0x07c0, 0x0966, 0x09e6, 0x0a66, 0x0ae6,
+		0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0de6, 0x0e50, 0x0ed0,
+		0x0f20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80,
+		0x1a90, 0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900,
+		0xa9d0, 0xa9f0, 0xaa50, 0xabf0, 0xff10, 0x104a0, 0x10d30, 0x11066,
+		0x110f0, 0x11136, 0x111d0, 0x112f0, 0x11450, 0x114d0, 0x11650,
+		0x116c0, 0x11730, 0x118e0, 0x11950, 0x11c50, 0x11d50, 0x11da0,
+		0x11f50, 0x16a60, 0x16ac0, 0x16b50, 0x1e140, 0x1e2f0, 0x1e4f0,
+		0x1e950, 0x1fbf0, 0
+	};
+	const int *p;
+	for (p = ranges; *p != 0; p++) {
+		if ((c >= *p) && (c < *p + 10)) {
+			*digit = c - *p;
+			return true;
+		}
+	}
+	// Mathematical styled digits are five consecutive sets of 0-9.
+	if ((c >= 0x1d7ce) && (c <= 0x1d7ff)) {
+		*digit = (c - 0x1d7ce) % 10;
+		return true;
+	}
+	return false;
+}
+
 static int GetNumberScriptLanguage(int c)
 {
 	if (((c >= '0') && (c <= '9')) || ((c >= 0xff10) && (c <= 0xff19)) ||
@@ -1438,11 +1466,12 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			c = cc;
 			{
 				int digit_language = GetNumberScriptLanguage(c);
-				if (digit_language != 0) {
+				int digit_value;
+				if (GetNumberDigit(c, &digit_value)) {
 					if (words[word_count].number_language == 0)
-						words[word_count].number_language = (short int)digit_language;
-					else if (words[word_count].number_language != digit_language)
-						words[word_count].number_language = -1; // mixed digit scripts: keep current voice
+						words[word_count].number_language = (short int)(digit_language != 0 ? digit_language : -1);
+					else if ((digit_language == 0) || (words[word_count].number_language != digit_language))
+						words[word_count].number_language = -1; // mixed/unknown scripts: keep current voice
 				}
 			}
 		}
@@ -1528,6 +1557,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			}
 			// language specific character translations
 			c = TranslateChar(tr, &source[source_index], prev_in, c, next_in, &char_inserted, &word_flags);
+			{
+				int digit_value;
+				if (GetNumberDigit(c, &digit_value))
+					c = '0' + digit_value; // normalize Unicode decimal digits before tokenization
+			}
 			if (c == 8)
 				continue; // ignore this character
 
