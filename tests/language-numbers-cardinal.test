@@ -51,6 +51,19 @@ test_phon ru "n'ol; _:'i_:st'o t'ys;idZ; dv;'e_m;,IlI;'onnYx" "0,100002"
 test_phon ru "n'ol; _:'i_: V#d;'in_ m;,Il;I;'on V#dn'A_d;is;it;im;,IlI;'onnV#ja" "0,1000001"
 test_phon ru "dv;In'A_:tsVt; _:'i_:st'o dv'A_:tsat;tR;'i t'ys;itS;i tS;it'yr;ista# p;Vd;d;Is;'jatS'Es;t;_m;,IlI;'onnYx" "12,123456"
 
+echo "... a lone zero is not a thousands group"
+
+test_phon es "T'e**o p,unto Tj'ento B,eIntiT'inko" "0.125"
+test_phon es "T'e**o p,unto T'e**o B,eIntiT'inko" "0.025"
+test_phon es "T'e**o p,unto T'e**oT'e**o T'inko" "0.005"
+test_phon es "T'e**o p,unto T'e**oT'e**o T'e**o p,unto Tj'ento B,eIntiT'inko" "0.000.125"
+test_phon es-419 "s'e**o p,unto sj'ento B,eIntis'inko" "0.125"
+test_phon es "T'e**o k,omaTj'ento B,eIntiT'inko" "0,125"
+test_phon es "m'il_! dosTj'entos t**,eIntaikw'at**o" "1.234"
+test_phon es "dj'ET m'il_! Tj'ento B,eIntiT'inko" "10.125"
+test_phon es "'unmiJ^'on_! dosTj'entos t**,eIntaikw'at**o m'il_! kinj'Entos sEs,Entaisj'ete" "1.234.567"
+test_phon fr "zer'o _|yis'A~" "0 800" # space as thousands separator
+
 # Indian style (lakh, crore)
 
 echo "... kn (Kannada)"
