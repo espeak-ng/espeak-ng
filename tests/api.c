@@ -872,6 +872,15 @@ test_espeak_number_options()
 	TEST_ASSERT(strcmp(dotted_identifier, identifier_prefix) != 0);
 	TEST_ASSERT(strcmp(dotted_identifier, number_with_trailing_dot) != 0);
 	TEST_ASSERT(strcmp(dotted_identifier, undotted_identifier) != 0);
+	/* A multi-letter Latin suffix is translated as a whole English word,
+	 * not spelled as individual letter names (for example, "com"). */
+	char *dotted_com = number_options_phonemes("fa", "m4.com", espeakNUMBER_PRESERVE_DOT);
+	char *native_english_com = number_options_phonemes("en", "com", 0);
+	char *spelled_com = number_options_phonemes("fa", "m4.c.o.m", espeakNUMBER_PRESERVE_DOT);
+	TEST_ASSERT(strstr(dotted_com, native_english_com) != NULL);
+	TEST_ASSERT(strcmp(dotted_com, spelled_com) != 0);
+	TEST_ASSERT(strcmp(dotted_com, identifier_prefix) != 0);
+
 	/* Ordinary dotted numeric addresses must not be affected by this option. */
 	TEST_ASSERT(strcmp(plain_ip, preserved_ip) == 0);
 
@@ -895,6 +904,9 @@ test_espeak_number_options()
 	free(undotted_identifier);
 	free(plain_ip);
 	free(preserved_ip);
+	free(dotted_com);
+	free(native_english_com);
+	free(spelled_com);
 	free(english_number);
 	free(native_english_number);
 
