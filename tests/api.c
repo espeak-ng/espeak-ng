@@ -782,6 +782,25 @@ test_espeak_text_to_phonemes_16bit()
 }
 
 static void
+test_espeak_terminate_in_later_sessions()
+{
+	printf("testing espeak_Terminate in later sessions\n");
+
+	const char *test = "One.";
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_RETRIEVAL, 0, NULL, 0) == 22050);
+	TEST_ASSERT(espeak_Synth(test, strlen(test) + 1, 0, POS_CHARACTER, 0, espeakCHARS_AUTO, NULL, NULL) == EE_OK);
+	TEST_ASSERT(espeak_Synchronize() == EE_OK);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+
+	// Nothing is spoken here, so nothing is playing, and espeak_Terminate must not wait for it.
+	for (int i = 0; i < 2; i++) {
+		TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_RETRIEVAL, 0, NULL, 0) == 22050);
+		TEST_ASSERT(espeak_IsPlaying() == 0);
+		TEST_ASSERT(espeak_Terminate() == EE_OK);
+	}
+}
+
+static void
 test_espeak_set_parameter_punctuation_and_capitals()
 {
 	printf("testing espeak_SetParameter with espeakPUNCTUATION and espeakCAPITALS\n");
@@ -812,6 +831,7 @@ main(int argc, char **argv)
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
 	test_espeak_set_parameter_punctuation_and_capitals();
+	test_espeak_terminate_in_later_sessions();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.

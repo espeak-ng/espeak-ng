@@ -487,6 +487,9 @@ void fifo_terminate(void)
 	pthread_cond_signal(&my_cond_start_is_required);
 	pthread_join(my_thread, NULL);
 	my_terminate_is_required = false;
+	// the thread leaves these set when it ends; the next fifo_init must not see them
+	my_command_is_running = false;
+	my_stop_is_acknowledged = false;
 	thread_inited = false;
 
 	pthread_mutex_destroy(&my_mutex);
