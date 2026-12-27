@@ -885,7 +885,7 @@ static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, 
 	int capitals = 0;
 	bool non_initial = false;
 
-	if (spell_word > 2)
+	if ((spell_word > 2) && (option_capitals != 0))
 		capitals = 2; // speak 'capital'
 	if (spell_word > 1)
 		capitals |= 4; // speak character code for unknown letters
