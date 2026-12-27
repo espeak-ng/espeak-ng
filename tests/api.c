@@ -860,10 +860,18 @@ test_espeak_number_options()
 	test_time_separator_option_case("25:61", 0);
 	test_time_separator_option_case("13:00 PM", 0);
 
-	char *plain_identifier = number_options_phonemes("fa", "m4.ir", 0);
+	/* The identifier option must pronounce the dot and keep the suffix. */
 	char *dotted_identifier = number_options_phonemes("fa", "m4.ir", espeakNUMBER_PRESERVE_DOT);
-	fprintf(stderr, "m4.ir default=[%s] preserve=[%s]\\n", plain_identifier, dotted_identifier);
-	TEST_ASSERT(strcmp(plain_identifier, dotted_identifier) != 0);
+	char *identifier_prefix = number_options_phonemes("fa", "m4", espeakNUMBER_PRESERVE_DOT);
+	char *undotted_identifier = number_options_phonemes("fa", "m4ir", espeakNUMBER_PRESERVE_DOT);
+	char *plain_ip = number_options_phonemes("fa", "192.168.1.1", 0);
+	char *preserved_ip = number_options_phonemes("fa", "192.168.1.1", espeakNUMBER_PRESERVE_DOT);
+	fprintf(stderr, "DOT_DEBUG m4.ir=[%s] prefix=[%s] undotted=[%s]\\n",
+		dotted_identifier, identifier_prefix, undotted_identifier);
+	TEST_ASSERT(strcmp(dotted_identifier, identifier_prefix) != 0);
+	TEST_ASSERT(strcmp(dotted_identifier, undotted_identifier) != 0);
+	/* Ordinary dotted numeric addresses must not be affected by this option. */
+	TEST_ASSERT(strcmp(plain_ip, preserved_ip) == 0);
 
 	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
 	char *native_english_number = number_options_phonemes("en", "125", 0);
@@ -879,8 +887,11 @@ test_espeak_number_options()
 
 	free(default_decimal);
 	free(whole_decimal);
-	free(plain_identifier);
 	free(dotted_identifier);
+	free(identifier_prefix);
+	free(undotted_identifier);
+	free(plain_ip);
+	free(preserved_ip);
 	free(english_number);
 	free(native_english_number);
 
