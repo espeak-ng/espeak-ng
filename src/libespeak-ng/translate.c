@@ -1465,14 +1465,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			source_index += utf8_in(&cc, &source[source_index]);
 			c = cc;
 			{
-				int digit_language = GetNumberScriptLanguage(c);
 				int digit_value;
-				if (GetNumberDigit(c, &digit_value)) {
-					if (words[word_count].number_language == 0)
-						words[word_count].number_language = (short int)(digit_language != 0 ? digit_language : -1);
-					else if ((digit_language == 0) || (words[word_count].number_language != digit_language))
-						words[word_count].number_language = -1; // mixed/unknown scripts: keep current voice
-				}
+			if (GetNumberDigit(c, &digit_value))
+				c = '0' + digit_value; // normalize Unicode decimal digits before tokenization
 			}
 		}
 
