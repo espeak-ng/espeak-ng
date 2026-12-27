@@ -54,6 +54,10 @@ static int NonAsciiNumber(int letter);
 static char *SpeakIndividualLetters(Translator *tr, char *word, char *phonemes, int spell_word, const ALPHABET *current_alphabet, char word_phonemes[]);
 static int TranslateLetter(Translator *tr, char *word, char *phonemes, int control, const ALPHABET *current_alphabet);
 static int Unpronouncable(Translator *tr, char *word, int posn);
+static bool IsOwnConsonant(Translator *tr, int c);
+static bool StartsLoanword(Translator *tr, const char *word);
+static bool HasAcronymCluster(Translator *tr, const char *word);
+static bool IsHyphenEnding(const char *word, const WORD_TAB *wtab);
 static int Unpronouncable2(Translator *tr, char *word);
 
 static bool LookupEmojiBaseSequence(Translator *tr, char **wordptr, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining)
@@ -353,8 +357,12 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if ((tr->langopts.numbers & NUM_ROMAN) || ((tr->langopts.numbers & NUM_ROMAN_CAPITALS) && (wflags & FLAG_ALL_UPPER))) {
 				if ((wflags & FLAG_LAST_WORD) || (wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE)) {
 					// don't use Roman number if this word is not separated from the next word (eg. "XLTest")
-					if ((found = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining)) != 0)
+					int roman = TranslateRoman(tr, word1, phonemes, phonemes + sizeof(phonemes), wtab, wtab_remaining);
+					if ((found = (roman != 0))) {
 						dictionary_flags[0] |= FLAG_ABBREV; // prevent emphasis if capitals
+						if (roman == 2)
+							dictionary_flags[0] |= FLAG_SKIPWORDS; // "XX-р": skip the indicator
+					}
 				}
 			}
 		}
@@ -363,8 +371,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			if ((option_tone_flags & OPTION_EMPHASIZE_ALLCAPS) && !(dictionary_flags[0] & FLAG_ABBREV)) {
 				// emphasize words which are in capitals
 				emphasize_allcaps = FLAG_EMPHASIZED;
-			} else if (!found && !(dictionary_flags[0] &  FLAG_SKIPWORDS) && (word_length < 4) && (tr->clause_lower_count > 3)
-			           && (tr->clause_upper_count <= tr->clause_lower_count)) {
+			} else if (!found && !(dictionary_flags[0] &  FLAG_SKIPWORDS) && ((word_length < 4) || HasAcronymCluster(tr, word1))
+			           && (tr->clause_lower_count > 3) && (tr->clause_upper_count <= tr->clause_lower_count)) {
 				// An upper case word in a lower case clause. This could be an abbreviation.
 				spell_word = 1;
 			}
@@ -728,6 +736,8 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 
 	if ((wflags & FLAG_HYPHEN) && (tr->langopts.stress_flags & S_HYPEN_UNSTRESS))
 		ChangeWordStress(tr, word_phonemes, 3);
+	else if (tr->langopts.unstressed_hyphen_endings && IsHyphenEnding(word_start, wtab))
+		ChangeWordStress(tr, word_phonemes, 1);
 	else if (wflags & FLAG_EMPHASIZED2) {
 		// A word is indicated in the source text as stressed
 		// Give it stress level 6 (for the intonation module)
@@ -1319,6 +1329,78 @@ static int Unpronouncable(Translator *tr, char *word, int posn)
 		return 1; // no vowel, or no vowel in first few letters
 
 	return 0;
+}
+
+static bool IsOwnConsonant(Translator *tr, int c)
+{
+	// A consonant of the language's own (non-Latin) alphabet; Latin capitals (COVID) are re-translated as English.
+	int ix = c - tr->letter_bits_offset;
+	return (tr->letter_bits_offset > 0) && (ix > 0) && (ix < 0x100) && iswalpha(c) && !IsVowel(tr, c);
+}
+
+static bool IsHyphenEnding(const char *word, const WORD_TAB *wtab)
+{
+	// a word joined by a hyphen (which the tokenizer made a space) to a number, an acronym or a Latin-script word
+	if (!(wtab[0].flags & FLAG_HYPHEN) || (wtab[0].flags & FLAG_FIRST_WORD))
+		return false; // "/-р": a hyphen after punctuation only has no word before it
+	if ((unsigned char)word[0] < 0x80)
+		return false; // "XVI-XIX": the second Roman number is a word of its own
+	if (wtab[-1].flags & FLAG_ALL_UPPER)
+		return true;
+	const char *p = word - 1;
+	while (*p == ' ')
+		p--;
+	return ((unsigned char)*p < 0x80) && isalnum((unsigned char)*p);
+}
+
+static bool StartsLoanword(Translator *tr, const char *word)
+{
+	// "СПОРТ", "ПРОГРАМ", "КЛУБ": one of the language's loanword onsets, a vowel and at least one more letter
+	for (const char * const *onset = tr->langopts.caps_word_onsets; (onset != NULL) && (*onset != NULL); onset++) {
+		const size_t len = strlen(*onset);
+		int c;
+		if (memcmp(word, *onset, len) != 0)
+			continue;
+		const char *rest = word + len;
+		rest += utf8_in(&c, rest);
+		return IsVowel(tr, c) && (*rest != 0) && (*rest != ' ');
+	}
+	return false;
+}
+
+static bool HasAcronymCluster(Translator *tr, const char *word)
+{
+	// Only for languages whose own words never start with two consonants and hardly ever end in three,
+	// where such an all-capitals word is an acronym (ЗГХЭГ, ОНХМ).
+	int c;
+	int n_letters = 0;
+	int n_consonants = 0; // in a row, up to this letter
+	bool has_front_vowel = false; // ө ү
+	bool has_back_vowel = false; // а о у
+	const char *start = word;
+
+	if (!tr->langopts.spell_caps_cluster)
+		return false;
+	while ((*word != 0) && (*word != ' ')) {
+		word += utf8_in(&c, word);
+		const bool sign_or_glide = (c == 0x439) || (c == 0x44a) || (c == 0x44c); // й ъ ь belong to the sound before them
+		n_consonants = (IsOwnConsonant(tr, c) && !sign_or_glide) ? n_consonants + 1 : 0;
+		c = ucd_tolower(c);
+		has_front_vowel |= (c == 0x4e9) || (c == 0x4af);
+		has_back_vowel |= (c == 0x430) || (c == 0x43e) || (c == 0x443);
+		if ((++n_letters == 2) && (n_consonants == 2) && !StartsLoanword(tr, start))
+			return true;
+	}
+	if (n_consonants < 3)
+		return false;
+	if (has_front_vowel && has_back_vowel)
+		return true; // "МҮОНТР": no word has both, and a loanword has no ө or ү
+	for (const char * const *ending = tr->langopts.caps_word_endings; (ending != NULL) && (*ending != NULL); ending++) {
+		const size_t len = strlen(*ending);
+		if (((size_t)(word - start) >= len) && (memcmp(word - len, *ending, len) == 0))
+			return false; // a loanword: "ТЕКСТ", "МИНИСТР"
+	}
+	return true;
 }
 
 static int Unpronouncable2(Translator *tr, char *word)

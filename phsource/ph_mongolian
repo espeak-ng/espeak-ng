@@ -18,307 +18,3023 @@
 // *               <http://www.gnu.org/licenses/>.                           *
 // ***************************************************************************/
 
-// ============================================================
-//  Khalkha Mongolian Vowel System
-//
-//  7 short vowels, 7 long vowels, 4 diphthongs.
-//  Vowel harmony: back {a, O, U} vs front {e, 8, y}; i neutral.
-//  Unstressed short vowels reduce significantly in natural speech.
-// ============================================================
+// Vowel harmony: back a O U carry flag2, front e 8 y flag1; i is neutral.
+// Unstressed short vowels change to the shorter reduced (#) form.
 
-// -- SHORT VOWELS -------------------------------------------------
+// The boundary between words, 1 ms long: no audible gap, but as a pause it stops SmoothSpect (synthesize.c) from
+// dragging a word-initial vowel's formants toward the previous word's vowel (ү after а heard as э/и without it).
+phoneme _|
+  pause
+  starttype _ endtype _
+  lengthmod 5
+  length 1
+endphoneme
 
-// a /a/ - open central-to-back unrounded
+// The closure of a voiceless stop after a voiced sound: the narrator's voicing dies away over about 60 ms
+// (-8 to -24 dB), it does not stop dead. After a pause, or a voiceless sound in the same word, the closure is silent.
+procedure fading_closure
+  IF PreVoicing THEN
+    IF prevPh(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/closure_fade) addWav(mongolian/preaspiration, 100)   // the speaker breathes on into the closure (preaspiration)
+    ENDIF
+    FMT(mongolian/closure_fade, 1)
+  ENDIF
+endprocedure
+
+// The closure of a back г after a voiced sound (and of a final г before a vowel-initial word): voiced on, louder than
+// fading_closure and without its breath. Narrator, final г after о у (91): 0.3-0.8 kHz stays at -14..-25 dB re the vowel
+// through the closure (д -16..-30; closure_fade at 100 gave -21..-38), the bands above 2.5 kHz fall to -52..-59 dB in its
+// first 10 ms (with the breath -33..-45).
+procedure breathless_fading_closure
+  IF PreVoicing THEN
+    IF prevPh(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/closure_fade, 250)
+    ENDIF
+    FMT(mongolian/closure_fade, 1)
+  ENDIF
+endprocedure
+
+// ц ч т after a nasal (Ueta 2020, six speakers: before ц ч т the nasal is 42-54 ms and a 37-56 ms voiceless closure
+// follows; before з ж д б г the nasal is 81-93 ms and the closure is voiced through). The fading voiced closure after a
+// nasal sounded like a long nasal, the з pattern: 10 цагт was heard as 10 загт. The narrator's closure here is 38-40 ms.
+// The nasal turns a following ts, tSh or t into tsN, tShN or tN while the phoneme list is made: then its nextPh is
+// the next word's first sound, while that sound's prevPh is already the word gap.
+procedure aspirated_after_nasal
+  IF nextPh(t) THEN
+    ChangeNextPhoneme(tN)
+  ELIF nextPh(ts) THEN
+    ChangeNextPhoneme(tsN)
+  ELIF nextPh(tSh) THEN
+    ChangeNextPhoneme(tShN)
+  ENDIF
+endprocedure
+
+procedure silent_closure
+  IF PreVoicing THEN
+    FMT(mongolian/closure_sil, 1)
+  ENDIF
+endprocedure
+
+// Vowel edges fitted to the narrator through the wave generator's own peak formula (mn-lab runs/20261216T1600Z_engine_limit):
+// the start depends on the sound before, the ending on the sound after; the centre is held in between.
+// Where the same words of the male Common Voice and FLEURS speakers and the narrator all bend a formant another way
+// than the shared piece, a neighbour has a piece of its own, the shared one moved by the measured gap: the blocks after
+// the two chains of each procedure (mn-lab runs/20261218T2330Z_good_audit/gpu_20261221b/edges).
+procedure edges_a
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(l) OR prevPh(l^) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(isVowel) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/a_s_cor_dor_lab_lat_pal_rho_vow)
+    ELSE
+      VowelStart(mongolian/ve/a_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/a_e_dor_lab, -30)
+    ELIF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(l) OR next2Ph(l^) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/a_e_cor_lat_pal_pau, -30)
+    ELSE
+      VowelEnding(mongolian/ve/a_e_rho, -30)
+    ENDIF
+  ELSE
+    IF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/a_e_dor_lab, -30)
+    ELIF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(l) OR nextPh(l^) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/a_e_cor_lat_pal_pau, -30)
+    ELSE
+      VowelEnding(mongolian/ve/a_e_rho, -30)
+    ENDIF
+  ENDIF
+  // before л: speakers' F2 117 Hz lower at the vowel's last quarter than with the shared piece (same words, 260 pairs)
+  IF nextPh(l) OR nextPh(l^) THEN
+    VowelEnding(mongolian/ve/a_e_l, -30)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/a_e_l, -30)
+    ENDIF
+  ENDIF
+  // before м: speakers' F2 172 Hz lower at the vowel's last quarter than with the shared piece (same words, 184 pairs)
+  IF nextPh(m) THEN
+    VowelEnding(mongolian/ve/a_e_m, -30)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(m) THEN
+      VowelEnding(mongolian/ve/a_e_m, -30)
+    ENDIF
+  ENDIF
+  // before ж ч ш: speakers' F2 208 Hz higher and F1 89 Hz lower at the vowel's last quarter than with the shared piece (same words, 119 pairs)
+  IF nextPh(dZ) OR nextPh(tSh) OR nextPh(S) THEN
+    VowelEnding(mongolian/ve/a_e_sh, -30)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) THEN
+      VowelEnding(mongolian/ve/a_e_sh, -30)
+    ENDIF
+  ENDIF
+  // before х: speakers' F2 151 Hz higher at the vowel's last quarter than with the shared piece (same words, 88 pairs)
+  IF nextPh(x) OR nextPh(xg) OR nextPh(Gx) THEN
+    VowelEnding(mongolian/ve/a_e_x, -30)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) THEN
+      VowelEnding(mongolian/ve/a_e_x, -30)
+    ENDIF
+  ENDIF
+  // after г к: speakers' F2 129 Hz lower at the vowel's first quarter than with the shared piece (same words, 314 pairs)
+  IF prevPh(G) OR prevPh(G2) OR prevPh(G3) OR prevPh(g1) OR prevPh(g2) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(k) THEN
+    VowelStart(mongolian/ve/a_s_gk)
+  ENDIF
+  // after ж ч ш: speakers' F1 111 Hz lower at the vowel's first quarter than with the shared piece (same words, 154 pairs)
+  IF prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) THEN
+    VowelStart(mongolian/ve/a_s_sh)
+  ENDIF
+  // after х: speakers' F1 79 Hz higher at the vowel's first quarter than with the shared piece (same words, 220 pairs)
+  IF prevPh(x) OR prevPh(xg) OR prevPh(Gx) THEN
+    VowelStart(mongolian/ve/a_s_x)
+  ENDIF
+  // after a pause or a word gap the narrator's vowel rises over about 35 ms (-6 dB at 15-20 ms, -2 dB at 35 ms);
+  // espeak's started at full level within one or two pulses, heard as б or в before the word (ус as вас)
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/a_s_onset)
+  ENDIF
+  // before в the lips close: the narrator's е falls 100 Hz in F2 over its last 25 ms (espeak's shared endings: 0);
+  // every peak of the ending's last frame lowered (x0.85 under 600 Hz, x0.90 above; half on the frame before), as closing lips do.
+  // Word-final в: 27 % of MMS word picks wrong on 600 sentences
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/a_e_w, -30)
+  ENDIF
+  // before р: the narrator's е ends with F2 170 Hz under espeak's shared ending; peaks above 1.2 kHz x0.92 at the end
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/a_e_r, -30)
+  ENDIF
+endprocedure
+
+procedure edges_a_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(r) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(isVowel) THEN
+      VowelStart(mongolian/ve/a_red_s_cor_lab_pal_rho_vow)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/a_red_s_dor)
+    ELSE
+      VowelStart(mongolian/ve/a_red_s_lat)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isVowel) OR next2Ph(isPause) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(l) OR next2Ph(l^) OR next2Ph(r) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/a_red_e_dor_lat_pal_pau_rho_vow, -19)
+    ELIF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/a_red_e_cor, -19)
+    ELSE
+      VowelEnding(mongolian/ve/a_red_e_lab, -19)
+    ENDIF
+  ELSE
+    IF nextPh(isVowel) OR nextPh(isPause) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(l) OR nextPh(l^) OR nextPh(r) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/a_red_e_dor_lat_pal_pau_rho_vow, -19)
+    ELIF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/a_red_e_cor, -19)
+    ELSE
+      VowelEnding(mongolian/ve/a_red_e_lab, -19)
+    ENDIF
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/a_red_e_w, -19)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/a_red_e_r, -19)
+  ENDIF
+endprocedure
+
+procedure edges_e
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(isVowel) OR prevPh(l) OR prevPh(l^) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/e_s_cor_dor_lab_lat_pal_rho_vow)
+    ELSE
+      VowelStart(mongolian/ve/e_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/e_e_cor_lab_pal_rho, -21)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/e_e_dor, -21)
+    ELSE
+      VowelEnding(mongolian/ve/e_e_lat, -21)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/e_e_cor_lab_pal_rho, -21)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/e_e_dor, -21)
+    ELSE
+      VowelEnding(mongolian/ve/e_e_lat, -21)
+    ENDIF
+  ENDIF
+  // after с з ц: speakers' F2 76 Hz lower at the vowel's first quarter than with the shared piece (same words, 79 pairs)
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) THEN
+    VowelStart(mongolian/ve/e_s_s)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/e_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/e_e_w, -21)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/e_e_r, -21)
+  ENDIF
+endprocedure
+
+procedure edges_e_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(r) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/e_red_s_cor_rho)
+    ELIF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(l) OR prevPh(l^) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) THEN
+      VowelStart(mongolian/ve/e_red_s_lab_lat_pal)
+    ELSE
+      VowelStart(mongolian/ve/e_red_s_dor)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/e_red_e_cor_lab, -3)
+    ELIF next2Ph(isPause) OR next2Ph(l) OR next2Ph(l^) OR next2Ph(r) THEN
+      VowelEnding(mongolian/ve/e_red_e_lat_pau_rho, -3)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/e_red_e_dor, -3)
+    ELSE
+      VowelEnding(mongolian/ve/e_red_e_pal_vow, -3)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/e_red_e_cor_lab, -3)
+    ELIF nextPh(isPause) OR nextPh(l) OR nextPh(l^) OR nextPh(r) THEN
+      VowelEnding(mongolian/ve/e_red_e_lat_pau_rho, -3)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/e_red_e_dor, -3)
+    ELSE
+      VowelEnding(mongolian/ve/e_red_e_pal_vow, -3)
+    ENDIF
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/e_red_e_w, -3)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/e_red_e_r, -3)
+  ENDIF
+endprocedure
+
+procedure edges_i
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/i_s_dor_lab_pal)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/i_s_pau)
+    ELSE
+      VowelStart(mongolian/ve/i_s_cor_vow)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(isPause) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(l) OR next2Ph(l^) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/i_e_cor_dor_lab_lat_pau_rho, -15)
+    ELIF next2Ph(isVowel) THEN
+      VowelEnding(mongolian/ve/i_e_vow, -15)
+    ELSE
+      VowelEnding(mongolian/ve/i_e_pal, -15)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(isPause) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(l) OR nextPh(l^) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/i_e_cor_dor_lab_lat_pau_rho, -15)
+    ELIF nextPh(isVowel) THEN
+      VowelEnding(mongolian/ve/i_e_vow, -15)
+    ELSE
+      VowelEnding(mongolian/ve/i_e_pal, -15)
+    ENDIF
+  ENDIF
+  // before г к: speakers' F2 197 Hz lower at the vowel's last quarter than with the shared piece (same words, 33 pairs)
+  IF nextPh(G) OR nextPh(G2) OR nextPh(G3) OR nextPh(g1) OR nextPh(g2) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(k) THEN
+    VowelEnding(mongolian/ve/i_e_gk, -15)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(G2) OR next2Ph(G3) OR next2Ph(g1) OR next2Ph(g2) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/i_e_gk, -15)
+    ENDIF
+  ENDIF
+  // before х: speakers' F2 103 Hz higher at the vowel's last quarter than with the shared piece (same words, 56 pairs)
+  IF nextPh(x) OR nextPh(xg) OR nextPh(Gx) THEN
+    VowelEnding(mongolian/ve/i_e_x, -15)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) THEN
+      VowelEnding(mongolian/ve/i_e_x, -15)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/i_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/i_e_w, -15)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/i_e_r, -15)
+  ENDIF
+endprocedure
+
+procedure edges_i_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    // also after ж ч ш: the piece fitted for them had too few of the narrator's tokens, and its first frame was a burst
+    VowelStart(mongolian/ve/i_red_s_cor_dor_lab_lat_rho_vow)
+  ENDIF
+  IF nextPh(_|) THEN
+    VowelEnding(mongolian/ve/i_red_e_cor_dor_lab_lat_pal_pau_rho_vow, -11)
+  ELSE
+    VowelEnding(mongolian/ve/i_red_e_cor_dor_lab_lat_pal_pau_rho_vow, -11)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/i_red_e_w, -11)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/i_red_e_r, -11)
+  ENDIF
+endprocedure
+
+procedure edges_O
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(l) OR prevPh(l^) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(isVowel) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/O_s_cor_dor_lab_lat_pal_rho_vow)
+    ELSE
+      VowelStart(mongolian/ve/O_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    VowelEnding(mongolian/ve/O_e_cor_dor_lab_lat_pal_rho_vow, -21)
+  ELSE
+    VowelEnding(mongolian/ve/O_e_cor_dor_lab_lat_pal_rho_vow, -21)
+  ENDIF
+  // before ж ч ш: speakers' F2 277 Hz higher at the vowel's last quarter than with the shared piece (same words, 32 pairs)
+  IF nextPh(dZ) OR nextPh(tSh) OR nextPh(S) THEN
+    VowelEnding(mongolian/ve/O_e_sh, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) THEN
+      VowelEnding(mongolian/ve/O_e_sh, -21)
+    ENDIF
+  ENDIF
+  // after ж ч ш: speakers' F2 283 Hz higher at the vowel's first quarter than with the shared piece (same words, 32 pairs)
+  IF prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) THEN
+    VowelStart(mongolian/ve/O_s_sh)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/O_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/O_e_w, -21)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/O_e_r, -21)
+  ENDIF
+  IF nextPh(G) OR nextPh(G3) THEN
+    // о before a final г, narrator (35): F1 falls from 40 ms before the end (460 -> 310 Hz; before д 530 -> 330 from 20 ms), F2 stays at 1070-1090 (before д it rises to 1160)
+    VowelEnding(mongolian/ve/O_e_dor, -21)
+  ENDIF
+endprocedure
+
+procedure edges_O_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(isVowel) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(l) OR prevPh(l^) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/O_red_s_cor_lab_lat_pal_vow)
+    ELIF prevPh(r) THEN
+      VowelStart(mongolian/ve/O_red_s_rho)
+    ELSE
+      VowelStart(mongolian/ve/O_red_s_dor)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(r) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/O_red_e_cor_pal_rho, 0)
+    ELIF next2Ph(isPause) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/O_red_e_dor_pau, 0)
+    ELIF next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/O_red_e_lab, 0)
+    ELSE
+      VowelEnding(mongolian/ve/O_red_e_lat, 0)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(r) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/O_red_e_cor_pal_rho, 0)
+    ELIF nextPh(isPause) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/O_red_e_dor_pau, 0)
+    ELIF nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/O_red_e_lab, 0)
+    ELSE
+      VowelEnding(mongolian/ve/O_red_e_lat, 0)
+    ENDIF
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/O_red_e_w, 0)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/O_red_e_r, 0)
+  ENDIF
+endprocedure
+
+procedure edges_oe
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(r) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/oe_s_cor_pal_rho)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/oe_s_pau)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/oe_s_dor)
+    ELIF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) THEN
+      VowelStart(mongolian/ve/oe_s_lab)
+    ELSE
+      VowelStart(mongolian/ve/oe_s_vow)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/oe_e_dor_lab_pal, -21)
+    ELIF next2Ph(r) OR next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/oe_e_lat_rho, -21)
+    ELSE
+      VowelEnding(mongolian/ve/oe_e_cor, -21)
+    ENDIF
+  ELSE
+    IF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/oe_e_dor_lab_pal, -21)
+    ELIF nextPh(r) OR nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/oe_e_lat_rho, -21)
+    ELSE
+      VowelEnding(mongolian/ve/oe_e_cor, -21)
+    ENDIF
+  ENDIF
+  // before д т: speakers' F2 149 Hz higher at the vowel's last quarter than with the shared piece (same words, 60 pairs)
+  IF nextPh(d) OR nextPh(d0) OR nextPh(t) OR nextPh(t;) THEN
+    VowelEnding(mongolian/ve/oe_e_dt, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(d0) OR next2Ph(t) OR next2Ph(t;) THEN
+      VowelEnding(mongolian/ve/oe_e_dt, -21)
+    ENDIF
+  ENDIF
+  // before г к: speakers' F2 74 Hz lower at the vowel's last quarter than with the shared piece (same words, 126 pairs)
+  IF nextPh(G) OR nextPh(G2) OR nextPh(G3) OR nextPh(g1) OR nextPh(g2) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(k) THEN
+    VowelEnding(mongolian/ve/oe_e_gk, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(G2) OR next2Ph(G3) OR next2Ph(g1) OR next2Ph(g2) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/oe_e_gk, -21)
+    ENDIF
+  ENDIF
+  // before л: speakers' F2 212 Hz higher at the vowel's last quarter than with the shared piece (same words, 53 pairs)
+  IF nextPh(l) OR nextPh(l^) THEN
+    VowelEnding(mongolian/ve/oe_e_l, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/oe_e_l, -21)
+    ENDIF
+  ENDIF
+  // before м: speakers' F2 142 Hz lower at the vowel's last quarter than with the shared piece (same words, 28 pairs)
+  IF nextPh(m) THEN
+    VowelEnding(mongolian/ve/oe_e_m, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(m) THEN
+      VowelEnding(mongolian/ve/oe_e_m, -21)
+    ENDIF
+  ENDIF
+  // after ж ч ш: speakers' F2 289 Hz higher at the vowel's first quarter than with the shared piece (same words, 34 pairs)
+  IF prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) THEN
+    VowelStart(mongolian/ve/oe_s_sh)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/oe_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/oe_e_w, -21)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/oe_e_r, -21)
+  ENDIF
+endprocedure
+
+procedure edges_oe_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/oe_red_s_dor)
+    ELIF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/oe_red_s_cor)
+    ELIF prevPh(r) THEN
+      VowelStart(mongolian/ve/oe_red_s_rho)
+    ELSE
+      VowelStart(mongolian/ve/oe_red_s_lab)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/oe_red_e_cor, -15)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/oe_red_e_dor, -15)
+    ELIF next2Ph(r) THEN
+      VowelEnding(mongolian/ve/oe_red_e_rho, -15)
+    ELIF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/oe_red_e_lat, -15)
+    ELIF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/oe_red_e_pau, -15)
+    ELIF next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/oe_red_e_lab, -15)
+    ELSE
+      VowelEnding(mongolian/ve/oe_red_e_pal, -15)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/oe_red_e_cor, -15)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/oe_red_e_dor, -15)
+    ELIF nextPh(r) THEN
+      VowelEnding(mongolian/ve/oe_red_e_rho, -15)
+    ELIF nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/oe_red_e_lat, -15)
+    ELIF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/oe_red_e_pau, -15)
+    ELIF nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/oe_red_e_lab, -15)
+    ELSE
+      VowelEnding(mongolian/ve/oe_red_e_pal, -15)
+    ENDIF
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/oe_red_e_w, -15)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/oe_red_e_r, -15)
+  ENDIF
+endprocedure
+
+procedure edges_u
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/u_s_cor_dor_lab_pal)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/u_s_pau)
+    ELSE
+      VowelStart(mongolian/ve/u_s_rho_vow)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(l) OR next2Ph(l^) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/u_e_cor_dor_lat_rho, -21)
+    ELSE
+      VowelEnding(mongolian/ve/u_e_lab_pal, -21)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(l) OR nextPh(l^) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/u_e_cor_dor_lat_rho, -21)
+    ELSE
+      VowelEnding(mongolian/ve/u_e_lab_pal, -21)
+    ENDIF
+  ENDIF
+  // before г к: speakers' F2 188 Hz lower at the vowel's last quarter than with the shared piece (same words, 59 pairs)
+  IF nextPh(G) OR nextPh(G2) OR nextPh(G3) OR nextPh(g1) OR nextPh(g2) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(k) THEN
+    VowelEnding(mongolian/ve/u_e_gk, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(G2) OR next2Ph(G3) OR next2Ph(g1) OR next2Ph(g2) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/u_e_gk, -21)
+    ENDIF
+  ENDIF
+  // before ж ч ш: speakers' F2 118 Hz higher at the vowel's last quarter than with the shared piece (same words, 39 pairs)
+  IF nextPh(dZ) OR nextPh(tSh) OR nextPh(S) THEN
+    VowelEnding(mongolian/ve/u_e_sh, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) THEN
+      VowelEnding(mongolian/ve/u_e_sh, -21)
+    ENDIF
+  ENDIF
+  // before с з ц: speakers' F2 131 Hz higher at the vowel's last quarter than with the shared piece (same words, 98 pairs)
+  IF nextPh(s) OR nextPh(z) OR nextPh(ts) THEN
+    VowelEnding(mongolian/ve/u_e_s, -21)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(s) OR next2Ph(z) OR next2Ph(ts) THEN
+      VowelEnding(mongolian/ve/u_e_s, -21)
+    ENDIF
+  ENDIF
+  // after б: its own glide leads into the vowel; the shared start piece first moved F2 546 Hz the wrong way (same words, 89 pairs)
+  IF prevPh(b) THEN
+    VowelStart(mongolian/ve/u_s_b)
+  ENDIF
+  // after г к: speakers' F2 166 Hz lower at the vowel's first quarter than with the shared piece (same words, 65 pairs)
+  IF prevPh(G) OR prevPh(G2) OR prevPh(G3) OR prevPh(g1) OR prevPh(g2) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(k) THEN
+    VowelStart(mongolian/ve/u_s_gk)
+  ENDIF
+  // after с з ц: speakers' F2 80 Hz higher at the vowel's first quarter than with the shared piece (same words, 98 pairs)
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) THEN
+    VowelStart(mongolian/ve/u_s_s)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/u_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/u_e_w, -21)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/u_e_r, -21)
+  ENDIF
+  IF nextPh(G) OR nextPh(G3) THEN
+    // у before a final г, narrator (56): F2 740 -> 700 -> 660 Hz over the last 40 ms, F1 320 -> 250; before д F2 rises 880 -> 1020
+    VowelEnding(mongolian/ve/u_e_dor, -21)
+  ENDIF
+endprocedure
+
+procedure edges_u_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(isVowel) THEN
+      VowelStart(mongolian/ve/u_red_s_vow)
+    ELIF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/u_red_s_pal)
+    ELSE
+      VowelStart(mongolian/ve/u_red_s_cor)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/u_red_e_cor, -3)
+    ELIF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/u_red_e_lat, -3)
+    ELSE
+      VowelEnding(mongolian/ve/u_red_e_lab, -3)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/u_red_e_cor, -3)
+    ELIF nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/u_red_e_lat, -3)
+    ELSE
+      VowelEnding(mongolian/ve/u_red_e_lab, -3)
+    ENDIF
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/u_red_e_w, -3)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/u_red_e_r, -3)
+  ENDIF
+endprocedure
+
+procedure edges_y
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/y_s_cor)
+    ELIF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) THEN
+      VowelStart(mongolian/ve/y_s_lab)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/y_s_dor)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/y_s_pau)
+    ELSE
+      VowelStart(mongolian/ve/y_s_vow)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/y_e_pal_rho, -15)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/y_e_dor, -15)
+    ELIF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/y_e_cor, -15)
+    ELSE
+      VowelEnding(mongolian/ve/y_e_lab_lat, -15)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/y_e_pal_rho, -15)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/y_e_dor, -15)
+    ELIF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/y_e_cor, -15)
+    ELSE
+      VowelEnding(mongolian/ve/y_e_lab_lat, -15)
+    ENDIF
+  ENDIF
+  // before д т: speakers' F2 108 Hz higher at the vowel's last quarter than with the shared piece (same words, 29 pairs)
+  IF nextPh(d) OR nextPh(d0) OR nextPh(t) OR nextPh(t;) THEN
+    VowelEnding(mongolian/ve/y_e_dt, -15)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(d0) OR next2Ph(t) OR next2Ph(t;) THEN
+      VowelEnding(mongolian/ve/y_e_dt, -15)
+    ENDIF
+  ENDIF
+  // before с з ц: speakers' F2 72 Hz higher at the vowel's last quarter than with the shared piece (same words, 81 pairs)
+  IF nextPh(s) OR nextPh(z) OR nextPh(ts) THEN
+    VowelEnding(mongolian/ve/y_e_s, -15)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(s) OR next2Ph(z) OR next2Ph(ts) THEN
+      VowelEnding(mongolian/ve/y_e_s, -15)
+    ENDIF
+  ENDIF
+  // before х: speakers' F2 137 Hz lower at the vowel's last quarter than with the shared piece (same words, 57 pairs)
+  IF nextPh(x) OR nextPh(xg) OR nextPh(Gx) THEN
+    VowelEnding(mongolian/ve/y_e_x, -15)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) THEN
+      VowelEnding(mongolian/ve/y_e_x, -15)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/y_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/y_e_w, -15)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/y_e_r, -15)
+  ENDIF
+endprocedure
+
+procedure edges_y_red
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    VowelStart(mongolian/ve/y_red_s_cor)
+  ENDIF
+  IF nextPh(_|) THEN
+    VowelEnding(mongolian/ve/y_red_e_cor, -11)
+  ELSE
+    VowelEnding(mongolian/ve/y_red_e_cor, -11)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/y_red_e_w, -11)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/y_red_e_r, -11)
+  ENDIF
+endprocedure
+
+procedure edges_a_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(l) OR prevPh(l^) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(r) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/a_long_s_cor_dor_lat_pal_rho)
+    ELSE
+      VowelStart(mongolian/ve/a_long_s_lab_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isVowel) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(r) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/a_long_e_cor_lat_pal_rho_vow, -58)
+    ELIF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/a_long_e_pau, -58)
+    ELSE
+      VowelEnding(mongolian/ve/a_long_e_dor_lab, -58)
+    ENDIF
+  ELSE
+    IF nextPh(isVowel) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(r) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/a_long_e_cor_lat_pal_rho_vow, -58)
+    ELIF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/a_long_e_pau, -58)
+    ELSE
+      VowelEnding(mongolian/ve/a_long_e_dor_lab, -58)
+    ENDIF
+  ENDIF
+  // before ж ч ш: speakers' F2 76 Hz higher at the vowel's last quarter than with the shared piece (same words, 61 pairs)
+  IF nextPh(dZ) OR nextPh(tSh) OR nextPh(S) THEN
+    VowelEnding(mongolian/ve/a_long_e_sh, -58)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) THEN
+      VowelEnding(mongolian/ve/a_long_e_sh, -58)
+    ENDIF
+  ENDIF
+  // after ж ч ш: speakers' F2 78 Hz higher at the vowel's first quarter than with the shared piece (same words, 46 pairs)
+  IF prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) THEN
+    VowelStart(mongolian/ve/a_long_s_sh)
+  ENDIF
+  // after х: speakers' F2 72 Hz lower at the vowel's first quarter than with the shared piece (same words, 100 pairs)
+  IF prevPh(x) OR prevPh(xg) OR prevPh(Gx) THEN
+    VowelStart(mongolian/ve/a_long_s_x)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/a_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/a_long_e_w, -58)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/a_long_e_r, -58)
+  ENDIF
+endprocedure
+
+procedure edges_e_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(l) OR prevPh(l^) OR prevPh(r) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) THEN
+      VowelStart(mongolian/ve/e_long_s_cor_dor_lab_lat_rho)
+    ELSE
+      VowelStart(mongolian/ve/e_long_s_pal)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    VowelEnding(mongolian/ve/e_long_e_cor_dor_lab_lat_pal_pau_rho_vow, -56)
+  ELSE
+    VowelEnding(mongolian/ve/e_long_e_cor_dor_lab_lat_pal_pau_rho_vow, -56)
+  ENDIF
+  // before ж ч ш: speakers' F2 124 Hz higher at the vowel's last quarter than with the shared piece (same words, 32 pairs)
+  IF nextPh(dZ) OR nextPh(tSh) OR nextPh(S) THEN
+    VowelEnding(mongolian/ve/e_long_e_sh, -56)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) THEN
+      VowelEnding(mongolian/ve/e_long_e_sh, -56)
+    ENDIF
+  ENDIF
+  // after р: speakers' F2 138 Hz lower at the vowel's first quarter than with the shared piece (same words, 131 pairs)
+  IF prevPh(r) THEN
+    VowelStart(mongolian/ve/e_long_s_r)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/e_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/e_long_e_w, -56)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/e_long_e_r, -56)
+  ENDIF
+endprocedure
+
+procedure edges_i_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/i_long_s_cor)
+    ELIF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(r) OR prevPh(l) OR prevPh(l^) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/i_long_s_dor_lab_lat_pal_rho)
+    ELSE
+      VowelStart(mongolian/ve/i_long_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isVowel) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/i_long_e_cor_lab_pal_vow, -54)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/i_long_e_dor, -54)
+    ELSE
+      VowelEnding(mongolian/ve/i_long_e_pau, -54)
+    ENDIF
+  ELSE
+    IF nextPh(isVowel) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/i_long_e_cor_lab_pal_vow, -54)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/i_long_e_dor, -54)
+    ELSE
+      VowelEnding(mongolian/ve/i_long_e_pau, -54)
+    ENDIF
+  ENDIF
+  // before с з ц: speakers' F2 108 Hz lower at the vowel's last quarter than with the shared piece (same words, 39 pairs)
+  IF nextPh(s) OR nextPh(z) OR nextPh(ts) THEN
+    VowelEnding(mongolian/ve/i_long_e_s, -54)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(s) OR next2Ph(z) OR next2Ph(ts) THEN
+      VowelEnding(mongolian/ve/i_long_e_s, -54)
+    ENDIF
+  ENDIF
+  // after р: speakers' F2 86 Hz lower at the vowel's first quarter than with the shared piece (same words, 116 pairs)
+  IF prevPh(r) THEN
+    VowelStart(mongolian/ve/i_long_s_r)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/i_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/i_long_e_w, -54)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/i_long_e_r, -54)
+  ENDIF
+endprocedure
+
+procedure edges_O_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(r) OR prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(l) OR prevPh(l^) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/O_long_s_cor_lab_lat_pal_rho)
+    ELSE
+      VowelStart(mongolian/ve/O_long_s_dor)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/O_long_e_cor_lab, -58)
+    ELIF next2Ph(r) THEN
+      VowelEnding(mongolian/ve/O_long_e_rho, -58)
+    ELIF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/O_long_e_pau, -58)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/O_long_e_dor_pal, -58)
+    ELSE
+      VowelEnding(mongolian/ve/O_long_e_lat, -58)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/O_long_e_cor_lab, -58)
+    ELIF nextPh(r) THEN
+      VowelEnding(mongolian/ve/O_long_e_rho, -58)
+    ELIF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/O_long_e_pau, -58)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/O_long_e_dor_pal, -58)
+    ELSE
+      VowelEnding(mongolian/ve/O_long_e_lat, -58)
+    ENDIF
+  ENDIF
+  // before с з ц: speakers' F2 120 Hz higher at the vowel's last quarter than with the shared piece (same words, 29 pairs)
+  IF nextPh(s) OR nextPh(z) OR nextPh(ts) THEN
+    VowelEnding(mongolian/ve/O_long_e_s, -58)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(s) OR next2Ph(z) OR next2Ph(ts) THEN
+      VowelEnding(mongolian/ve/O_long_e_s, -58)
+    ENDIF
+  ENDIF
+  // before х: speakers' F2 105 Hz lower at the vowel's last quarter than with the shared piece (same words, 26 pairs)
+  IF nextPh(x) OR nextPh(xg) OR nextPh(Gx) THEN
+    VowelEnding(mongolian/ve/O_long_e_x, -58)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) THEN
+      VowelEnding(mongolian/ve/O_long_e_x, -58)
+    ENDIF
+  ENDIF
+  // after х: speakers' F2 143 Hz lower at the vowel's first quarter than with the shared piece (same words, 74 pairs)
+  IF prevPh(x) OR prevPh(xg) OR prevPh(Gx) THEN
+    VowelStart(mongolian/ve/O_long_s_x)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/O_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/O_long_e_w, -58)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/O_long_e_r, -58)
+  ENDIF
+endprocedure
+
+procedure edges_oe_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/oe_long_s_cor_lab_rho)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/oe_long_s_dor)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/oe_long_s_pau)
+    ELSE
+      VowelStart(mongolian/ve/oe_long_s_lat)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) OR next2Ph(r) THEN
+      VowelEnding(mongolian/ve/oe_long_e_lab_rho, -56)
+    ELIF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/oe_long_e_cor_pal, -56)
+    ELIF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/oe_long_e_pau, -56)
+    ELSE
+      VowelEnding(mongolian/ve/oe_long_e_dor_vow, -56)
+    ENDIF
+  ELSE
+    IF nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) OR nextPh(r) THEN
+      VowelEnding(mongolian/ve/oe_long_e_lab_rho, -56)
+    ELIF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/oe_long_e_cor_pal, -56)
+    ELIF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/oe_long_e_pau, -56)
+    ELSE
+      VowelEnding(mongolian/ve/oe_long_e_dor_vow, -56)
+    ENDIF
+  ENDIF
+  // before д т: speakers' F2 105 Hz higher at the vowel's last quarter than with the shared piece (same words, 113 pairs)
+  IF nextPh(d) OR nextPh(d0) OR nextPh(t) OR nextPh(t;) THEN
+    VowelEnding(mongolian/ve/oe_long_e_dt, -56)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(d0) OR next2Ph(t) OR next2Ph(t;) THEN
+      VowelEnding(mongolian/ve/oe_long_e_dt, -56)
+    ENDIF
+  ENDIF
+  // after р: speakers' F2 76 Hz higher at the vowel's first quarter than with the shared piece (same words, 58 pairs)
+  IF prevPh(r) THEN
+    VowelStart(mongolian/ve/oe_long_s_r)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/oe_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/oe_long_e_w, -56)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/oe_long_e_r, -56)
+  ENDIF
+endprocedure
+
+procedure edges_u_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/u_long_s_cor_rho)
+    ELIF prevPh(l) OR prevPh(l^) OR prevPh(isVowel) THEN
+      VowelStart(mongolian/ve/u_long_s_lat_vow)
+    ELIF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/u_long_s_pal)
+    ELIF prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) THEN
+      VowelStart(mongolian/ve/u_long_s_lab)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/u_long_s_dor)
+    ELSE
+      VowelStart(mongolian/ve/u_long_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(isVowel) THEN
+      VowelEnding(mongolian/ve/u_long_e_cor_pal_rho_vow, -58)
+    ELIF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/u_long_e_lat, -58)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/u_long_e_dor_lab, -58)
+    ELSE
+      VowelEnding(mongolian/ve/u_long_e_pau, -58)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(isVowel) THEN
+      VowelEnding(mongolian/ve/u_long_e_cor_pal_rho_vow, -58)
+    ELIF nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/u_long_e_lat, -58)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/u_long_e_dor_lab, -58)
+    ELSE
+      VowelEnding(mongolian/ve/u_long_e_pau, -58)
+    ENDIF
+  ENDIF
+  // before г к: speakers' F2 84 Hz lower at the vowel's last quarter than with the shared piece (same words, 45 pairs)
+  IF nextPh(G) OR nextPh(G2) OR nextPh(G3) OR nextPh(g1) OR nextPh(g2) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(k) THEN
+    VowelEnding(mongolian/ve/u_long_e_gk, -58)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(G) OR next2Ph(G2) OR next2Ph(G3) OR next2Ph(g1) OR next2Ph(g2) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/u_long_e_gk, -58)
+    ENDIF
+  ENDIF
+  // after х: speakers' F2 128 Hz lower at the vowel's first quarter than with the shared piece (same words, 31 pairs)
+  IF prevPh(x) OR prevPh(xg) OR prevPh(Gx) THEN
+    VowelStart(mongolian/ve/u_long_s_x)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/u_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/u_long_e_w, -58)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/u_long_e_r, -58)
+  ENDIF
+endprocedure
+
+procedure edges_y_long
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/y_long_s_cor)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/y_long_s_dor)
+    ELIF prevPh(isVowel) OR prevPh(l) OR prevPh(l^) OR prevPh(r) THEN
+      VowelStart(mongolian/ve/y_long_s_lat_rho_vow)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/y_long_s_pau)
+    ELIF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) THEN
+      VowelStart(mongolian/ve/y_long_s_pal)
+    ELSE
+      VowelStart(mongolian/ve/y_long_s_lab)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/y_long_e_cor, -54)
+    ELIF next2Ph(r) OR next2Ph(isVowel) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/y_long_e_lab_rho_vow, -54)
+    ELIF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/y_long_e_pau, -54)
+    ELIF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/y_long_e_lat, -54)
+    ELSE
+      VowelEnding(mongolian/ve/y_long_e_dor_pal, -54)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/y_long_e_cor, -54)
+    ELIF nextPh(r) OR nextPh(isVowel) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/y_long_e_lab_rho_vow, -54)
+    ELIF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/y_long_e_pau, -54)
+    ELIF nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/y_long_e_lat, -54)
+    ELSE
+      VowelEnding(mongolian/ve/y_long_e_dor_pal, -54)
+    ENDIF
+  ENDIF
+  // before д т: speakers' F2 109 Hz higher at the vowel's last quarter than with the shared piece (same words, 162 pairs)
+  IF nextPh(d) OR nextPh(d0) OR nextPh(t) OR nextPh(t;) THEN
+    VowelEnding(mongolian/ve/y_long_e_dt, -54)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(d0) OR next2Ph(t) OR next2Ph(t;) THEN
+      VowelEnding(mongolian/ve/y_long_e_dt, -54)
+    ENDIF
+  ENDIF
+  // before х: speakers' F2 206 Hz lower at the vowel's last quarter than with the shared piece (same words, 73 pairs)
+  IF nextPh(x) OR nextPh(xg) OR nextPh(Gx) THEN
+    VowelEnding(mongolian/ve/y_long_e_x, -54)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) THEN
+      VowelEnding(mongolian/ve/y_long_e_x, -54)
+    ENDIF
+  ENDIF
+  // after р: speakers' F2 137 Hz lower at the vowel's first quarter than with the shared piece (same words, 56 pairs)
+  IF prevPh(r) THEN
+    VowelStart(mongolian/ve/y_long_s_r)
+  ENDIF
+  // after с з ц: speakers' F2 75 Hz higher at the vowel's first quarter than with the shared piece (same words, 55 pairs)
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) THEN
+    VowelStart(mongolian/ve/y_long_s_s)
+  ENDIF
+  // after х: speakers' F2 199 Hz lower at the vowel's first quarter than with the shared piece (same words, 110 pairs)
+  IF prevPh(x) OR prevPh(xg) OR prevPh(Gx) THEN
+    VowelStart(mongolian/ve/y_long_s_x)
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/y_long_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/y_long_e_w, -54)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/y_long_e_r, -54)
+  ENDIF
+endprocedure
+
+procedure edges_ai_glide
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(j) OR prevPh(J) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) OR prevPh(S) OR prevPh(n^) OR prevPh(i^) OR prevPh(b) OR prevPh(p) OR prevPh(m) OR prevPh(v) OR prevPh(w) OR prevPh(w#) OR prevPh(f) OR prevPh(r) OR prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) OR prevPh(isVowel) OR prevPh(isPause) OR prevPh(l) OR prevPh(l^) THEN
+      VowelStart(mongolian/ve/ai_glide_s_dor_lab_lat_pal_pau_rho_vow)
+    ELSE
+      VowelStart(mongolian/ve/ai_glide_s_cor)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(r) OR next2Ph(isVowel) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/ai_glide_e_dor_lab_rho_vow, -54)
+    ELIF next2Ph(l) OR next2Ph(l^) OR next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) THEN
+      VowelEnding(mongolian/ve/ai_glide_e_cor_lat_pal, -54)
+    ELSE
+      VowelEnding(mongolian/ve/ai_glide_e_pau, -54)
+    ENDIF
+  ELSE
+    IF nextPh(r) OR nextPh(isVowel) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/ai_glide_e_dor_lab_rho_vow, -54)
+    ELIF nextPh(l) OR nextPh(l^) OR nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) THEN
+      VowelEnding(mongolian/ve/ai_glide_e_cor_lat_pal, -54)
+    ELSE
+      VowelEnding(mongolian/ve/ai_glide_e_pau, -54)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/ai_glide_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/ai_glide_e_w, -54)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/ai_glide_e_r, -54)
+  ENDIF
+endprocedure
+
+procedure edges_ei
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    VowelStart(mongolian/ve/ei_s_cor)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/ei_e_pau, -45)
+    ELIF next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) THEN
+      VowelEnding(mongolian/ve/ei_e_lab, -45)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) THEN
+      VowelEnding(mongolian/ve/ei_e_dor, -45)
+    ELSE
+      VowelEnding(mongolian/ve/ei_e_cor, -45)
+    ENDIF
+  ELSE
+    IF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/ei_e_pau, -45)
+    ELIF nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) THEN
+      VowelEnding(mongolian/ve/ei_e_lab, -45)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) THEN
+      VowelEnding(mongolian/ve/ei_e_dor, -45)
+    ELSE
+      VowelEnding(mongolian/ve/ei_e_cor, -45)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/ei_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/ei_e_w, -45)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/ei_e_r, -45)
+  ENDIF
+endprocedure
+
+procedure edges_oi
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/oi_s_cor)
+    ELIF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/oi_s_dor)
+    ELIF prevPh(l) OR prevPh(l^) THEN
+      VowelStart(mongolian/ve/oi_s_lat)
+    ELSE
+      VowelStart(mongolian/ve/oi_s_pau)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/oi_e_pau, -64)
+    ELIF next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(j) OR next2Ph(J) OR next2Ph(dZ) OR next2Ph(tSh) OR next2Ph(S) OR next2Ph(n^) OR next2Ph(i^) OR next2Ph(r) THEN
+      VowelEnding(mongolian/ve/oi_e_dor_pal_rho, -64)
+    ELSE
+      VowelEnding(mongolian/ve/oi_e_cor, -64)
+    ENDIF
+  ELSE
+    IF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/oi_e_pau, -64)
+    ELIF nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(j) OR nextPh(J) OR nextPh(dZ) OR nextPh(tSh) OR nextPh(S) OR nextPh(n^) OR nextPh(i^) OR nextPh(r) THEN
+      VowelEnding(mongolian/ve/oi_e_dor_pal_rho, -64)
+    ELSE
+      VowelEnding(mongolian/ve/oi_e_cor, -64)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/oi_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/oi_e_w, -64)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/oi_e_r, -64)
+  ENDIF
+endprocedure
+
+procedure edges_ui
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    VowelStart(mongolian/ve/ui_s_dor)
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(d) OR next2Ph(t) OR next2Ph(n) OR next2Ph(s) OR next2Ph(z) OR next2Ph(ts) OR next2Ph(d0) OR next2Ph(t;) OR next2Ph(N) THEN
+      VowelEnding(mongolian/ve/ui_e_cor, -64)
+    ELSE
+      VowelEnding(mongolian/ve/ui_e_dor, -64)
+    ENDIF
+  ELSE
+    IF nextPh(d) OR nextPh(t) OR nextPh(n) OR nextPh(s) OR nextPh(z) OR nextPh(ts) OR nextPh(d0) OR nextPh(t;) OR nextPh(N) THEN
+      VowelEnding(mongolian/ve/ui_e_cor, -64)
+    ELSE
+      VowelEnding(mongolian/ve/ui_e_dor, -64)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/ui_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/ui_e_w, -64)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/ui_e_r, -64)
+  ENDIF
+endprocedure
+
+procedure edges_yi
+  IF NOT prevPh(j) AND NOT prevPh(J) AND NOT prevPh(l) AND NOT prevPh(m) AND NOT prevPh(n) AND NOT prevPh(n^) AND NOT prevPh(N) AND NOT prevPh(w) THEN
+    IF prevPh(G) OR prevPh(g1) OR prevPh(G2) OR prevPh(g2) OR prevPh(G3) OR prevPh(g3) OR prevPh(Gq) OR prevPh(g) OR prevPh(x) OR prevPh(xg) OR prevPh(Gx) OR prevPh(k) THEN
+      VowelStart(mongolian/ve/yi_s_dor)
+    ELIF prevPh(isPause) THEN
+      VowelStart(mongolian/ve/yi_s_pau)
+    ELIF prevPh(d) OR prevPh(t) OR prevPh(tN) OR prevPh(n) OR prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(d0) OR prevPh(t;) OR prevPh(N) THEN
+      VowelStart(mongolian/ve/yi_s_cor)
+    ELSE
+      VowelStart(mongolian/ve/yi_s_vow)
+    ENDIF
+  ENDIF
+  IF nextPh(_|) THEN
+    IF next2Ph(isPause) THEN
+      VowelEnding(mongolian/ve/yi_e_pau, -64)
+    ELIF next2Ph(l) OR next2Ph(l^) THEN
+      VowelEnding(mongolian/ve/yi_e_lat, -64)
+    ELIF next2Ph(b) OR next2Ph(p) OR next2Ph(m) OR next2Ph(v) OR next2Ph(w) OR next2Ph(w#) OR next2Ph(f) OR next2Ph(G) OR next2Ph(g1) OR next2Ph(G2) OR next2Ph(g2) OR next2Ph(G3) OR next2Ph(g3) OR next2Ph(Gq) OR next2Ph(g) OR next2Ph(x) OR next2Ph(xg) OR next2Ph(Gx) OR next2Ph(k) OR next2Ph(isVowel) THEN
+      VowelEnding(mongolian/ve/yi_e_dor_lab_vow, -64)
+    ELSE
+      VowelEnding(mongolian/ve/yi_e_cor, -64)
+    ENDIF
+  ELSE
+    IF nextPh(isPause) THEN
+      VowelEnding(mongolian/ve/yi_e_pau, -64)
+    ELIF nextPh(l) OR nextPh(l^) THEN
+      VowelEnding(mongolian/ve/yi_e_lat, -64)
+    ELIF nextPh(b) OR nextPh(p) OR nextPh(m) OR nextPh(v) OR nextPh(w) OR nextPh(w#) OR nextPh(f) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) OR nextPh(g) OR nextPh(x) OR nextPh(xg) OR nextPh(Gx) OR nextPh(k) OR nextPh(isVowel) THEN
+      VowelEnding(mongolian/ve/yi_e_dor_lab_vow, -64)
+    ELSE
+      VowelEnding(mongolian/ve/yi_e_cor, -64)
+    ENDIF
+  ENDIF
+  IF prevPh(isPause) THEN
+    VowelStart(mongolian/ve/yi_s_onset)
+  ENDIF
+  IF nextPh(w) OR nextPh(w#) OR nextPh(v) THEN
+    VowelEnding(mongolian/ve/yi_e_w, -64)
+  ENDIF
+  IF nextPh(r) THEN
+    VowelEnding(mongolian/ve/yi_e_r, -64)
+  ENDIF
+endprocedure
+
 phoneme a
   ipa a
-  vwl starttype #a endtype #a
-  length 150
+  vwl flag2 starttype #a endtype #a
+  length 80   // after a consonant: speaker 50 ms (aligner; 80 at 101, 70 at 87)
   ChangeIfUnstressed(a#)
-  FMT(mongolian/a)
+  // a vowel that starts a word is 20-60 ms longer than after a consonant in the speaker's words, not in espeak's
+  IF thisPh(isWordStart) THEN
+    length 100   // speaker 80 ms word-initially (aligner; 100 at 124)
+  ENDIF
+  IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
+    length 105   // та, за: the speaker's word-final stressed а is 100 ms (aligner; 140 at 138)
+  ENDIF
+  CALL edges_a
+  FMT(mongolian/ve/a, 107)
 endphoneme
 
-// Reduced a in unstressed positions (same quality, just shorter)
 phoneme a#
-  ipa a
-  vwl starttype #a endtype #a
-  length 100
-  FMT(mongolian/a)
+  ipa aU+0306
+  vwl flag2 starttype #a endtype #a
+  length 82   // later syllables: speaker 30-50 ms (aligner; 50-80 at 86)
+  CALL edges_a_red
+  FMT(mongolian/ve/a_red, 110)
 endphoneme
 
-// e /e/ - front mid unrounded
 phoneme e
   ipa e
-  vwl starttype #e endtype #e
-  length 150
+  vwl flag1 starttype #e endtype #e
+  length 80   // after a consonant: speaker 60 ms (aligner; 80 at 88)
   ChangeIfUnstressed(e#)
-  FMT(mongolian/e)
+  IF thisPh(isWordStart) THEN
+    length 110   // speaker 100 ms word-initially (aligner; 120 at 128)
+  ENDIF
+  IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
+    length 110   // вэ, бэ: speakers hold this э 110 and 170 ms (23 tokens of 18 speakers, 8 of 7); 120 and 173 here
+  ENDIF
+  CALL edges_e
+  FMT(mongolian/ve/e, 88)
 endphoneme
 
-// Reduced e (same quality, just shorter)
 phoneme e#
-  ipa e
-  vwl starttype #e endtype #e
-  length 100
-  FMT(mongolian/e)
+  ipa eU+0306
+  vwl flag1 starttype #e endtype #e
+  length 62   // speaker 60 ms (aligner; 80 at 65)
+  CALL edges_e_red
+  FMT(mongolian/ve/e_red, 99)
 endphoneme
 
-// i /i/ - front close unrounded (vowel-harmony neutral)
+// е after the glide where the sound stays [je] (Европ, объект, -ие): WikiPron writes [jɵ] (8:1).
+phoneme e8
+  ChangeIfUnstressed(e8#)
+  CALL e
+  ipa ɵ
+endphoneme
+
+phoneme e8#
+  CALL e#
+  ipa ɵU+0306
+endphoneme
+
+// е after a consonant in loanwords (ресторан, грек): sounds as э, WikiPron writes it [ʲɵ] (88:9),
+// after с з ц ш ж ч as [jɵ] (секс, бульдозер).
+phoneme e^
+  ChangeIfUnstressed(e^#)
+  CALL e
+  ipa ʲɵ
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) THEN
+    ipa jɵ
+  ENDIF
+endphoneme
+
+phoneme e^#
+  CALL e#
+  ipa ʲɵU+0306
+  IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) THEN
+    ipa jɵU+0306
+  ENDIF
+endphoneme
+
 phoneme i
   ipa i
   vwl starttype #i endtype #i
-  length 140
+  length 74   // after a consonant: speaker 50 ms (aligner; 70 at 80)
   ChangeIfUnstressed(i#)
-  FMT(mongolian/i)
+  IF thisPh(isWordStart) THEN
+    length 119   // speaker 89 ms word-initially, 50 measured
+  ENDIF
+  IF thisPh(isWordEnd) AND thisPh(isFirstVowel) THEN
+    length 100   // би, чи: speakers hold this и 100 and 80 ms (98 tokens of 43 speakers, 24 of 19); 114 and 110 here
+  ENDIF
+  CALL edges_i
+  FMT(mongolian/ve/i, 97)
 endphoneme
 
-// Reduced i (same quality, just shorter)
 phoneme i#
-  ipa i
+  ipa iU+0306
   vwl starttype #i endtype #i
-  length 95
-  FMT(mongolian/i)
+  length 65   // speaker 50 ms (aligner; 80 at 76)
+  IF thisPh(isWordEnd) THEN
+    length 115   // speaker 80 ms word-finally (aligner; 60 at 85)
+  ENDIF
+  CALL edges_i_red
+  FMT(mongolian/ve/i_red, 96)
 endphoneme
 
-// O /O/ - back mid-open rounded
 phoneme O
-  ipa O
-  vwl starttype #o endtype #o
-  length 150
+  ipa ɔ
+  vwl flag2 starttype #o endtype #o
+  length 80   // after a consonant: speaker 60 ms (aligner; 80-90 at 88)
   ChangeIfUnstressed(O#)
-  FMT(mongolian/O)
+  IF thisPh(isWordStart) THEN
+    length 117   // speaker 89 ms word-initially, 60 measured
+  ENDIF
+  CALL edges_O
+  FMT(mongolian/ve/O, 91)
 endphoneme
 
-// Reduced O (same quality, just shorter)
 phoneme O#
-  ipa O
-  vwl starttype #o endtype #o
-  length 100
-  FMT(mongolian/O)
+  ipa ɔU+0306
+  vwl flag2 starttype #o endtype #o
+  length 60   // speaker 60 ms (aligner; 80 at 62)
+  CALL edges_O_red
+  FMT(mongolian/ve/O_red, 90)
 endphoneme
 
-// 8 /8/ - front mid rounded (+ATR), Khalkha /ɵ/
 phoneme 8
-  ipa 8
-  vwl starttype #o endtype #o
-  length 150
+  ipa ɵ
+  vwl flag1 starttype #o endtype #o
+  length 80   // after a consonant: speaker 50 ms (aligner; 70 at 88)
   ChangeIfUnstressed(8#)
-  FMT(mongolian/oe)
+  IF thisPh(isWordStart) THEN
+    length 107   // speaker 79 ms word-initially, 60 measured
+  ENDIF
+  CALL edges_oe
+  FMT(mongolian/ve/oe, 105)
 endphoneme
 
-// Reduced 8 (same quality, just shorter)
 phoneme 8#
-  ipa 8
-  vwl starttype #o endtype #o
-  length 100
-  FMT(mongolian/oe)
+  ipa ɵU+0306
+  vwl flag1 starttype #o endtype #o
+  length 72   // speaker 50 ms (aligner; 70 at 80)
+  CALL edges_oe_red
+  FMT(mongolian/ve/oe_red, 118)
 endphoneme
 
-// U /U/ - back near-close rounded (-ATR)
+// у before ай (гуай) is the onset of the rising diphthong уай, written [uɛː] by WikiPron (16:0); the sound is ʊ.
 phoneme U
-  ipa U
-  vwl starttype #u endtype #u
-  length 150
+  ipa ʊ
+  vwl flag2 starttype #u endtype #u
+  length 70   // after a consonant: speaker 50 ms (aligner; 80 at 88, 70 at 76)
+  IF nextPh(aI) THEN
+    ipa u
+  ENDIF
   ChangeIfUnstressed(U#)
-  FMT(mongolian/u)
+  IF thisPh(isWordStart) THEN
+    length 98   // speaker 70 ms word-initially, 60 measured
+  ENDIF
+  CALL edges_u
+  FMT(mongolian/ve/u, 73)
 endphoneme
 
-// Reduced U (same quality, just shorter)
 phoneme U#
-  ipa U
-  vwl starttype #u endtype #u
-  length 100
-  FMT(mongolian/u)
+  ipa ʊU+0306
+  vwl flag2 starttype #u endtype #u
+  length 70   // speaker 50 ms (aligner; 75 at 65)
+  IF nextPh(aI) THEN
+    ipa uU+0306
+  ENDIF
+  CALL edges_u_red
+  FMT(mongolian/ve/u_red)
 endphoneme
 
-// y /u/ - front close rounded (+ATR) (Mongolian u with umlaut)
 phoneme y
   ipa u
-  vwl starttype #u endtype #u
-  length 140
+  vwl flag1 starttype #u endtype #u
+  length 74   // after a consonant: speaker 50 ms (aligner; 70 at 80)
   ChangeIfUnstressed(y#)
-  FMT(mongolian/y)
+  IF thisPh(isWordStart) THEN
+    length 91   // speaker 80 ms word-initially, 69 measured
+  ENDIF
+  CALL edges_y
+  FMT(mongolian/ve/y, 101)
 endphoneme
 
-// Reduced y (same quality, just shorter)
 phoneme y#
-  ipa u
-  vwl starttype #u endtype #u
-  length 95
-  FMT(mongolian/y)
+  ipa uU+0306
+  vwl flag1 starttype #u endtype #u
+  length 70   // speaker 50 ms (aligner; 70 at 76)
+  CALL edges_y_red
+  FMT(mongolian/ve/y_red)
 endphoneme
 
-
-// -- LONG VOWELS --------------------------------------------------
-// Approximately 2.2x short vowel duration.
+// Long vowels: about twice the short length.
 
 phoneme a:
-  ipa a:
-  vwl starttype #a endtype #a
-  length 270
-  FMT(mongolian/a_long)
+  ipa aː
+  vwl flag2 starttype #a endtype #a
+  length 146
+  // the word-final lengths of аа өө уу үү hold before a pause only: inside a phrase speakers' are 70-110 ms, no longer
+  // than before a consonant inside a word (85 speakers; held everywhere they were 150-160 ms)
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
+    length 185   // word-final аа: speaker 140 ms (aligner; 110 at 146)
+  ENDIF
+  CALL edges_a_long
+  FMT(mongolian/ve/a_long, 138)
 endphoneme
 
 phoneme e:
-  ipa e:
-  vwl starttype #e endtype #e
-  length 260
-  FMT(mongolian/e_long)
+  ipa eː
+  vwl flag1 starttype #e endtype #e
+  length 155   // 1.5 times э inside a word (the male speakers 1.6 times, 90 against 50 ms; at 139 it was 1.24 times); at 170
+  // it lasted 120-130 ms before a consonant, over the 115-120 ms that the longest quarter of 85 speakers' ээ starts at
+  IF thisPh(isWordEnd) THEN
+    length 105   // word-final ээ: speaker 130 ms (aligner; 170 at 139)
+  ENDIF
+  CALL edges_e_long
+  FMT(mongolian/ve/e_long, 98)
 endphoneme
 
 phoneme i:
-  ipa i:
+  ipa iː
   vwl starttype #i endtype #i
-  length 250
-  FMT(mongolian/i_long)
+  length 136
+  IF thisPh(isWordStart) THEN
+    length 195   // speaker 169 ms word-initially, 110 measured
+  ENDIF
+  CALL edges_i_long
+  FMT(mongolian/ve/i_long, 94)
+endphoneme
+
+// ы after the first syllable (-ын -ыг -ны). WikiPron writes it [i] (174 of 184 words), yet it is no reduced vowel:
+// speakers hold it 70 ms in -ын -ыг, like ий in -ийн -ийг (60, 90 ms), where a reduced vowel takes 30-40 ms.
+phoneme i2
+  CALL i:
+  ipa i
 endphoneme
 
 phoneme O:
-  ipa O:
-  vwl starttype #o endtype #o
-  length 270
-  FMT(mongolian/O_long)
+  ipa oː
+  vwl flag2 starttype #o endtype #o
+  length 146
+  CALL edges_O_long
+  FMT(mongolian/ve/O_long, 109)
 endphoneme
 
 phoneme 8:
-  ipa 8:
-  vwl starttype #o endtype #o
-  length 260
-  FMT(mongolian/oe_long)
+  ipa ɵː
+  vwl flag1 starttype #o endtype #o
+  length 139
+  IF thisPh(isWordStart) THEN
+    length 188   // speaker 169 ms word-initially, 120 measured
+  ENDIF
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
+    length 185   // word-final өө: speaker 120 ms (aligner; 90 at 139)
+  ENDIF
+  CALL edges_oe_long
+  FMT(mongolian/ve/oe_long, 123)
 endphoneme
 
 phoneme U:
-  ipa U:
-  vwl starttype #u endtype #u
-  length 270
-  FMT(mongolian/u_long)
+  ipa ʊː
+  vwl flag2 starttype #u endtype #u
+  length 146
+  IF thisPh(isWordStart) THEN
+    length 157   // speaker 160 ms word-initially, 149 measured
+  ENDIF
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
+    length 168   // word-final уу: speaker 140 ms (aligner; 120 at 146)
+  ENDIF
+  CALL edges_u_long
+  // u_long's first formant peak is at 380 Hz, not the narrator's 324: 72 male Common Voice speakers have 428 at the
+  // centre (the narrator 331), and уу in a first syllable was recognised 76 % of the time, not 70 (81, not 68, on
+  // other speakers' sentences), үү as often as before
+  FMT(mongolian/ve/u_long, 83)
 endphoneme
 
 phoneme y:
-  ipa u:
-  vwl starttype #u endtype #u
-  length 250
-  FMT(mongolian/y_long)
+  ipa uː
+  vwl flag1 starttype #u endtype #u
+  length 136
+  IF thisPh(isWordStart) THEN
+    length 146   // speaker 150 ms word-initially, 140 measured
+  ENDIF
+  IF NOT thisPh(isFirstVowel) THEN
+    length 85   // later syllables (-гүй, хүмүүс): speaker 90 ms (aligner; 120 at 136, 110 at 102)
+  ENDIF
+  IF thisPh(isWordEnd) AND nextPh(isPause) AND next2Ph(isPause) THEN
+    length 157   // word-final үү: speaker 150 ms (aligner; 130 at 136)
+  ENDIF
+  CALL edges_y_long
+  FMT(mongolian/ve/y_long, 87)
 endphoneme
 
+// Diphthongs
 
-// -- DIPHTHONGS ---------------------------------------------------
-
-// ai /ai/
 phoneme aI
-  ipa ai
-  vwl starttype #a endtype #i
-  length 240
+  ipa ɛː
+  vwl flag2 starttype #a endtype #i
+  length 133
+  IF thisPh(isWordStart) THEN
+    length 193   // speaker 149 ms word-initially, 89 measured
+  ENDIF
+  IF thisPh(isWordEnd) AND NOT thisPh(isFirstVowel) THEN
+    length 115   // word-final ай after the first syllable: speaker 120 ms (aligner; 140 at 133)
+  ENDIF
+  CALL edges_ai_glide
+  FMT(mongolian/ve/ai_glide, 112)   // a_pal gliding toward [i] at the end (speaker F1 545>445, F2 1674>1875 Hz)
+endphoneme
+
+phoneme eI
+  ipa ei
+  vwl flag1 starttype #e endtype #i
+  length 122
+  CALL edges_ei
+  FMT(mongolian/ve/ei, 107)
+endphoneme
+
+phoneme OI
+  ipa ɔi
+  vwl flag2 starttype #o endtype #i
+  length 160   // the reference speaker's diphthongs are as long as his long vowels
+  IF thisPh(isWordStart) THEN
+    length 180   // speaker 140 ms word-initially, 120 measured
+  ENDIF
+  CALL edges_oi
+  FMT(mongolian/ve/oi)
+endphoneme
+
+phoneme UI
+  ipa ʊi
+  vwl flag2 starttype #u endtype #i
+  length 160   // the reference speaker's diphthongs are as long as his long vowels
+  CALL edges_ui
+  FMT(mongolian/ve/ui)
+endphoneme
+
+// а о before a palatalised consonant (Cь), fitted to the narrator: short а is fronted
+// throughout, long аа and о glide toward [i] like ай ой.
+
+phoneme &
+  ipa a
+  vwl flag2 starttype #e endtype #e
+  length 88
+  FMT(mongolian/a_pal)
+endphoneme
+
+// я after м н (мянга, нягт): speakers release the nasal straight into a front vowel that opens, its second
+// formant at 2000 Hz at the release and 1700 Hz 80 ms later (85 speakers, 112 tokens). ja_pal is a_pal that
+// starts there. As a glide and а (J a) a recognizer heard the word without its nasal (мянга as янга).
+phoneme &^
+  ipa ʲa
+  vwl flag2 starttype #e endtype #e
+  length 125
+  FMT(mongolian/ja_pal)
+endphoneme
+
+phoneme &:
+  ipa aː
+  vwl flag2 starttype #a endtype #i
+  length 146
   FMT(mongolian/ai)
 endphoneme
 
-// ei /ei/
-phoneme eI
-  ipa ei
-  vwl starttype #e endtype #i
-  length 220
-  FMT(mongolian/ei)
+// ёо after the glide: sounds as оо, WikiPron writes it [ɔː] (овъёос, соёо, томьёо: 15:0) where оо is mostly [oː].
+phoneme O:^
+  CALL O:
+  ipa ɔː
 endphoneme
 
-// Oi /Oi/
-phoneme OI
-  ipa Oi
-  vwl starttype #o endtype #i
-  length 240
+phoneme O&
+  ipa ɔ
+  vwl flag2 starttype #o endtype #i
+  length 88
   FMT(mongolian/oi)
 endphoneme
 
-// Ui /Ui/
-phoneme UI
-  ipa Ui
-  vwl starttype #u endtype #i
-  length 230
-  FMT(mongolian/ui)
+phoneme O&:
+  ipa oː
+  vwl flag2 starttype #o endtype #i
+  length 146
+  FMT(mongolian/oi)
 endphoneme
 
+// Consonants not defined here come from base1. Targets are measured on natural Khalkha speech.
+// The mn word gap puts a short pause after every word: a real pause shows as two
+// (nextPh and next2Ph), and the next word's first sound is next2Ph.
 
-// ============================================================
-//  Consonants
-//
-//  base1 inherited: b, d, p, t, k, m, n, N, s, z, S, f, v,
-//                   j, tS, dZ
-//
-//  Mongolian-specific overrides below:
-//    g - softer velar stop with prevoicing support
-//    l - voiced lateral fricative /lateralFric/ (Khalkha feature)
-//    r - apical alveolar trill
-//    x - voiceless velar fricative (very frequent)
-//    ts - voiceless alveolar affricate (imported)
-// ============================================================
+// г: uvular in back-vowel words (burst about 1.3 kHz, no F2 transition), velar in front-vowel
+// words (about 2.3 kHz). Voiceless unaspirated stop after a pause (VOT about 20 ms), voiced
+// approximant between voiced sounds, weak and mostly unreleased before a consonant.
+// After the aspirated т WikiPron writes the unaspirated г as [ɢ] [ɡ] (даатгал, бэлтгэл, нийтгэх, сэтгүүл: 10:3).
+// The releases of г carry no more noise above 2.5 kHz than speakers': q_burst, q_burst_round and q_once are
+// ustop/q and ustop/q_u with 8 dB less from 3 kHz up, g_burst has 8 dB less from 3 kHz and 11 dB less from 5 kHz.
+// The strongest 20 ms of speakers' г lies 27 and 32 dB under their vowels in 2.5-4.5 and 4.5-7.5 kHz before a vowel
+// of a back word, 24 and 28 dB at the start of one, 26 and 34 dB at the start of a front word (85 speakers, 4400
+// tokens); the unfiltered releases were 7 to 11 dB over that and were heard as a noise behind the voice.
+phoneme G      // back stop
+  ipa k
+  IF prevPh(t) OR prevPh(tN) THEN
+    ipa ɢ
+  ENDIF
+  vls uvl stp prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  IF nextPh(_|) THEN
+    // word-final before a vowel-initial word (уг угсаа), narrator (18): voiced through, 60 ms, hardly a burst (0.8-1.5 kHz
+    // -40 dB re the vowel); the silent closure with the full burst (-17 dB) was heard as л р
+    CALL breathless_fading_closure
+    WAV(mongolian/q_burst, 50)
+  ENDIF
+  IF PreVoicing THEN
+    // a word-initial г inside a phrase (after word_gap's _|) has a voiced closure in the reference speaker,
+    // after a pause it has none
+    IF prevPh(_|) THEN
+      FMT(mongolian/closure_g)
+    ENDIF
+    FMT(mongolian/closure_g, 1)
+  ENDIF
+  IF nextPh(#u) OR nextPh(#o) THEN
+    WAV(mongolian/q_burst_round, 140)
+  ENDIF
+  WAV(mongolian/q_burst, 130)
+endphoneme
 
-// g - voiced velar stop, softer release
+phoneme g1     // front stop
+  ipa k
+  IF prevPh(t) OR prevPh(tN) THEN
+    ipa ɡ
+  ENDIF
+  vls vel stp prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=1800 -100 0  f3=-100 80
+  Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  IF nextPh(_|) THEN   // as G; with the burst under 60 the front г was heard as н (хөрөнгийг, иаковыг)
+    CALL breathless_fading_closure
+    WAV(mongolian/g_burst, 80)
+  ENDIF
+  IF PreVoicing THEN
+    IF prevPh(_|) THEN   // as G
+      FMT(mongolian/closure_g)
+    ENDIF
+    FMT(mongolian/closure_g, 1)
+  ENDIF
+  IF nextPh(#u) OR nextPh(#o) THEN
+    WAV(mongolian/g_burst_round, 120)
+  ENDIF
+  WAV(mongolian/g_burst, 125)   // speakers' front г at a word start: 0.6-2.5 kHz -20 dB re the vowel, above 2.5 kHz -26; at 150 it was 6 and 2 dB over
+endphoneme
+
+// WikiPron writes г between vowels as [ɣ] after a short vowel or a diphthong written V+i (184:37), and as [k]
+// after a long vowel or ай [ɛː] (129:0).
+phoneme G2     // back, between voiced sounds
+  ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
+  vcd uvl stp prevoice   // voiced through after р л н в: speakers are not silent there (lowest level 17 dB under the vowel, 300 tokens)
+  lengthmod 5
+  Vowelin  f1=0  f2=1600 -100 -50  f3=-150 80
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  IF PreVoicing THEN
+    FMT(mongolian/closure_g, 150)
+  ENDIF
+  FMT(g/g, 150) addWav(mongolian/q_once, 120)   // at 60 the release was too weak to tell г from б (дагуу, хагас: a recognizer got 20 of 53 words right, 26 at 120)
+endphoneme
+
+phoneme g2     // front, between voiced sounds
+  ipa k
+  IF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ipa ɣ
+    IF prevPh(a:) OR prevPh(e:) OR prevPh(i:) OR prevPh(O:) OR prevPh(8:) OR prevPh(U:) OR prevPh(y:) THEN
+      ipa k
+    ELIF prevPh(aI) OR prevPh(&:) OR prevPh(O&:) THEN
+      ipa k
+    ENDIF
+  ENDIF
+  vcd vel stp prevoice   // as G2
+  lengthmod 5
+  Vowelin  f1=0  f2=1800 -100 50  f3=-100 80
+  Vowelout f1=0  f2=2300 0 150  f3=-100 80
+  // no voiced closure before it and half the noise: speakers' front г between voiced sounds is a continuant (40 ms at
+  // 5 dB under the vowels, 29 dB less above 2.5 kHz; 85 speakers). With the closure's dip to -19 dB a recognizer wrote
+  // д for it 47 times in 200 sentences, without it 11
+  FMT(g/g, 150) addWav(mongolian/g_mid, 75)
+endphoneme
+
+phoneme G3     // back, before a consonant
+  ipa k
+  vls uvl stp prevoice
+  lengthmod 2
+  Vowelout f1=0  f2=1350 -50 0  f3=-150 80
+  CALL breathless_fading_closure
+  IF thisPh(isWordEnd) THEN
+    // the narrator's word-final г (байгааг, толгойг) ends in a 20-30 ms burst at 1.5-2.5 kHz, a velar [k] as WikiPron
+    // writes it; ustop/q at 90 (16 ms, uvular) was heard as д (г at a word end 31 -> 25 of 600 sentences with g_burst 150)
+    IF prevPh(U) OR prevPh(U:) OR prevPh(O) OR prevPh(O:) OR prevPh(O#) THEN
+      // after о у the narrator's burst is low: 0.8-1.5 kHz -28 dB re the vowel, 1.5-2.5 kHz -39 (91 tokens); g_burst put
+      // 1.5-2.5 kHz at -21, as bright as his д (бог heard as бод)
+      WAV(mongolian/g_burst_round, 65)
+    ENDIF
+    // 85 speakers' word-final г: its strongest 20 ms lies 18 to 24 dB under the vowel at 0.6-2.5 kHz and 30 to 32 dB
+    // at 2.5-4.5 kHz (770 tokens); at 150 the burst was 4 to 10 and 6 to 8 dB over that, a click after the word
+    WAV(mongolian/g_burst, 80)
+  ENDIF
+  WAV(mongolian/q_burst, 90)   // word-final г was nearly silent at 24 (байгааг heard as байгаад, байгаан)
+endphoneme
+
+phoneme g3     // front, before a consonant or at the end
+  ipa k
+  vls vel stp prevoice
+  lengthmod 2
+  Vowelout f1=0  f2=2300 0 50  f3=-100 80
+  CALL fading_closure
+  IF thisPh(isWordEnd) THEN
+    WAV(mongolian/g_burst, 80)   // as G3
+  ENDIF
+  WAV(mongolian/g_burst, 90)   // as for G3: at 30 the release was nearly silent
+endphoneme
+
+// г between a vowel and a dropped final а о у (mn_rules: бага, дуудлага) sounds as G2; WikiPron writes it
+// [ɢ] after the stressed first vowel (бага, буга, хага) and [ɣ] after an unstressed one (аллага, орлого,
+// байгууллага: 4:1), where a written final г is [k] (ааг, -ыг: 105:23).
+phoneme Gq
+  CALL G2
+  ipa ɢ
+  IF NOT prevPh(isStressed) THEN
+    ipa ɣ
+  ENDIF
+endphoneme
+
+// Place from vowel harmony, manner from position.
 phoneme g
   vcd vel stp
-  voicingswitch k
-  lengthmod 5
-  Vowelin f1=2  f2=2300 200 300  f3=-300 80
-  Vowelout f1=2  f2=2300 250 300  f3=-300 80 brk
-
-  IF PreVoicing THEN
-    FMT(g/xg)
+  IF thisPh(isWordEnd) AND nextPh(isVowel) THEN
+    // a word-final г before a vowel-initial word stays a stop (WikiPron [k]); the between-vowels variants were heard as
+    // л н б (шиг их, уг Уг, нарыг авч)
+    IF prevVowel(isFlag2) THEN
+      ChangePhoneme(G)
+    ENDIF
+    ChangePhoneme(g1)
+  ELIF nextVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) AND prevPh(isVoiced) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(G2)
+  ELIF nextVowel(isFlag2) THEN
+    ChangePhoneme(G)
+  ELIF nextVowel(isFlag1) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) AND prevPh(isVoiced) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextVowel(isFlag1) THEN
+    ChangePhoneme(g1)
+  ELIF prevVowel(isFlag2) AND prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF prevVowel(isFlag2) AND prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(G2)
+  ELIF prevVowel(isFlag2) AND nextPh(isNotVowel) THEN
+    ChangePhoneme(G3)   // also before a pause: the word-final burst of G3 is the narrator's
+  ELIF prevVowel(isFlag2) THEN
+    ChangePhoneme(G)
+  ELIF prevPh(isVowel) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF prevPh(isLiquid) AND nextPh(isVowel) THEN
+    ChangePhoneme(g2)
+  ELIF nextPh(isVowel) THEN
+    ChangePhoneme(g1)
+  ELSE
+    ChangePhoneme(g3)
   ENDIF
-  IF nextPh(isPause2) THEN
-    FMT(g/g_) addWav(x/g_)
-  ENDIF
-  FMT(g/g) addWav(x/g2, 100)
 endphoneme
 
-// l - voiced lateral fricative (characteristic of Khalkha)
+// л: lateral with frication noise, chosen by a native listener over base1's l and L.
+// Onset about 10 dB below the vowel, half-voiced after a voiceless consonant; word-final
+// л is louder before the next word and longer before a pause.
 phoneme l
-  ipa l
+  ipa ɮ
   liquid
   lengthmod 7
 
   NextVowelStarts
-    VowelStart(l/l@)
-    VowelStart(l/la)
-    VowelStart(l/le)
-    VowelStart(l/li)
-    VowelStart(l/lo)
-    VowelStart(l/lu)
+    VowelStart(mongolian/l@)
+    VowelStart(mongolian/la)
+    VowelStart(mongolian/le)
+    VowelStart(mongolian/li)
+    VowelStart(mongolian/lo)
+    VowelStart(mongolian/lu)
   EndSwitch
 
+  IF prevPh(isVowel) THEN
+    VowelEnding(l/xl, -40)
+  ENDIF
+
+  // l_noise was equalised to the speaker's л (1-3.5 kHz 4-8 dB down, where it sounded like х); its addWav levels x1.5 make up the 3.6 dB it lost
   IF prevPh(isPause) THEN
-    FMT(l/_l)
+    length 110
+    FMT(mongolian/sonorant/_l, 35) addWav(mongolian/l_noise, 52)
+  ELIF thisPh(isWordStart) THEN
+    length 105   // word-initial л: speaker 115 ms (aligner; 55 at 52-70)
+    FMT(mongolian/sonorant/l@, 20) addWav(mongolian/l_noise, 60)   // periodicity: speaker 0.45 word-initially (0.64 at 50/8, 0.60 at 30/30)
+  ELIF prevPh(isVStop) THEN
+    FMT(mongolian/sonorant/l@, 12) addWav(mongolian/l_noise, 68)
+  ELIF prevPh(isNotVowel) AND NOT prevPh(isVoiced) THEN
+    FMT(mongolian/sonorant/l@, 12) addWav(mongolian/l_noise, 68)
+  ELIF nextPh(isPause) AND next2Ph(isPause) THEN
+    length 110   // the speaker's л before a pause is 95 ms (200 gave about twice that)
+    FMT(mongolian/sonorant/l_, 80) addWav(mongolian/l_noise, 136)   // 6 dB up: it was 6 dB under the narrator's (-14 vs -8 dB re the vowel)
+  ELIF thisPh(isWordEnd) THEN
+    length 95   // the speaker's word-final л is 80 ms (aligner; 50 at 70 voiced, 95 at 110 with noise)
+    FMT(mongolian/sonorant/l_, 80) addWav(mongolian/l_noise, 96)   // 4 dB up as before a pause; periodicity: speaker 0.48 word-finally (0.73 at 160/12, 0.66 at 80/30)
+  ELIF nextPh(l) THEN
+    // лл is one friction: 85 speakers' is 105 ms (their л 80), voiceless (periodicity 0.2-0.3, under 600 Hz 21-25 dB
+    // under the vowel), and its noise falls 4 dB inside it at most. As the л before a consonant and a voiced second
+    // л the noise fell 14 dB after 40 ms and came back: two sounds, ажилладаг heard as ажигладаг. Longer, with a
+    // first half of 67 ms (one narrator's лл is 178 ms), a recognizer wrote лх
+    FMT(mongolian/sonorant/l_, 25) addWav(mongolian/l_noise, 136)
+  ELIF nextPh(d) THEN
+    // before д the narrator's л stays voiced (241 tokens: 2.5-8 kHz -29..-31 dB re the vowel, periodicity 0.5); with the
+    // noise it has before other consonants (-18..-20 dB) word-final лд was heard as лт (илд, сэтгэлд)
+    FMT(mongolian/sonorant/l_, 60) addWav(mongolian/l_noise, 45)
+  ELIF nextPh(t) THEN
+    // before т it is voiceless (narrator, 162 tokens: periodicity 0.3, 0.3-0.8 kHz 4 dB under his л before д). With the
+    // voicing of the other consonants (50) алтан was picked as алдан: margin -3.4, at 25 -2.5, at 10 -0.3
+    FMT(mongolian/sonorant/l_, 10) addWav(mongolian/l_noise, 136)
   ELIF nextPh(isNotVowel) THEN
-    FMT(l/l_)
+    FMT(mongolian/sonorant/l_, 50) addWav(mongolian/l_noise, 136)   // 6 dB up: it was 7 dB under the narrator's (-16 vs -9 dB re the vowel); periodicity: speaker 0.32 before a consonant (0.64 at 100/9, 0.44 at 40/40)
+  ELIF prevPh(l) THEN
+    FMT(mongolian/sonorant/l@, 12) addWav(mongolian/l_noise, 120)   // the second half of лл: the same friction
+  ELIF prevPh(isVowel) THEN
+    // between vowels the speaker's л is 60 ms (70 measured 80, heard as лл: долоо, болоод, галан)
+    length 70   // between vowels: shorter than this it was heard as the р tap (л -> р 17 of 600 sentences)
+    // mostly frication: Ueta 2022 found л between vowels voiceless or partly voiced in 81 % of 67 tokens; at 40/24 it was
+    // heard as р 15 times in 600 sentences, at 25/45 8 times (speaker periodicity 0.53; at 30/28 малаа was heard as магаа)
+    FMT(mongolian/sonorant/l@, 25) addWav(mongolian/l_noise, 45)
   ENDIF
+  length 70
+  FMT(mongolian/sonorant/l@, 30) addWav(mongolian/l_noise, 42)
 endphoneme
 
-// r - alveolar trill (strong onset, lighter between vowels)
+// р: a voiced tap of about 20 ms; word-finally a short, loud, voiced trill.
 phoneme r
-  ipa r
-  liquid rhotic trl
+  liquid rhotic   // no trl: espeak's trill pulsing (every 4th cycle -8.5 dB) made р flap harder than the speaker's tap (flutter 6 vs 4.4 dB)
   lengthmod 7
-  length 60
 
-  IF nextPh(isVowel) THEN
-    FMT(r3/r_trill) addWav(r3/r_trill.wav, 40)
-  ELIF prevPh(isVowel) AND nextPh(isNotVowel) THEN
-    FMT(r3/r_) addWav(r3/r_trill.wav, 30)
+  IF thisPh(isWordEnd) THEN
+    ipa r̥
+    // open phases 4 dB louder with F3 at 2.95 kHz as the narrator's (it was 4 dB under his, F3 2.3 kHz: final р heard as л 11 -> 8 times in 600 sentences); trill contacts 20 dB deep (r_final_trill's 8 dB dips: heard as л 16 times, deep 12; with 3 ms edges 27); F1 300, F2 1780 as the narrator's final р (тэр нар дээр: F1 280-370, F2 1600-1850; it had 525/1441, an э colour), 5-10 dB louder; the speaker's periodicity 0.44 (r_final 200 + trill noise: 0.57, heard as н; devoiced r#_ + hiss: 0.37, heard as х)
+    // the noise is r_trill's (1-3 kHz, steady) at 100: that band's noise is what the recognizer takes for р
+    // (final р picked as л 8 -> 3 of 76; free recognition of words ending in р unchanged, 190 against 191 of 351).
+    // A single tap with a release as inside words: picked as л 0 times, but р lost after long vowels (доор, ёсоор: 178 of 351).
+    // The same before a pause: the speaker's р there lasts 90 ms, but at 90 the words around the pause were picked wrong
+    // more often in 600 sentences (219 against 214 with this noise, 220 with hiss at 5-8 kHz: өдөр before тэр, зарц before нар,)
+    length 55
+    FMT(mongolian/r_final_trill_loud, 170) addWav(mongolian/r_trill, 100)
   ENDIF
-  FMT(r3/r_trill) addWav(r3/r_trill.wav, 35)
+
+  ipa r
+  length 20
+  Vowelin  f1=2  f2=1600 -200 300  f3=-100 80  len=60   // 20 left the vowel after р 30-50 ms shorter than the speaker's (aa after р 70 vs 110 ms)
+  Vowelout f1=3  f2=1600 -300 300  f3=-300 80  rms=35  len=15
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(ts) OR nextPh(k) OR nextPh(p) THEN
+    ipa r̥    // WikiPron devoices р before the aspirated stops (т 33:4, ч 22:6, ц 5:3)
+    // and so does the speaker: voiced 45 % of its length before т, hiss at hf -15 dB (the voiced trill -19.5);
+    // the voiced trill merged with the vowel (газарт heard as газаад, гэрт as гээд).
+    // Noise in 1-3 kHz (r_trill), not hiss at 5-8 kHz: margin over л 3.6 -> 7.0 (гарт), words with р before a consonant
+    // recognised exactly 72 -> 78 of 205
+    FMT(r3/r#_, 200) addWav(mongolian/r_trill, 100)
+  ENDIF
+  IF nextPh(isNotVowel) AND NOT nextPh(isPause) THEN
+    // before a consonant inside a word (ард) the narrator's р is one tap and a release: the vowel at full level up to a
+    // 15 ms dip (under 1 kHz -17 dB, 1-3 kHz -15), then about 20 ms of release (under 1 kHz -13 dB, 1-3 kHz -9, above 3 kHz
+    // -5; periodicity 0.38), then the consonant. r_tap_release: 13 ms contact, 16 ms release with a vowel's peaks (F1 450,
+    // F2 1600, F3 2900) at the vowel's level. Picked as л 9 -> 0 of 81 (margin 3.3 -> 5.4; the two-contact trill of 50 ms
+    // with F1 300 open phases: 9; a release at half level 6, 32 ms long 1). Without the 1-3 kHz noise 54 of 81 are picked as л
+    length 34
+    FMT(mongolian/r_tap_release, 170) addWav(mongolian/r_trill, 100)
+  ENDIF
+  IF prevPh(isNotVowel) AND NOT prevPh(isPause) THEN
+    // after a consonant (газраас, өдрийг, авчрах) the single dip had no vowel to dip from and р was lost: two contacts with
+    // open phases, as at a word end. A recognizer got 35 of 63 such words right, 6 with the dip (24 with the dip held 45 ms)
+    length 55
+    FMT(mongolian/r_final_trill_loud, 170) addWav(mongolian/r_trill, 80)
+  ENDIF
+  FMT(r3/r_trill2, 255) addWav(mongolian/r_trill, 80)   // the speaker's medial р: -6.6 dB between vowels, -8 before a consonant (11-17 dB under the vowel per band; 10-15 dB quieter cost the recognizer 0.4 points)
 endphoneme
 
-// x - voiceless velar fricative (most frequent Mongolian consonant)
+// в: labial approximant without frication, F2 about 1 kHz.
+phoneme v
+  vcd lbd frc
+  ipa w̜
+  lengthmod 6
+  voicingswitch f
+  Vowelin  f1=0  f2=1300 -250 -100  f3=-300 100
+  Vowelout f1=0  f2=1000 -500 -300  f3=-300 60  len=50
+  IF nextPh(isVowel) OR nextPh(isPause) OR thisPh(isWordEnd) THEN
+    ChangePhoneme(w)   // before a vowel a glide: the steady fricative frames were heard as м (46 of 156); before a pause
+                       // w's fade and release (the voiced v#_ made байв, хийв heard as байн, байм: в final 23 -> 10 of 600).
+                       // At the end of a word inside a phrase too: the rules write that w themselves, a number's words
+                       // come from the list with v ("5 байна" like тав байна)
+  ENDIF
+  length 60   // the reference speaker's в is about 50 ms between vowels, 60 ms before a consonant
+  IF nextPh(t) OR nextPh(tSh) OR nextPh(ts) OR nextPh(s) OR nextPh(S) OR nextPh(x) OR nextPh(k) OR nextPh(p) OR nextPh(f) THEN
+    // before т ч ц с ш х mostly breath: 85 speakers' в there lies 9 dB under the utterance, 17 dB of it less above
+    // 2.5 kHz, 12 dB less under 500 Hz (331 tokens); the murmur below (-6, -34, -5 dB) was written м or р by a
+    // recognizer (гэвч as гэрч, төвшинд as төмшинд): в right 45 of 70 times, 61 with this. Before ж з д г л р
+    // speakers' в is that murmur (voiced through, 28-30 dB less above 2.5 kHz)
+    FMT(mongolian/v, 45) addWav(h/hu, 200)
+  ENDIF
+  IF nextPh(isNotVowel) THEN
+    FMT(mongolian/v, 110) addWav(h/hu, 70)   // before a consonant: the speaker's periodicity 0.54, espeak's 0.75 at 170 without breath
+  ENDIF
+  FMT(mongolian/v, 255)   // voc/v# at amplitude 100 (80): next to vowels the speaker's в is nearly as loud as they are
+endphoneme
+
+// х
 phoneme x
   ipa x
   vls vel frc
   lengthmod 3
-  Vowelin f1=0  f2=2300 200 400  f3=-100 80
-  Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
+  Vowelin f1=0  f2=1500 0 0  f3=-100 80
+  Vowelout f1=0 f2=1700 -200 200  f3=-100 80  rms=20
 
-  IF nextPh(isPause) THEN
-    WAV(ufric/x_hr, 15)
+  length 68   // between vowels and before consonants: speaker 70-80 ms (aligner; 90-100 at 85)
+  IF thisPh(isWordStart) THEN
+    length 100   // speaker 110 ms word-initially (aligner; 80 at 68, 120 at 98); at 85 хараад was heard as гараад
+  ELIF thisPh(isWordEnd) THEN
+    length 88   // speaker 100 ms word-finally (aligner; 80 at 68)
   ENDIF
-  WAV(ufric/x_hr, 23)
+  // Speakers say four kinds of х: back in a word with а о у, front with э ө ү, each darker next to a rounded vowel
+  // (cv and fleurs, 250 Hz bands at the centre of х re the vowel before). The noises are one sample, x_ku equalised
+  // to the reference speaker's х and levelled in 5 ms steps (a dip and an 8 dB bump before the vowel made a г
+  // release: хараад heard as гараад), filtered to the speakers' median band levels of each kind: one noise for all
+  // was on average 5-7 dB from them, 14 dB next to ө ү (too bright by 20 dB above 2.5 kHz); the four are within 1 dB.
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    IF prevVowel(isFlag2) THEN
+      IF prevPh(#o) OR prevPh(#u) THEN
+        WAV(mongolian/x_back_round, 110)
+      ENDIF
+      WAV(mongolian/x_back, 110)
+    ENDIF
+    IF prevPh(#o) OR prevPh(#u) THEN
+      WAV(mongolian/x_front_round, 110)
+    ENDIF
+    WAV(mongolian/x_front, 110)
+  ENDIF
+  IF nextVowel(isFlag2) OR prevVowel(isFlag2) THEN
+    IF nextPh(#o) OR nextPh(#u) THEN
+      WAV(mongolian/x_back_round, 132)
+    ENDIF
+    IF nextPh(isNotVowel) THEN
+      IF prevPh(#o) OR prevPh(#u) THEN
+        WAV(mongolian/x_back_round, 132)
+      ENDIF
+    ENDIF
+    WAV(mongolian/x_back, 132)
+  ENDIF
+  IF nextPh(#o) OR nextPh(#u) THEN
+    WAV(mongolian/x_front_round, 132)
+  ENDIF
+  IF nextPh(isNotVowel) THEN
+    IF prevPh(#o) OR prevPh(#u) THEN
+      WAV(mongolian/x_front_round, 132)
+    ENDIF
+  ENDIF
+  WAV(mongolian/x_front, 132)
 endphoneme
 
-// ts - voiceless alveolar affricate
+// г as a fricative (mn_rules), written [k] as WikiPron writes every г. Before т it sounds like х;
+// before ч ц с ш it is a short fricative without closure, quieter and shorter than х (speakers: at most 50 ms).
+// г before т. Speakers say a fricative there, as for х, but a lesser one (111 гт and 20 хт tokens between vowels, levels
+// re the vowel before): its noise is 6 dB weaker (0.6-3 kHz -15 against -9, 3-7.5 kHz -19 against -13) and ends 70 ms
+// after the vowel against 100, and the vowel after starts 165 ms after it against 200. Their voice dies away into the
+// noise (80-600 Hz -9, -13, -16, -18 dB at 10, 20, 30, 40 ms): xg_devoicing is voc/Q's voice bar on that slope.
+// With xg's 80 ms of noise 3 dB under х the two were heard alike (хт for гт). Written [k] as WikiPron writes every г
+phoneme Gx
+  ipa k
+  vcd vel frc
+  lengthmod 3
+  Vowelin f1=0  f2=1500 0 0  f3=-100 80
+  Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
+  length 60   // measures 63 ms
+  FMT(mongolian/xg_devoicing, 100) addWav(ufric/x_ku, 100)
+endphoneme
+
+phoneme xg
+  ipa k
+  vls vel frc
+  lengthmod 3
+  Vowelin f1=0  f2=1500 0 0  f3=-100 80
+  Vowelout f1=0 f2=2300 300 400  f3=-100 80  rms=20
+  // before ч ц с ш the speaker's г is a fricative of only 20-40 ms (132 ms was heard as хг); before т it is Gx
+  length 20   // measures about 35 ms
+  WAV(mongolian/g_fricative, 46)
+endphoneme
+
+// ц: about 56 ms of frication and aspiration (base1's ustop/ts plays 120 ms). The reference speaker's
+// noise centres near 5.3 kHz (ustop/ts2 6.5 kHz); mongolian/ts_asp is the first 55 ms of ustop/ts_ (5.7 kHz). (and 17 ms more of its own noise: voice onset 45 ms after the burst, the speaker's 62)
+// The ц з ж ч samples are equalised in 1 kHz bands to the speaker's spectra over the middle half of each sound
+// (ц з ч were 6-8 dB strong at 1-3 kHz, ж 7 dB weak at 1-2 kHz).
+procedure ts_release
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(mongolian/ts_whole, 142)
+  ENDIF
+  WAV(mongolian/ts_asp, 152)
+endprocedure
+
 phoneme ts
-  import_phoneme consonants/ts
+  ipa tsʰ
+  vls alv afr sib prevoice
+  lengthmod 2
+  Vowelin f1=0  f2=1750 0 250  f3=-100 80
+  Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
+  CALL fading_closure
+  CALL ts_release
+endphoneme
+
+phoneme tsN   // ц after a nasal
+  ipa tsʰ
+  vls alv afr sib prevoice
+  lengthmod 2
+  Vowelin f1=0  f2=1750 0 250  f3=-100 80
+  Vowelout f1=0 f2=1700 -300 250  f3=-100 80  rms=20
+  CALL silent_closure
+  CALL ts_release
+endphoneme
+
+// з: unaspirated affricate [ts] (Ueta 2018: VOT 47 ms). The reference speaker voices its closure in every
+// position (80 %) and its noise peaks at 6-7 kHz, 7-12 dB above 3-5 kHz. Burst to voice onset the narrator's з is
+// 45-55 ms in every position (aligner, 900 tokens; ц 55-75), so every з plays mongolian/z_long (from ustop/ts2, 56 ms).
+// The [tʃ]-like samples peaking at 3-5 kHz (ts_pzd2, ts_mid) were heard as ч ж.
+// ц and з differ in the noise's second half: ц carries aspiration at 0.8-3.5 kHz, about 10 dB above з's.
+phoneme z
+  ipa ts
+  vls alv afr sib prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  IF PreVoicing THEN
+    IF prevPh(isVowel) AND nextPh(isVowel) THEN
+      FMT(mongolian/closure_z, 170)
+    ENDIF
+    FMT(mongolian/closure_z)   // closure_d 1.35 times as long: the speaker's з is 100-110 ms (aligner; 80-90 with closure_d)
+  ENDIF
+  length 52   // caps the friction (voice onset 20-25 ms after the burst at 34)
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(mongolian/ts_whole, 160)
+  ELIF prevPh(isVowel) AND nextPh(isVowel) THEN
+    WAV(mongolian/z_long, 128)
+  ENDIF
+  // at a word start and next to a consonant: at 224 and 52 ms it was as strong as ц (зургаан heard as цургаан: a recognizer
+  // got 20 of 54 words starting with з right, 31 with this)
+  length 40
+  WAV(mongolian/z_long, 128)
+endphoneme
+
+// ж: unaspirated affricate [tʃ], also word-finally (Ueta 2018: VOT 44 ms); the reference speaker voices
+// its closure (60-90 %). Frication about 26 ms, 50 ms before a consonant, 90 ms before a pause.
+phoneme dZ
+  ipa tɕ
+  vls pla afr sib prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=2100 100 700  f3=-100 80
+  Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  IF PreVoicing THEN
+    IF thisPh(isWordEnd) THEN
+      FMT(mongolian/closure_fade)   // word-final ж devoiced, as the narrator's: with the voiced hum хийж was heard as хийн
+    ENDIF
+    IF prevPhW(isVowel) THEN
+      FMT(mongolian/closure_dzh)
+    ENDIF
+    FMT(voc/murmur1)
+  ENDIF
+  IF nextPh(isPause) AND next2Ph(isPause) THEN
+    WAV(ustop/tsh, 220)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
+    WAV(mongolian/tsh_short, 220)
+  ELIF nextPh(isNotVowel) THEN
+    WAV(mongolian/tsh_mid, 150)   // first 55 ms of ustop/tsh; also at a word end (хийж байна: with tsh_short heard as хийг)
+  ELIF nextPh(isVowel) THEN
+    // tsh_short shaped to the narrator's ж before a vowel (5 slices x 6 bands re the vowel): it was 5-15 dB strong.
+    // Word-final ж keeps tsh_short: shaped, it was missed twice as often.
+    WAV(mongolian/tsh_pre, 220)
+  ENDIF
+  WAV(mongolian/tsh_short, 220)   // first 32 ms of ustop/tsh and 14 ms more of its own noise: voice onset 30 ms after the burst, the speaker's 45
+endphoneme
+
+// т: the reference speaker's VOT is about 22 ms in every position (the whole of ustop/t word-initially,
+// Ueta's 57 ms, was heard as ц). t_back and t_front are the first 20 and 30 ms of ustop/t; 20 ms is
+// the shortest sample espeak plays without padding.
+// Each extended by 10 and 9 ms of breath (the narrator's preaspiration spectrum) 12 dB under the burst: voice onset 15 ms
+// after the burst at 20/30 ms; full-level breath (onset 25 ms as the speaker's) was heard as з by the recognizer.
+// Before a vowel the _short ones end 8 ms earlier: т at a word start was heard as х or г 10 times in 600 sentences, 8 times
+// shortened, 29 times with 12 ms more breath.
+procedure t_release
+  IF nextPh(isVowel) AND prevPhW(isLiquid) AND nextVowel(isFlag2) THEN
+    // after р л there is no vowel to breathe out of, the release alone marks т: the full t_back / t_front (8 ms longer
+    // than the _short ones, 1 dB up). Words with рт лт before a vowel recognised 7 -> 10 of 40 (гартаа, өөртөө were
+    // heard with д); the 49 ms ustop/t was heard as ц (2 of 40)
+    WAV(mongolian/t_back, 150)
+  ELIF nextPh(isVowel) AND prevPhW(isLiquid) AND nextVowel(isFlag1) THEN
+    WAV(mongolian/t_front, 150)
+  ELIF nextPh(isVowel) AND prevPhW(isLiquid) AND prevVowel(isFlag2) THEN
+    WAV(mongolian/t_back, 150)   // и ы after т carry no flag: the vowel before decides, as below
+  ELIF nextPh(isVowel) AND prevPhW(isLiquid) THEN
+    WAV(mongolian/t_front, 150)
+  ELIF nextPh(isVowel) AND thisPh(isWordStart) AND nextVowel(isFlag2) THEN
+    // at a word start before а о у the full 30 ms: 85 speakers' т after a pause has 17-39 ms to the voice, and with
+    // the 22 ms one a recognizer wrote д for it 35 times of 167 (9 with this). Not in front words: the 39 ms
+    // t_front there was written з г к (15 more than the д it saved); not inside words (141 -> 135 of 162 right)
+    WAV(mongolian/t_back, 135)
+  ELIF nextPh(isVowel) AND nextVowel(isFlag2) THEN
+    WAV(mongolian/t_back_short, 135)
+  ELIF nextPh(isVowel) AND nextVowel(isFlag1) THEN
+    WAV(mongolian/t_front_short, 135)
+  ELIF nextPh(isVowel) AND prevVowel(isFlag2) THEN
+    WAV(mongolian/t_back_short, 135)
+  ELIF nextPh(isVowel) THEN
+    WAV(mongolian/t_front_short, 135)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) AND prevVowel(isFlag2) THEN
+    WAV(mongolian/t_back, 135)
+  ELIF nextPh(isPause) AND next2Ph(isVowel) THEN
+    WAV(mongolian/t_front, 135)
+  ELIF nextPh(isPause2) AND prevPhW(isNotVowel) AND prevPhW(isVoiced) THEN
+    // word-final т after л м н р: the narrator's release is 30-50 ms of breath at -17 dB re the vowel (after л 45 tokens,
+    // after м 73); the 30 ms t_back at 70 measured 20 ms at -19..-26 dB (words ending in мт нт recognised 9 -> 13 of 19:
+    // хамт was heard as ханд; in рт лт 18 -> 21 of 42).
+    // isPause2 is also true inside a word before a consonant other than р л: there (алтны, артны, хамтдаа) the same
+    // release plays, not measured on the narrator (т inside words wrong 7 -> 5 times in 600 sentences with it).
+    // 85 speakers' word-final т: its strongest 20 ms above 2.5 kHz lies 20 dB under the vowel and the noise lasts
+    // 100 ms (150 tokens); these releases last 50 ms and lie 15 dB under it (at 196 and 105 they lay 11 dB under, a click)
+    WAV(ustop/t_, 110)
+  ELIF nextPh(isPause2) AND prevVowel(isFlag2) THEN
+    // word-final т before a consonant or a pause: the speaker's release is short (VOT 8-21 ms) and dark (2-7 kHz share
+    // over the т -10 to -26 dB; ustop/t_, 55 ms of noise, measured -3)
+    WAV(mongolian/t_back, 60)
+  ELIF nextPh(isPause2) THEN
+    WAV(mongolian/t_front, 60)
+  ELIF nextPh(r) THEN
+    WAV(mongolian/t_r, 150)
+  ENDIF
+  WAV(ustop/t, 255)
+endprocedure
+
+phoneme t
+  ipa tʰ
+  vls alv stp prevoice   // the reference speaker's voicing runs on into т's closure after a voiced sound
+  voicingswitch d
+  lengthmod 2
+  Vowelin  f1=0  f2=1750 -50 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  IF PreVoicing AND prevPhW(isLiquid) THEN
+    // after р л the closure has no voice bar: both are voiceless before т, and the narrator's closure after р is breath,
+    // then silence (0.8-8 kHz -26..-33 dB re the vowel in its first 20 ms, periodicity 0.2-0.5; the voice bar measured
+    // 0.8). With the voice bar words with рт лт were recognised 8 of 40 before a vowel and 19 of 42 word-finally,
+    // without it 11 and 23
+    IF nextPh(isVowel) THEN
+      FMT(mongolian/t_vbar_prevocalic, 1) addWav(mongolian/preaspiration, 250)
+    ENDIF
+    IF thisPh(isWordEnd) THEN
+      FMT(mongolian/t_vbar_final, 1) addWav(mongolian/preaspiration, 250)
+    ENDIF
+    FMT(mongolian/t_vbar, 1) addWav(mongolian/preaspiration, 250)
+  ENDIF
+  IF PreVoicing AND prevPh(Gx) THEN
+    // г before т ends voiceless, so the closure is silent; before a vowel the longer one, which puts the vowel
+    // 170 ms after the one before г (speakers 165)
+    IF nextPh(isVowel) THEN
+      FMT(mongolian/t_vbar_after_voiced, 1)
+    ENDIF
+    IF thisPh(isWordEnd) THEN
+      FMT(mongolian/t_vbar_final, 1)
+    ENDIF
+    FMT(mongolian/t_vbar, 1)
+  ENDIF
+  IF PreVoicing THEN
+    IF nextPh(isVowel) THEN
+      // the speaker's т before a vowel is about 100 ms; the 58 ms closure measured 70 (after a pause it only adds silence)
+      IF prevPhW(isVoiced) OR prevPh(_|) THEN
+        // speakers' voice ends 115 ms before the vowel after т (300 tokens between vowels); t_vbar_prevocalic's 86 ms
+        // gave 85, t_vbar_after_voiced is that closure at 116 ms and gives 110 (т between vowels recognised 28 -> 30
+        // of 33, heard as д otherwise)
+        FMT(mongolian/t_vbar_after_voiced) addWav(mongolian/preaspiration, 100)
+      ENDIF
+      FMT(mongolian/t_vbar_prevocalic, 1)
+    ENDIF
+    IF thisPh(isWordEnd) THEN
+      // the speaker's word-final т holds its closure longer too (burst 65-95 ms after the closure starts, espeak 35-50)
+      IF prevPhW(isVoiced) THEN
+        FMT(mongolian/t_vbar_final) addWav(mongolian/preaspiration, 100)   // t_vbar, 50 ms longer; preaspiration
+      ENDIF
+      FMT(mongolian/t_vbar_final, 1)
+    ENDIF
+    IF prevPhW(isVoiced) OR prevPh(_|) THEN
+      FMT(mongolian/t_vbar) addWav(mongolian/preaspiration, 100)   // d/xd dying away, as in fading_closure; preaspiration
+    ENDIF
+    FMT(mongolian/t_vbar, 1)   // silent closure of the same length
+  ENDIF
+  CALL t_release
+endphoneme
+
+phoneme tN   // т after a nasal
+  ipa tʰ
+  vls alv stp prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=1750 -50 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  IF PreVoicing THEN
+    FMT(mongolian/closure_d, 1)   // silent, 50 ms: the narrator's т closure after a nasal is 56 ms (Ueta 2020), ц ч 38-48
+  ENDIF
+  CALL t_release
+endphoneme
+
+// ч: aspirated affricate, chosen by a native listener (base1's tS made учраас sound like утраас).
+// About 55 ms of noise (70 ms finally) peaking near 5.6 kHz.
+procedure tsh_release
+  IF thisPh(isWordStart) THEN
+    length 70   // speaker 110 ms word-initially (aligner; 90 at 40); чи was heard as жи
+    WAV(mongolian/tsh, 164)
+  ENDIF
+  WAV(mongolian/tsh, 138)   // ustop/tsh2 fitted to the speaker's ч spectrum above 500 Hz, 1-2 kHz 8.5 dB down
+endprocedure
+
+phoneme tSh
+  ipa tɕʰ
+  vls pla afr sib prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=2200 100 400  f3=-100 80
+  Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  length 40   // speaker 110-120 ms with the closure (aligner; 125-140 at 66, 130-140 at 52)
+  IF nextPh(isPause2) THEN
+    length 80
+  ENDIF
+  CALL fading_closure
+  CALL tsh_release
+endphoneme
+
+phoneme tShN   // ч after a nasal
+  ipa tɕʰ
+  vls pla afr sib prevoice
+  lengthmod 2
+  Vowelin  f1=0  f2=2200 100 400  f3=-100 80
+  Vowelout f1=0  f2=2300 200 400  f3=-100 80  rms=20
+  length 40   // speaker 110-120 ms with the closure (aligner; 125-140 at 66, 130-140 at 52)
+  IF nextPh(isPause2) THEN
+    length 80
+  ENDIF
+  CALL silent_closure
+  CALL tsh_release
+endphoneme
+
+// үй
+phoneme yI
+  ipa ui
+  vwl flag1 starttype #u endtype #i
+  length 160   // the reference speaker's diphthongs are as long as his long vowels
+  IF thisPh(isWordStart) THEN
+    length 200   // speaker 129 ms word-initially, 89 measured
+  ENDIF
+  IF thisPh(isWordEnd) AND NOT thisPh(isFirstVowel) THEN
+    length 90   // -гүй: speaker 140 ms (aligner; 210 at 160, 160 at 107)
+  ENDIF
+  CALL edges_yi
+  FMT(mongolian/ve/yi)
+endphoneme
+
+// The н of the letter name эн stays н before б, м, п (Н.Бат is not М.Бат, НБА is not МБА):
+// it becomes n here, and a changed phoneme does not obey a second ChangePhoneme.
+phoneme n#
+  vcd alv nas
+  ChangePhoneme(n)
+endphoneme
+
+// н: base1's n and N with mn murmur files; [m] before б м п, also across words.
+phoneme n
+  IF nextPh(p) OR nextPh(b) OR nextPh(m) THEN
+    ChangePhoneme(m)
+  ENDIF
+  CALL aspirated_after_nasal
+  vcd alv nas
+  Vowelout f1=2 f2=1500 -300 250  f3=-100 80  rms=20 brk
+  lengthmod 4
+
+  IF KlattSynth THEN
+    Vowelin f1=0 f2=1500 -200 200 f3=0 80
+    FMT(klatt/n)
+  ENDIF
+
+  // A word-initial nasal shares the stressed vowel's amplitude: quieter murmur keeps its level.
+  IF thisPh(isWordStart) THEN
+    NextVowelStarts
+      VowelStart(mongolian/_n@)
+      VowelStart(mongolian/_na)
+      VowelStart(mongolian/_ne)
+      VowelStart(mongolian/_ni)
+      VowelStart(mongolian/_no)
+      VowelStart(mongolian/_nu)
+    EndSwitch
+  ELSE
+    NextVowelStarts
+      VowelStart(mongolian/n@)
+      VowelStart(mongolian/na)
+      VowelStart(mongolian/ne)
+      VowelStart(mongolian/ni)
+      VowelStart(mongolian/no)
+      VowelStart(mongolian/nu)
+    EndSwitch
+  ENDIF
+
+  IF thisPh(isWordStart) AND thisPh(isWordEnd) THEN
+    length 110   // the particle нь: the speaker's is 90-130 ms and as loud as a vowel
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
+      length 140
+    ENDIF
+    FMT(mongolian/n_, 230)
+  ELIF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
+    FMT(mongolian/sonorant/nj)
+  ELIF prevPh(isPause) OR prevPh(n) THEN
+    // Speakers hold н before a vowel 60 ms, at a word start too (quartiles 40 to 80; 2100 tokens of 85); with
+    // the murmur of the vowel start this gives 90 ms. Shorter (70 ms) a recognizer lost more words.
+    length 20
+    FMT(mongolian/_n, 100)
+  // Ueta 2020: a nasal is 42-54 ms before the aspirated т ц ч and 81-92 ms before the lenis б д г з ж
+  // (з ж г are vls here, so voicing cannot tell them apart); ŋ and м follow the same pattern.
+  // The narrator (aligner, 2000 sentences): 50-70 ms before т ц ч, 80-100 before з ж б г, 60 before д.
+  ELIF nextPh(J) AND NOT next2PhW(isVowel) THEN
+    length 70   // word-final нь: the speaker's is 55-105 ms, loud and dark
+    FMT(mongolian/n_, 230)
+  ELIF nextPh(isNotVowel) THEN
+    // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
+      length 140   // the speaker's н before a pause is 120 ms (230 was too long)
+    ELIF thisPh(isWordEnd) THEN
+      IF next2Ph(tN) OR next2Ph(tsN) OR next2Ph(tShN) OR next2Ph(p) OR next2Ph(k) THEN
+        length 72   // narrator 60-70 ms before the next word's т ц ч
+      ELSE
+        length 95
+      ENDIF
+    ELIF nextPh(tN) OR nextPh(tsN) OR nextPh(tShN) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 62
+    ELIF nextPh(z) OR nextPh(dZ) OR nextPh(b) OR nextPh(g) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) THEN
+      length 100
+    ELSE
+      length 55   // the reference speaker's н before a voiced consonant is 40-80 ms
+    ENDIF
+    FMT(mongolian/n_, 200)
+  ENDIF
+endphoneme
+
+phoneme N
+  IF nextPh(p) OR nextPh(b) OR nextPh(m) THEN
+    ChangePhoneme(m)
+  ENDIF
+  CALL aspirated_after_nasal
+  vcd vel nas
+  Vowelout f1=3 f2=2300 300 400  f3=-200 80  len=40 rms=20 brk
+  lengthmod 8            // longer than 'n'
+
+  IF KlattSynth THEN
+    Vowelin f1=0 f2=2100 50 300 f3=0 80
+    IF nextPh(isPause2) THEN
+      FMT(klatt/nn_)
+    ENDIF
+    FMT(klatt/nn)
+  ENDIF
+
+  NextVowelStarts
+    VowelStart(mongolian/ng@)
+    VowelStart(mongolian/nga)
+    VowelStart(mongolian/nge)
+    VowelStart(mongolian/ngi)
+    VowelStart(mongolian/ngo)
+    VowelStart(mongolian/ngu)
+  EndSwitch
+
+  // no VowelEnding(nn/inn) after и ы: the speaker's F2 rises into a final н (2115 -> 2175 Hz), it does not pinch
+
+  IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
+    FMT(mongolian/sonorant/nnj)
+  ELIF prevPh(isPause) THEN
+    FMT(mongolian/sonorant/_nn)
+  ELIF nextPh(isNotVowel) THEN
+    // nextPh(isPause) alone is also true at every word gap (word_gap inserts a very short pause).
+    IF nextPh(isPause) AND next2Ph(isPause) THEN
+      length 140   // phrase-final ң: the speaker's н before a pause is 120 ms (220 gave 190)
+      FMT(mongolian/ng_pp, 240)   // ng_ with F3-F5 higher: phrase-finally the speaker's н is brighter
+    ELIF thisPh(isWordEnd) THEN
+      length 85
+      IF next2Ph(tN) OR next2Ph(tsN) OR next2Ph(tShN) OR next2Ph(p) OR next2Ph(k) THEN
+        length 72
+      ENDIF
+      FMT(mongolian/ng_fin, 240)   // ng_ with F3-F5 lower: inside a phrase the speaker's final н is darker
+    ELIF nextPh(tN) OR nextPh(tsN) OR nextPh(tShN) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 55   // speaker 70 ms (aligner; 120 at 85-120)
+    ELIF nextPh(z) OR nextPh(dZ) OR nextPh(b) OR nextPh(g) OR nextPh(G) OR nextPh(g1) OR nextPh(G2) OR nextPh(g2) OR nextPh(G3) OR nextPh(g3) OR nextPh(Gq) THEN
+      length 100
+    ELSE
+      length 70
+    ENDIF
+    FMT(mongolian/ng_, 240)
+  ENDIF
+endphoneme
+
+// м, нь: base1's m and n^ with louder, darker murmur files.
+phoneme m
+  CALL aspirated_after_nasal
+  vcd blb nas
+  Vowelout f1=2  f2=1000 -500 -350  f3=-200 80 brk
+  lengthmod 4
+
+  IF KlattSynth THEN
+    Vowelin  f1=0  f2=1000 -50 -200  f3=-200 80
+    IF nextPh(isPause2) THEN
+      FMT(klatt/m_)
+    ENDIF
+    FMT(klatt/m)
+  ENDIF
+
+  IF thisPh(isWordStart) THEN
+    NextVowelStarts
+      VowelStart(mongolian/_m@)
+      VowelStart(mongolian/_ma)
+      VowelStart(mongolian/_me)
+      VowelStart(mongolian/_mi)
+      VowelStart(mongolian/_mo)
+      VowelStart(mongolian/_mu)
+    EndSwitch
+  ELSE
+    NextVowelStarts
+      VowelStart(mongolian/m@)
+      VowelStart(mongolian/ma)
+      VowelStart(mongolian/me)
+      VowelStart(mongolian/mi)
+      VowelStart(mongolian/mo)
+      VowelStart(mongolian/mu)
+    EndSwitch
+  ENDIF
+
+  IF prevPh(isNotVowel) AND nextPhW(isLiquid) THEN
+    FMT(mongolian/sonorant/mj)
+  ELIF prevPh(isPause) THEN
+    length 15   // with the murmur of the vowel start 80 ms, as speakers' м before a vowel (840 tokens of 85)
+    FMT(mongolian/_m, 100)
+  // About 5 dB quieter before a pause than before the next word.
+  ELIF nextPh(isPause) AND next2Ph(isPause) THEN
+    length 150
+    FMT(mongolian/m_, 110)
+  ELIF thisPh(isWordEnd) THEN
+    length 80
+    IF next2Ph(tN) OR next2Ph(tsN) OR next2Ph(tShN) OR next2Ph(p) OR next2Ph(k) THEN
+      length 72
+    ENDIF
+    FMT(mongolian/m_, 190)
+  ELIF nextPh(isNotVowel) THEN
+    IF nextPh(tN) OR nextPh(tsN) OR nextPh(tShN) OR nextPh(p) OR nextPh(k) OR nextPh(x) OR nextPh(s) OR nextPh(S) THEN
+      length 58
+    ELSE
+      length 100
+    ENDIF
+    FMT(mongolian/m_, 128)
+  ENDIF
+endphoneme
+
+phoneme n^
+  CALL aspirated_after_nasal
+  vcd pal nas pzd
+  ipa n
+  Vowelout f1=3 f2=2500 300 500  f3=100 80  len=45 brk rate
+  lengthmod 4
+
+  IF KlattSynth THEN
+    VowelStart(klatt/n^@)
+    FMT(klatt/n^)
+  ENDIF
+
+  NextVowelStarts
+    VowelStart(mongolian/nj@)
+    VowelStart(mongolian/nja)
+    VowelStart(mongolian/nje)
+    VowelStart(mongolian/nji)
+    VowelStart(mongolian/njo)
+    VowelStart(mongolian/nju)
+  EndSwitch
+
+  IF prevPh(isPause) THEN
+    FMT(mongolian/_nj)
+  ELIF nextPh(isNotVowel) THEN
+    IF nextPhW(n^) THEN
+      length 75
+    ELIF prevPhW(n^) THEN
+      length 100
+    ENDIF
+    FMT(mongolian/nj_)
+  ENDIF
+endphoneme
+
+// л where a final и is dropped (австрали): base1's palatal lateral, written [ɮ] as WikiPron does.
+phoneme l^
+  CALL base1/l^
+  ipa ɮ
+endphoneme
+
+// Palatalised т where a final и is dropped, from Lithuanian.
+phoneme t;
+  import_phoneme lt/t;
+endphoneme
+
+// ш: peaks near 5.4 kHz; ufric/sh_pzd2 is close (5.0 kHz), base1's ufric/sh is not (2.6 kHz).
+phoneme S
+  ipa ɕ
+  vls pla frc sib
+  voicingswitch Z
+  lengthmod 3
+  Vowelin  f1=0  f2=2100 100 300  f3=-100 80
+  Vowelout f1=0  f2=2100 100 300  f3=-100 80
+  length 100   // 115 ms as spoken, the median of 3100 ш of male speakers (110-120 ms); the whole sample gave 150
+  WAV(mongolian/sh, 44)   // sh_pzd2 fitted to the speaker's ш spectrum
+endphoneme
+
+// с: longer than base1's s (about 120 ms, 150 ms word-initially) and brighter (peak about 6.3 kHz).
+phoneme s
+  vls alv frc sib
+  voicingswitch z
+  lengthmod 3
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  length 104   // speaker 110-130 ms (aligner; 90-105 at 84; s_mid lengthened to 110 ms, same spectrum)
+  IF thisPh(isWordStart) THEN
+    length 115   // 150 ms; at 130 it lasted 170 ms, 85 speakers' word-initial с up to 145-155
+    WAV(mongolian/s_init, 154)   // s_pal fitted to the speaker's word-initial с spectrum
+  ENDIF
+  IF nextPh(s) THEN
+    // сс: 85 speakers' is 1.3 times their с (123 ms against 92), the narrator's 1.5 times; two whole с were twice one
+    length 40
+  ENDIF
+  WAV(mongolian/s_mid, 120)   // s_continue fitted to the speaker's other с
+endphoneme
+
+// й: espeak's palatal onset frames (j/*) carry F3-F5 nearly as strong as F1; narrator й is as dark as
+// its vowels (2-7 kHz band -21 dB vs -7 dB) and shorter (90 ms initially vs 119).
+phoneme j
+  liquid pal starttype #i
+  lengthmod 7
+
+  IF nextPhW(isVowel) THEN
+    // the speakers' й is about 6 dB quieter after a pause than inside an utterance;
+    // _| is the very short pause word_gap puts between words
+    IF prevPh(isPause) AND NOT prevPh(_|) THEN
+      NextVowelStarts
+        VowelStart(mongolian/jp@)
+        VowelStart(mongolian/jpa)
+        VowelStart(mongolian/jpe)
+        VowelStart(mongolian/jpi)
+        VowelStart(mongolian/jpo)
+        VowelStart(mongolian/jpu)
+      EndSwitch
+    ELSE
+      NextVowelStarts
+        VowelStart(mongolian/j@)
+        VowelStart(mongolian/ja)
+        VowelStart(mongolian/je)
+        VowelStart(mongolian/ji)
+        VowelStart(mongolian/jo)
+        VowelStart(mongolian/ju)
+      EndSwitch
+    ENDIF
+
+    VowelEnding(mongolian/jxj, -30)
+
+    IF prevPh(_|) THEN
+      length 48   // word-initial й: speaker 90 ms (aligner; 70 at 32)
+      FMT(mongolian/j_j)
+    ELIF prevPh(isPause) THEN
+      length 60   // the reference speaker's word-initial й is about 90 ms
+      FMT(mongolian/j_j)
+    ELIF prevPh(isVowel) THEN
+      length 25   // between vowels: the speaker's й is 70 ms (aligner; 50 with no steady part)
+      FMT(mongolian/j_j)
+    ENDIF
+  ELSE
+    Vowelout len=70
+    FMT(mongolian/j_)
+  ENDIF
+endphoneme
+
+phoneme J      // the й glide after a consonant (мянга, хямд): WikiPron writes it as palatalisation [ʲ],
+  ipa ʲ          // as a glide after с з ц ш ж ч: [j] (шянчи, шиньжян)
+  IF nextPhW(isVowel) THEN
+    IF prevPh(s) OR prevPh(z) OR prevPh(ts) OR prevPh(tsN) OR prevPh(S) OR prevPh(dZ) OR prevPh(tSh) OR prevPh(tShN) THEN
+      ipa j
+    ENDIF
+  ENDIF
+  liquid pal starttype #i
+  lengthmod 7
+
+  IF nextPhW(isVowel) THEN
+    NextVowelStarts
+      VowelStart(mongolian/j@)
+      VowelStart(mongolian/ja)
+      VowelStart(mongolian/je)
+      VowelStart(mongolian/ji)
+      VowelStart(mongolian/jo)
+      VowelStart(mongolian/ju)
+    EndSwitch
+
+    VowelEnding(mongolian/jxj, -30)
+
+    IF prevPh(isPause) THEN
+      FMT(mongolian/j_j)
+    ENDIF
+  ELSE
+    Vowelout len=70
+    IF prevPh(n) THEN
+      FMT(mongolian/j_, 50)   // after н the nasal carries нь
+    ENDIF
+    FMT(mongolian/j_)
+  ENDIF
+endphoneme
+
+phoneme i^     // the и glide before а у о (ангиа, морио): sounds as J, WikiPron writes it [i̯] (67:6)
+  CALL J
+  ipa iU+032F
+  IF nextPhW(isVowel) THEN
+    // the vowel's own start replaces J's glide starts after i^, so without these frames no [j] sounded (бариад heard as
+    // бараад, хариулна as харуулна: и inside words 18 -> 14 of 600 sentences)
+    FMT(mongolian/j_j)
+  ENDIF
+endphoneme
+
+// б д п к are base1's sounds (copied unchanged), labelled with WikiPron's broad (phonemic) symbols:
+// б [p] (voiceless unaspirated, Ueta 2018 VOT 10 ms), д [t], п [pʰ], к [kʰ].
+phoneme b
+  ipa p
+  vcd blb stp prevoice   // the reference speaker voices б's closure (98 % word-initially)
+  voicingswitch p 
+  Vowelout f1=2  f2=1000 -500 -300  f3=-300 80 brk
+  Vowelin  f1=0  f2=1350 -100 -50  f3=-300 80   // the speaker's F2 rises 50-75 Hz out of б
+  lengthmod 5
+
+  IF PreVoicing THEN
+    FMT(mongolian/closure_b)
+  ENDIF
+
+  IF KlattSynth THEN
+    Vowelin f1=1  f2=1000 -500 -300  f3=-300 80
+    IF nextPh(isPause2) THEN
+      FMT(klatt/b)  addWav(x/b_)
+    ENDIF
+    FMT(klatt/b) addWav(x/b)
+  ENDIF
+
+  // the speaker's б is nearly all voicing: 2-7 kHz share -26 to -45 dB in every position, the full burst -16 to -20
+  IF nextPh(isPause2) THEN
+    FMT(mongolian/b/b_) addWav(mongolian/b_burst_final, 30)
+  ELIF nextPh(@-) THEN
+    FMT(mongolian/b/b@2) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#@) THEN
+    FMT(mongolian/b/b@) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#a) THEN
+    FMT(mongolian/b/ba) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#e) THEN
+    FMT(mongolian/b/be) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#i) THEN
+    FMT(mongolian/b/bi) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#o) THEN
+    FMT(mongolian/b/bo) addWav(mongolian/b_burst, 30)
+  ELIF nextPh(#u) THEN
+    FMT(mongolian/b/bu) addWav(mongolian/b_burst, 30)
+  ENDIF
+
+  FMT(mongolian/b/b) addWav(mongolian/b_burst, 30)
+endphoneme
+
+// д after a pause or a voiceless consonant: voiceless unaspirated, as the speakers' (base1's d is voiced there);
+// before a voiceless consonant the speakers' д stays partly voiced
+phoneme d0
+  ipa t
+  vls alv stp lengthenstop   // after х с ш the closure was 16 ms and д was lost (очихдоо heard as очихоо): 48 ms; a recognizer got 8 of 14 such words right, 2 before
+  lengthmod 2
+  Vowelin  f1=0  f2=1700 -300 300  f3=-100 80
+  Vowelout f1=0  f2=1700 -300 250  f3=-100 80  rms=20
+  // 85 speakers' д at a word start: its strongest 20 ms above 2.5 kHz lies 20 dB under the vowel (360 tokens); at 180
+  // the release was 15 dB over that, a click
+  IF prevPh(isPause) THEN
+    // after a pause speakers' voice starts 6-10 ms after the burst (т: 17-39 ms). The engine plays any sample for at
+    // least 20 ms and loops a shorter one, which made 21 ms of noise of the 14 ms ustop/t_unasp, as long as т's.
+    // d_release is its first 7 ms at the end of 20 ms: the vowel follows the burst at once
+    WAV(mongolian/d_release, 45)
+  ENDIF
+  WAV(ustop/t_unasp, 45)
+endphoneme
+
+phoneme d
+  ipa t
+  vcd alv stp prevoice   // voiced closure also word-initially inside a phrase, as the reference speaker's
+  voicingswitch t
+  lengthmod 5
+  Vowelin f1=1  f2=1700 -50 200  f3=-100 80
+  Vowelout f1=2 f2=1700 -300 300  f3=-100 80 brk
+
+  IF prevPh(isPause) AND NOT prevPh(_|) THEN
+    ChangePhoneme(d0)
+  ELIF prevPhW(isNotVowel) AND NOT prevPhW(isVoiced) THEN
+    ChangePhoneme(d0)
+  ENDIF
+
+  IF nextPh(d) THEN
+    ipa tU+0349    // WikiPron writes дд as [t͉t] (25:0)
+  ENDIF
+
+  IF PreVoicing THEN
+    FMT(mongolian/closure_d, 150)
+  ENDIF
+
+  // The mixed bursts here and in б г end in 150 ms of silence: espeak loops a mixed sample shorter than its sound,
+  // which turned a 16-30 ms burst into 25-40 ms of steady noise (г between vowels heard wrong 11 -> 8 of 600 sentences).
+
+  IF nextPh(_|) AND prevPhW(isNotVowel) AND NOT next2Ph(t) AND NOT next2Ph(isPause) THEN
+    // word-final д after л м н р inside a phrase: the narrator's release is about 10 ms and the next word follows
+    // (after н 394 tokens: -33 dB re the vowel in every band). The 30 ms of d_burst_final was heard as т's breath
+    // (эзэнд picked as эзэнт 5 times in 600 sentences); d_burst_after_sonorant is its first 20 ms. Not before a word
+    // starting with т: there the short release lost that т (тэд, түр picked with д)
+    FMT(d/d_, 125)  addWav(mongolian/d_burst_after_sonorant, 125)
+  ENDIF
+  IF nextPh(isPause2) THEN
+    FMT(d/d_, 125)  addWav(mongolian/d_burst_final, 125)   // the release noise is д's cue before a pause: with only a short burst it was heard as н (65 of 600 sentences against 20)
+  ENDIF
+  IF NOT nextPh(isVowel) THEN
+    length 45   // before a consonant or a word end: the speaker's д is 80 ms (aligner; 60 with the 25 ms closure)
+  ENDIF
+  IF NOT nextPh(isVowel) THEN
+    // the narrator's final д keeps its voice bar through the closure and releases at its end; an alveolar burst is
+    // 5-10 ms and high (Kewley-Port 1983): 18 ms on, a 10 ms burst (д final heard wrong 20 -> 14 times in 600 sentences)
+    FMT(mongolian/closure_d_end, 75) addWav(mongolian/d_burst_late, 110)
+  ENDIF
+  FMT(mongolian/closure_d_end, 75) addWav(mongolian/d_burst, 110)   // hum still fading, burst 2-8 kHz -20 dB re the vowel before, as the speaker's
+endphoneme
+
+phoneme p
+  ipa pʰ
+  vls blb stp prevoice
+  voicingswitch b
+  lengthmod 2
+  Vowelin  f1=0  f2=1000 -150 -150  f3=-200 80 amp=11
+  Vowelout f1=0  f2=1000 -500 -350  f3=-300 80 rms=22
+
+  CALL fading_closure
+  IF nextPh(isPause2) THEN
+    WAV(ustop/p_, 130)
+  ELIF nextPh(r) THEN
+    WAV(ustop/pr, 92)
+  ELIF nextPh(R) OR nextPh(R2) THEN
+    WAV(ustop/pr, 130)
+  ELIF nextPh(@-) THEN
+    WAV(ustop/p_unasp, 130)
+  ELIF nextPh(l) THEN
+    WAV(ustop/pl, 130)
+  ENDIF
+  // ustop/p with 6-11 dB less noise from 2 kHz up: speakers' п release has that much less there than their т release
+  // (34 and 1749 releases before a vowel, cv and fleurs); with the stock sample the two were alike. A recognizer
+  // wrote п right 13 times of 36 instead of 7; it still takes п for т often
+  WAV(mongolian/p_release, 130)
+endphoneme
+
+phoneme k
+  ipa kʰ
+  vls vel stp prevoice
+  voicingswitch g
+  lengthmod 2
+  Vowelin f1=0  f2=1750 -100 100  f3=-200 80
+  Vowelout f1=0 f2=2300 300 400  f3=-200 80  rms=20
+
+  IF KlattSynth THEN
+    Vowelout f1=0 f2=2300 200 300  f3=-200 80  rms=20
+  ENDIF
+
+  CALL fading_closure
+  length 42   // caps the release: voice onset 45 ms after the burst uncapped, 20 at 35; the speaker's 28 ms
+  IF nextPh(isPause2) THEN
+    WAV(ustop/k_, 140)
+  ELIF nextPh(r) OR nextPh(R) OR nextPh(R2) THEN
+    WAV(ustop/kr, 140)
+  ELIF nextPh(#i) OR nextPh(;) THEN
+    WAV(ustop/ki, 140)
+  ELIF nextPh(l) THEN
+    WAV(mongolian/k_l, 140)
+  ELIF nextPh(@-) THEN
+    WAV(ustop/k_unasp, 98)
+  ELIF nextPh(#a) THEN
+    // speakers' к release follows the vowel: before а its noise lies at 0.75-1.75 kHz, before о у under 1.25 kHz
+    // (13 and 18 releases, cv and fleurs), before э и near 2.75 kHz as ustop/k has it. With ustop/k before every
+    // vowel the release was 8-11 dB short at 0.75-1.75 kHz before а and 25-30 dB too bright above 2 kHz before о у.
+    // A recognizer wrote к right 38 times of 51 instead of 25 (it was taken for л or т).
+    // Before а the amplitude keeps ustop/k's level over the first 40 ms; before о у it is 4 dB lower, as speakers' is.
+    WAV(ustop/k_asp_a, 63)
+  ELIF nextPh(#o) OR nextPh(#u) THEN
+    WAV(ustop/k_asp_u, 50)
+  ENDIF
+  WAV(ustop/k, 140)
+endphoneme
+
+phoneme w      // base1's w (word-final в), labelled as WikiPron writes в
+  ipa w̜
+  liquid
+  lengthmod 7
+  starttype #u
+  
+  IF nextPh(isVowel) THEN
+    // в before a vowel: base1's glide with the [w] part at F2 1000 Hz and a weaker F3 (the speaker's в has
+    // its energy up to about 1.2 kHz, F2 at the vowel edges 1170-1250); steady part 20 ms
+    NextVowelStarts
+      VowelStart(mongolian/w_wschwa)
+      VowelStart(mongolian/w_wa)
+      VowelStart(mongolian/w_we)
+      VowelStart(mongolian/w_wi)
+      VowelStart(mongolian/w_wo)
+      VowelStart(mongolian/w_wu)
+    EndSwitch
+
+    VowelEnding(mongolian/w_xw, -30)
+
+    // between vowels the speakers' в is 50 ms (7681 tokens) with friction noise: 3-7.5 kHz stays 26 dB under the vowel,
+    // where the glide alone fell to -50 dB. Without the noise it was heard as м when long (аваад as амаад) and as р at
+    // 30: a recognizer got 27 of 49 such в right, 31 with the noise at 45
+    length 45
+    IF thisPh(isWordStart) THEN
+      length 30   // word-initial в (вэ): the speaker's 40 ms; at 75 it lasted 180
+    ENDIF
+    FMT(mongolian/w_w, 180) addWav(ufric/f, 255)
+  ELSE
+    // no vowel follows
+    Vowelout len=50
+    IF nextPh(_|) AND NOT next2Ph(isPause) THEN
+      // before another word. Measured before a consonant-initial one (хэрэв чи): the narrator's в is 50-60 ms of voice bar
+      // 6-8 dB under the vowel with everything above 800 Hz 22 dB further down; v's frame gives that. As breath it was a
+      // gap heard as г (хэрэг). Before a vowel-initial word (хэв аав) his в was not measured
+      length 90
+      FMT(mongolian/v, 130) addWav(h/hu, 70)
+    ENDIF
+    // before a pause в has two parts: the vowel fading for 50-60 ms (w_closing_*, the vowel's own last frame), then a
+    // voiceless release (w_release_*, noise starting 70 ms in). Flat breath straight after the vowel was heard as м н х
+    // (10 of 164); with only the voice bar fading, as м (12). The release is speakers': 85-105 ms, 32 dB under the vowel,
+    // falling from 500 Hz up (after э и ү -29 -33 -35 -41 -46 -51 dB in 500 Hz bands, after а о у ө -27 -30 -38 -46 -49),
+    // and after э и ү the vowel's upper peak drops to 800 Hz as it fades. Fitted to the narrator alone the release lasted
+    // 160 ms at -27 dB with a 1-2.5 kHz peak 12 dB over speakers', and the peak stayed at 1650 Hz as speakers' does
+    // before х (1550): final в was heard as х (цэнэглэгдэв)
+    length 380   // 250 ms: the fade and the whole release
+    IF prevPh(a) OR prevPh(a#) OR prevPh(a:) THEN
+      FMT(mongolian/sonorant/w_closing_open, 88) addWav(mongolian/w_release_open, 70)
+    ELIF prevPh(O) OR prevPh(O#) OR prevPh(O:) OR prevPh(U) OR prevPh(U#) OR prevPh(U:) OR prevPh(8) OR prevPh(8#) OR prevPh(8:) THEN
+      FMT(mongolian/sonorant/w_closing_round, 88) addWav(mongolian/w_release_round, 70)
+    ENDIF
+    FMT(mongolian/sonorant/w_closing_front, 88) addWav(mongolian/w_release_front, 70)
+  ENDIF
+endphoneme
+
+// в at the end of a phrase (the past tense -в: гэв, хэлэв, болов): the speaker's is voiceless (voiced in 3 % of
+// 902), about 90 ms, quiet and dark; the voiced w_ was aligned 30 ms and heard as a vowel (гэв -> гэрүв).
+phoneme w#
+  ipa w̜
+  vls lbd frc
+  lengthmod 2
+  Vowelout f1=0  f2=1000 -500 -300  f3=-300 60  len=50
+  WAV(h/hu, 200)
 endphoneme

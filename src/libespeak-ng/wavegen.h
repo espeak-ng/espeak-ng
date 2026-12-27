@@ -62,6 +62,7 @@ void WavegenInit(int rate,
 		int wavemult_fact);
 
 void WavegenFini(void);
+void WavegenStartUtterance(void); // forget the previous utterance's flutter, roughness, echo and breath state
 
 
 int WavegenFill(void);

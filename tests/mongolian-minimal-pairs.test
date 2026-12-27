@@ -1,0 +1,88 @@
+#!/bin/sh
+# include common script
+. "`dirname $0`/common"
+
+# Khalkha Mongolian (mn): pairs of words that differ in one sound. The two words of a pair must not
+# be given the same phonemes, and must not come out as the same sound.
+
+is_hash
+
+speak_mn() {
+    ESPEAK_DATA_PATH=`pwd` LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} $VALGRIND src/espeak-ng -v mn "$@"
+}
+
+# test_contrast CONTRAST WORD_A WORD_B
+test_contrast() {
+    echo "testing mn $1: $2 / $3"
+    PHONEMES_A=$(speak_mn -xq "$2") || exit 1
+    PHONEMES_B=$(speak_mn -xq "$3") || exit 1
+    if [ "x$PHONEMES_A" = "x$PHONEMES_B" ] ; then
+        echo "both are read $PHONEMES_A"
+        exit 1
+    fi
+    SOUND_A=$(speak_mn -D --stdout "$2" | $sha1sum | awk '{ print $1 }') || exit 1
+    SOUND_B=$(speak_mn -D --stdout "$3" | $sha1sum | awk '{ print $1 }') || exit 1
+    if [ "x$SOUND_A" = "x$SOUND_B" ] ; then
+        echo "both sound the same ($PHONEMES_A, $PHONEMES_B)"
+        exit 1
+    fi
+}
+
+test_contrast "unaspirated and aspirated stop" бар пар
+test_contrast "unaspirated and aspirated stop" дал тал
+test_contrast "unaspirated and aspirated stop" дам там
+test_contrast "unaspirated and aspirated stop" дор тор
+test_contrast "unaspirated and aspirated stop" дэр тэр
+test_contrast "unaspirated and aspirated affricate" зам цам
+test_contrast "unaspirated and aspirated affricate" зай цай
+test_contrast "unaspirated and aspirated affricate" зол цол
+test_contrast "unaspirated and aspirated affricate" жин чин
+test_contrast "з and ж" зар жар
+test_contrast "с and ш" сар шар
+test_contrast "г and х" гар хар
+test_contrast "г and х" гол хол
+test_contrast "г and х" гэр хэр
+test_contrast "г and х" гүн хүн
+test_contrast "г and х" гал хал
+test_contrast "л and р" гал гар
+test_contrast "м and н" нам ман
+test_contrast "б and м" бал мал
+
+test_contrast "о and ө" хол хөл
+test_contrast "о and ө" ор өр
+test_contrast "о and ө" тор төр
+test_contrast "у and ү" ул үл
+test_contrast "у and ү" ус үс
+test_contrast "у and ү" сум сүм
+test_contrast "у and ү" хун хүн
+test_contrast "э and и" хэл хил
+test_contrast "а and о" хар хор
+test_contrast "а and э" ам эм
+test_contrast "о and у" ол ул
+test_contrast "ө and ү" өр үр
+
+test_contrast "short and long vowel" хан хаан
+test_contrast "short and long vowel" сар саар
+test_contrast "short and long vowel" хол хоол
+test_contrast "short and long vowel" тос тоос
+test_contrast "short and long vowel" ул уул
+test_contrast "short and long vowel" хэр хээр
+test_contrast "short and long vowel" дэр дээр
+test_contrast "short and long vowel" өр өөр
+
+test_contrast "final н" тоо тоон
+test_contrast "final н" зуу зуун
+test_contrast "final н" мөнгө мөнгөн
+test_contrast "final н" сүү сүүн
+test_contrast "final н" чулуу чулуун
+
+test_contrast "plain and palatalised consonant" ал аль
+test_contrast "plain and palatalised consonant" хор хорь
+test_contrast "plain and palatalised consonant" ам амь
+test_contrast "plain and palatalised consonant" хар харь
+test_contrast "plain and palatalised consonant" тав тавь
+
+# an initial or a spelled abbreviation keeps its н before б, п and м (inside a word that н is м: Улаанбаатар)
+test_contrast "the letter names эн and эм" "Н.Бат" "М.Бат"
+test_contrast "the letter names эн and эм" "Н.Мөнх" "М.Мөнх"
+test_contrast "the letter names эн and эм" "Тэр НБА-гийн тоглогч." "Тэр МБА-гийн тоглогч."

@@ -12,4 +12,5 @@ trans.id = android/res/values-in/strings.xml
 trans.pt_BR = android/res/values-pt-rBR/strings.xml
 trans.zh_CN = android/res/values-zh-rCN/strings.xml
 trans.zh_TW = android/res/values-zh-rTW/strings.xml
+trans.mn = android/res/values-mn/strings.xml
 

@@ -1,0 +1,80 @@
+#!/bin/sh
+# The WAV files that espeak-ng writes for Mongolian text must be valid RIFF
+# containers: a player goes by the header, whatever the samples are.
+ESPEAK_BIN="${ESPEAK_BIN:-src/espeak-ng}"
+
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/espeak-mn-wav.XXXXXX") || exit 1
+trap 'rm -rf "$WORK"' EXIT
+
+fail() {
+    echo "failed: $1"
+    exit 1
+}
+
+# hex_at FILE OFFSET LENGTH: the bytes as hex digits
+hex_at() {
+    od -A n -t x1 -j "$2" -N "$3" "$1" | tr -d ' \n'
+}
+
+# uint_at FILE OFFSET LENGTH: a little-endian number, whatever the byte order
+# of this machine is
+uint_at() {
+    od -A n -t u1 -j "$2" -N "$3" "$1" |
+        awk '{ for (i = NF; i >= 1; i--) value = value * 256 + $i } END { printf "%d\n", value }'
+}
+
+size_of() {
+    echo $(($(wc -c < "$1")))
+}
+
+# expect WHAT ACTUAL EXPECTED
+expect() {
+    [ "$2" = "$3" ] || fail "$1 is $2, expected $3"
+}
+
+# 16-bit mono PCM at 22050 Hz in the 44-byte header that espeak-ng writes
+check_header() {
+    expect "the RIFF tag" "$(hex_at "$1" 0 4)" 52494646
+    expect "the WAVE tag" "$(hex_at "$1" 8 4)" 57415645
+    expect "the 'fmt ' tag" "$(hex_at "$1" 12 4)" 666d7420
+    expect "the size of the format chunk" "$(uint_at "$1" 16 4)" 16
+    expect "the format (1 is PCM)" "$(uint_at "$1" 20 2)" 1
+    expect "the number of channels" "$(uint_at "$1" 22 2)" 1
+    expect "the sample rate" "$(uint_at "$1" 24 4)" 22050
+    expect "the byte rate" "$(uint_at "$1" 28 4)" 44100
+    expect "the block align" "$(uint_at "$1" 32 2)" 2
+    expect "the bits per sample" "$(uint_at "$1" 34 2)" 16
+    expect "the data tag" "$(hex_at "$1" 36 4)" 64617461
+}
+
+check_sample_bytes() {
+    [ "$1" -gt 0 ] || fail "there are no samples"
+    [ $(($1 % 2)) -eq 0 ] || fail "$1 bytes of samples is not a whole number of 16-bit samples"
+}
+
+test_wav_file() {
+    echo "testing the WAV file for: $2"
+    "$ESPEAK_BIN" -v "$1" -w "$WORK/speech.wav" "$2" || fail "espeak-ng exited with status $?"
+
+    file_size=$(size_of "$WORK/speech.wav")
+    check_header "$WORK/speech.wav"
+    expect "the RIFF size" "$(uint_at "$WORK/speech.wav" 4 4)" $((file_size - 8))
+    expect "the data size" "$(uint_at "$WORK/speech.wav" 40 4)" $((file_size - 44))
+    check_sample_bytes $((file_size - 44))
+}
+
+# A pipe cannot be rewound, so the two sizes in this header are placeholders:
+# only what comes with them is checked.
+test_wav_on_stdout() {
+    echo "testing the WAV stream on stdout for: $2"
+    "$ESPEAK_BIN" -v "$1" --stdout "$2" > "$WORK/stream.wav" || fail "espeak-ng exited with status $?"
+
+    check_header "$WORK/stream.wav"
+    check_sample_bytes $(($(size_of "$WORK/stream.wav") - 44))
+}
+
+test_wav_file mn "Сайн байна уу? Таны нэр хэн бэ?"
+test_wav_file mn "Энэ ном 25000 төгрөгийн үнэтэй."
+test_wav_file mn "Цас орж, зам халтиргаатай болсон тул болгоомжтой яваарай."
+test_wav_file mn+f3 "Баярлалаа, дараа уулзъя!"
+test_wav_on_stdout mn "2024 оны 7 дугаар сарын 11-нд наадам эхэлнэ."

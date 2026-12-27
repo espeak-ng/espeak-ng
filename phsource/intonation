@@ -388,3 +388,66 @@ headextend 4 76 48 18 4
 nucleus  fall 84 16 32 18
 nucleus0 fall 76 8
 endtune
+
+
+// Mongolian (Khalkha). Every word's first syllable carries the stress and is
+// the lower one: the pitch rises a little into the second syllable and steps down
+// at the next word. The values follow 85 speakers reading 1219 sentences (Common
+// Voice and FLEURS, pitch of each vowel against the sentence's median vowel, in
+// semitones): the first word rises from +1.2 to +3.7, a word of the first half
+// from 0.0 to +0.9, of the second half from -1.1 to -0.1, and from one word's last
+// vowel to the next word's first the pitch steps down 1.5. A sentence moves 8.0
+// between its 5th and 95th percentile (quartiles 6.3 and 10.0). A rise of 6 into
+// every second syllable, which a recognizer had preferred, made 13.4 of that and
+// was heard as waving.
+// The numbers sit at the speakers' height (their median pitch 124 Hz, the voice's
+// 120): 13 higher, a recognizer wrote 16.2 % of the letters of 100 sentences wrong,
+// here 14.5 %. The stressed syllable rises 4: falling 2, as speakers' first vowels
+// do from their first third to their last, it wrote 17.1 % wrong.
+// Statements end 3.0 under the median (last word -3.2 to -3.0).
+tune s_mn
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 44 36
+nucleus  fall 43 38 39 38
+endtune
+
+// Before a comma speakers stay level, 0.3 to 0.6 under the median, and the next
+// word starts 0.5 higher (123 commas).
+tune c_mn
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 53 50
+nucleus  fall 52 50 53 54
+endtune
+
+// Yes/no questions do not fall at the end: the particle уу/үү stays level with the
+// word before it, 2.0 under the median in 16 speakers (21 questions, upper quartile
+// -1.5) and 0.3 under it in the mbspeech narrator (18); here 1.1 under.
+tune q_mn
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall 52 47
+nucleus  fall 50 46 47 45
+endtune
+
+// Exclamations: the statement shape with a higher start to the final fall; they end 3.3 under
+// the median (14 exclamations).
+tune e_mn
+prehead   33 44
+headenv   rise 4
+head       6 53 45 2 1
+onset     55 12 13
+headextend 0 25 10
+nucleus0 fall  53 34
+nucleus  fall  51 38 37 35
+endtune

@@ -1265,6 +1265,8 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 				InterpretPhoneme(NULL, 0x01, p, phoneme_list, &phdata, &worddata);
 				fmtp.fmt_addr = phdata.sound_addr[pd_FMT];
 				fmtp.fmt_amp = phdata.sound_param[pd_FMT];
+				fmtp.wav_addr = phdata.sound_addr[pd_ADDWAV]; // a noise mixed into the voicing (FMT(...) addWav(...)), as for voiced consonants
+				fmtp.wav_amp = phdata.sound_param[pd_ADDWAV];
 
 				if (last_pitch_cmd < 0) {
 					DoAmplitude(next->amp, NULL);

@@ -21,6 +21,7 @@
 
 #include <ctype.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -885,18 +886,28 @@ static const char *FindReplacementChars(Translator *tr, const char **pfrom, unsi
 	return NULL;
 }
 
+// SubstituteChar's state between the characters of one .replace match
+static int ignore_next_n = 0; // source characters still to skip
+// After a replacement of two or more characters by two (for example Arabic
+// fatha + shadda > shadda + fatha), the second replacement character is
+// inserted and comes through SubstituteChar before the source characters to skip:
+// let it pass, then skip the source characters.
+static bool pass_inserted = false;
+
+// The clause loop reads the current source character again (after it put a space before it):
+// that character must be matched afresh, not skipped as the rest of the match it started ("25°C").
+static void RestartSubstituteChar(void)
+{
+	ignore_next_n = 0;
+	pass_inserted = false;
+}
+
 // handle .replace rule in xx_rules file
 static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, const char *next, int *insert, int *wordflags)
 {
 	unsigned int new_c, c2 = ' ', c_lower;
 	int upper_case = 0;
 
-	static int ignore_next_n = 0;
-	// After a replacement of two or more characters by two (for example Arabic
-	// fatha + shadda > shadda + fatha), the second replacement character is
-	// inserted and comes through here before the source characters to skip:
-	// let it pass, then skip the source characters.
-	static bool pass_inserted = false;
 	if (pass_inserted) {
 		pass_inserted = false;
 		return c;
@@ -990,6 +1001,688 @@ static int NormalizeStyledLatin(unsigned int c)
 	return 0;
 }
 
+static bool IsCyrillic(unsigned int c)
+{
+	return (c >= 0x400) && (c <= 0x4ff);
+}
+
+static const char lookalike_latin[] = "aceopxyABCEHKMOPTXY";
+static const unsigned short lookalike_cyrillic[] = {
+	0x430, 0x441, 0x435, 0x43e, 0x440, 0x445, 0x443,
+	0x410, 0x412, 0x421, 0x415, 0x41d, 0x41a, 0x41c, 0x41e, 0x420, 0x422, 0x425, 0x4ae
+};
+
+// The Cyrillic letter that a Latin letter looks like (a c e o p x y and capitals), or 0. Mongolian has Ү where Y is typed.
+static unsigned int CyrillicLookalike(unsigned int c)
+{
+	const char *found = ((c != 0) && (c < 0x80)) ? strchr(lookalike_latin, (int)c) : NULL;
+	return (found != NULL) ? lookalike_cyrillic[found - lookalike_latin] : 0;
+}
+
+// The Latin letter that a Cyrillic letter looks like, or 0. Not Ү: a Y is typed for it, it is not typed for a Y.
+static unsigned int LatinLookalike(unsigned int c)
+{
+	if (c == 0x4ae)
+		return 0;
+	for (int ix = 0; lookalike_latin[ix] != 0; ix++) {
+		if (lookalike_cyrillic[ix] == c)
+			return lookalike_latin[ix];
+	}
+	return 0;
+}
+
+// "Сovid", "Аpple", "Pаjero", "facebоok": a Latin word in which a Mongolian letter is typed for the Latin letter it
+// looks like (165 per 200K sentences). Does the letter that ends at `after` stand in such a word, up to its last Latin
+// letter? The word has a Latin letter that no Mongolian letter looks like, other than the v typed for ү ("хvн"), and
+// up to its last Latin letter no letter that only Mongolian has ("хvзvv"). Mongolian letters after that are an ending
+// ("chatаас").
+static bool IsInLatinWordWithLookalikes(const char *after)
+{
+	const char *start;
+	const char *p;
+	const char *last_latin = NULL;
+	const char *first_mongolian_only = NULL;
+	bool latin_only = false;
+	int c;
+	int len;
+
+	const char *letter = after - utf8_in2(&c, after - 1, 1);
+	for (start = letter; (start > source) && (len = utf8_in2(&c, start - 1, 1), iswalpha(c)); start -= len)
+		;
+	for (p = start; len = utf8_in(&c, p), iswalpha(c); p += len) {
+		if (c < 0x80) {
+			last_latin = p;
+			if ((CyrillicLookalike(c) == 0) && ((c | 0x20) != 'v'))
+				latin_only = true;
+		} else if ((LatinLookalike(c) == 0) && (first_mongolian_only == NULL))
+			first_mongolian_only = p;
+	}
+	return latin_only && (letter <= last_latin) && ((first_mongolian_only == NULL) || (first_mongolian_only > last_latin));
+}
+
+// "баруунaaс", "зуpaг": is the small Latin letter that ends at `after` one of a run typed for the Mongolian letters they
+// look like? The run follows a Mongolian letter, and a Mongolian letter or the end of the word follows it.
+static bool IsInLookalikeRunAfterMongolian(const char *after)
+{
+	const char *first = after - 1;
+	const char *end = after;
+	int before;
+	int next;
+
+	while ((first > source) && (first[-1] >= 'a') && (CyrillicLookalike(first[-1]) != 0))
+		first--;
+	while ((*end >= 'a') && (CyrillicLookalike(*end) != 0))
+		end++;
+	if (first <= source)
+		return false;
+	utf8_in2(&before, first - 1, 1);
+	utf8_in(&next, end);
+	return IsCyrillic(before) && (IsCyrillic(next) || !iswalpha(next));
+}
+
+// Older fonts had no ү, and texts typed with them have a Latin v in its place (хvн, vнэ, дvv, "тийм vv"; 1000 per 200K
+// sentences of news). Is the v or V that ends at `after` such a letter? It is when it, or the v's it stands among,
+// touch a Mongolian letter and no Latin one ("TVийн" and "Kyivт" keep their v), and as the particle "vv" on its own.
+// A word may start with V, or with the Y that looks like Ү ("Vvнд", "Yvнийг").
+static bool IsVTypedForUe(const char *after)
+{
+	const char *first = after - 1;
+	const char *end = after;
+	int before = ' ';
+	int next;
+
+	while ((first > source) && ((first[-1] | 0x20) == 'v'))
+		first--;
+	while (*end == 'v')
+		end++;
+	if ((first > source) && (first[-1] == 'Y'))
+		first--; // "Yvнийг": Y typed for Ү
+	if (first > source)
+		utf8_in2(&before, first - 1, 1);
+	utf8_in(&next, end);
+	if ((*first == 'V') || (*first == 'Y'))
+		return !iswalpha(before) && IsCyrillic(next) && !iswupper(next); // "ХV зуун", "VЗ": it may be the Roman five
+	if (IsCyrillic(before) || IsCyrillic(next))
+		return !(iswalpha(before) && !IsCyrillic(before)) && !(iswalpha(next) && !IsCyrillic(next));
+	return !iswalpha(before) && !iswalpha(next) && (end - first == 2) && (memcmp(first, "vv", 2) == 0);
+}
+
+// The length in bytes of the run of letters that starts here
+static int LetterRunLength(const char *text)
+{
+	int c;
+	int len = 0;
+
+	while (utf8_in(&c, &text[len]), iswalpha(c))
+		len += utf8_in(&c, &text[len]);
+	return len;
+}
+
+// The length in bytes of the word that starts here (letters up to the next character that is not one) if it is an ending
+// that follows a number or an acronym: one of the language's number_ending_words, or the one-letter ending т, д, н, р,
+// г or с. Otherwise 0.
+static int EndingLength(const Translator *tr, const char *text)
+{
+	int c;
+	int len = 0;
+	int n_letters = 0;
+	const int first = (unsigned char)text[0] * 256 + (unsigned char)text[1];
+
+	while (utf8_in(&c, &text[len]), iswalpha(c)) {
+		len += utf8_in(&c, &text[len]);
+		n_letters++;
+	}
+	if (n_letters == 1)
+		return ((first == 0xd182) || (first == 0xd0b4) || (first == 0xd0bd) || (first == 0xd180) || (first == 0xd0b3) || (first == 0xd181)) ? len : 0; // UTF-8 т д н р г с
+	if (tr->langopts.number_ending_words == NULL)
+		return 0;
+	for (const char * const *ending = tr->langopts.number_ending_words; *ending != NULL; ending++) {
+		if (((int)strlen(*ending) == len) && (memcmp(text, *ending, len) == 0))
+			return len;
+	}
+	return 0;
+}
+
+// "10 –аас", "1920 -оод", "API –д", "7 -р анги": an ending typed after a space and a dash (57 per 200K sentences),
+// or after a hyphen and a space ("17- ны", 25 per 200K; an en dash before a space ends the clause).
+// The text after the number, acronym or Latin word is rewritten in place as the ending after a hyphen ("10-аас").
+static void JoinSpacedEnding(const Translator *tr, char *after_word)
+{
+	int dash;
+	const bool space_first = (after_word[0] == ' ');
+	char *ending = &after_word[space_first ? 1 : 0];
+
+	ending += utf8_in(&dash, ending);
+	if ((dash != '-') && (dash != 0x2013))
+		return;
+	if (!space_first) {
+		if (ending[0] != ' ')
+			return;
+		ending++;
+	}
+	const int ending_len = EndingLength(tr, ending);
+	if (ending_len == 0)
+		return;
+	const char *text_after = &ending[ending_len];
+	after_word[0] = '-';
+	memmove(&after_word[1], ending, ending_len);
+	memset(&after_word[1 + ending_len], ' ', text_after - &after_word[1 + ending_len]);
+}
+
+// "187 (7.9%)-гоор", "5,798 (25.4%)-аар": the ending typed after a share in brackets is written for the number before
+// the brackets (10 per 200K sentences). The text after that number is rewritten in place as "187-гоор (7.9%)".
+static void MoveEndingBeforeBracketedShare(char *after_number)
+{
+	char share[24];
+	const char *p = &after_number[2];
+
+	while (IsDigit09(*p) || (*p == '.') || (*p == ','))
+		p++;
+	if ((p == &after_number[2]) || (p[0] != '%') || (p[1] != ')') || (p[2] != '-'))
+		return;
+	const size_t share_len = &p[2] - after_number; // " (7.9%)"
+	const int ending_len = LetterRunLength(&p[3]);
+	if ((ending_len == 0) || (share_len > sizeof(share)))
+		return;
+	memcpy(share, after_number, share_len);
+	memmove(after_number, &p[2], 1 + ending_len);
+	memcpy(&after_number[1 + ending_len], share, share_len);
+}
+
+// "мянга (21.7%)-аар": after a word, the ending typed after a share in brackets is the share's (3 per 200K sentences).
+// The text after the percent sign is rewritten in place as "-аар)".
+static void MoveEndingIntoBracket(char *after_percent)
+{
+	const int ending_len = LetterRunLength(&after_percent[2]);
+	if (ending_len == 0)
+		return;
+	memmove(after_percent, &after_percent[1], 1 + ending_len);
+	after_percent[1 + ending_len] = ')';
+}
+
+// "Эх орон"-36, "Учиртай гурван толгой"-1934: a number after a closing quote or bracket and a hyphen is not a minus
+// (5 per 200K sentences). Dropping the mark, as before a case ending, is not enough here: the tokenizer reads it
+// again from the clause text and parts the hyphen from the word. The hyphen and number move up to the word in place.
+static void JoinNumberOverClosingMark(char *after_word)
+{
+	static const unsigned short closing_marks[] = { ')', ']', '"', '\'', 0xbb, 0x2019, 0x201d, 0 };
+	int mark;
+	const int mark_len = utf8_in(&mark, after_word);
+	const char *rest = &after_word[mark_len];
+
+	if (!lookupwchar(closing_marks, mark) || (rest[0] != '-') || !IsDigit09(rest[1]))
+		return;
+	const size_t rest_len = strcspn(rest, " ");
+	memmove(after_word, rest, rest_len);
+	memset(&after_word[rest_len], ' ', mark_len);
+}
+
+// "ОХУд", "ЗХУын", "ДЭМБаас": is this the ending of an acronym it is typed straight onto (29 per 200K sentences)?
+// Not the one-letter т, н, р or г: "МВт" is a unit.
+static bool IsEndingOnAcronym(const Translator *tr, const char *ending)
+{
+	const int len = EndingLength(tr, ending);
+	return (len > 2) || ((len == 2) && (memcmp(ending, "\xd0\xb4", 2) == 0)); // UTF-8 д
+}
+
+// Is the letter that ends at `after` the first of such an ending: do two capitals stand before it?
+static bool StartsEndingOnAcronym(const Translator *tr, const char *after)
+{
+	int letter;
+	int capital1;
+	int capital2;
+	const char *ending = after - utf8_in2(&letter, after - 1, 1);
+
+	if (ending <= source)
+		return false;
+	const char *capital = ending - utf8_in2(&capital1, ending - 1, 1);
+	if (capital <= source)
+		return false;
+	utf8_in2(&capital2, capital - 1, 1);
+	return iswupper(capital1) && iswupper(capital2) && IsEndingOnAcronym(tr, ending);
+}
+
+// Is the sign c, which ends at `after`, between two numbers: "1440x720", or with a space on each side "3 x 4"?
+static bool IsBetweenNumbers(const char *after, unsigned int c, unsigned int prev_in, unsigned int next_in)
+{
+	if (iswdigit(prev_in) && iswdigit(next_in))
+		return true;
+	const ptrdiff_t sign_ix = (after - source) - ((c < 0x80) ? 1 : 2);
+	return (prev_in == ' ') && (next_in == ' ') && (sign_ix >= 2)
+	       && isdigit((unsigned char)source[sign_ix - 2]) && isdigit((unsigned char)after[1]);
+}
+
+// Is the slash that ends at `after` between two Cyrillic words of two letters or more: "эцэг/эх", "хүн/км²"?
+static bool IsBetweenCyrillicWords(const char *after, unsigned int prev_in, unsigned int next_in)
+{
+	const ptrdiff_t slash_ix = (after - source) - 1;
+	int before_prev;
+	int after_next;
+	if (!IsCyrillic(prev_in) || !IsCyrillic(next_in) || (slash_ix < 4))
+		return false;
+	utf8_in2(&before_prev, &source[slash_ix - 3], 1);
+	utf8_in(&after_next, &after[2]);
+	return IsCyrillic(before_prev) && IsCyrillic(after_next);
+}
+
+// "4.175 хувийн", "3.305 сая": a single group of three digits before a percent or a scale word is a decimal. The word
+// may have a case ending (хувиар, саяас); хувьцаа, хувцас and саяхан are other words.
+static bool BeforePercentOrScale(const char *p)
+{
+	static const char * const stems[] = { "хувь", "хув", "сая", "тэрбум", "их наяд", "мянга", NULL };
+	static const char * const case_endings[] = {
+		"", "д", "н", "ны", "тай", "ын", "ийн", "ыг", "ийг", "аас", "ас", "иас", "аар", "ар", "иар", NULL
+	};
+
+	while (*p == ' ')
+		p++;
+	if (*p == '%')
+		return true;
+	for (const char * const *stem = stems; *stem != NULL; stem++) {
+		if (strncmp(p, *stem, strlen(*stem)) != 0)
+			continue;
+		const char *ending = &p[strlen(*stem)];
+		for (const char * const *listed = case_endings; *listed != NULL; listed++) {
+			int after;
+			utf8_in(&after, &ending[strlen(*listed)]);
+			if ((strncmp(ending, *listed, strlen(*listed)) == 0) && !iswalpha(after))
+				return true;
+		}
+	}
+	return false;
+}
+
+// Is this full stop of the clause text one between the groups of three digits of a number: "192.000", "1.392.000",
+// "78.832 хүн"? "4.175 хувь" is a decimal, "2020.09.01" a date and "192.168.100.200" an address. Without its dots the
+// number is read, and takes its endings, ranges and ordinals, as one written without them.
+static bool IsThousandsDot(const char *dot)
+{
+	const char *start = dot;
+	for (;;) {
+		int n_digits = 0;
+		while ((start - n_digits > source) && IsDigit09(start[-n_digits-1]))
+			n_digits++;
+		if ((n_digits < 1) || (n_digits > 3))
+			return false;
+		start -= n_digits;
+		if ((start - source < 2) || (start[-1] != '.') || !IsDigit09(start[-2]))
+			break; // the number starts here
+		if (n_digits != 3)
+			return false;
+		start--; // the dot before this group
+	}
+	if (start[0] == '0')
+		return false;
+
+	int n_groups = 0;
+	bool zeros = false;
+	bool address_sized = atoi(start) <= 255;
+	const char *p = start;
+	while (IsDigit09(*p))
+		p++;
+	for (; (p[0] == '.') && IsDigit09(p[1]) && IsDigit09(p[2]) && IsDigit09(p[3]); p += 4) {
+		n_groups++;
+		zeros = (memcmp(&p[1], "000", 3) == 0);
+		address_sized = address_sized && (atoi(&p[1]) <= 255);
+	}
+	if ((p <= dot) || IsDigit09(*p) || ((*p == '.') && IsDigit09(p[1])))
+		return false;
+	if ((n_groups == 3) && address_sized && !zeros)
+		return false; // "192.168.100.200": four numbers up to 255 are an address, read with its dots
+	return (n_groups > 1) || zeros || !BeforePercentOrScale(p);
+}
+
+// Every Mongolian word has a vowel: a lower-case word without a Mongolian vowel letter is an abbreviation, after a
+// number a unit ("см", "л", "кг"; not the particle "нь").
+static bool IsVowellessWord(Translator *tr, const char *word)
+{
+	int letter;
+	int n_letters = 0;
+
+	for (;; n_letters++) {
+		word += utf8_in(&letter, word);
+		if (!iswlower(letter))
+			return n_letters > 0;
+		if (IsVowel(tr, letter) || (letter == 0x44c) || (letter == 0x44a))
+			return false;
+	}
+}
+
+// "100 г давс", "790 г. жинтэй": the г of grams, typed after a number and the spaces at `spaces`, moves up to its number
+// in the clause text with its full stop, to be read as "100г давс". "г.м." is гэх мэт. г is the accusative ending after
+// a hyphen ("100-г"), and here after a fraction and after a number that is a name ("1/3 г буцааж", "RFC 2385 г тодорхойлж").
+// The г that is a sign of its own after the spaces at `spaces` ("г давс", "г. жинтэй", not "г.м." or a word), or NULL.
+static const char *LoneGramSign(const char *spaces)
+{
+	const char *sign = spaces;
+	const size_t sign_length = strlen("г");
+	int after;
+	int after2;
+
+	while (*sign == ' ')
+		sign++;
+	if (strncmp(sign, "г", sign_length) != 0)
+		return NULL;
+	utf8_in(&after2, &sign[sign_length + utf8_in(&after, &sign[sign_length])]);
+	return (iswalpha(after) || ((after == '.') && iswalpha(after2))) ? NULL : sign;
+}
+
+static void JoinSpacedGramSign(char *spaces)
+{
+	const char *number = spaces;
+	const char *sign = LoneGramSign(spaces);
+	size_t sign_length = strlen("г");
+
+	if (sign == NULL)
+		return;
+	while ((number > source) && IsDigit09(number[-1]))
+		number--;
+	if ((number > source) && (number[-1] == '/'))
+		return;
+	if ((number - source >= 2) && (number[-1] == ' ') && ((number[-2] & 0x80) == 0) && isalpha(number[-2]))
+		return;
+	if (sign[sign_length] == '.')
+		sign_length++;
+	memmove(spaces, sign, sign_length);
+	memset(&spaces[sign_length], ' ', sign - spaces);
+}
+
+// A currency sign that is typed before its amount, and the word it is read as.
+typedef struct {
+	const char *sign;
+	const char *name;
+} CURRENCY_SIGN;
+
+static const CURRENCY_SIGN *CurrencySignAt(const char *text)
+{
+	static const CURRENCY_SIGN currency_signs[] = {
+		{ "$", "доллар" }, { "€", "евро" }, { "£", "паунд" }, { "¥", "иен" }, { "₮", "төгрөг" }, { NULL, NULL }
+	};
+
+	for (const CURRENCY_SIGN *currency = currency_signs; currency->sign != NULL; currency++) {
+		if (strncmp(text, currency->sign, strlen(currency->sign)) == 0)
+			return currency;
+	}
+	return NULL;
+}
+
+// The end of the amount at `number`: a number with гаруй and a scale word ("19.95", "3 тэрбум", "6 гаруй сая").
+static char *AmountEnd(char *number)
+{
+	static const char * const scales[] = { " мянга", " сая", " тэрбум", " их наяд", NULL };
+	static const char more_than[] = " гаруй";
+	char *end = number;
+
+	while (IsDigit09(*end) || (((*end == '.') || (*end == ',')) && IsDigit09(end[1])))
+		end++;
+	if (strncmp(end, more_than, strlen(more_than)) == 0)
+		end += strlen(more_than);
+	for (const char * const *scale = scales; *scale != NULL; scale++) {
+		if (strncmp(end, *scale, strlen(*scale)) == 0)
+			return end + strlen(*scale);
+	}
+	return end;
+}
+
+// The length of the hyphen or dash that the text starts with, or 0.
+static size_t RangeDashLength(const char *text)
+{
+	int c;
+	const int length = utf8_in(&c, text);
+	return ((c == '-') || (c == 0x2013) || (c == 0x2014)) ? length : 0;
+}
+
+// "$100", "€50", "$ 19.95", "$3 тэрбум орчим", "$6 гаруй сая": a currency sign typed before its amount is read after it,
+// as the amount is said (34 per 200K sentences). The sign at `sign` moves behind its amount in the clause text: behind
+// both amounts of a range ("$30–35", "$5-$10") and before a case ending, which is then the ending of the currency's
+// name ("$200-аас" доллараас). An amount that names its currency ("$600 сая долларын") loses the sign. An ending
+// typed onto a scale word ("$233 саяын") is left as typed, and so is a sign after a number (`after_number`): it is
+// that number's ("100 ₮ 50 €"), or its amount would be read as that number's last three digits ("2020 $100").
+static void MoveCurrencySignAfterAmount(char *sign, bool after_number)
+{
+	const CURRENCY_SIGN *currency = CurrencySignAt(sign);
+	if (currency == NULL)
+		return;
+
+	const size_t sign_length = strlen(currency->sign);
+	char *number = sign + sign_length;
+	while (*number == ' ')
+		number++;
+	if (!IsDigit09(*number) || after_number)
+		return;
+
+	char *end = AmountEnd(number);
+	char *const first_end = end;
+	char *second = end + RangeDashLength(end);
+	const size_t second_sign_length = (strncmp(second, currency->sign, sign_length) == 0) ? sign_length : 0;
+	if ((second > end) && IsDigit09(second[second_sign_length]))
+		end = AmountEnd(second + second_sign_length);
+
+	int after;
+	utf8_in(&after, end);
+	if (iswalnum(after) || IsDigit09(end[RangeDashLength(end)]))
+		return; // an ending typed onto a scale word, or a third number
+
+	const char *next = end;
+	while (*next == ' ')
+		next++;
+	const bool named = strncmp(next, currency->name, strlen(currency->name)) == 0;
+
+	// the amounts, without the sign of the second one, then the sign, fill the end of the text they had; spaces the start
+	char amounts[96];
+	const size_t first_length = first_end - number;
+	const size_t second_length = (end > first_end) ? (size_t)(end - (second + second_sign_length)) + (second - first_end) : 0;
+	const size_t said_length = first_length + second_length + (named ? 0 : sign_length);
+	if (first_length + second_length >= sizeof(amounts))
+		return;
+	memcpy(amounts, number, first_length);
+	if (second_length > 0) {
+		memcpy(&amounts[first_length], first_end, second - first_end);
+		memcpy(&amounts[first_length + (second - first_end)], second + second_sign_length, end - (second + second_sign_length));
+	}
+	memset(sign, ' ', end - sign);
+	memcpy(end - said_length, amounts, first_length + second_length);
+	if (!named)
+		memcpy(end - sign_length, currency->sign, sign_length);
+}
+
+// NUM2_CURRENCY_SIGN_FIRST: every currency sign of the clause that stands before its amount, not after a letter or a
+// digit ("US$100"), moves behind it.
+static void MoveCurrencySignsAfterAmounts(char *clause)
+{
+	int prev = ' ';
+	int prev_printed = ' ';
+
+	for (char *p = clause; *p != 0; ) {
+		if (!iswalnum(prev))
+			MoveCurrencySignAfterAmount(p, iswdigit(prev_printed));
+		p += utf8_in(&prev, p);
+		if (prev != ' ')
+			prev_printed = prev;
+	}
+}
+
+// NUM2_DATE_DOTS: "2010-02-14", "2012/12/09", "2006/9/27": a date typed year first with hyphens or slashes is read as
+// one typed with full stops (21 per 200K sentences): the two separators after the year at `year` become full stops in
+// the clause text. With hyphens the month and the day have two digits each, which numbers of a range need not have
+// ("2010-2-14"); a fourth number makes it no date ("2010-02-14-15").
+static void DotYearFirstDate(char *year)
+{
+	const char separator = year[4];
+	const int max_field = 2;
+	const int min_field = (separator == '-') ? 2 : 1;
+	char *month = &year[5];
+	char *month_end;
+	char *day_end;
+
+	if (!IsDigit09(year[0]) || !IsDigit09(year[1]) || !IsDigit09(year[2]) || !IsDigit09(year[3]))
+		return;
+	if (((separator != '-') && (separator != '/')) || !IsDigit09(month[0]))
+		return;
+	const long year_value = strtol(year, NULL, 10);
+	const long month_value = strtol(month, &month_end, 10);
+	if ((month_end[0] != separator) || !IsDigit09(month_end[1]))
+		return;
+	const long day_value = strtol(&month_end[1], &day_end, 10);
+	const int month_digits = month_end - month;
+	const int day_digits = day_end - &month_end[1];
+	if ((month_digits < min_field) || (month_digits > max_field) || (day_digits < min_field) || (day_digits > max_field))
+		return;
+	if ((year_value < 1900) || (year_value >= 2100) || (month_value < 1) || (month_value > 12) || (day_value < 1) || (day_value > 31))
+		return;
+	if (((day_end[0] == separator) || (day_end[0] == '.')) && IsDigit09(day_end[1]))
+		return;
+	year[4] = '.';
+	month_end[0] = '.';
+}
+
+static void DotYearFirstDates(char *clause)
+{
+	int prev = ' ';
+	int before_prev = ' ';
+
+	for (char *p = clause; *p != 0; ) {
+		const bool after_opening_slash = (prev == '/') && !iswalnum(before_prev); // "/2013-11-17/": slashes as brackets
+		if (after_opening_slash || (!iswalnum(prev) && (prev != '.') && (prev != '-') && (prev != '/') && (prev != ',')))
+			DotYearFirstDate(p);
+		before_prev = prev;
+		p += utf8_in(&prev, p);
+	}
+}
+
+// "0,5 г давс", "2,25г": the decimal comma at `comma` becomes a point in the clause text when the gram sign follows
+// its one or two digits. With the point the number is one word, which the sign can be typed onto ("0.5г"); the
+// fraction after a comma is a word of its own, two spaces before the sign, where "100-г" has its accusative ending.
+static void PointDecimalBeforeGramSign(char *comma)
+{
+	const char *number = comma;
+	int n_fraction = 0;
+
+	while ((number > source) && IsDigit09(number[-1]))
+		number--;
+	if ((number > source) && ((number[-1] == ',') || (number[-1] == '.')))
+		return; // "1,2,5 г": a list
+	while (IsDigit09(comma[1 + n_fraction]))
+		n_fraction++;
+	if ((n_fraction >= 1) && (n_fraction <= 2) && (LoneGramSign(&comma[1 + n_fraction]) != NULL))
+		comma[0] = '.';
+}
+
+// Do the digits at `number` start a range, as in "20-25" and "20–25"?
+static bool StartsNumberRange(const char *number)
+{
+	while (IsDigit09(*number))
+		number++;
+	return ((number[0] == '-') && IsDigit09(number[1])) || ((strncmp(number, "–", 3) == 0) && IsDigit09(number[3]));
+}
+
+// "25°Cийн", "25°Сын": the length in bytes of the Latin or Mongolian C at `letter` when a case ending is typed onto it, or 0.
+static int CelsiusLetterBeforeEnding(const Translator *tr, const char *letter)
+{
+	int c;
+	const int len = utf8_in(&c, letter);
+
+	if ((c != 'C') && (c != 'c') && (c != 0x421) && (c != 0x441))
+		return 0;
+	return (EndingLength(tr, &letter[len]) > 1) ? len : 0;
+}
+
+static bool StartsWithListed(const char *text, const char * const *list)
+{
+	for (; *list != NULL; list++) {
+		if (strncmp(text, *list, strlen(*list)) == 0)
+			return true;
+	}
+	return false;
+}
+
+// "12 км 2 газар", "5 м 3 ус": is the 2 or 3 at `power`, typed after a space, the power of the length unit before
+// that space, as in "12 км2"? Each of the 40 in 200K sentences is an area or a volume; "2 м 3 см" is two measures.
+static bool IsSpacedUnitPower(Translator *tr, const char *power)
+{
+	static const char * const length_units[] = { "км", "см", "дм", "м", NULL };
+	static const char * const counted_words[] = { "удаа", "хүн", "дугаар", "дүгээр", "цаг", "минут", "секунд", "өдөр", "хоног", NULL };
+	const char *next = &power[1];
+
+	if ((*next != ' ') && (*next != 0) && (*next != ')'))
+		return false; // "2-р давхар", "2.5 кг", "25 см"
+	while (*next == ' ')
+		next++;
+	if (IsVowellessWord(tr, next))
+		return false; // the number of another measure
+	// "100 м 2 удаа", "42 км 3 цаг 20 минут", "400 м 2 дугаар байр": the count of the word after it, or its ordinal.
+	// Not before жил, where it is a rate of flow ("33 м 3 жил": cubic metres a year, the one such case in 200K sentences).
+	if (StartsWithListed(next, counted_words))
+		return false;
+	for (const char * const *unit = length_units; *unit != NULL; unit++) {
+		const ptrdiff_t unit_ix = (power - source) - 1 - (ptrdiff_t)strlen(*unit);
+		if ((unit_ix < 1) || (memcmp(&source[unit_ix], *unit, strlen(*unit)) != 0))
+			continue;
+		if (IsDigit09(source[unit_ix - 1]) || ((source[unit_ix - 1] == ' ') && (unit_ix >= 2) && IsDigit09(source[unit_ix - 2])))
+			return true; // the unit follows a number
+	}
+	return false;
+}
+
+// The length in bytes of the I, V, X or Mongolian Х that starts at p, or 0.
+static int RomanLetterLength(const char *p)
+{
+	if ((p[0] == 'I') || (p[0] == 'V') || (p[0] == 'X'))
+		return 1;
+	return (strncmp(p, "Х", 2) == 0) ? 2 : 0;
+}
+
+// "ХIV зуун", "ХХ зуунд", "Х зууны": is the Х or X that ends at `after` a letter of a Roman number typed with the
+// Mongolian letter Х? Its word has only the letters Х, I, V and X, and is mixed with Latin ones, or two or three Х
+// (the number in 97 of 97 per 200K sentences), or one Х before зуун, at an end of a range ("VIII-Х сар") or with the
+// ordinal ending ("Х-р анги"). Otherwise one Х is the letter ("Х.Бат", "Х нарын").
+static bool InRomanNumberWithKha(const char *after, unsigned int c)
+{
+	const char *start = after - ((c == 'X') ? 1 : 2);
+	const char *p;
+	int before = ' ';
+	int next;
+	int len;
+	int n_letters = 0;
+	int n_kha = 0;
+
+	for (;;) {
+		if ((start > source) && (RomanLetterLength(start - 1) == 1))
+			start--;
+		else if ((start - source >= 2) && (RomanLetterLength(start - 2) == 2))
+			start -= 2;
+		else
+			break;
+	}
+	if (start > source)
+		utf8_in2(&before, start - 1, 1);
+	for (p = start; (len = RomanLetterLength(p)) > 0; p += len) {
+		n_letters++;
+		if (len == 2)
+			n_kha++;
+	}
+	utf8_in(&next, p);
+	if (iswalpha(before) || iswalpha(next) || (n_kha == 0))
+		return false;
+	if (n_kha < n_letters)
+		return true;
+	if (n_letters > 1)
+		return n_letters <= 3;
+	if ((p[0] == '-') && (RomanLetterLength(&p[1]) > 0))
+		return true;
+	if (strncmp(p, "-р", strlen("-р")) == 0) {
+		utf8_in(&next, &p[strlen("-р")]);
+		if (!iswalpha(next))
+			return true;
+	}
+	if ((before == '-') && (((start - source >= 2) && (RomanLetterLength(start - 2) == 1))
+	                        || ((start - source >= 3) && (RomanLetterLength(start - 3) == 2))))
+		return true;
+	while (*p == ' ')
+		p++;
+	return strncmp(p, "зуун", strlen("зуун")) == 0;
+}
+
 static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c, unsigned int next_in, int *insert, int *wordflags)
 {
 	// To allow language specific examination and replacement of characters
@@ -1056,6 +1749,116 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 			}
 		}
 		break;
+	case L('m', 'n'):
+		// not after a Mongolian word: there the ending is one that a text about grammar cites ("нь -ын", 74 per 200K sentences)
+		if ((iswalnum(c) || (c == 0x2103)) && ((next_in == ' ') || (next_in == '-')) && !(IsCyrillic(c) && iswlower(c))) // also after ℃ ("5°С -аар")
+			JoinSpacedEnding(tr, ptr);
+		// "8% -ийн", "“Монгол” -ын": also after the percent sign and after the quote that closes a name (72 per 200K sentences)
+		if (((c == '%') || (((c == '"') || (c == 0x201d) || (c == 0xbb)) && iswalnum(prev_in))) && (next_in == ' '))
+			JoinSpacedEnding(tr, ptr);
+		if (iswdigit(c) && (ptr[0] == ' ') && (ptr[1] == '('))
+			MoveEndingBeforeBracketedShare(ptr);
+		if ((c == '%') && (ptr[0] == ')') && (ptr[1] == '-'))
+			MoveEndingIntoBracket(ptr);
+		if (iswalpha(c))
+			JoinNumberOverClosingMark(ptr);
+		if (iswdigit(c) && (ptr[0] == ' '))
+			JoinSpacedGramSign(ptr);
+		if (iswdigit(c) && (ptr[0] == ',') && IsDigit09(ptr[1]))
+			PointDecimalBeforeGramSign(ptr);
+		if (c == 0xb0) {
+			const int letter_len = CelsiusLetterBeforeEnding(tr, ptr);
+			if (letter_len > 0) {
+				// the ending moves up to a hyphen written over the letter, to be read as "25℃-ийн"
+				const int ending_len = EndingLength(tr, &ptr[letter_len]);
+				ptr[0] = '-';
+				memmove(&ptr[1], &ptr[letter_len], ending_len);
+				memset(&ptr[1 + ending_len], ' ', letter_len - 1);
+				return 0x2103;
+			}
+		}
+		if (iswalpha(c) && (next_in == ' ') && ((ptr[1] == '2') || (ptr[1] == '3')) && IsSpacedUnitPower(tr, &ptr[1])) {
+			// "12 км 2 газар": the digit moves up to its unit in the clause text, to be read as "12 км2 газар"
+			ptr[0] = ptr[1];
+			ptr[1] = ' ';
+		}
+		// Mongolian news text uses /.../ as brackets, and А/174 (a document number) is read without the slash:
+		// a slash is read only between two letters or two digits (м/с, 1/2)
+		if ((c == '/') && !((iswalpha(prev_in) && iswalpha(next_in)) || (iswdigit(prev_in) && iswdigit(next_in))))
+			return 8; // ignore this character
+		// "эцэг/эх", "хүн/км²": between two Mongolian words it parts them and is not read; between two single
+		// letters it is said (у/м)
+		if ((c == '/') && IsBetweenCyrillicWords(ptr, prev_in, next_in))
+			return ' ';
+		// "TCP/IP", "SSL/TLS", "I/O": between two Latin words it parts them and is not read (209 per 200K sentences)
+		if ((c == '/') && !IsCyrillic(prev_in) && !IsCyrillic(next_in) && iswalpha(prev_in))
+			return ' ';
+		// "1440x720", "3 x 4", "3×4": a Latin x or a multiplication sign between numbers is the Cyrillic letter,
+		// which mn_rules reads as the multiplication sign
+		if (((c == 'x') || (c == 'X') || (c == 0xd7)) && IsBetweenNumbers(ptr, c, prev_in, next_in))
+			return 0x445;
+		// "км²", "м³": a raised 2 or 3 on a unit is its digit, which mn_list reads as квадрат and куб (209 per 200K sentences)
+		if (((c == 0xb2) || (c == 0xb3)) && iswalpha(prev_in))
+			return (c == 0xb2) ? '2' : '3';
+		// a closing quote or bracket before a case ending ("коронавирус"-ийн, (АНУ)-ыг): no pause inside the word
+		if ((IsBracket(c) || (c == '"')) && (next_in == '-') && iswalnum(prev_in))
+			return 8;
+		// "“хар зах”ын": the ending is typed onto the closing quote (16 per 200K sentences)
+		if (((c == '"') || (c == 0x201d) || (c == 0xbb)) && IsCyrillic(prev_in) && (EndingLength(tr, ptr) > 0))
+			return '-';
+		// "10–15 хоног", "5–аас": an en dash typed between two numbers or letters without spaces is a hyphen (191 per
+		// 200K sentences)
+		if ((c == 0x2013) && iswalpha(prev_in) && iswdigit(next_in) && StartsNumberRange(ptr))
+			return ' '; // "La–20-25%": the dash parts a word from a range, it does not make the range a name's number
+		if ((c == 0x2013) && iswalnum(prev_in) && iswalnum(next_in))
+			return '-';
+		// "2—14 см", "1871—1918": a long dash between two digits is a range's hyphen too; between words it parts clauses
+		if ((c == 0x2014) && iswdigit(prev_in) && iswdigit(next_in))
+			return '-';
+		// web pages leave zero width spaces and direction marks inside words (112 per 200K sentences), which would split them
+		if ((c == 0x200b) || (c == 0x200e) || (c == 0x200f))
+			return 8;
+		// "150 т жинтэй", "2.5 т тэжээл": a lone т after a number and a space is the tonne sign, read as its abbreviation
+		// тн (13 of 13 per 200K sentences). Typed onto the number or after a hyphen it is the dative ending ("41т", "5-т").
+		if ((c == 0x442) && (prev_in == ' ') && !iswalpha(next_in) && (ptr - source >= 4) && IsDigit09(ptr[-4])) {
+			*insert = 0x43d;
+			return c;
+		}
+		// "41т", "8д", "5н удаа", "3р анги": a one-letter ending typed onto a number is read as after its hyphen (5-н, 3-р)
+		if (iswdigit(prev_in) && !iswalpha(next_in) && ((c == 0x442) || (c == 0x434) || (c == 0x43d) || (c == 0x440))) {
+			*insert = c;
+			return '-';
+		}
+		// "ОХУд", "ЗХУын": an ending typed onto an acronym is read as after its hyphen (ОХУ-д). The acronym's word ends
+		// after its last capital (the tokenizer would start a word at that capital), and the ending is marked as hyphenated.
+		if (iswupper(c) && iswupper(prev_in) && iswlower(next_in) && IsEndingOnAcronym(tr, ptr))
+			*insert = ' ';
+		if (iswlower(c) && iswupper(prev_in) && StartsEndingOnAcronym(tr, ptr))
+			*wordflags |= FLAG_HYPHEN;
+		// "хуулиар.2006 оны", "p.169": a full stop between a letter and a number ends a sentence or an abbreviation,
+		// it is not a decimal point (66 per 200K sentences)
+		if ((c == '.') && iswalpha(prev_in) && iswdigit(next_in))
+			return ' ';
+		if ((c == '.') && iswdigit(prev_in) && iswdigit(next_in) && IsThousandsDot(&ptr[-1]))
+			return 8;
+		if (((c == 0x425) || (c == 'X')) && InRomanNumberWithKha(ptr, c))
+			return 'X'; // "ХIV зуун": the whole number in Latin letters, for TranslateRoman
+		const bool has_lookalike = (CyrillicLookalike(c) != 0) || (LatinLookalike(c) != 0);
+		const bool in_latin_word = has_lookalike && IsInLatinWordWithLookalikes(ptr);
+		if (in_latin_word && (LatinLookalike(c) != 0))
+			return LatinLookalike(c); // "Сovid": the Mongolian letter is typed for the Latin one
+		// A Latin letter typed in place of the Mongolian one it looks like (очиx, гoл, Yндэсний; 700 per 200K sentences):
+		// it touches a Mongolian letter and no Latin one ("iPhoneийн" keeps its e, "Pаjero" its P)
+		if ((CyrillicLookalike(c) != 0) && !in_latin_word && (IsCyrillic(prev_in) || IsCyrillic(next_in))
+		    && (IsCyrillic(prev_in) || !iswalpha(prev_in)) && (IsCyrillic(next_in) || !iswalpha(next_in)))
+			return CyrillicLookalike(c);
+		if ((c >= 'a') && (CyrillicLookalike(c) != 0) && !in_latin_word && IsInLookalikeRunAfterMongolian(ptr))
+			return CyrillicLookalike(c);
+		if ((c == 'Y') && (next_in == 'v') && IsVTypedForUe(&ptr[1]))
+			return 0x4ae; // "Yvнийг": Ү before a v typed for ү
+		if (((c == 'v') || (c == 'V')) && IsVTypedForUe(ptr))
+			return (c == 'V') ? 0x4ae : 0x4af; // Ү ү
+		break;
 	}
 	// handle .replace rule in xx_rules file
 	return SubstituteChar(tr, c, next_in, ptr, insert, wordflags);
@@ -1086,6 +1889,16 @@ static int UpperCaseInWord(Translator *tr, char *word, int c)
 
 // Same as TranslateClause except we also get the clause terminator used (full stop, comma, etc.).
 // Used by espeak_TextToPhonemesWithTerminator.
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words);
+
+// Mongolian readers break the phrase after a topic particle (marked $alt in mn_list: нь, бол) when it is the fourth
+// word or later of its clause and three words or more follow
+static bool FollowsTopicParticleInLongStretch(const Translator *tr, int word_index, int word_count)
+{
+	return (tr->translator_name == L('m', 'n')) && (tr->prev_dict_flags[0] & FLAG_ALT_TRANS)
+	       && (word_index >= 4) && (word_count - word_index >= 3);
+}
+
 void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_change, int *terminator_out)
 {
 	int ix;
@@ -1149,15 +1962,34 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		charix[ix] = 0;
 	MAKE_MEM_UNDEFINED(&source, sizeof(source));
 	terminator = ReadClause(tr, source, charix, &charix_top, N_TR_SOURCE, &tone, voice_change_name);
+	if (tr->langopts.numbers2 & NUM2_DATE_DOTS)
+		DotYearFirstDates(source);
+	if (tr->langopts.numbers2 & NUM2_CURRENCY_SIGN_FIRST)
+		MoveCurrencySignsAfterAmounts(source);
 
 	if (terminator_out != NULL) {
 		*terminator_out = terminator;
 	}
 
+	// A final question particle makes a question, but only at the end of the
+	// text with no terminal punctuation: an explicit "." (Цай уу. "drink tea")
+	// wins. ReadClause gives "уу.\n\n" and "уу\n\n" the same terminator,
+	// so a paragraph break cannot prove the full stop was absent.
+	// The clause is then a question for its tune and for its last word's loudness alike.
+	if ((tone == 0) && (terminator & CLAUSE_TYPE_EOF) &&
+	    ClauseEndsWithWordIn((const char *)source, tr->langopts.question_particles))
+		terminator = (terminator & ~CLAUSE_INTONATION_TYPE) | CLAUSE_INTONATION_QUESTION;
+
 	if (tone_out != NULL) {
-		if (tone == 0)
+		if (tone == 0) {
 			*tone_out = (terminator & CLAUSE_INTONATION_TYPE) >> 12; // tone type not overridden in ReadClause, use default
-		else
+
+			// A content question ending in its particle falls like a statement,
+			// even with "?" (Mongolian вэ/бэ).
+			if (((terminator & CLAUSE_INTONATION_TYPE) == CLAUSE_INTONATION_QUESTION) &&
+			    ClauseEndsWithWordIn((const char *)source, tr->langopts.statement_tune_particles))
+				*tone_out = CLAUSE_INTONATION_FULL_STOP >> 12;
+		} else
 			*tone_out = tone; // override tone type
 	}
 
@@ -1168,6 +2000,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	clause_pause = (terminator & CLAUSE_PAUSE) * 10; // mS
 	if (terminator & CLAUSE_PAUSE_LONG)
 		clause_pause = clause_pause * 32; // pause value is *320mS not *10mS
+	if (tr->langopts.clause_pause_percent > 0)
+		clause_pause = (clause_pause * tr->langopts.clause_pause_percent) / 100;
 
 	for (p = source; *p != 0; p++) {
 		if (!isspace2(*p))
@@ -1686,6 +2520,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			}
 
 			if (space_inserted) {
+				if (source_index != prev_source_index)
+					RestartSubstituteChar(); // not for an inserted character: the source characters it replaced are still to skip
 				source_index = prev_source_index; // rewind to the previous character
 				char_inserted = 0;
 				space_inserted = false;
@@ -1771,7 +2607,12 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		for (n_digits = 0; iswdigit(word[n_digits]); n_digits++) // count consecutive digits
 			;
 
-		if (n_digits > 4 && n_digits <= 32) {
+		// a phone number (8 digits from 7, 8 or 9) stays whole: TranslateNumber reads it in pairs.
+		// One that ends in 000 is an amount ("75000000 төгрөг")
+		const bool phone_number = (tr->langopts.numbers2 & NUM2_PHONE_PAIRS) && (n_digits == 8) && (word[0] >= '7') && (word[0] <= '9')
+		                          && !((word[5] == '0') && (word[6] == '0') && (word[7] == '0'))
+		                          && !((word[8] == tr->langopts.decimal_sep) && iswdigit(word[9]));
+		if (n_digits > 4 && n_digits <= 32 && !phone_number) {
 			// word is entirely digits, insert commas and break into 3 digit "words"
 			int nw = 0;
 			int num_wtab_count;
@@ -1812,8 +2653,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				}
 			}
 			pw--;
-			memcpy(&num_wtab[nw], &words[ix], sizeof(WORD_TAB)*2); // the original number word, and the word after it
-			num_wtab_count = nw + 2;
+			// the original number word and the word after it; where a decimal comma is read ("25000,5 төгрөг"), the
+			// word after the fraction too
+			const int n_original_words = ((tr->langopts.numbers2 & NUM2_COMMA_DECIMAL) && (ix + 2 < word_count)) ? 3 : 2;
+			memcpy(&num_wtab[nw], &words[ix], sizeof(WORD_TAB) * n_original_words);
+			num_wtab_count = nw + n_original_words;
 
 			for (j = 1; j <= nw; j++)
 				num_wtab[j].flags &= ~(FLAG_MULTIPLE_SPACES | FLAG_EMBEDDED); // don't use these flags for subsequent parts when splitting a number
@@ -1831,8 +2675,15 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					;
 				words[ix].pre_pause = 0;
 			}
+			// a number that says its ending itself ("25000-г" мянгыг) deletes the ending's word, here in the copy
+			const WORD_TAB *word_after_copy = &num_wtab[num_wtab_count - n_original_words + 1];
+			if ((ix + 1 < word_count) && (word_after_copy->flags & FLAG_DELETE_WORD))
+				words[ix+1].flags |= FLAG_DELETE_WORD;
 		} else {
 			pre_pause = 0;
+
+			if (FollowsTopicParticleInLongStretch(tr, ix, word_count) && (words[ix].pre_pause < 4))
+				words[ix].pre_pause = 4; // the pause before a $brk word
 
 			dict_flags = TranslateWord2(tr, word, &words[ix], word_count - ix, words[ix].pre_pause);
 
@@ -1914,6 +2765,44 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		else
 			*voice_change = NULL;
 	}
+}
+
+
+// Does the clause end in one of the words (a NULL-terminated list, or NULL)?
+// Mongolian marks questions with clause-final particles ("Та Монгол хүн үү"),
+// while the intonation tune is otherwise chosen from punctuation alone.
+static bool ClauseEndsWithWordIn(const char *source, const char * const *words)
+{
+	if (words == NULL)
+		return false;
+
+	int end = strlen(source);
+
+	// step back over trailing whitespace and punctuation
+	while (end > 0) {
+		unsigned char c = (unsigned char)source[end-1];
+		if (c > ' ' && !strchr(".,;:!?()[]{}\"'", c))
+			break;
+		end--;
+	}
+	if (end == 0)
+		return false;
+
+	// find the start of the final word
+	int start = end;
+	while (start > 0 && (unsigned char)source[start-1] > ' ')
+		start--;
+
+	int len = end - start;
+	if (len <= 0)
+		return false;
+
+	for (const char * const *p = words; *p != NULL; p++) {
+		int plen = strlen(*p);
+		if (plen == len && memcmp(source + start, *p, plen) == 0)
+			return true;
+	}
+	return false;
 }
 
 void TranslateClause(Translator *tr, int *tone_out, char **voice_change)
