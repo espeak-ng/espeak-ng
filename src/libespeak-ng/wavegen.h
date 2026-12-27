@@ -52,7 +52,7 @@ int PeaksToHarmspect(wavegen_peaks_t *peaks,
 		int *htab,
 		int control);
 
-void SetPitch2(voice_t *voice,
+void SetPitch2(const voice_t *voice,
 		int pitch1,
 		int pitch2,
 		int *pitch_base,
