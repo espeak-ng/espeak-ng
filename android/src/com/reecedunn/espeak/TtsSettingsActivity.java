@@ -20,6 +20,7 @@ package com.reecedunn.espeak;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.util.Log;
@@ -122,6 +123,12 @@ public class TtsSettingsActivity extends PreferenceActivity {
                 new PrefsEspeakFragment()).commit();
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        ImportVoicePreference.onActivityResult(EspeakApp.getStorageContext(), requestCode, resultCode, data);
+    }
+
     public static class PrefsEspeakFragment extends PreferenceFragment {
         @Override
         public void onCreate(Bundle savedInstanceState) {
@@ -146,7 +153,6 @@ public class TtsSettingsActivity extends PreferenceActivity {
 
         final ImportVoicePreference pref = new ImportVoicePreference(context);
         pref.setTitle(title);
-        pref.setDialogTitle(title);
         pref.setOnPreferenceChangeListener(mOnPreferenceChanged);
         pref.setDescription(R.string.import_voice_description);
         return pref;

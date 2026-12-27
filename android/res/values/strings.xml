@@ -71,5 +71,6 @@
   <string name="variant_croak">Croak</string>
   <string name="variant_whisper">Whisper</string>
   <string name="import_voice_title">Import eSpeak dictionary</string>
-  <string name="import_voice_description">Import an eSpeak voice dictionary file from the SD card.</string>
+  <string name="import_voice_description">Import an eSpeak voice dictionary file.</string>
+  <string name="import_voice_failed">Could not import the file. Choose an eSpeak dictionary file whose name ends with _dict.</string>
 </resources>

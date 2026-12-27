@@ -38,6 +38,8 @@ android {
         buildConfig = true
     }
 
+    useLibrary 'android.test.mock'
+
     defaultConfig {
         minSdk = 21
         targetSdk = 36
@@ -67,6 +69,7 @@ android {
             res.srcDirs = ['res']
         }
         androidTest {
+            manifest.srcFile('eSpeakTests/AndroidManifest.xml')
             java.srcDirs = ['eSpeakTests/src']
             res.srcDirs = ['eSpeakTests/res']
         }
