@@ -547,8 +547,11 @@ static int TranslateWord2(Translator *tr, char *word, WORD_TAB *wtab, int wtab_r
 					break;
 			}
 
-			if (p[0] == phonSWITCH)
+			if (p[0] == phonSWITCH) {
+				strcpy(dictionary_name, old_dictionary_name);
+				SelectPhonemeTable(voice->phoneme_tab_ix);
 				return FLAG_SPELLWORD;
+			}
 
 			if (switch_phonemes < 0) {
 				// language code is not recognised or 2nd translator won't translate it
