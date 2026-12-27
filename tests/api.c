@@ -834,7 +834,8 @@ test_espeak_number_options()
 	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
 
 	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_OPTIONS_MASK) == EE_OK);
-	TEST_ASSERT(espeak_SetNumberOptions(0x10) == EE_INTERNAL_ERROR);
+	TEST_ASSERT(espeak_SetNumberOptions(0x20) == EE_INTERNAL_ERROR);
+	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_AUTO_DETECT | espeakNUMBER_ENGLISH) == EE_INTERNAL_ERROR);
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 
 	char *default_decimal = number_options_phonemes("fa", "1.55", 0);
@@ -895,6 +896,22 @@ test_espeak_number_options()
 	TEST_ASSERT(strlen(english_number) == native_english_length + 8);
 	TEST_ASSERT(strncmp(english_number + 4, native_english_number, native_english_length) == 0);
 	TEST_ASSERT(strcmp(english_number + 4 + native_english_length, "(fa)") == 0);
+
+	/* Auto detect follows the Unicode digit script, not the current voice. */
+	char *auto_latin = number_options_phonemes("fa", "125", espeakNUMBER_AUTO_DETECT);
+	char *auto_persian = number_options_phonemes("fa", "۱۲۵", espeakNUMBER_AUTO_DETECT);
+	char *voice_persian = number_options_phonemes("fa", "۱۲۵", 0);
+	char *auto_arabic = number_options_phonemes("fa", "١٢٥", espeakNUMBER_AUTO_DETECT);
+	char *native_arabic = number_options_phonemes("ar", "125", 0);
+	TEST_ASSERT(strncmp(auto_latin, "(en)", 4) == 0);
+	TEST_ASSERT(strcmp(auto_persian, voice_persian) == 0);
+	TEST_ASSERT(strncmp(auto_arabic, "(ar)", 4) == 0);
+	TEST_ASSERT(strstr(auto_arabic, native_arabic) != NULL);
+	free(auto_latin);
+	free(auto_persian);
+	free(voice_persian);
+	free(auto_arabic);
+	free(native_arabic);
 
 	free(default_decimal);
 	free(whole_decimal);
