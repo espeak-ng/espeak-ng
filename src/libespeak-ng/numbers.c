@@ -1585,6 +1585,11 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 
 	for (ix = 0; IsDigit09(word[ix]); ix++) ;
 	n_digits = ix;
+	if ((number_options & espeakNUMBER_PRESERVE_DOT) && n_digits > 0)
+		fprintf(stderr, "DOT_TRACE begin word=[%.*s] digits=%d remaining=%d wtab0=%x wtab1=%x next=%u\n",
+			N_WORD_BYTES, word, n_digits, wtab_remaining, wtab[0].flags,
+			(wtab_remaining > 1) ? wtab[1].flags : 0,
+			(unsigned char)word[n_digits]);
 	errno = 0;
 	this_value = strtol(word, &end, 10);
 	if (errno || end == word || this_value > INT_MAX)
@@ -1618,6 +1623,10 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		// remove dot unless followed by another number
 		word[ix] = 0;
 	}
+	if ((number_options & espeakNUMBER_PRESERVE_DOT) && n_digits > 0)
+		fprintf(stderr, "DOT_TRACE after-dot word=[%.*s] dot=%u ordinal=%d wtab1=%x\n",
+			N_WORD_BYTES, word, (unsigned char)word[n_digits], ordinal,
+			(wtab_remaining > 1) ? wtab[1].flags : 0);
 
 	if ((ordinal == 0) || (tr->translator_name == L('h', 'u'))) {
 		// NOTE lang=hu, allow both dot and ordinal suffix, eg. "december 21.-én"
@@ -1631,6 +1640,8 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		while ((word[ix] != 0) && (word[ix] != ' ') && (ix < (int)(sizeof(suffix)-1)))
 			*p++ = word[ix++];
 		*p = 0;
+		if ((number_options & espeakNUMBER_PRESERVE_DOT) && n_digits > 0)
+			fprintf(stderr, "DOT_TRACE suffix=[%s] ordinal=%d skip=%d flags=%x\n", suffix, ordinal, skipwords, flags[0]);
 
 		if (suffix[0] != 0) {
 			if ((tr->langopts.ordinal_indicator != NULL) && (strcmp(suffix, tr->langopts.ordinal_indicator) == 0)) {
