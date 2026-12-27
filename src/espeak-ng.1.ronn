@@ -26,6 +26,7 @@ languages.
 
 If neither -f nor --stdin are provided, then &lt;words&gt; from parameter are spoken,
 or text is spoken from stdin, read separately one line by line at a time.
+With -m, stdin that is not a terminal is read at once, as with --stdin.
 
   * `-d <device>`:
     Use the specified device to speak the audio on. If not specified, the
