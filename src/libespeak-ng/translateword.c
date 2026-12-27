@@ -340,22 +340,21 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 		}
 
 		if (!found && iswdigit(first_char)) {
-			if (GetNumberOptions() & espeakNUMBER_ENGLISH)
-				fprintf(stderr, "NUMBER_DEBUG before _0lang: word=%.*s translator=%x dict=%s numbers=%x numbers2=%x wflags=%x\n",
-					word_length, word1, tr->translator_name, tr->dictionary_name, tr->langopts.numbers, tr->langopts.numbers2, wtab->flags);
-			Lookup(tr, "_0lang", word_phonemes, size_word_phonemes);
-			if (GetNumberOptions() & espeakNUMBER_ENGLISH)
-				fprintf(stderr, "NUMBER_DEBUG after _0lang: first=%u switch=%u\n",
-					(unsigned char)word_phonemes[0], (unsigned char)phonSWITCH);
-			if (word_phonemes[0] == phonSWITCH)
-				return 0;
+			/* Auto-detect uses the original digit script recorded during
+			 * clause tokenization. Generic _0lang rules only see normalized
+			 * ASCII digits and would override that script-specific choice. */
+			if (!(GetNumberOptions() & espeakNUMBER_AUTO_DETECT)) {
+				Lookup(tr, "_0lang", word_phonemes, size_word_phonemes);
+				if (word_phonemes[0] == phonSWITCH)
+					return 0;
 
-			if ((tr->langopts.numbers2 & NUM2_ENGLISH_NUMERALS)
-					&& (tr->translator_name != L('e', 'n'))
-					&& !(wtab->flags & FLAG_CHAR_REPLACED)) {
-				// for this language, speak English numerals (0-9) with the English voice
-				sprintf(word_phonemes, "%c", phonSWITCH);
-				return 0;
+				if ((tr->langopts.numbers2 & NUM2_ENGLISH_NUMERALS)
+						&& (tr->translator_name != L('e', 'n'))
+						&& !(wtab->flags & FLAG_CHAR_REPLACED)) {
+					// for this language, speak English numerals (0-9) with the English voice
+					sprintf(word_phonemes, "%c", phonSWITCH);
+					return 0;
+				}
 			}
 
 			found = TranslateNumber(tr, word1, phonemes, phonemes + sizeof(phonemes), dictionary_flags, wtab, wtab_remaining, 0);
