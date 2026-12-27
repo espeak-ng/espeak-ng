@@ -903,15 +903,23 @@ test_espeak_number_options()
 	char *voice_persian = number_options_phonemes("fa", "۱۲۵", 0);
 	char *auto_arabic = number_options_phonemes("fa", "١٢٥", espeakNUMBER_AUTO_DETECT);
 	char *native_arabic = number_options_phonemes("ar", "125", 0);
+	char *auto_fullwidth = number_options_phonemes("fa", "１２５", espeakNUMBER_AUTO_DETECT);
+	char *auto_mixed = number_options_phonemes("fa", "1۲5", espeakNUMBER_AUTO_DETECT);
+	char *voice_mixed = number_options_phonemes("fa", "1۲5", 0);
 	TEST_ASSERT(strncmp(auto_latin, "(en)", 4) == 0);
 	TEST_ASSERT(strcmp(auto_persian, voice_persian) == 0);
 	TEST_ASSERT(strncmp(auto_arabic, "(ar)", 4) == 0);
 	TEST_ASSERT(strstr(auto_arabic, native_arabic) != NULL);
+	TEST_ASSERT(strncmp(auto_fullwidth, "(en)", 4) == 0);
+	TEST_ASSERT(strcmp(auto_mixed, voice_mixed) == 0);
 	free(auto_latin);
 	free(auto_persian);
 	free(voice_persian);
 	free(auto_arabic);
 	free(native_arabic);
+	free(auto_fullwidth);
+	free(auto_mixed);
+	free(voice_mixed);
 
 	free(default_decimal);
 	free(whole_decimal);
