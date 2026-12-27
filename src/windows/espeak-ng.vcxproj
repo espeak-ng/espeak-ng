@@ -154,6 +154,9 @@
     <ClCompile Include="..\espeak-ng.c" />
   </ItemGroup>
   <ItemGroup>
+    <Manifest Include="espeak-ng.manifest" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="..\include\compat\getopt.h" />
     <ClInclude Include="config.h" />
   </ItemGroup>
