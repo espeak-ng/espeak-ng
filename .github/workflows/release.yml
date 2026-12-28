@@ -3,35 +3,99 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Existing Git tag to build and publish (for example v1.53.0)"
-        required: true
-        type: string
       version_name:
         description: "Android versionName to embed in the APK (for example 1.53.0)"
         required: true
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: release-${{ inputs.tag }}
+  group: release-${{ inputs.version_name }}
   cancel-in-progress: false
 
 jobs:
+  create_tag:
+    runs-on: ubuntu-latest
+    name: Create or verify release tag
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.create.outputs.tag }}
+    steps:
+      - name: Checkout selected master commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate version and create tag
+        id: create
+        env:
+          RELEASE_VERSION_NAME: ${{ inputs.version_name }}
+          TARGET_SHA: ${{ github.sha }}
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+
+          if [ "$SELECTED_REF" != "refs/heads/master" ]; then
+            echo "::error::Run this workflow from the master branch."
+            exit 1
+          fi
+
+          [[ "$RELEASE_VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || {
+            echo "::error::version_name must be numeric, such as 1.53.0"
+            exit 1
+          }
+
+          TAG="v${RELEASE_VERSION_NAME}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --refs origin "refs/tags/${TAG}" >/dev/null; then
+            git fetch --no-tags origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+            EXISTING_COMMIT="$(git rev-parse "${TAG}^{commit}")"
+            if [ "$EXISTING_COMMIT" != "$TARGET_SHA" ]; then
+              echo "::error::Tag $TAG already exists but points to a different commit."
+              exit 1
+            fi
+            echo "Tag $TAG already points to the selected commit; reusing it."
+          else
+            git tag -a "$TAG" "$TARGET_SHA" -m "eSpeak NG $RELEASE_VERSION_NAME"
+            if ! git push origin "refs/tags/$TAG"; then
+              git tag -d "$TAG" >/dev/null 2>&1 || true
+              if git ls-remote --exit-code --refs origin "refs/tags/$TAG" >/dev/null; then
+                git fetch --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG"
+                EXISTING_COMMIT="$(git rev-parse "${TAG}^{commit}")"
+                if [ "$EXISTING_COMMIT" != "$TARGET_SHA" ]; then
+                  echo "::error::Tag $TAG was created concurrently for a different commit."
+                  exit 1
+                fi
+                echo "Tag $TAG was created concurrently for the same commit; reusing it."
+              else
+                echo "::error::Could not push tag $TAG. Check repository permissions and tag rules."
+                exit 1
+              fi
+            fi
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   android:
     runs-on: ubuntu-latest
     name: Build and sign Android APK
+    needs: create_tag
+    permissions:
+      contents: read
     steps:
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.create_tag.outputs.tag }}
 
       - name: Verify release version matches tag
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.create_tag.outputs.tag }}
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
         run: |
           set -euo pipefail
@@ -140,6 +204,9 @@ jobs:
   windows:
     runs-on: windows-latest
     name: Build Windows MSI
+    needs: create_tag
+    permissions:
+      contents: read
     steps:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
@@ -156,7 +223,7 @@ jobs:
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.create_tag.outputs.tag }}
 
       - name: Checkout pcaudiolib
         uses: actions/checkout@v7
@@ -185,7 +252,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     name: Publish GitHub Release
-    needs: [android, windows]
+    needs: [create_tag, android, windows]
     permissions:
       contents: write
     steps:
@@ -204,7 +271,7 @@ jobs:
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ needs.create_tag.outputs.tag }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
