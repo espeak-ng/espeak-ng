@@ -7,6 +7,30 @@
 
 The espeak-ng project is a fork of the espeak project.
 
+### Unreleased
+
+features:
+*  added the public `espeak_SetNumberOptions()` API (API revision 14) for configurable number pronunciation: read decimal fractions as whole numbers, omit the separator in recognized clock times, preserve dots in digit-letter identifiers, force English number pronunciation, or automatically select the number language from the digit script -- pfsdev-lab
+*  added automatic number-language detection for Latin digits (including fullwidth and mathematical forms), Arabic-Indic digits, and Persian digits; mixed or unrecognized scripts continue to use the current voice language -- pfsdev-lab
+*  added Android preferences for decimal pronunciation, time separators, dotted identifiers, and number pronunciation language, including an accessible Auto detect choice -- pfsdev-lab
+*  added a standalone eSpeak NG Development synthesizer for NVDA, with CMake packaging and tests for the add-on archive, speech commands, and engine lifecycle -- pfsdev-lab
+
+bug fixes:
+*  limited the time-separator option to complete, valid clock formats (including optional seconds and AM/PM), preserving colons in URLs, IPv4/IPv6 addresses, ports, identifiers, and invalid times -- pfsdev-lab
+*  fixed dotted numeric identifiers so their dot and alphabetic suffix are retained and translated correctly (for example, `m4.ir` and `m4.com`), without changing ordinary dotted numeric addresses -- pfsdev-lab
+*  preserved the original Unicode digit script during normalization and translation, preventing generic language rules from overriding Auto detect -- pfsdev-lab
+*  corrected Persian dictionary numeric separators and suffix markers, including duplicated glottal-stop markers and lowercase letter-group markers -- pfsdev-lab
+*  fixed English dictionary token boundaries for IPv4, IPv6, IDv3, and grubx64 -- pfsdev-lab
+*  fixed `espeak_SetParameter()` to return success when setting punctuation and capitalization parameters -- pfsdev-lab
+*  kept the existing Romanian decimal-fraction behaviour and bounded whole-number decimal conversion to the engine's supported limits -- pfsdev-lab
+
+android:
+*  connected the number-reading preferences to the native synthesis engine while keeping existing language defaults unless an option is selected -- pfsdev-lab
+
+build:
+*  added a manually triggered GitHub Actions release workflow that creates or verifies a version tag, builds a signed Android APK and Windows MSI, and publishes them as GitHub Release assets -- pfsdev-lab
+*  moved macOS CI to the native Apple Silicon macOS 26 runner -- pfsdev-lab
+
 ### 1.53.0
 
 new languages:
