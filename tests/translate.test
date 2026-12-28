@@ -139,6 +139,13 @@ test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
 test_phon nl "b,e:t,e:v#'e:" "btw"
 test_phon nl "v#,e:s'e:" "WC"
 
+# Spanish euros and degrees after a number
+test_phon es "kw'esta T'inko 'eU**os" "Cuesta 5 €"
+test_phon es "kw'esta 'un 'eU**o" "Cuesta 1 €"
+test_phon es "b,eInti;'un 'eU**os i m'il_! ,un 'eU**os" "21 € y 1.001 €"
+test_phon es "s'on 'onTe 'eU**os i n'o 'uno k,oma Tinkw'Enta 'eU**os" "Son 11 € y no 1,50 €"
+test_phon es "a B'eInte Q**'aDos T'e" "A 20 ºC"
+
 #----- Emoji [http://www.unicode.org/reports/tr51/tr51-12.html] -----
 if [ "${ESPEAK_USE_EMOJI:-1}" = 1 ]; then
 
