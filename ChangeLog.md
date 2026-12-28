@@ -7,7 +7,7 @@
 
 The espeak-ng project is a fork of the espeak project.
 
-### Unreleased
+### 1.53.1
 
 features:
 *  added the public `espeak_SetNumberOptions()` API (API revision 14) for configurable number pronunciation: read decimal fractions as whole numbers, omit the separator in recognized clock times, preserve dots in digit-letter identifiers, force English number pronunciation, or automatically select the number language from the digit script -- pfsdev-lab
