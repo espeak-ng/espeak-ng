@@ -23,6 +23,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <math.h>
 #include <stdint.h>
@@ -122,13 +123,39 @@ static int attrnumber(const wchar_t *pw, int default_value, int type)
 	if ((pw == NULL) || !IsDigit09(*pw))
 		return default_value;
 
-	while (IsDigit09(*pw))
-		value = value*10 + *pw++ - '0';
+	while (IsDigit09(*pw)) {
+		int digit = *pw++ - '0';
+		// Saturate rather than wrap to a negative value.
+		if (value > (INT_MAX - digit) / 10)
+			value = INT_MAX;
+		else
+			value = value*10 + digit;
+	}
 	if ((type == 1) && (ucd_tolower(*pw) == 's')) {
 		// time: seconds rather than ms
-		value *= 1000;
+		value = (value > INT_MAX / 1000) ? INT_MAX : value * 1000;
 	}
 	return value;
+}
+
+static int clamp_to_int(double value)
+{
+	if (isnan(value))
+		return 100;
+	if (value >= (double)INT_MAX)
+		return INT_MAX;
+	if (value <= (double)INT_MIN)
+		return INT_MIN;
+	return (int)value;
+}
+
+static int clamp_int64_to_int(int64_t value)
+{
+	if (value > INT_MAX)
+		return INT_MAX;
+	if (value < INT_MIN)
+		return INT_MIN;
+	return (int)value;
 }
 
 static int attrcopy_utf8(char *buf, const wchar_t *pw, int len)
@@ -182,7 +209,7 @@ static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 	if (*tail == '%') {
 		if (sign != 0)
 			value = 100 + (sign * value);
-		*value_out = (int)value;
+		*value_out = clamp_to_int(value);
 		return 2; // percentage
 	}
 
@@ -190,19 +217,19 @@ static int attr_prosody_value(int param_type, const wchar_t *pw, int *value_out)
 		double x;
 		// convert from semitones to a  frequency percentage
 		x = pow((double)2.0, (double)((value*sign)/12)) * 100;
-		*value_out = (int)x;
+		*value_out = clamp_to_int(x);
 		return 2; // percentage
 	}
 
 	if (param_type == espeakRATE) {
 		if (sign == 0)
-			*value_out = (int)(value * 100);
+			*value_out = clamp_to_int(value * 100);
 		else
-			*value_out = 100 + (int)(sign * value * 100);
+			*value_out = clamp_int64_to_int(100 + (int64_t)clamp_to_int(sign * value * 100));
 		return 2; // percentage
 	}
 
-	*value_out = (int)value;
+	*value_out = clamp_to_int(value);
 	return sign;   // -1, 0, or 1
 }
 
@@ -567,10 +594,10 @@ static void SetProsodyParameter(int param_type, const wchar_t *attr1, PARAM_STAC
 			sp->parameter[param_type] = value; // absolute value in Hz
 		else if (sign == 2) {
 			// change specified as percentage or in semitones
-			sp->parameter[param_type] = (speech_parameters[param_type] * value)/100;
+			sp->parameter[param_type] = clamp_int64_to_int(((int64_t)speech_parameters[param_type] * value)/100);
 		} else {
 			// change specified as plus or minus Hz
-			sp->parameter[param_type] = speech_parameters[param_type] + (value*sign);
+			sp->parameter[param_type] = clamp_int64_to_int((int64_t)speech_parameters[param_type] + ((int64_t)value*sign));
 		}
 	}
 }
@@ -896,7 +923,9 @@ int ProcessSsmlTag(wchar_t *xml_buf, char *outbuf, int *outix, int n_outbuf, cha
 		if ((attr2 = GetSsmlAttribute(px, "time")) != NULL) {
 			value2 = attrnumber(attr2, 0, 1);   // pause in mS
 
-			value2 = value2 * speech_parameters[espeakSSML_BREAK_MUL] / 100;
+			int64_t pause_ms = (int64_t)value2 * speech_parameters[espeakSSML_BREAK_MUL] / 100;
+			if (pause_ms > INT_MAX)
+				pause_ms = INT_MAX;
 
 			int wpm = speech_parameters[espeakRATE];
 			espeak_SetParameter(espeakRATE, wpm, 0);
@@ -905,15 +934,17 @@ int ProcessSsmlTag(wchar_t *xml_buf, char *outbuf, int *outix, int n_outbuf, cha
 			if (wpm >= espeakRATE_MAXIMUM) {
 				// Compensate speedup with libsonic, see function SetSpeed()
 				double sonic = ((double)wpm)/espeakRATE_NORMAL;
-				value2 = value2 * sonic;
+				pause_ms = (int64_t)(pause_ms * sonic);
 			}
 			#endif
 
 			// compensate for speaking speed to keep constant pause length, see function PauseLength()
 			// 'value' here is x 10mS
-			value = (value2 * 256) / (speed.clause_pause_factor * 10);
+			value = clamp_int64_to_int((pause_ms * 256) / (speed.clause_pause_factor * 10));
 			if (value < 200)
-				value = (value2 * 256) / (speed.pause_factor * 10);
+				value = clamp_int64_to_int((pause_ms * 256) / (speed.pause_factor * 10));
+			if (value < 0)
+				value = 0;
 
 			if (terminator == 0)
 				terminator = CLAUSE_NONE;
