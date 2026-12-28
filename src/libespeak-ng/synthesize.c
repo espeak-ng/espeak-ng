@@ -54,7 +54,8 @@ PHONEME_LIST phoneme_list[N_PHONEME_LIST+1];
 SPEED_FACTORS speed;
 
 static int last_pitch_cmd;
-static int last_amp_cmd;
+static int open_pitch_cmd = -1; // WCMD_PITCH whose length is not known yet, -1 = none
+static int open_amp_cmd = -1;   // WCMD_AMPLITUDE whose length is not known yet, -1 = none
 static frame_t  *last_frame;
 static int last_wcmdq;
 static int pitch_length;
@@ -88,7 +89,8 @@ const char *WordToString(char buf[5], unsigned int word)
 void SynthesizeInit(void)
 {
 	last_pitch_cmd = 0;
-	last_amp_cmd = 0;
+	open_pitch_cmd = -1;
+	open_amp_cmd = -1;
 	last_frame = NULL;
 	syllable_centre = -1;
 }
@@ -96,8 +98,9 @@ void SynthesizeInit(void)
 static void EndAmplitude(void)
 {
 	if (amp_length > 0) {
-		if (wcmdq[last_amp_cmd][1] == 0)
-			wcmdq[last_amp_cmd][1] = amp_length;
+		if (open_amp_cmd >= 0)
+			wcmdq[open_amp_cmd][1] = amp_length;
+		open_amp_cmd = -1;
 		amp_length = 0;
 	}
 }
@@ -106,8 +109,9 @@ static void EndPitch(int voice_break)
 {
 	// possible end of pitch envelope, fill in the length
 	if ((pitch_length > 0) && (last_pitch_cmd >= 0)) {
-		if (wcmdq[last_pitch_cmd][1] == 0)
-			wcmdq[last_pitch_cmd][1] = pitch_length;
+		if (open_pitch_cmd >= 0)
+			wcmdq[open_pitch_cmd][1] = pitch_length;
+		open_pitch_cmd = -1;
 		pitch_length = 0;
 	}
 
@@ -120,11 +124,63 @@ static void EndPitch(int voice_break)
 	}
 }
 
+static int CountOpenCommands(void)
+{
+	// The number of commands at the end of the wavegen queue, counted from the oldest one that
+	// the next phonemes can still change: the length of a pitch or amplitude envelope, the end
+	// frame of the last spectrum (and what follows it), the frames which SmoothSpect() adjusts,
+	// and the spectra for which SetSynth() can't see yet whether another spectrum follows.
+	int open[5];
+	int n_open = 0;
+	int ix;
+
+	open[0] = open_pitch_cmd;
+	open[1] = open_amp_cmd;
+	open[2] = last_wcmdq;
+	if (syllable_centre >= 0)
+		open[3] = syllable_start;
+	else // no vowel yet, SmoothSpect() will skip what is before the syllable
+		open[3] = (syllable_end != syllable_start) ? syllable_end : -1;
+
+	if (open[3] >= 0) {
+		// the spectrum before the syllable can end with the frame which the syllable starts with
+		for (ix = open[3]; ix != wcmdq_head;) {
+			if (--ix < 0) ix = N_WCMDQ-1;
+			if (wcmdq[ix][0] == WCMD_PAUSE || wcmdq[ix][0] == WCMD_WAVE)
+				break;
+			if (wcmdq[ix][0] <= WCMD_SPECT2) {
+				open[3] = ix;
+				break;
+			}
+		}
+	}
+
+	open[4] = -1;
+	for (ix = wcmdq_tail; ix != wcmdq_head;) {
+		if (--ix < 0) ix = N_WCMDQ-1;
+		if (wcmdq[ix][0] == WCMD_PAUSE || wcmdq[ix][0] == WCMD_WAVE)
+			break;
+		if (wcmdq[ix][0] == WCMD_SPECT || wcmdq[ix][0] == WCMD_SPECT2)
+			open[4] = ix;
+		if (wcmdq[ix][0] == WCMD_SPECT)
+			break;
+	}
+
+	for (ix = 0; ix < 5; ix++) {
+		if (open[ix] >= 0) {
+			int n = (wcmdq_tail - open[ix] + N_WCMDQ) % N_WCMDQ;
+			if (n > n_open)
+				n_open = n;
+		}
+	}
+	return n_open;
+}
+
 static void DoAmplitude(int amp, const unsigned char *amp_env)
 {
 	intptr_t *q;
 
-	last_amp_cmd = wcmdq_tail;
+	open_amp_cmd = wcmdq_tail;
 	amp_length = 0; // total length of vowel with this amplitude envelope
 
 	q = wcmdq[wcmdq_tail];
@@ -155,7 +211,7 @@ static void DoPitch(const unsigned char *env, int pitch1, int pitch2)
 		pitch2 = 76;
 		env = envelope_data[PITCHfall];
 	}
-	last_pitch_cmd = wcmdq_tail;
+	last_pitch_cmd = open_pitch_cmd = wcmdq_tail;
 	pitch_length = 0; // total length of spect with this pitch envelope
 
 	if (pitch2 < 0)
@@ -1156,8 +1212,10 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 		use_ipa = 1;
 
 #if USE_MBROLA
-	if (mbrola_name[0] != 0)
+	if (mbrola_name[0] != 0) {
+		WcmdqHold(-1);
 		return MbrolaGenerate(phoneme_list, n_ph, resume);
+	}
 #endif
 
 	if (resume == false) {
@@ -1172,6 +1230,8 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 		syllable_end = wcmdq_tail;
 		syllable_centre = -1;
 		last_pitch_cmd = -1;
+		open_pitch_cmd = -1;
+		open_amp_cmd = -1;
 		memset(&worddata, 0, sizeof(worddata));
 		DoPause(0, 0); // isolate from the previous clause
 	}
@@ -1186,8 +1246,23 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 		else
 			free_min = MIN_WCMDQ;
 
-		if (WcmdqFree() <= free_min)
-			return 1; // wait
+		int n_open = CountOpenCommands();
+		if (N_WCMDQ - n_open <= free_min) {
+			// The open commands alone fill the queue, waiting can't make space.
+			// Finish them with what is known, as before a pause.
+			EndAmplitude();
+			EndPitch(1);
+			open_pitch_cmd = open_amp_cmd = -1;
+			n_open = CountOpenCommands();
+			if (N_WCMDQ - n_open <= free_min)
+				n_open = 0;
+		}
+
+		if (WcmdqFree() <= free_min) {
+			// wait, and let wavegen use only the commands which are complete
+			WcmdqHold((wcmdq_tail - n_open + N_WCMDQ) % N_WCMDQ);
+			return 1;
+		}
 
 		if(output_hooks && output_hooks->outputPhoSymbol)
 		{
@@ -1531,6 +1606,7 @@ int Generate(PHONEME_LIST *phoneme_list, int *n_ph, bool resume)
 		ix++;
 	}
 	EndPitch(1);
+	WcmdqHold(-1);
 	if (*n_ph > 0) {
 		DoMarker(espeakEVENT_END, count_characters, 0, count_sentences); // end of clause
 		*n_ph = 0;

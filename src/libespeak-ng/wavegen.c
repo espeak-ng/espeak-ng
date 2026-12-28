@@ -116,6 +116,7 @@ static int const_f0 = 0;
 intptr_t wcmdq[N_WCMDQ][4];
 int wcmdq_head = 0;
 int wcmdq_tail = 0;
+static int wcmdq_hold = -1; // WavegenFill() stops before this command, -1 = no limit
 
 // pitch,speed,
 const int embedded_default[N_EMBEDDED_VALUES]    = { 0,     50, espeakRATE_NORMAL, 100, 50,  0,  0, 0, espeakRATE_NORMAL, 0, 0, 0, 0, 0, 0 };
@@ -267,11 +268,19 @@ bool WcmdqReplaceLastVoice(voice_t *v)
 	return true;
 }
 
+// Generate() calls this when it stops in the middle of a clause: the commands from ix on
+// are not complete yet, it fills in the rest of their values when it continues.
+void WcmdqHold(int ix)
+{
+	wcmdq_hold = ix;
+}
+
 void WcmdqStop(void)
 {
 	WcmdqFreePendingVoices();
 	wcmdq_head = 0;
 	wcmdq_tail = 0;
+	wcmdq_hold = -1;
 
 #if USE_LIBSONIC
 	if (sonicSpeedupStream != NULL) {
@@ -406,6 +415,7 @@ void WavegenFini(void)
 	WcmdqFreePendingVoices();
 	wcmdq_head = 0;
 	wcmdq_tail = 0;
+	wcmdq_hold = -1;
 #if USE_KLATT
 	KlattFini();
 #endif
@@ -1328,6 +1338,9 @@ static int WavegenFill2(void)
 		wdata.pitch = 102400; // min pitch, 25 Hz  (25 << 12)
 
 	while (out_ptr < out_end) {
+		if (wcmdq_head == wcmdq_hold)
+			return 0; // Generate() has to continue first
+
 		if (WcmdqUsed() <= 0) {
 			if (echo_complete > 0) {
 				// continue to play silence until echo is completed
