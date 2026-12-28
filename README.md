@@ -1,6 +1,7 @@
 # eSpeak NG Text-to-Speech
 
 - [Features](#features)
+- [Downloads](#downloads)
 - [Supported languages](docs/languages.md)
 - [Documentation](#documentation)
 - [eSpeak Compatibility](#espeak-compatibility)
@@ -8,10 +9,16 @@
 - [License Information](#license-information)
 ----------
 
-The eSpeak NG is a compact open source software text-to-speech synthesizer for 
-Linux, Windows, Android and other operating systems. It supports 
-[more than 100 languages and accents](docs/languages.md). It is based on the eSpeak engine
-created by Jonathan Duddington.
+eSpeak NG is a compact open source software text-to-speech synthesizer for
+Linux, Windows, Android and other operating systems. It supports
+[more than 100 languages and accents](docs/languages.md). It is based on the
+eSpeak engine created by Jonathan Duddington.
+
+This repository is an independently maintained fork of the
+[official eSpeak NG project](https://github.com/espeak-ng/espeak-ng). It
+includes additional number-pronunciation features and related changes; it is
+not the official upstream repository. See the [ChangeLog](ChangeLog.md) for
+details of fork-specific changes.
 
 eSpeak NG uses a "formant synthesis" method. This allows many languages to be
 provided in a small size. The speech is clear, and can be used at high speeds,
@@ -59,6 +66,13 @@ eSpeak NG is available as:
 See the [ChangeLog](ChangeLog.md) for detailed information about these
 features, fixes, and other changes.
 
+## Downloads
+
+Prebuilt packages for Android and Windows x64 are published on the
+[GitHub Releases page](https://github.com/pfsdev-lab/espeak-ng/releases/latest).
+Check the selected release for its available files and release notes. For
+other platforms, see the [Building guide](docs/building.md).
+
 ## Documentation
 
 1. [User guide](docs/guide.md) explains how to set up and use eSpeak NG from command line or as a library.
@@ -66,6 +80,11 @@ features, fixes, and other changes.
 3. [Index](docs/index.md) provides full list of more detailed information for contributors and developers.
 4. Look at [contribution guide](docs/contributing.md) to start your contribution.
 5. Look at [eSpeak NG roadmap](https://github.com/espeak-ng/espeak-ng/wiki/eSpeak-NG-roadmap) to participate in development of eSpeak NG.
+
+For contributions to this fork, submit a
+[pull request](https://github.com/pfsdev-lab/espeak-ng/pulls). To contribute to
+the official project, use the
+[upstream repository](https://github.com/espeak-ng/espeak-ng).
 
 ## eSpeak Compatibility
 
@@ -97,7 +116,7 @@ C API.
 ## History
 
 The program was originally known as __speak__ and originally written
-for Acorn/RISC\_OS computers starting in 1995 by Jonathan Duddington. This was
+for Acorn/RISC\\_OS computers starting in 1995 by Jonathan Duddington. This was
 enhanced and re-written in 2007 as __eSpeak__, including a relaxation of the
 original memory and processing power constraints, and with support for additional
 languages.
@@ -131,8 +150,8 @@ the 1.24.02 source commit.
 
 ## License Information
 
-eSpeak NG Text-to-Speech is released under the [GPL version 3](COPYING) or
-later license.
+eSpeak NG Text-to-Speech is released under the
+[GNU General Public License, version 3 (GPL-3.0)](COPYING).
 
 The `getopt.c` compatibility implementation for getopt support on Windows is
 taken from the NetBSD `getopt_long` implementation, which is licensed under a
