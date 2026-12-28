@@ -79,6 +79,7 @@ features:
 *  added emoji recognition support for dictionary lookup -- Tamas Geczy
 *  added espeak_TextToPhonemesWithTerminator API function -- Jonathan McDowell
 *  split a word where the script changes to a foreign one, so mixed-script tokens are translated per script instead of spelled out -- Ramees Muhammed
+*  skipped waveform generation when nobody receives the audio (synchronous mode without a callback, e.g. espeak-ng -q -x), making phoneme-only output about 40 times faster -- pcressant
 
 build:
 *  removed autotools build system -- Alexander Epaneshnikov

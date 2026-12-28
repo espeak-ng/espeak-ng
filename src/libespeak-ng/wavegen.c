@@ -1459,6 +1459,43 @@ static int WavegenFill2(void)
 	return 0;
 }
 
+// Consume the wavegen commands without producing audio, for synthesis whose
+// output nobody receives. Commands that change state that outlives the
+// buffer run as in WavegenFill2(); the waveform commands are skipped.
+void WavegenDiscard(void)
+{
+	intptr_t *q;
+
+	while (WcmdqUsed() > 0) {
+		q = wcmdq[wcmdq_head];
+
+		switch (q[0] & 0xff)
+		{
+		case WCMD_PHONEME_ALIGNMENT:
+			output_hooks->outputPhoSymbol((char *)q[1], q[2]);
+			free((char *)q[1]);
+			break;
+		case WCMD_VOICE:
+			WavegenSetVoice((voice_t *)q[2]);
+			free((voice_t *)q[2]);
+			break;
+		case WCMD_EMBEDDED:
+			SetEmbedded(q[1], q[2]);
+			break;
+		case WCMD_FMT_AMPLITUDE:
+			if ((wdata.amplitude_fmt = q[1]) == 0)
+				wdata.amplitude_fmt = 100; // percentage, but value=0 means 100%
+			break;
+#if USE_LIBSONIC
+		case WCMD_SONIC_SPEED:
+			sonicSpeed = (double)q[1] / 1024;
+			break;
+#endif
+		}
+		WcmdqIncHead();
+	}
+}
+
 #if USE_LIBSONIC
 // Speed up the audio samples with libsonic.
 static int SpeedUp(short *outbuf, int length_in, int length_out, int end_of_text)

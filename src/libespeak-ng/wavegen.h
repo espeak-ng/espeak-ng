@@ -65,6 +65,7 @@ void WavegenFini(void);
 
 
 int WavegenFill(void);
+void WavegenDiscard(void);
 void WavegenSetVoice(voice_t *v);
 int WcmdqFree(void);
 void WcmdqStop(void);
