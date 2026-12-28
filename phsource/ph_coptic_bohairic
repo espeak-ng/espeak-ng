@@ -1,0 +1,79 @@
+// Coptic, Bohairic: the phonemes of ph_coptic that differ from Sahidic.
+
+phoneme I1  // loan ⲓ ⲉⲓ ⲩ ⲟⲓ ⲩⲓ ⲏ ⲏⲓ final or unstressed, loan ⲉⲩ final
+  vwl starttype #@ endtype #@
+  length 150
+  ChangePhoneme(i)
+endphoneme
+
+phoneme E1  // stressed loan ⲉ ⲁⲓ
+  vwl starttype #e endtype #e
+  length 180
+  ChangePhoneme(E2)
+endphoneme
+
+phoneme W1  // stressed loan ⲉⲩ
+  vwl starttype #e endtype #u
+  length 230
+  ChangePhoneme(Ew)
+endphoneme
+
+phoneme B1  // loan ⲃ
+  vcd blb frc
+  ChangePhoneme(b)
+endphoneme
+
+phoneme D   // ⲇ
+  vls alv stp
+  ChangePhoneme(d)
+endphoneme
+
+phoneme G   // ⲅ
+  vls vel stp
+  ChangePhoneme(g)
+endphoneme
+
+phoneme G1  // loan ⲅ before i, j
+  vls pal stp
+  ChangePhoneme(g)
+endphoneme
+
+phoneme K1  // loan ⲕ before i, j
+  vls pal stp
+  ChangePhoneme(k)
+endphoneme
+
+phoneme P1  // ⲫ
+  vls blb stp
+  ChangePhoneme(p#)
+endphoneme
+
+phoneme T1  // ⲑ
+  vls alv stp
+  ChangePhoneme(t#)
+endphoneme
+
+phoneme X1  // ⲭ
+  vls vel stp
+  ChangePhoneme(k#)
+endphoneme
+
+phoneme Q   // ϭ
+  vls pal stp
+  ChangePhoneme(c#)
+endphoneme
+
+phoneme Y   // native ⲩ: its quality depends on stress
+  vwl starttype #i endtype #i
+  length 170
+  IF thisPh(isStressed) THEN
+    ChangePhoneme(i)
+  ENDIF
+  IF nextPh(isVowel) THEN
+    ChangePhoneme(j)
+  ENDIF
+  IF thisPh(isWordEnd) THEN
+    ChangePhoneme(i)
+  ENDIF
+  ChangePhoneme(@)
+endphoneme

@@ -1312,6 +1312,24 @@ void SetWordStress(Translator *tr, char *output, unsigned int *dictionary_flags,
 		}
 		break;
 
+	case STRESSPOSN_1RL: // LANG=cop
+		if ((stressed_syllable == 0) && (vowel_count > 1)) {
+			for (ix = vowel_count - 1; ix > 0; ix--) {
+				if ((vowel_length[ix] > 0) && (vowel_stress[ix] < STRESS_IS_DIMINISHED))
+					break;
+			}
+			if (ix == 0) {
+				for (ix = vowel_count - 1; ix > 1; ix--) {
+					if (vowel_stress[ix] < STRESS_IS_DIMINISHED)
+						break;
+				}
+			}
+			stressed_syllable = ix;
+			vowel_stress[stressed_syllable] = STRESS_IS_PRIMARY;
+			max_stress = STRESS_IS_PRIMARY;
+		}
+		break;
+
 	case STRESSPOSN_EU: // LANG=eu. If more than 2 syllables: primary stress in second syllable and secondary on last.
 		if ((stressed_syllable == 0) && (vowel_count > 2)) {
 			for (ix = 1; ix < vowel_count; ix++) {

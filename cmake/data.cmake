@@ -1,7 +1,7 @@
 list(APPEND _dict_compile_list
   ab af am an ar as az
   ba be bg bn bpy bs
-  ca chr cmn crh cs cv cy
+  ca chr cmn cop crh cs cv cy
   da de
   el en eo es et eu
   fa fi fo fr
