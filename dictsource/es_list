@@ -344,6 +344,7 @@ tel	teléfono	$text $hasdot
 tqm	te||kj'ero||m'utSo
 Ud	usted		$text $capital $dot
 Uds	ustedes		$text $capital $dot
+VIH			$abbrev
 //	(/ h)   por||'ora
 
 // pronunciation exceptions
