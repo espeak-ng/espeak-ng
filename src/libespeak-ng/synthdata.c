@@ -283,9 +283,13 @@ frameref_t *LookupSpect(PHONEME_TAB *this_ph, int which, FMT_PARAMS *fmt_params,
 		seq2 = (SPECT_SEQ *)(&phondata_ptr[fmt_params->fmt2_addr]);
 		seqk2 = (SPECT_SEQK *)seq2;
 
+		// the phoneme compiler bounds each sequence by N_SEQ_FRAMES but not their
+		// sum, so stop at the frames still free in frames_buf
+		int nf_max = N_SEQ_FRAMES - (int)(frames - frames_buf);
+
 		// first frame of the addition just sets the length of the last frame of the main seq
 		nf--;
-		for (ix = 0; ix < seq2->n_frames; ix++) {
+		for (ix = 0; (ix < seq2->n_frames) && (nf < nf_max); ix++) {
 			if (seq2->frame[0].frflags & FRFLAG_KLATT)
 				frame = &seqk2->frame[ix];
 			else
