@@ -311,14 +311,17 @@ _ó	'o||aTEntw'aDa
 
 // Abbreviations
 aprox	Aproximadamente		$text
+avda	avenida		$text $dot
 a. c	antes||de||cristo		$text $capital $dot
 d. c	después||de||cristo		$text $capital $dot
 dña	doña		$text
+d.ª	d'on^a
 DNI			$abbrev
 dpto	departamento	$text
 dr	doctor		$text $capital $dot
 dra	doctora		$text $capital $dot
-(ee.uu)  Est'aDos||un'iDos
+(ee . uu)	Est'aDos||un'iDos
+(ee . uu .)	Est'aDos||un'iDos
 ej	Ejemplo	$text $dot
 etc	etcétera	$text
 Excmo	excelentísimo	$text $dot
@@ -330,6 +333,17 @@ izqda	izquierda 	$text $dot
 izqdo	izquierdo	$text $dot
 kg	kilogramo	$text $dot
 Mª	maría		$text $capital $dot
+m.ª	ma**'i;a
+n.º	n'ume**o
+nº	número		$text
+nro	número		$text $dot
+núm	número		$text $dot
+núms	números		$text $dot
+(p ej)	por||ex'emplo	$dot
+(p . ej)	por||ex'emplo
+(p . ej .)	por||ex'emplo
+pág	página	$text $dot
+págs	páginas	$text $dot
 pag	página	$text $dot
 Pte	presidente	$text $capital $dot
 SAR	su||alt'eTa||R2e'al		$abbrev
