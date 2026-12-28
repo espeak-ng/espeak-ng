@@ -648,6 +648,18 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 							strcpy(voice_change, current_voice_id);
 						return terminator;
 					}
+					if (ix > (n_buf - 20)) {
+						// the tag's output filled the buffer, end the clause here
+						if (ix > (n_buf - 2)) {
+							// the tag wrote past the end of the buffer, keep the
+							// clause and its terminator inside it
+							ix = n_buf - 2;
+							while ((ix > 0) && (((unsigned char)buf[ix] & 0xc0u) == 0x80u))
+								ix--; // don't leave a partial multibyte character
+						}
+						TerminateBufWithSpaceAndZero(buf, ix, NULL);
+						return CLAUSE_NONE;
+					}
 					c1 = ' ';
 					if (!Eof()) {
 						c2 = GetC();
