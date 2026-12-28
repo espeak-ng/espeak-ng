@@ -291,6 +291,23 @@ test_phon fr "profEs'Wr" "PR"
 # https://github.com/espeak-ng/espeak-ng/pull/1148
 test_phon fr "dY mil v'E~" "2020"
 
+# fr: "th" after é or è stays French. The left-context rules for it scored one
+# point less than the rules that hand "th" words to English, so méthane and
+# éther were read with the English voice (follow-up to #2371)
+test_phon fr "met'an" "méthane"
+test_phon fr "etan'Ol" "éthanol"
+test_phon fr "letarZ'i" "léthargie"
+test_phon fr "stetOsk'Op" "stéthoscope"
+test_phon fr "amet'ist" "améthyste"
+test_phon fr "bet'yn" "Béthune"
+test_phon fr "pir'Etr" "pyrèthre"
+test_phon fr "et'Er" "éther"
+test_phon fr "tet'is" "Téthys"
+# already right before, and still the same
+test_phon fr "met'Od" "méthode"
+test_phon fr "(en)D'Is(fr)" "this"
+test_phon fr "(en)m'VnT(fr)" "month"
+
 # https://github.com/espeak-ng/espeak-ng/issues/1271
 test_phon en "f'u:" "foo.."
 
