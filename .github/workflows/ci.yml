@@ -32,11 +32,14 @@ jobs:
             osver: 22.04
             sys: linux-gnu
           - os: macos
+            arch: aarch64
             osver: 26
             sys: apple-darwin25
-          - os: macos
-            compiler: clang
-            sys: apple-darwin25
+            ccarch: arm64
+            archcflags: ""
+            runenv: ""
+            cross: no
+            cmake_arch: arm64
 
           - compiler: clang
             compiler_flags: "-fdebug-default-version=4"
@@ -101,9 +104,9 @@ jobs:
           
         exclude:
           - os: macos
-            arch: i386
+            arch: amd64
           - os: macos
-            arch: aarch64
+            arch: i386
           - os: macos
             arch: arm
           - os: macos
@@ -130,7 +133,8 @@ jobs:
             config: tsan # Failing on CI, should be supported?
 
           # Valgrind is unavailable for cross-builds
-          - arch: aarch64
+          - os: ubuntu
+            arch: aarch64
             config: valgrind
           - arch: arm
             config: valgrind
@@ -140,7 +144,8 @@ jobs:
           # Leak sanitizer is unavailable for cross-builds
           - arch: i386
             config: lsan
-          - arch: aarch64
+          - os: ubuntu
+            arch: aarch64
             config: lsan
           - arch: arm
             config: lsan
@@ -164,7 +169,8 @@ jobs:
           - arch: arm
             compiler: clang
             config: ubsan
-          - arch: aarch64
+          - os: ubuntu
+            arch: aarch64
             compiler: clang
             config: ubsan
 
@@ -175,7 +181,8 @@ jobs:
             config: msan
           - arch: arm
             config: msan
-          - arch: aarch64
+          - os: ubuntu
+            arch: aarch64
             config: msan
 
           # Address sanitizer is partially unavailable
@@ -184,7 +191,8 @@ jobs:
           - arch: arm
             compiler: clang
             config: asan
-          - arch: aarch64
+          - os: ubuntu
+            arch: aarch64
             compiler: clang
             config: asan
 
@@ -211,6 +219,11 @@ jobs:
       if: matrix.os == 'ubuntu' && matrix.compiler == 'clang'
       run: sudo apt-get install -y clang
 
+    # macos-26 is the native arm64 runner; fail fast if GitHub changes its architecture.
+    - name: verify macOS runner architecture
+      if: matrix.os == 'macos'
+      run: test "$(uname -m)" = "arm64"
+
     # MacOS - dependencies
     - name: brew-deps
       if: matrix.os == 'macos'
@@ -232,7 +245,7 @@ jobs:
         [ 'x${{ matrix.cross }}' = 'xyes' ] && export LD="${{ matrix.ccarch }}-${{ matrix.sys }}-ld"
         export CFLAGS="-g -Og -fno-omit-frame-pointer ${{ matrix.compiler_flags }} ${{ matrix.config_cflags }} ${{ matrix.archcflags }}"
         export CXXFLAGS="-g -Og -fno-omit-frame-pointer ${{ matrix.compiler_flags }} ${{ matrix.config_cflags }} ${{ matrix.archcflags }}"
-        cmake -Bbuild ${{ matrix.settings }} -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.arch }} -DUSE_ASYNC:BOOL=${{ matrix.async }}
+        cmake -Bbuild ${{ matrix.settings }} -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.cmake_arch || matrix.arch }} -DUSE_ASYNC:BOOL=${{ matrix.async }}
 
     - name: config-failed-upload
       if: ${{ failure() }}
