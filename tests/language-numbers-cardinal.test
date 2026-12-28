@@ -51,6 +51,17 @@ test_phon ru "n'ol; _:'i_:st'o t'ys;idZ; dv;'e_m;,IlI;'onnYx" "0,100002"
 test_phon ru "n'ol; _:'i_: V#d;'in_ m;,Il;I;'on V#dn'A_d;is;it;im;,IlI;'onnV#ja" "0,1000001"
 test_phon ru "dv;In'A_:tsVt; _:'i_:st'o dv'A_:tsat;tR;'i t'ys;itS;i tS;it'yr;ista# p;Vd;d;Is;'jatS'Es;t;_m;,IlI;'onnYx" "12,123456"
 
+echo "... uz (Uzbek)"
+test_phon uz "n'o:L b'y* 'ykky 'UtS t'o*t b'eS ALt'y jet:'y s&k:'yz toq:'yz" "0 1 2 3 4 5 6 7 8 9" "units"
+test_phon uz "'on ,onb'y* j,ygyrm,&b'y* ott'yz q'yrq eLL'yk ALtm'yS jetm'yS s&ks'An toqs'An toqs,Antoq:'yz" "10 11 21 30 40 50 60 70 80 90 99" "tens"
+test_phon uz "j'Uz" "100" "hundreds"
+test_phon uz "j'Uz eLL'yk" "150" "hundreds"
+test_phon uz "toq:'yzj'Uz toqs,Antoq:'yz" "999" "hundreds"
+test_phon uz "m'yN b'y* m'yN b'y* b'y* m'yN toq:'yzj'Uz toqs'An 'ykky m'yN jygyrm,&b'eS 'on m'yN j,ygyrm,&b'y* m'yN" "1000 1001 1990 2025 10000 21000" "thousands"
+test_phon uz "b'y* miLLi'on b'y* miLLi'ard" "1000000 1000000000" "large"
+test_phon uz "b'y* miLLi'on_! b'eSj'Uz m'yN" "1 500 000" "space as thousands separator"
+test_phon uz "b'y* _bUt'Un_ b'eS 'UtS _bUt'Un_ ,ont'o*t" "1,5 3,14" "decimals"
+
 # Indian style (lakh, crore)
 
 echo "... kn (Kannada)"

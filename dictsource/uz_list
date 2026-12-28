@@ -55,8 +55,13 @@ _8X   s&ks'An
 _9X   toqs'An
 _0C   j'Uz
 _0M1  m'yN
+_1M1x m'yN    // exactly 1000 is "ming", but 1990 is "bir ming to'qqiz yuz to'qson"
 _0M2  milli'on
 _0M3  milli'ard
+_dpt  _bUt'Un_
+
+// loanwords which keep their original stress
+mashina    m&S'yn&
 
 // unstressed words
 atrofida                   $u
