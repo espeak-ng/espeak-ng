@@ -256,6 +256,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.create_tag.outputs.tag }}
+
       - name: Download Android APK
         uses: actions/download-artifact@v7
         with:
