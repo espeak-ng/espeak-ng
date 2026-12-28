@@ -809,6 +809,19 @@ number_options_phonemes(const char *voice, const char *text, int options)
 	return result;
 }
 
+static int
+count_phoneme_marker(const char *phonemes, const char *marker)
+{
+	int count = 0;
+	size_t marker_length = strlen(marker);
+
+	while ((phonemes = strstr(phonemes, marker)) != NULL) {
+		count++;
+		phonemes += marker_length;
+	}
+	return count;
+}
+
 static void
 test_time_separator_option_case(const char *text, int should_remove_colon)
 {
@@ -891,6 +904,18 @@ test_espeak_number_options()
 	TEST_ASSERT(strncmp(english_number + 4, native_english_number, native_english_length) == 0);
 	TEST_ASSERT(strcmp(english_number + 4 + native_english_length, "(fa)") == 0);
 
+	/* Number words use English, while decimal and identifier dots keep the
+	 * original Persian voice's pronunciation and phoneme table. */
+	char *english_decimal = number_options_phonemes("fa", "12.5", espeakNUMBER_ENGLISH);
+	char *english_dotted_identifier = number_options_phonemes("fa", "4.ir",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	TEST_ASSERT(strncmp(english_decimal, "(en)", 4) == 0);
+	TEST_ASSERT(count_phoneme_marker(english_decimal, "(fa)") >= 2);
+	TEST_ASSERT(count_phoneme_marker(english_decimal, "(en)") >= 2);
+	TEST_ASSERT(strncmp(english_dotted_identifier, "(en)", 4) == 0);
+	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(fa)") >= 2);
+	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(en)") >= 2);
+
 	/* Auto detect follows the Unicode digit script, not the current voice. */
 	char *auto_latin = number_options_phonemes("fa", "125", espeakNUMBER_AUTO_DETECT);
 	char *auto_persian = number_options_phonemes("fa", "۱۲۵", espeakNUMBER_AUTO_DETECT);
@@ -928,6 +953,8 @@ test_espeak_number_options()
 	free(spelled_com);
 	free(english_number);
 	free(native_english_number);
+	free(english_decimal);
+	free(english_dotted_identifier);
 
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 	TEST_ASSERT(espeak_Terminate() == EE_OK);

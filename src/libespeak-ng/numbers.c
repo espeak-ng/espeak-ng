@@ -1535,6 +1535,48 @@ static bool CheckThousandsGroup(char *word, int group_len)
 	return true;
 }
 
+/*
+ * Look up punctuation with the original voice when the number itself is
+ * being translated by the secondary number-language translator. The
+ * phoneme-table switches keep the punctuation in the voice's phonology
+ * without changing the language used for the number.
+ */
+static int LookupNumberPunctuation(Translator *tr, const char *entry, char *ph_out, size_t ph_out_size, WORD_TAB *wtab)
+{
+	char voice_phonemes[100];
+	int voice_phoneme_tab;
+	int number_phoneme_tab;
+	int found;
+	size_t phoneme_length;
+
+	if (!(wtab[0].flags & FLAG_TRANSLATOR2) || (translator == NULL) || (voice == NULL) || (translator == tr))
+		return Lookup(tr, entry, ph_out, ph_out_size);
+
+	voice_phoneme_tab = voice->phoneme_tab_ix;
+	number_phoneme_tab = tr->phoneme_tab_ix;
+	if ((voice_phoneme_tab < 0) || (number_phoneme_tab < 0))
+		return Lookup(tr, entry, ph_out, ph_out_size);
+
+	SelectPhonemeTable(voice_phoneme_tab);
+	found = Lookup(translator, entry, voice_phonemes, sizeof(voice_phonemes));
+	SelectPhonemeTable(number_phoneme_tab);
+
+	if (!found)
+		return Lookup(tr, entry, ph_out, ph_out_size);
+
+	phoneme_length = strlen(voice_phonemes);
+	if (phoneme_length + 5 > ph_out_size)
+		return Lookup(tr, entry, ph_out, ph_out_size);
+
+	ph_out[0] = phonSWITCH;
+	ph_out[1] = (char)voice_phoneme_tab;
+	memcpy(ph_out + 2, voice_phonemes, phoneme_length);
+	ph_out[phoneme_length + 2] = phonSWITCH;
+	ph_out[phoneme_length + 3] = (char)number_phoneme_tab;
+	ph_out[phoneme_length + 4] = 0;
+	return 1;
+}
+
 static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_out_end, unsigned int *flags, WORD_TAB *wtab, int wtab_remaining, int control)
 {
 	//  Number translation with various options
@@ -1713,7 +1755,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 
 	if ((word[n_digits] == tr->langopts.decimal_sep) && IsDigit09(word[n_digits+1])) {
 		// this "word" ends with a decimal point
-		Lookup(tr, "_dpt", ph_append, sizeof(ph_append));
+		LookupNumberPunctuation(tr, "_dpt", ph_append, sizeof(ph_append), wtab);
 		decimal_point = 0x100;
 	} else if (suppress_null == false) {
 		if (thousands_inc > 0) {
@@ -1735,7 +1777,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 	}
 
 	if ((ph_append[0] == 0) && (word[n_digits] == '.') && (thousandplex == 0)) {
-		if (Lookup(tr, "_.", ph_append, sizeof(ph_append)) == 0
+		if (LookupNumberPunctuation(tr, "_.", ph_append, sizeof(ph_append), wtab) == 0
 				&& (number_options & espeakNUMBER_PRESERVE_DOT)
 				&& (wtab_remaining > 1) && (wtab[1].flags & FLAG_NOSPACE)
 				&& (word[n_digits+1] == ' ')
@@ -1744,7 +1786,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 			// Some dictionaries define the number-following dot as "_.";
 			// when they don't, use the normal punctuation entry for a dotted
 			// number-letter identifier such as "4.ir".
-			Lookup(tr, ".", ph_append, sizeof(ph_append));
+			LookupNumberPunctuation(tr, ".", ph_append, sizeof(ph_append), wtab);
 		}
 	}
 
@@ -1947,7 +1989,7 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		}
 
 		if ((c == tr->langopts.decimal_sep) && IsDigit09(word[n_digits+1])) {
-			Lookup(tr, "_dpt", buf1, sizeof(buf1));
+			LookupNumberPunctuation(tr, "_dpt", buf1, sizeof(buf1), wtab);
 			len = strlen(buf1);
 			if (ph_cur + len + 1 > ph_out_end)
 				goto stop;
