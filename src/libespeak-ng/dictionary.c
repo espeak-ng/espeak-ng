@@ -2799,6 +2799,29 @@ static const char *LookupDict2(Translator *tr, const char *word, const char *wor
 	return 4;
 }
 
+#define N_ABBREV_PARTS (N_WORD_BYTES / 2) // each part takes at least 2 bytes of word[]
+
+static int AbbrevPartLength(const char *word)
+{
+	// Returns the number of bytes in one part of an abbreviation such as
+	// "bl . a": a single character, or a run of letters. Returns 0 otherwise.
+	int c;
+	int n;
+	int len = 0;
+
+	if (*word == 0)
+		return 0;
+	if (word[utf8_nbytes(word)] == ' ')
+		return utf8_nbytes(word);
+	while ((word[len] != 0) && (word[len] != ' ')) {
+		n = utf8_in(&c, &word[len]);
+		if (!IsAlpha(c))
+			return 0;
+		len += n;
+	}
+	return len;
+}
+
 /* Lookup a specified word in the word dictionary.
    Returns phonetic data in 'phonetic' and bits in 'flags'
 
@@ -2813,6 +2836,10 @@ int LookupDictList(Translator *tr, char **wordptr, char *ph_out, unsigned int *f
 	unsigned char c;
 	int nbytes;
 	int len;
+	int ix;
+	int n_parts;
+	int part_end[N_ABBREV_PARTS];
+	unsigned int flags_in[2];
 	char word[N_WORD_BYTES];
 	static char word_replacement[N_WORD_BYTES];
 
@@ -2821,21 +2848,27 @@ int LookupDictList(Translator *tr, char **wordptr, char *ph_out, unsigned int *f
 	length = 0;
 	word2 = word1 = *wordptr;
 
-	while ((*word2 != 0) && (word2[nbytes = utf8_nbytes(word2)] == ' ') && (word2[nbytes+1] == '.')) {
-		// look for an abbreviation of the form a.b.c
+	// Look for an abbreviation such as "u.s.a" or "bl.a", which reaches us as
+	// "u . s . a" or "bl . a". A part is a single character, as before, or a
+	// run of letters. part_end[] holds the length of the joined text up to and
+	// including the dot after each part, so that shorter joins can be tried.
+	n_parts = 0;
+	while ((n_parts < N_ABBREV_PARTS) && ((nbytes = AbbrevPartLength(word2)) > 0) && (word2[nbytes] == ' ') && (word2[nbytes+1] == '.')) {
 		// try removing the spaces between the dots and looking for a match
-		if ((nbytes <= 0) || ((size_t)nbytes + 1 > sizeof(word) - (size_t)length)) {
+		if ((size_t)nbytes + 1 > sizeof(word) - (size_t)length) {
 			/* Too long abbreviation, leave as it is */
-			length = 0;
+			n_parts = 0;
 			break;
 		}
 		memcpy(&word[length], word2, nbytes);
 		length += nbytes;
 		word[length++] = '.';
+		part_end[n_parts++] = length;
 		word2 += nbytes+3;
 	}
-	if (length > 0) {
-		// found an abbreviation containing dots
+	if (n_parts > 0) {
+		// found an abbreviation containing dots: first try it together with
+		// the word after the last dot, eg. "u.s.a" at the end of a clause
 		nbytes = 0;
 		while (((c = word2[nbytes]) != 0) && (c != ' '))
 			nbytes++;
@@ -2844,11 +2877,29 @@ int LookupDictList(Translator *tr, char **wordptr, char *ph_out, unsigned int *f
 			word[length+nbytes] = 0;
 			found =  LookupDict2(tr, word, word2, ph_out, flags, end_flags, wtab, wtab_remaining);
 			if (found) {
-				// set the skip words flag
+				// set the skip words flag: each part after the first is a dot and a word
 				flags[0] |= FLAG_SKIPWORDS;
-				dictionary_skipwords = length;
+				dictionary_skipwords = n_parts * 2;
 				return 1;
 			}
+		}
+
+		// then without the dot after the last part and the word after it, longest
+		// first, eg. "m.m" in "m.m. och". Only an entry with $dot or $hasdot is
+		// taken here, since a dot follows; TranslateClause drops that dot.
+		flags_in[0] = flags[0];
+		flags_in[1] = flags[1];
+		for (ix = n_parts - 1; ix >= 1; ix--) {
+			word[part_end[ix] - 1] = 0;
+			found = LookupDict2(tr, word, &word1[part_end[ix] + ix * 2], ph_out, flags, end_flags, wtab, wtab_remaining);
+			if (found && (flags[0] & (FLAG_ALLOW_DOT | FLAG_NEEDS_DOT))) {
+				flags[0] |= FLAG_SKIPWORDS;
+				dictionary_skipwords = ix * 2;
+				return 1;
+			}
+			ph_out[0] = 0;
+			flags[0] = flags_in[0];
+			flags[1] = flags_in[1];
 		}
 	}
 
