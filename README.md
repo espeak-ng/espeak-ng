@@ -36,7 +36,7 @@ eSpeak NG is available as:
 *  Can produce speech output as a WAV file.
 *  SSML (Speech Synthesis Markup Language) is supported (not complete),
    and also HTML.
-*  Compact size.  The program and its data, including many languages,
+*  Compact size. The program and its data, including many languages,
    totals about few Mbytes.
 *  Can be used as a front-end (Grapheme-To-Phoneme) for back-ends
    (Phoneme-To-Sound) like [MBROLA diphone voices](docs/mbrola.md).
@@ -47,19 +47,17 @@ eSpeak NG is available as:
    of progress. Help from native speakers for these or other languages is
    welcome.
 *  Written in C.
+*  Configurable number pronunciation, including decimal fractions and
+   recognized clock times.
+*  Automatic number-language detection based on the digit script, with
+   options for manual language selection.
+*  Improved handling of dotted numeric identifiers while preserving
+   separators in URLs, IP addresses, ports, and other structured text.
+*  Android preferences for number-reading behavior.
+*  A standalone eSpeak NG Development synthesizer for NVDA.
 
-See the [ChangeLog](ChangeLog.md) for a description of the changes in the
-various releases and with the eSpeak NG project.
-
-The following platforms are supported:
-
-| Platform | Minimum Version                                    | Status                                                                           |
-| -------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Linux    |                                                    | ![CI](https://github.com/espeak-ng/espeak-ng/actions/workflows/ci.yml/badge.svg) |
-| BSD      |                                                    |                                                                                  |
-| Android  | v1.51.0 -> Android 4.0<br />v1.52.0 -> Android 5.0 |                                                                                  |
-| Windows  | Windows 8                                          |                                                                                  |
-| Mac      |                                                    |                                                                                  |
+See the [ChangeLog](ChangeLog.md) for detailed information about these
+features, fixes, and other changes.
 
 ## Documentation
 
