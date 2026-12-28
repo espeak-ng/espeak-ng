@@ -16,13 +16,17 @@
 
 package com.reecedunn.espeak.test;
 
+import java.io.File;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import android.annotation.SuppressLint;
 import android.os.Build;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -39,6 +43,45 @@ public class TextToSpeechTest extends TextToSpeechTestCase
     private Set<Object> mVoices = null;
     private Set<String> mAdded = new HashSet<String>();
     private Set<String> mRemoved = new HashSet<String>();
+
+    @Test
+    public void testEmptyUtteranceCompletesWithoutAudio() throws Exception
+    {
+        final LinkedBlockingQueue<String> events = new LinkedBlockingQueue<>();
+        getEngine().setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override
+            public void onStart(String id) {}
+
+            @Override
+            public void onAudioAvailable(String id, byte[] audio) {
+                events.add("audio " + id);
+            }
+
+            @Override
+            public void onDone(String id) {
+                events.add("done " + id);
+            }
+
+            @Override
+            public void onError(String id) {
+                events.add("error " + id);
+            }
+        });
+
+        assertThat(getEngine().speak("", TextToSpeech.QUEUE_FLUSH, null, "empty"),
+                is(TextToSpeech.SUCCESS));
+        assertThat(events.poll(10, TimeUnit.SECONDS), is("done empty"));
+
+        // File synthesis needs the audio format even when there are no samples.
+        File out = File.createTempFile("empty", ".wav", getContext().getCacheDir());
+        try {
+            assertThat(getEngine().synthesizeToFile("", null, out, "file"), is(TextToSpeech.SUCCESS));
+            assertThat(events.poll(10, TimeUnit.SECONDS), is("done file"));
+            assertThat(out.length(), is(44L)); // PCM WAV header only
+        } finally {
+            out.delete();
+        }
+    }
 
     @SuppressLint("NewApi")
     public Set<Object> getVoices()
