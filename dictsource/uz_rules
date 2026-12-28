@@ -81,6 +81,16 @@
 .group m
     m    m
 
+    // personal endings after a verb stem are unstressed: boraman, o'qiyman
+    @@a) man (_    m%&n
+    @@y) man (_    m%&n
+    @@a) miz (_    m%yz
+    @@y) miz (_    m%yz
+    gan) man (_    m%&n  // tug'ilganman
+    gan) miz (_    m%yz
+    yap) man (_    m%&n  // boryapman
+    yap) miz (_    m%yz
+
 .group n
     n    n
     ng   N
@@ -101,6 +111,17 @@
 .group s
     s    s
     sh   S
+
+    // personal endings after a verb stem are unstressed: borasan, o'qiysiz
+    @@a) san (_    s%&n
+    @@y) san (_    s%&n
+    @@a) siz (_    s%yz
+    @@y) siz (_    s%yz
+    @dan) siz (_  s%yz  // qayerdansiz
+    gan) san (_    s%&n
+    gan) siz (_    s%yz
+    yap) san (_    s%&n
+    yap) siz (_    s%yz
 
 .group t
     t    t

@@ -500,7 +500,6 @@ Translator *SelectTranslator(const char *name)
 	case L('q', 'u'):
 	case L3('q', 'u', 'c'):
 	case L('t', 'h'):
-	case L('u', 'z'):
 	{
 		tr->langopts.numbers = 0; // disable numbers until the definition are complete in _list file
 	}
@@ -1588,6 +1587,12 @@ Translator *SelectTranslator(const char *name)
 		else
 			tr->langopts.numbers = NUM_SINGLE_STRESS | NUM_DECIMAL_COMMA | NUM_OMIT_1_HUNDRED | NUM_OMIT_1_THOUSAND | NUM_DFRACTION_2;
 		tr->langopts.max_initial_consonants = 2;
+	}
+		break;
+	case L('u', 'z'): // Uzbek
+	{
+		tr->langopts.stress_rule = STRESSPOSN_1RU; // stress on the last syllable, before any explicitly unstressed syllable
+		tr->langopts.numbers = NUM_SINGLE_STRESS | NUM_DECIMAL_COMMA | NUM_ALLOW_SPACE | NUM_OMIT_1_HUNDRED | NUM_DFRACTION_2;
 	}
 		break;
 	case L('t', 't'): // Tatar
