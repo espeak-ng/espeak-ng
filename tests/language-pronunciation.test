@@ -122,6 +122,9 @@ test_phon es "b,eNxam'im piDj'o 'una BeB'iDa De k'iwi; i f**'esa
 no'e
 sim b,erQu'EnTa
 la m'as ,ekskis'ita tSamp'an^a Del men'u" "Benjamín pidió una bebida de kiwi y fresa; Noé, sin vergüenza, la más exquisita champaña del menú." "Latn"
+test_phon es "la x'eISa komj'o s'uSi; en f,ukuS'ima" "La geisha comió sushi en Fukushima" "sh in loanwords"
+test_phon es "'aI ke D,esaT'er el n'uDo 'antes Del Desj'elo" "Hay que deshacer el nudo antes del deshielo" "s + h across a prefix"
+test_phon es-419 "waS'iNgton usw'aIa t**,asum'ansja" "Washington Ushuaia trashumancia" "sh in names, s + h"
 test_phon et "p'8dU1r z'agrebi tS'ellom,&Ngijaf'Yl^jetonist ts'iko k'ylmetas k'ehvas kar'a:Zis" "Põdur Zagrebi tšellomängija-följetonist Ciqo külmetas kehvas garaažis." "Latn"
 test_phon eu  "giz'onem'akum,e Quzt'i;,ak 'aske jaI'otz,en di**'a
 du'intas,un ,eta esk'uBiD,e BerB'e**,ak Dit'uztel,a
