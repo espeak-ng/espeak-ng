@@ -37,6 +37,10 @@ jobs:
           set -euo pipefail
           test -n "$RELEASE_TAG" || { echo "::error::Release tag input is empty"; exit 1; }
           test -n "$RELEASE_VERSION_NAME" || { echo "::error::Android version_name input is empty"; exit 1; }
+          [[ "$RELEASE_VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]] || {
+            echo "::error::Android version_name must be numeric, such as 1.53.0"
+            exit 1
+          }
           TAG_VERSION="${RELEASE_TAG#v}"
           if [ "$TAG_VERSION" != "$RELEASE_VERSION_NAME" ]; then
             echo "::error::Release tag $RELEASE_TAG does not match supplied Android version_name $RELEASE_VERSION_NAME"
@@ -50,11 +54,33 @@ jobs:
           java-version: 17
           cache: gradle
 
-      - name: Build release APK
-        working-directory: android
+      - name: Set Android versionName from workflow input
         env:
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
-        run: ./gradlew assembleRelease --no-daemon "-PreleaseVersionName=$RELEASE_VERSION_NAME"
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("android/build.gradle")
+          source = path.read_text()
+          version = os.environ["RELEASE_VERSION_NAME"]
+          updated, count = re.subn(
+              r'(?m)^(\s*versionName\s*=\s*)"[^"]*"',
+              lambda match: match.group(1) + '"' + version + '"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected exactly one versionName assignment, found {count}")
+          path.write_text(updated)
+          print(f"Set Android versionName to {version}")
+          PY
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Validate signing secrets and keystore
         env:
