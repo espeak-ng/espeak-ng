@@ -70,6 +70,7 @@ jobs:
       - name: Sign and verify APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_PRIVATE_KEY_PASSWORD: ${{ secrets.ANDROID_PRIVATE_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
@@ -86,7 +87,7 @@ jobs:
             --ks-type PKCS12 \
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_PRIVATE_KEY_PASSWORD \
             --out dist/espeak-ng-android.apk \
             "$APK"
           "$APKSIGNER" verify --verbose --print-certs dist/espeak-ng-android.apk
