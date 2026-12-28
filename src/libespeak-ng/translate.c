@@ -44,6 +44,7 @@
 #include "voice.h"                // for voice, voice_t
 #include "speech.h"               // for MAKE_MEM_UNDEFINED
 #include "translateword.h"
+#include "numbers.h"
 
 static int CalcWordLength(int source_index, int charix_top, short int *charix, WORD_TAB *words, int word_count);
 static void CombineFlag(Translator *tr, WORD_TAB *wtab, int wtab_remaining, char *word, int *flags, unsigned char *p, char *word_phonemes);
@@ -140,6 +141,186 @@ char *strchr_w(const char *s, int c)
 	if (c >= 0x80)
 		return NULL;
 	return strchr((char *)s, c); // (char *) is needed for Borland compiler
+}
+
+static bool GetClockDigit(int c, int *digit)
+{
+	if ((c >= '0') && (c <= '9')) {
+		*digit = c - '0';
+		return true;
+	}
+	if ((c >= 0x0660) && (c <= 0x0669)) {
+		*digit = c - 0x0660;
+		return true;
+	}
+	if ((c >= 0x06f0) && (c <= 0x06f9)) {
+		*digit = c - 0x06f0;
+		return true;
+	}
+	if ((c >= 0xff10) && (c <= 0xff19)) {
+		*digit = c - 0xff10;
+		return true;
+	}
+	return false;
+}
+
+static size_t PreviousUtf8Position(const char *text, size_t position, int *character)
+{
+	size_t previous = position - 1;
+
+	while ((previous > 0) && (((unsigned char)text[previous] & 0xc0) == 0x80))
+		previous--;
+	utf8_in(character, &text[previous]);
+	return previous;
+}
+
+static bool GetNumberDigit(int c, int *digit)
+{
+	static const int ranges[] = {
+		0x0030, 0x0660, 0x06f0, 0x07c0, 0x0966, 0x09e6, 0x0a66, 0x0ae6,
+		0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0de6, 0x0e50, 0x0ed0,
+		0x0f20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80,
+		0x1a90, 0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900,
+		0xa9d0, 0xa9f0, 0xaa50, 0xabf0, 0xff10, 0x104a0, 0x10d30, 0x11066,
+		0x110f0, 0x11136, 0x111d0, 0x112f0, 0x11450, 0x114d0, 0x11650,
+		0x116c0, 0x11730, 0x118e0, 0x11950, 0x11c50, 0x11d50, 0x11da0,
+		0x11f50, 0x16a60, 0x16ac0, 0x16b50, 0x1e140, 0x1e2f0, 0x1e4f0,
+		0x1e950, 0x1fbf0, 0
+	};
+	const int *p;
+	for (p = ranges; *p != 0; p++) {
+		if ((c >= *p) && (c < *p + 10)) {
+			*digit = c - *p;
+			return true;
+		}
+	}
+	// Mathematical styled digits are five consecutive sets of 0-9.
+	if ((c >= 0x1d7ce) && (c <= 0x1d7ff)) {
+		*digit = (c - 0x1d7ce) % 10;
+		return true;
+	}
+	return false;
+}
+
+static int GetNumberScriptLanguage(int c)
+{
+	if (((c >= '0') && (c <= '9')) || ((c >= 0xff10) && (c <= 0xff19)) ||
+	    ((c >= 0x1d7ce) && (c <= 0x1d7ff)))
+		return L('e', 'n');
+	if ((c >= 0x0660) && (c <= 0x0669))
+		return L('a', 'r');
+	if ((c >= 0x06f0) && (c <= 0x06f9))
+		return L('f', 'a');
+	return 0;
+}
+
+static bool IsClockBoundary(int c)
+{
+	int digit;
+	return !GetClockDigit(c, &digit) && !IsAlpha(c) &&
+		(c != '.') && (c != ':') && (c != '_') && (c != '-') &&
+		(c != '/') && (c != '\\');
+}
+
+static bool ReadClockDigits(const char *text, size_t *position, int minimum, int maximum, int *value)
+{
+	int count = 0;
+	int total = 0;
+
+	while (text[*position] != 0) {
+		int c;
+		int digit;
+		int nbytes = utf8_in(&c, &text[*position]);
+
+		if (!GetClockDigit(c, &digit))
+			break;
+		if (++count > maximum)
+			return false;
+		total = (total * 10) + digit;
+		*position += nbytes;
+	}
+
+	if (count < minimum)
+		return false;
+	*value = total;
+	return true;
+}
+
+/*
+ * Match a complete, standalone clock time before suppressing its colon.
+ * Accepted forms: H:MM, HH:MM, optional AM/PM, and optional seconds.
+ * Minutes/seconds are 00-59; 24-hour hours are 0-23 and 12-hour hours 1-12.
+ * Checking the whole token prevents IPs, ports, URLs, and identifiers from
+ * being mistaken for clock times.
+ */
+static bool IsClockTimeSeparator(const char *text, size_t colon_position)
+{
+	size_t start = colon_position;
+	size_t position;
+	size_t first_separator;
+	size_t second_separator = (size_t)-1;
+	int c;
+	int digit;
+	int hour;
+	int minute;
+	int second = 0;
+	bool has_ampm = false;
+
+	/* Find the beginning of the adjacent digit/colon sequence. */
+	while (start > 0) {
+		size_t previous = PreviousUtf8Position(text, start, &c);
+		if (GetClockDigit(c, &digit) || (c == ':'))
+			start = previous;
+		else
+			break;
+	}
+
+	if (start > 0) {
+		PreviousUtf8Position(text, start, &c);
+		if (!IsClockBoundary(c))
+			return false;
+	}
+
+	position = start;
+	if (!ReadClockDigits(text, &position, 1, 2, &hour) || (text[position] != ':'))
+		return false;
+	first_separator = position++;
+
+	if (!ReadClockDigits(text, &position, 2, 2, &minute) || (minute > 59))
+		return false;
+
+	if (text[position] == ':') {
+		second_separator = position++;
+		if (!ReadClockDigits(text, &position, 2, 2, &second) || (second > 59))
+			return false;
+	}
+
+	/* AM/PM may follow immediately or after whitespace. */
+	{
+		size_t suffix_position = position;
+		while ((text[suffix_position] == ' ') || (text[suffix_position] == '\t'))
+			suffix_position++;
+
+		if (((text[suffix_position] == 'A') || (text[suffix_position] == 'a') ||
+		     (text[suffix_position] == 'P') || (text[suffix_position] == 'p')) &&
+		    ((text[suffix_position + 1] == 'M') || (text[suffix_position + 1] == 'm'))) {
+			position = suffix_position + 2;
+			has_ampm = true;
+			if ((hour < 1) || (hour > 12))
+				return false;
+		}
+	}
+
+	if (!has_ampm && (hour > 23))
+		return false;
+
+	if (text[position] != 0) {
+		utf8_in(&c, &text[position]);
+		if (!IsClockBoundary(c))
+			return false;
+	}
+
+	return (colon_position == first_separator) || (colon_position == second_separator);
 }
 
 static bool ShouldSplitIdeographs(Translator *tr, int c, int prev)
@@ -1227,6 +1408,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 
 	words[0].start = ix;
 	words[0].flags = 0;
+	words[0].number_language = 0;
 
 	words[0].length = CalcWordLength(source_index, charix_top, charix, words, 0);
 
@@ -1254,6 +1436,17 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 		} else {
 			source_index += utf8_in(&cc, &source[source_index]);
 			c = cc;
+			{
+				int digit_language = GetNumberScriptLanguage(c);
+				int digit_value;
+				if (GetNumberDigit(c, &digit_value)) {
+					if (words[word_count].number_language == 0)
+						words[word_count].number_language = (short int)(digit_language != 0 ? digit_language : -1);
+					else if ((digit_language == 0) || (words[word_count].number_language != digit_language))
+						words[word_count].number_language = -1; // mixed/unknown scripts: keep current voice
+					c = '0' + digit_value; // normalize after retaining the original script
+				}
+			}
 		}
 
 		if (c == 0) {
@@ -1337,6 +1530,11 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			}
 			// language specific character translations
 			c = TranslateChar(tr, &source[source_index], prev_in, c, next_in, &char_inserted, &word_flags);
+			{
+				int digit_value;
+				if (GetNumberDigit(c, &digit_value))
+					c = '0' + digit_value; // normalize Unicode decimal digits before tokenization
+			}
 			if (c == 8)
 				continue; // ignore this character
 
@@ -1371,7 +1569,9 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			}
 
 			if (iswdigit(prev_out)) {
-				if (!iswdigit(c) && (c != '.') && (c != ',') && (c != ' ')) {
+				if (!iswdigit(c) && (c != '.') && (c != ',') && (c != ' ') &&
+				    !((c == ':') && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) &&
+				      IsClockTimeSeparator(source, prev_source_index))) {
 					c = ' '; // terminate digit string with a space
 					space_inserted = true;
 				}
@@ -1566,6 +1766,8 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					sbuf[ix++] = ' ';
 					words[word_count].start++;
 				}
+			} else if (c == '.' && (GetNumberOptions() & espeakNUMBER_PRESERVE_DOT) && iswdigit(prev_in) && IsAlpha(next_in)) {
+				// Keep the dot in identifiers such as m4.ir.
 			} else if (c == '.') {
 				if (prev_out == '.') {
 					// multiple dots, separate by spaces. Note >3 dots has been replaced by elipsis
@@ -1578,6 +1780,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					if (IsSpace(next_in) || (next_in == '-'))
 						c = ' '; // remove the dot if it's followed by a space or hyphen, so that it's not pronounced
 				}
+			} else if (c == ':' && (GetNumberOptions() & espeakNUMBER_TIME_WITHOUT_COLON) && IsClockTimeSeparator(source, prev_source_index)) {
+				// Treat a separator in a recognized clock-time format as a word boundary.
+				c = ' ';
+				space_inserted = true;
 			} else if (c == '\'') {
 				if (((prev_in == '.' && next_in == 's') || iswalnum(prev_in)) && IsAlpha(next_in)) {
 					// between two letters, or in an abbreviation (eg. u.s.a.'s). Consider the apostrophe as part of the word
@@ -1674,6 +1880,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				word_count++;
 				words[word_count].start = ix;
 				words[word_count].flags = 0;
+				words[word_count].number_language = 0;
 
 				words[word_count].length = CalcWordLength(source_index, charix_top, charix, words, word_count);
 
