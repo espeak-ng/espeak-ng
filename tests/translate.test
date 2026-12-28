@@ -132,6 +132,15 @@ test_phon nl "m@vr'VU d@ vr'is" "mw. de Vries"
 test_phon nl "b'EIf" "bijv"
 test_phon nl "v'EIfh,Ond@rt _!,Emv#'e:" "500 MW"
 
+# Spanish abbreviations
+test_phon es "el n'ume**o T'inko De la ,aBen'iDa Del m'ar" "el n.º 5 de la avda. del Mar"
+test_phon es "el n'ume**o siQj'Ente De la p'axina ,anterj'or" "el núm. siguiente de la pág. anterior"
+test_phon es "d'on^a ma**'i;a i ma**'i;a xos'e" "D.ª María y M.ª José"
+test_phon es "p,or ex'emplo 'oI
+p,or ex'emplo 'oI" "p. ej. hoy, p.ej. hoy"
+test_phon es "los Est'aDos un'iDos s'on" "los EE.UU. son"
+test_phon es "b'iBen en Est'aDos un'iDos" "Viven en EE.UU."
+
 # Swedish decimal comma
 test_phon sv "tR'e: k'Oma f'Em mIlj'u:nER" "3,5 miljoner"
 
