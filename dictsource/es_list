@@ -97,6 +97,7 @@ _zh	tS'ino
 // numbers
 _0	T'ero
 _1	'uno
+_1a	'un
 _2	d'os
 _3	tr'es
 _4	kw'atro
@@ -132,6 +133,7 @@ _7C	s,eteTj'Entos
 _8C	otSoTj'entos
 _9C	n,oBeTj'Entos
 _0M1	m'il
+_1M1	m'il
 _0M2	miJ^'ones
 _1M2	'unmiJ^'on
 _0M4	_biJ^'onEs
@@ -191,6 +193,7 @@ _7Co	sep:tiNxEnt'Esim
 _8Co	oktiNxEnt'Esim
 _9Co	noniNxEnt'Esim
 _0M1o	mil'Esim
+_1M1o	mil'Esim
 
 
 vi	bi	// not a Roman number

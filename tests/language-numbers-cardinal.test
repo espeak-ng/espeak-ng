@@ -58,3 +58,9 @@ test_phon kn "'en.t.u 'ombat:u h'at:u hat:'ombat:u" "8 9 10 19" "units and teens
 test_phon kn "'ip:at:u ,ip:at:'aIdu m'u:vat:u n'alav,at:e:l.u t'ombat:u t'ombat:,ombat:u" "20 25 30 47 90 99" "tens"
 test_phon kn "n'a:nu:ru 'ondu s'a:vir,ada ,omba,inu:ra: n'alav,at:e:l.u" "400 1947" "hundreds and thousands"
 test_phon kn "'ondu l'aks.a 'ondu k'o:t.i" "100000 10000000" "lakh and crore"
+
+echo "... es (Spanish)"
+test_phon es "m'il B,eInti;'un m'il t**,eIntai;'un m'il Tj'ento 'un m'il" "1.000 21.000 31.000 101.000" "un before mil"
+test_phon es "b,eInti;'un miJ^'ones m'il miJ^'ones B,eInti;'un m'il miJ^'ones" "21.000.000 1.000.000.000 21.000.000.000" "un before millones, mil millones"
+test_phon es "b,eInti;'uno m'il_! 'uno B,eInti;'un m'il_! t**,eIntai;'uno" "21 1.001 21.031" "uno at the end"
+test_phon es "mil'Esim o mil'Esim a" "1000º 1000ª" "the ordinal of mil"
