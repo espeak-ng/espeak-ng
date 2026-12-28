@@ -1600,6 +1600,14 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		ordinal = CheckDotOrdinal(tr, word, &word[ix], wtab, wtab_remaining, 0);
 	}
 
+	if ((word[ix] == '.') && (wtab_remaining > 1) && (wtab[1].flags & FLAG_NOSPACE)
+	    && ((strncmp(&word[ix+1], " º ", 4) == 0) || (strncmp(&word[ix+1], " ª ", 4) == 0))) {
+		// abbreviation dot before a superscript ordinal suffix, eg. lang=es,pt "1.º": read it as "1º"
+		sprintf(string, "_#%.2s", &word[ix+2]);
+		if (Lookup(tr, string, ph_ordinal2, sizeof(ph_ordinal2)))
+			word[ix++] = ' ';
+	}
+
 	if ((word[ix] == '.') && !IsDigit09(word[ix+1]) && !IsDigit09(word[ix+2]) && ((wtab_remaining <= 1) || !(wtab[1].flags & FLAG_NOSPACE))) {
 		// remove dot unless followed by another number
 		word[ix] = 0;
