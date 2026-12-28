@@ -182,6 +182,11 @@ public class SpeechSynthesis {
         nativeSetPunctuationCharacters(characters);
     }
 
+    /** Configure optional number-reading behaviours. */
+    public void setNumberOptions(int options) {
+        nativeSetNumberOptions(options);
+    }
+
     /** Don't announce any punctuation characters. */
     public static final int PUNCT_NONE = 0;
 
@@ -332,6 +337,8 @@ public class SpeechSynthesis {
     private native final int nativeGetParameter(int parameter, int current);
 
     private native final boolean nativeSetPunctuationCharacters(String characters);
+
+    private native final boolean nativeSetNumberOptions(int options);
 
     private native final boolean nativeSynthesize(String text, boolean isSsml);
 

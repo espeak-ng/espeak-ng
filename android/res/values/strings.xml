@@ -49,6 +49,11 @@
         Description: When enabled, stylized Unicode text is converted to plain
         letters (Unicode NFKC normalization) before being spoken.
     -->
+  <string name="setting_number_decimal">Decimal numbers</string>
+  <string name="setting_number_time">Time separator</string>
+  <string name="setting_number_language">Number pronunciation language</string>
+  <string name="setting_number_dot">Speak dot in number-letter identifiers</string>
+  <string name="setting_number_dot_summary">Preserve the dot in identifiers such as m4.ir</string>
   <string name="setting_unicode_normalization">Unicode normalization</string>
   <!--
         Source: Checkbox summary.
@@ -72,4 +77,30 @@
   <string name="variant_whisper">Whisper</string>
   <string name="import_voice_title">Import eSpeak dictionary</string>
   <string name="import_voice_description">Import an eSpeak voice dictionary file from the SD card.</string>
+  <string-array name="number_decimal_entries">
+    <item>Read decimal digits individually (default)</item>
+    <item>Read the decimal part as a whole number</item>
+  </string-array>
+  <string-array name="number_decimal_values">
+    <item>digits</item>
+    <item>number</item>
+  </string-array>
+  <string-array name="number_time_entries">
+    <item>Speak the colon (default)</item>
+    <item>Pause instead of speaking the colon</item>
+  </string-array>
+  <string-array name="number_time_values">
+    <item>colon</item>
+    <item>without_colon</item>
+  </string-array>
+  <string-array name="number_language_entries">
+    <item>Use the current voice language (default)</item>
+    <item>Speak numbers in English</item>
+    <item>Detect language from digit script automatically</item>
+  </string-array>
+  <string-array name="number_language_values">
+    <item>voice</item>
+    <item>english</item>
+    <item>auto</item>
+  </string-array>
 </resources>

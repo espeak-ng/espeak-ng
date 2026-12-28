@@ -796,6 +796,143 @@ test_espeak_set_parameter_punctuation_and_capitals()
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
 }
 
+static char *
+number_options_phonemes(const char *voice, const char *text, int options)
+{
+	TEST_ASSERT(espeak_SetVoiceByName(voice) == EE_OK);
+	TEST_ASSERT(espeak_SetNumberOptions(options) == EE_OK);
+	const void *input = text;
+	const char *phonemes = espeak_TextToPhonemes(&input, espeakCHARS_UTF8, 0);
+	TEST_ASSERT(phonemes != NULL);
+	char *result = strdup(phonemes);
+	TEST_ASSERT(result != NULL);
+	return result;
+}
+
+static void
+test_time_separator_option_case(const char *text, int should_remove_colon)
+{
+	char *default_output = number_options_phonemes("fa", text, 0);
+	char *time_output = number_options_phonemes("fa", text, espeakNUMBER_TIME_WITHOUT_COLON);
+
+	if (should_remove_colon) {
+		TEST_ASSERT(strcmp(default_output, time_output) != 0);
+	} else {
+		TEST_ASSERT(strcmp(default_output, time_output) == 0);
+	}
+
+	free(default_output);
+	free(time_output);
+}
+
+static void
+test_espeak_number_options()
+{
+	printf("testing configurable number-reading options\n");
+	TEST_ASSERT(espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, NULL, 0) == 22050);
+
+	TEST_ASSERT(espeak_SetNumberOptions(espeakNUMBER_OPTIONS_MASK) == EE_OK);
+	TEST_ASSERT(espeak_SetNumberOptions(0x20) == EE_INTERNAL_ERROR);
+	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
+
+	char *default_decimal = number_options_phonemes("fa", "1.55", 0);
+	char *whole_decimal = number_options_phonemes("fa", "1.55", espeakNUMBER_DECIMAL_AS_NUMBER);
+	TEST_ASSERT(strcmp(default_decimal, whole_decimal) != 0);
+
+	/* Recognized clock formats: one/two digit hours, 24-hour time,
+	 * optional AM/PM, optional seconds, and Persian digits. */
+	test_time_separator_option_case("8:41", 1);
+	test_time_separator_option_case("08:41", 1);
+	test_time_separator_option_case("20:41", 1);
+	test_time_separator_option_case("8:41 PM", 1);
+	test_time_separator_option_case("12:34:56", 1);
+	test_time_separator_option_case("۸:۴۱", 1);
+
+	/* Network addresses, ports, identifiers, and invalid times keep their
+	 * normal colon pronunciation even while the clock option is enabled. */
+	test_time_separator_option_case("192.168.1.1:8080", 0);
+	test_time_separator_option_case("example.com:443", 0);
+	test_time_separator_option_case("192.168.1.1:53", 0);
+	test_time_separator_option_case("192.168.1.1:08:41", 0);
+	test_time_separator_option_case("2001:db8::8:41", 0);
+	test_time_separator_option_case("25:61", 0);
+	test_time_separator_option_case("13:00 PM", 0);
+
+	/* The identifier option must pronounce the dot and keep the suffix. */
+	char *dotted_identifier = number_options_phonemes("fa", "m4.ir", espeakNUMBER_PRESERVE_DOT);
+	char *identifier_prefix = number_options_phonemes("fa", "m4", espeakNUMBER_PRESERVE_DOT);
+	char *number_with_trailing_dot = number_options_phonemes("fa", "m4.", espeakNUMBER_PRESERVE_DOT);
+	char *undotted_identifier = number_options_phonemes("fa", "m4ir", espeakNUMBER_PRESERVE_DOT);
+	char *plain_ip = number_options_phonemes("fa", "192.168.1.1", 0);
+	char *preserved_ip = number_options_phonemes("fa", "192.168.1.1", espeakNUMBER_PRESERVE_DOT);
+	TEST_ASSERT(strcmp(dotted_identifier, identifier_prefix) != 0);
+	TEST_ASSERT(strcmp(dotted_identifier, number_with_trailing_dot) != 0);
+	TEST_ASSERT(strcmp(dotted_identifier, undotted_identifier) != 0);
+	/* A multi-letter Latin suffix is translated as a whole English word,
+	 * not spelled as individual letter names (for example, "com"). */
+	char *dotted_com = number_options_phonemes("fa", "m4.com", espeakNUMBER_PRESERVE_DOT);
+	char *native_english_com = number_options_phonemes("en", "com", 0);
+	char *spelled_com = number_options_phonemes("fa", "m4.c.o.m", espeakNUMBER_PRESERVE_DOT);
+	TEST_ASSERT(strstr(dotted_com, native_english_com) != NULL);
+	TEST_ASSERT(strcmp(dotted_com, spelled_com) != 0);
+	TEST_ASSERT(strcmp(dotted_com, identifier_prefix) != 0);
+
+	/* Ordinary dotted numeric addresses must not be affected by this option. */
+	TEST_ASSERT(strcmp(plain_ip, preserved_ip) == 0);
+
+	char *english_number = number_options_phonemes("fa", "125", espeakNUMBER_ENGLISH);
+	char *native_english_number = number_options_phonemes("en", "125", 0);
+	// The Persian voice must switch to the English phoneme table for this
+	// number, then switch back. TextToPhonemes exposes those table changes
+	// as (en) and (fa) markers; compare the actual English pronunciation.
+	const size_t native_english_length = strlen(native_english_number);
+	TEST_ASSERT(strncmp(english_number, "(en)", 4) == 0);
+	TEST_ASSERT(strlen(english_number) == native_english_length + 8);
+	TEST_ASSERT(strncmp(english_number + 4, native_english_number, native_english_length) == 0);
+	TEST_ASSERT(strcmp(english_number + 4 + native_english_length, "(fa)") == 0);
+
+	/* Auto detect follows the Unicode digit script, not the current voice. */
+	char *auto_latin = number_options_phonemes("fa", "125", espeakNUMBER_AUTO_DETECT);
+	char *auto_persian = number_options_phonemes("fa", "۱۲۵", espeakNUMBER_AUTO_DETECT);
+	char *voice_persian = number_options_phonemes("fa", "۱۲۵", 0);
+	char *auto_arabic = number_options_phonemes("fa", "١٢٥", espeakNUMBER_AUTO_DETECT);
+	char *native_arabic = number_options_phonemes("ar", "125", 0);
+	char *auto_fullwidth = number_options_phonemes("fa", "１２５", espeakNUMBER_AUTO_DETECT);
+	char *auto_mixed = number_options_phonemes("fa", "1۲5", espeakNUMBER_AUTO_DETECT);
+	char *voice_mixed = number_options_phonemes("fa", "1۲5", 0);
+	TEST_ASSERT(strncmp(auto_latin, "(en)", 4) == 0);
+	TEST_ASSERT(strcmp(auto_persian, voice_persian) == 0);
+	TEST_ASSERT(strncmp(auto_arabic, "(ar)", 4) == 0);
+	TEST_ASSERT(strstr(auto_arabic, native_arabic) != NULL);
+	TEST_ASSERT(strncmp(auto_fullwidth, "(en)", 4) == 0);
+	TEST_ASSERT(strcmp(auto_mixed, voice_mixed) == 0);
+	free(auto_latin);
+	free(auto_persian);
+	free(voice_persian);
+	free(auto_arabic);
+	free(native_arabic);
+	free(auto_fullwidth);
+	free(auto_mixed);
+	free(voice_mixed);
+
+	free(default_decimal);
+	free(whole_decimal);
+	free(dotted_identifier);
+	free(identifier_prefix);
+	free(number_with_trailing_dot);
+	free(undotted_identifier);
+	free(plain_ip);
+	free(preserved_ip);
+	free(dotted_com);
+	free(native_english_com);
+	free(spelled_com);
+	free(english_number);
+	free(native_english_number);
+
+	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
+	TEST_ASSERT(espeak_Terminate() == EE_OK);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -812,6 +949,7 @@ main(int argc, char **argv)
 	test_espeak_initialize();
 	test_espeak_text_to_phonemes_16bit();
 	test_espeak_set_parameter_punctuation_and_capitals();
+	test_espeak_number_options();
 
 	test_espeak_synth();
 	test_espeak_synth(); // Check that this does not crash when run a second time.

@@ -485,6 +485,10 @@ public class TtsSettingsActivity extends PreferenceActivity {
         group.addPreference(createVoiceVariantPreference(context, settings, R.string.espeak_variant));
         group.addPreference(createSpeakPunctuationPreference(context, settings, R.string.espeak_speak_punctuation));
         group.addPreference(createUnicodeNormalizationPreference(context));
+        group.addPreference(createNumberDecimalPreference(context));
+        group.addPreference(createNumberTimePreference(context));
+        group.addPreference(createNumberLanguagePreference(context));
+        group.addPreference(createNumberDotPreference(context));
 
         if (isWatch) {
             // One parameter per dialog on Wear. The rotating crown only
@@ -498,6 +502,55 @@ public class TtsSettingsActivity extends PreferenceActivity {
         } else {
             group.addPreference(createVoiceParamsPreference(context, engine, R.string.espeak_voice_settings));
         }
+    }
+
+    private static ListPreference createNumberDecimalPreference(Context context) {
+        ListPreference pref = new ListPreference(context);
+        pref.setTitle(R.string.setting_number_decimal);
+        pref.setDialogTitle(R.string.setting_number_decimal);
+        pref.setKey(VoiceSettings.PREF_NUMBER_DECIMAL);
+        pref.setEntries(R.array.number_decimal_entries);
+        pref.setEntryValues(R.array.number_decimal_values);
+        pref.setDefaultValue("digits");
+        pref.setPersistent(true);
+        pref.setOnPreferenceChangeListener(mOnPreferenceChanged);
+        return pref;
+    }
+
+    private static ListPreference createNumberTimePreference(Context context) {
+        ListPreference pref = new ListPreference(context);
+        pref.setTitle(R.string.setting_number_time);
+        pref.setDialogTitle(R.string.setting_number_time);
+        pref.setKey(VoiceSettings.PREF_NUMBER_TIME);
+        pref.setEntries(R.array.number_time_entries);
+        pref.setEntryValues(R.array.number_time_values);
+        pref.setDefaultValue("colon");
+        pref.setPersistent(true);
+        pref.setOnPreferenceChangeListener(mOnPreferenceChanged);
+        return pref;
+    }
+
+    private static ListPreference createNumberLanguagePreference(Context context) {
+        ListPreference pref = new ListPreference(context);
+        pref.setTitle(R.string.setting_number_language);
+        pref.setDialogTitle(R.string.setting_number_language);
+        pref.setKey(VoiceSettings.PREF_NUMBER_LANGUAGE);
+        pref.setEntries(R.array.number_language_entries);
+        pref.setEntryValues(R.array.number_language_values);
+        pref.setDefaultValue("voice");
+        pref.setPersistent(true);
+        pref.setOnPreferenceChangeListener(mOnPreferenceChanged);
+        return pref;
+    }
+
+    private static CheckBoxPreference createNumberDotPreference(Context context) {
+        CheckBoxPreference pref = new CheckBoxPreference(context);
+        pref.setTitle(R.string.setting_number_dot);
+        pref.setSummary(R.string.setting_number_dot_summary);
+        pref.setKey(VoiceSettings.PREF_NUMBER_DOT);
+        pref.setDefaultValue(false);
+        pref.setPersistent(true);
+        return pref;
     }
 
     private static final OnPreferenceChangeListener mOnPreferenceChanged =
