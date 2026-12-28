@@ -681,6 +681,13 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 				buf[ix++] = 0;
 				return CLAUSE_VOICE;
 			} else if (c2 == 'B') {
+				if (ix + 3 >= n_buf - 4) {
+					// not enough room for the spaces, end the clause before the command
+					ungot_char2 = c1;
+					TerminateBufWithSpaceAndZero(buf, ix, &c2);
+					return CLAUSE_NONE;
+				}
+
 				// set the punctuation option from an embedded command
 				//  B0     B1     B<punct list><space>
 				strcpy(&buf[ix], "   ");
