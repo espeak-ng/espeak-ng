@@ -25,6 +25,19 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
 
+      - name: Verify tag matches Android version
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\\1/p' android/build.gradle | head -n 1)"
+          TAG_VERSION="${RELEASE_TAG#v}"
+          test -n "$VERSION_NAME"
+          if [ "$TAG_VERSION" != "$VERSION_NAME" ]; then
+            echo "::error::Release tag $RELEASE_TAG does not match Android versionName $VERSION_NAME"
+            exit 1
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v6
         with:
