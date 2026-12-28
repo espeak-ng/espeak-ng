@@ -27,3 +27,6 @@ d'esmitais g'ads" "1. gads. 2. gads. 3. gads. 4. gads. 5. gads. 6. gads. 7. gads
 test_phon lv "s'imtais g'ads
 t'u:kstuo:Sais g'ads
 d'evin^i t'u:kstuo:Sais g'ads" "100. gads. 1000. gads. 9000. gads"
+test_phon es "p**im'E**o seQ'unda tErT'E**o D'ETimo Bix,Esim,op**im'E**o" "1.º 2.ª 3.º 10.º 21.º" "dot before the ordinal indicator"
+test_phon pt "pR,im'eI*U s,eg'u~Nd& t,e*@-s'eI*U d'EsimU v,iZ'Ezim,UpRim'eI*U" "1.º 2.ª 3.º 10.º 21.º" "dot before the ordinal indicator"
+test_phon es "d'os punto a t**'es punto T'inko" "2.a 3.5" "other uses of the dot"
