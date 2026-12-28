@@ -7,6 +7,10 @@ on:
         description: "Existing Git tag to build and publish (for example v1.53.0)"
         required: true
         type: string
+      version_name:
+        description: "Android versionName to embed in the APK (for example 1.53.0)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -25,16 +29,17 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
 
-      - name: Verify tag matches Android version
+      - name: Verify release version matches tag
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_VERSION_NAME: ${{ inputs.version_name }}
         run: |
           set -euo pipefail
-          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\\1/p' android/build.gradle | head -n 1)"
+          test -n "$RELEASE_TAG" || { echo "::error::Release tag input is empty"; exit 1; }
+          test -n "$RELEASE_VERSION_NAME" || { echo "::error::Android version_name input is empty"; exit 1; }
           TAG_VERSION="${RELEASE_TAG#v}"
-          test -n "$VERSION_NAME"
-          if [ "$TAG_VERSION" != "$VERSION_NAME" ]; then
-            echo "::error::Release tag $RELEASE_TAG does not match Android versionName $VERSION_NAME"
+          if [ "$TAG_VERSION" != "$RELEASE_VERSION_NAME" ]; then
+            echo "::error::Release tag $RELEASE_TAG does not match supplied Android version_name $RELEASE_VERSION_NAME"
             exit 1
           fi
 
@@ -47,7 +52,9 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        env:
+          RELEASE_VERSION_NAME: ${{ inputs.version_name }}
+        run: ./gradlew assembleRelease --no-daemon "-PreleaseVersionName=$RELEASE_VERSION_NAME"
 
       - name: Validate signing secrets and keystore
         env:
