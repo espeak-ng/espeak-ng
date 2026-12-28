@@ -1561,8 +1561,13 @@ static int LookupNumberPunctuation(Translator *tr, const char *entry, char *ph_o
 	found = Lookup(translator, entry, voice_phonemes, sizeof(voice_phonemes));
 	SelectPhonemeTable(number_phoneme_tab);
 
+	/* Do not fall back to the number-language dictionary here. The caller
+	 * may need to try a different punctuation entry in the original voice
+	 * (for example "." when "_. " is not defined). Falling back here would
+	 * make the secondary language appear to have handled the punctuation.
+	 */
 	if (!found)
-		return Lookup(tr, entry, ph_out, ph_out_size);
+		return 0;
 
 	phoneme_length = strlen(voice_phonemes);
 	if (phoneme_length + 5 > ph_out_size)
