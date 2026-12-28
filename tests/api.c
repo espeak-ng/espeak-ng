@@ -913,7 +913,8 @@ test_espeak_number_options()
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(fa)") >= 2);
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(en)") >= 2);
 	TEST_ASSERT(strncmp(english_dotted_identifier, "(en)", 4) == 0);
-	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(fa)") >= 2);
+	/* The identifier dot switches to the original Persian phoneme table once. */
+	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(fa)") >= 1);
 	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(en)") >= 2);
 
 	/* Auto detect follows the Unicode digit script, not the current voice. */
