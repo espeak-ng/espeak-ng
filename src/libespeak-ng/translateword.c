@@ -199,6 +199,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 	int word_copy_length;
 	char prefix_chars[0x3f + 2];
 	bool found = false;
+	bool has_phoneme_table_switch = false;
 	int end_flags;
 	int c_temp; // save a character byte while we temporarily replace it with space
 	int first_char;
@@ -358,6 +359,14 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 			}
 
 			found = TranslateNumber(tr, word1, phonemes, phonemes + sizeof(phonemes), dictionary_flags, wtab, wtab_remaining, 0);
+			if (found) {
+				for (p = phonemes + 1; *p != 0; p++) {
+					if (*p == phonSWITCH) {
+						has_phoneme_table_switch = true;
+						break;
+					}
+				}
+			}
 			if (phonemes[0] == phonSWITCH) {
 				// Preserve the language-switch marker and its language code. The
 				// normal stress processing below treats the code as phonemes and
@@ -701,7 +710,14 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, int wtab_re
 		if ((*p == phonSTRESS_P) || (*p == phonSTRESS_P2))
 			prefix_stress = *p;
 	}
-	if (prefix_flags || (prefix_stress != 0)) {
+	if (has_phoneme_table_switch) {
+		// Number output can contain phonSWITCH + phoneme-table pairs when
+		// punctuation must retain the original voice's phonology. SetWordStress
+		// treats those control bytes as phoneme codes, so preserve the already
+		// stressed number and punctuation stream without reprocessing it.
+		snprintf(word_phonemes, size_word_phonemes, "%s%s%s", unpron_phonemes, prefix_phonemes, phonemes);
+		word_phonemes[N_WORD_PHONEMES-1] = 0;
+	} else if (prefix_flags || (prefix_stress != 0)) {
 		if ((tr->langopts.param[LOPT_PREFIXES]) || (prefix_type & SUFX_T)) {
 			char *p;
 			// German, keep a secondary stress on the stem

@@ -829,12 +829,14 @@ test_number_suffix_uses_voice(const char *number_phonemes, const char *voice_pho
 	size_t number_length = strlen(number_phonemes);
 	size_t suffix_length;
 
-	/* TextToPhonemes prefixes standalone output with its voice marker.
-	 * The dotted number already contains its language switches, so compare
-	 * the suffix pronunciation itself rather than the standalone prefix.
+	/* TextToPhonemes may include a voice marker when the active phoneme table
+	 * differs from the voice. The dotted number already contains its language
+	 * switches, so compare only the standalone pronunciation itself.
 	 */
-	TEST_ASSERT(voice_suffix != NULL);
-	voice_suffix++;
+	if (voice_suffix != NULL)
+		voice_suffix++;
+	else
+		voice_suffix = voice_phonemes;
 	suffix_length = strlen(voice_suffix);
 
 	TEST_ASSERT(suffix_length > 0);
@@ -941,6 +943,8 @@ test_espeak_number_options()
 	char *voice_iran = number_options_phonemes("fa", "ایران", 0);
 	char *english_dotted_persian = number_options_phonemes("fa", "4.ایران",
 		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *auto_dotted_persian = number_options_phonemes("fa", "4.ایران",
+		espeakNUMBER_AUTO_DETECT | espeakNUMBER_PRESERVE_DOT);
 	char *auto_dotted_identifier = number_options_phonemes("fa", "4.ir",
 		espeakNUMBER_AUTO_DETECT | espeakNUMBER_PRESERVE_DOT);
 	char *jbo_suffix = number_options_phonemes("jbo", "na", 0);
@@ -961,6 +965,9 @@ test_espeak_number_options()
 	TEST_ASSERT(strncmp(english_dotted_persian, "(en)", 4) == 0);
 	TEST_ASSERT(strstr(english_dotted_persian, "noq1te:") != NULL);
 	test_number_suffix_uses_voice(english_dotted_persian, voice_iran);
+	TEST_ASSERT(strncmp(auto_dotted_persian, "(en)", 4) == 0);
+	TEST_ASSERT(strstr(auto_dotted_persian, "noq1te:") != NULL);
+	test_number_suffix_uses_voice(auto_dotted_persian, voice_iran);
 	/* A voice that treats periods as word-internal must still split number.word. */
 	TEST_ASSERT(strncmp(english_dotted_jbo, "(en)", 4) == 0);
 	test_number_suffix_uses_voice(english_dotted_jbo, jbo_suffix);
@@ -1012,6 +1019,7 @@ test_espeak_number_options()
 	free(voice_org);
 	free(voice_iran);
 	free(english_dotted_persian);
+	free(auto_dotted_persian);
 	free(auto_dotted_identifier);
 	free(jbo_suffix);
 	free(english_dotted_jbo);
