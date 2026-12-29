@@ -2349,7 +2349,7 @@ int TranslateRules(Translator *tr, char *p_start, char *phonemes, int ph_size, c
 				}
 
 				if (match1.points == 0) {
-					if ((wc >= 0x300) && (wc <= 0x36f)) {
+					if (IsCombiningAccent(wc)) {
 						// combining accent inside a word, ignore
 					} else if (IsAlpha(wc)) {
 						if ((any_alpha > 1) || (p[wc_bytes-1] > ' ')) {
