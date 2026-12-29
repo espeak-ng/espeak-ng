@@ -855,13 +855,17 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 			// don't announce punctuation for the alternative text inside inside <audio> ... </audio>
 			if (c1 == 0xe000+'<')  c1 = '<';
 			if (option_punctuation && iswpunct(c1) && (audio_text == false)) {
-				// option is set to explicitly speak punctuation characters
-				// if a list of allowed punctuation has been set up, check whether the character is in it
-				if ((option_punctuation == 1) || (wcschr(option_punctlist, c1) != NULL)) {
+				// Leave a leading sign to ru_rules. Inserting a punctuation
+				// name here would make even a range look like a negative number.
+				bool ru_hyphen = c1 == '-' && iswdigit(c2) && tr->translator_name == L('r', 'u');
+				bool negative = ru_hyphen && iswspace(cprev) && (iswspace(cprev2) || IsAlpha(cprev2));
+				if (!negative && ((option_punctuation == 1) || (wcschr(option_punctlist, c1) != NULL))) {
 					tr->phonemes_repeat_count = 0;
 					if ((terminator = AnnouncePunctuation(tr, c1, &c2, buf, &ix, n_buf, is_end_clause)) >= 0)
 						return terminator;
 					announced_punctuation = c1;
+					if (ru_hyphen)
+						c1 = ' ';
 				}
 			}
 
