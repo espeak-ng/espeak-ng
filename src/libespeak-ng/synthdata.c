@@ -119,6 +119,13 @@ espeak_ng_STATUS LoadPhData(int *srate, espeak_ng_ERROR_CONTEXT *context)
 	unsigned char *p;
 	unsigned char *p_end;
 
+	// Reading phontab again frees the old copy, which phoneme_tab still points into.
+	// Forget the selected table, or SelectPhonemeTable() returns early and keeps those
+	// pointers when the same voice is chosen after a second espeak_Initialize().
+	current_phoneme_table = -1;
+	memset(phoneme_tab, 0, sizeof(phoneme_tab));
+	n_phoneme_tab = 0;
+
 	espeak_ng_STATUS status;
 	if ((status = ReadPhFile((void **)&phoneme_tab_data, "phontab", &phontab_size, context)) != ENS_OK)
 		return status;
