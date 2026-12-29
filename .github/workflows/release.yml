@@ -200,13 +200,6 @@ jobs:
               f"minSdk={min_sdk}, targetSdk={target_sdk}, compileSdk={compile_sdk}"
           )
           PY
-      - name: Install requested Android SDK platform
-        env:
-          RELEASE_COMPILE_SDK: ${{ inputs.compile_sdk }}
-        run: |
-          set -euo pipefail
-          sdkmanager --install "platforms;android-${RELEASE_COMPILE_SDK}"
-
       - name: Build release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
