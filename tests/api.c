@@ -825,12 +825,21 @@ count_phoneme_marker(const char *phonemes, const char *marker)
 static void
 test_number_suffix_uses_voice(const char *number_phonemes, const char *voice_phonemes)
 {
+	const char *voice_suffix = strchr(voice_phonemes, ')');
 	size_t number_length = strlen(number_phonemes);
-	size_t suffix_length = strlen(voice_phonemes);
+	size_t suffix_length;
+
+	/* TextToPhonemes prefixes standalone output with its voice marker.
+	 * The dotted number already contains its language switches, so compare
+	 * the suffix pronunciation itself rather than the standalone prefix.
+	 */
+	TEST_ASSERT(voice_suffix != NULL);
+	voice_suffix++;
+	suffix_length = strlen(voice_suffix);
 
 	TEST_ASSERT(suffix_length > 0);
 	TEST_ASSERT(number_length >= suffix_length);
-	TEST_ASSERT(strcmp(number_phonemes + number_length - suffix_length, voice_phonemes) == 0);
+	TEST_ASSERT(strcmp(number_phonemes + number_length - suffix_length, voice_suffix) == 0);
 }
 
 static void
