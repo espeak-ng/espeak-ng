@@ -1,5 +1,7 @@
 # eSpeak NG Text-to-Speech
 
+[نسخهٔ فارسی راهنما](README_FA.md)
+
 - [Features](#features)
 - [Downloads](#downloads)
 - [Supported languages](docs/languages.md)
@@ -72,6 +74,29 @@ Prebuilt packages for Android and Windows x64 are published on the
 [GitHub Releases page](https://github.com/pfsdev-lab/espeak-ng/releases/latest).
 Check the selected release for its available files and release notes. For
 other platforms, see the [Building guide](docs/building.md).
+
+### Installing on Android
+
+1. Open the [latest GitHub Release](https://github.com/pfsdev-lab/espeak-ng/releases/latest).
+2. In the release assets, download `espeak-ng-android.apk`.
+3. Open the downloaded APK. If Android asks, allow your browser or file manager
+   to install apps from this source, then return to the installer and complete
+   installation.
+4. Open Android **Settings** and find **Text-to-speech output** (often under
+   **General management** or **Accessibility**; the exact path varies by device).
+5. Select **eSpeak NG** as the preferred engine. Use its settings button to
+   configure the voice, speech rate, pitch, supported languages, and number
+   pronunciation options.
+
+The Android app is a system text-to-speech engine, so it may not have a
+regular app icon on the phone's home screen. After selecting it as the preferred
+engine, screen readers and other Android apps that use the system TTS service
+can use eSpeak NG.
+
+To update, download and install the newer APK from the GitHub Releases page.
+Keep the existing app installed while updating so Android can apply the update
+over the current installation. The update must be signed with the same signing
+key as the installed version.
 
 ## Documentation
 
