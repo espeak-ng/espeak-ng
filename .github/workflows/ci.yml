@@ -100,6 +100,8 @@ jobs:
           - os: macos
             arch: i386
           - os: macos
+            arch: aarch64
+          - os: macos
             arch: arm
           - os: macos
             arch: riscv64
@@ -125,19 +127,17 @@ jobs:
             config: tsan # Failing on CI, should be supported?
 
           # Valgrind is unavailable for cross-builds
-          - os: ubuntu
-            arch: aarch64
+          - arch: aarch64
             config: valgrind
           - arch: arm
             config: valgrind
           - arch: riscv64
             config: valgrind
-          
+
           # Leak sanitizer is unavailable for cross-builds
           - arch: i386
             config: lsan
-          - os: ubuntu
-            arch: aarch64
+          - arch: aarch64
             config: lsan
           - arch: arm
             config: lsan
@@ -161,8 +161,7 @@ jobs:
           - arch: arm
             compiler: clang
             config: ubsan
-          - os: ubuntu
-            arch: aarch64
+          - arch: aarch64
             compiler: clang
             config: ubsan
 
@@ -173,8 +172,7 @@ jobs:
             config: msan
           - arch: arm
             config: msan
-          - os: ubuntu
-            arch: aarch64
+          - arch: aarch64
             config: msan
 
           # Address sanitizer is partially unavailable
@@ -183,8 +181,7 @@ jobs:
           - arch: arm
             compiler: clang
             config: asan
-          - os: ubuntu
-            arch: aarch64
+          - arch: aarch64
             compiler: clang
             config: asan
 
