@@ -32,7 +32,16 @@ class Player:
 class BaseSynth:
 	# NVDA normally derives these properties from _get_* and _set_* methods.
 	def __init_subclass__(cls):
-		for name in ("rate", "rateBoost", "pitch", "inflection", "volume", "variant", "voice"):
+		for name in (
+			"rate",
+			"rateBoost",
+			"acceleration",
+			"pitch",
+			"inflection",
+			"volume",
+			"variant",
+			"voice",
+		):
 			setattr(cls, name, property(getattr(cls, "_get_" + name), getattr(cls, "_set_" + name)))
 
 	language = "ru"
@@ -67,9 +76,21 @@ handler = SimpleNamespace(
 )
 
 
+def driver_setting(id, label, *, availableInSettingsRing, defaultVal):
+	return SimpleNamespace(
+		id=id, displayName=label, availableInSettingsRing=availableInSettingsRing, defaultVal=defaultVal
+	)
+
+
 def load_driver(root):
 	modules = {
-		"addonHandler": SimpleNamespace(getCodeAddon=lambda: SimpleNamespace(manifest={"version": "test"})),
+		"autoSettingsUtils.driverSetting": SimpleNamespace(DriverSetting=driver_setting),
+		"autoSettingsUtils.utils": SimpleNamespace(
+			StringParameterInfo=namedtuple("StringParameterInfo", "id displayName")
+		),
+		"addonHandler": SimpleNamespace(
+			initTranslation=Mock(), getCodeAddon=lambda: SimpleNamespace(manifest={"version": "test"})
+		),
 		"config": SimpleNamespace(conf={"audio": {"outputDevice": "test"}}),
 		"languageHandler": SimpleNamespace(
 			getLanguage=lambda: "ru", stripLocaleFromLangCode=lambda s: s.split("-")[0]
@@ -81,7 +102,11 @@ def load_driver(root):
 		"speechXml": SimpleNamespace(toXmlLang=lambda s: s.replace("_", "-")),
 		"synthDriverHandler": handler,
 	}
-	with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(root), *sys.path]):
+	with (
+		patch.dict(sys.modules, modules),
+		patch.object(sys, "path", [str(root), *sys.path]),
+		patch("builtins._", lambda text: text, create=True),
+	):
 		from synthDrivers import espeakNGDev
 	return espeakNGDev
 
@@ -113,6 +138,15 @@ class DriverTests(unittest.TestCase):
 				'<break time="80ms" /><voice xml:lang="en-gb">hello</voice>'
 				'<voice xml:lang="ru"><prosody pitch="125%">тест</prosody></voice>'
 			)
+
+	def test_method_in_settings_ring(self):
+		setting = next(s for s in driver.SynthDriver.supportedSettings if s.id == "acceleration")
+		self.assertTrue(setting.availableInSettingsRing)
+		self.assertEqual(setting.defaultVal, "sonic")
+		choices = getattr(driver.SynthDriver, f"available{setting.id.capitalize()}s")
+		self.assertEqual(
+			[(v.id, v.displayName) for v in choices.values()], [("sonic", "Sonic"), ("native", "Native")]
+		)
 
 	def test_missing_engine(self):
 		with patch.object(engine, "_library", "missing-engine.dll"):
@@ -175,6 +209,30 @@ class EngineTests(unittest.TestCase):
 		self.synth = driver.SynthDriver()
 		self.assertTrue(engine.bgThread.is_alive())
 
+	def test_fast_speech_method(self):
+		self.assertEqual(self.synth.acceleration, "sonic")
+		self.assertEqual(engine.getParameter(engine.espeakUSE_SONIC, 1), 1)
+		self.synth.rate = 60
+		self.synth.rateBoost = True
+		rate = engine.getParameter(engine.espeakRATE, 1)
+		self.assertGreater(rate, 450)
+		lengths = []
+		for method in ("native", "sonic", "native"):
+			self.synth.acceleration = method
+			self.assertEqual(self.synth.acceleration, method)
+			self.player.audio.clear()
+			self.synth.speak(["Откройте список файлов и перейдите к следующему элементу."])
+			engine.bgQueue.join()
+			self.assertTrue(any(self.player.audio))
+			lengths.append(len(self.player.audio))
+			self.assertEqual(engine.getParameter(engine.espeakUSE_SONIC, 1), int(method == "sonic"))
+			self.assertEqual(engine.getParameter(engine.espeakRATE, 1), rate)
+		self.assertLess(lengths[1], min(lengths[0], lengths[2]))
+		self.synth.rateBoost = False
+		self.assertEqual(self.synth.acceleration, "native")
+		self.synth.acceleration = "invalid"
+		self.assertEqual(self.synth.acceleration, "sonic")
+
 	def test_audio_and_indexes(self):
 		for boost in (False, True):
 			with self.subTest(boost=boost):
@@ -230,6 +288,8 @@ class EngineTests(unittest.TestCase):
 				self.assertTrue(started.wait(5))
 				self.synth.speak([commands.IndexCommand(5), "отменить"])
 				self.synth.volume = 60
+				self.synth.acceleration = "native"
+				self.assertEqual(self.synth.acceleration, "native")
 				self.synth.cancel()
 				self.player.stop.assert_called_once()
 			finally:
@@ -237,6 +297,7 @@ class EngineTests(unittest.TestCase):
 			engine.bgQueue.join()
 		handler.synthIndexReached.notify.assert_not_called()
 		self.assertEqual(self.synth.volume, 60)
+		self.assertEqual(engine.getParameter(engine.espeakUSE_SONIC, 1), 0)
 		self.synth.speak(["продолжить"])
 		engine.bgQueue.join()
 		handler.synthDoneSpeaking.notify.assert_called_once_with(synth=self.synth)

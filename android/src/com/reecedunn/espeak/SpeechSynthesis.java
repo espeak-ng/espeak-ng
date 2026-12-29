@@ -178,6 +178,12 @@ public class SpeechSynthesis {
         }
     }
 
+    private static final int PARAM_USE_SONIC = 15; // espeakUSE_SONIC in speak_lib.h
+
+    public void setUseSonic(boolean enabled) {
+        nativeSetParameter(PARAM_USE_SONIC, enabled ? 1 : 0);
+    }
+
     public void setPunctuationCharacters(String characters) {
         nativeSetPunctuationCharacters(characters);
     }

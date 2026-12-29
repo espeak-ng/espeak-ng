@@ -25,6 +25,7 @@ import java.util.Set;
 
 import com.reecedunn.espeak.SpeechSynthesis;
 import com.reecedunn.espeak.Voice;
+import com.reecedunn.espeak.VoiceVariant;
 
 import android.media.AudioFormat;
 import android.speech.tts.TextToSpeech;
@@ -98,11 +99,14 @@ public class SpeechSynthesisTest extends TextToSpeechTestCase
     public static final Locale eng_GBR_scotland = new Locale("en", "GBR", "scotland"); // English (Scottish,Great Britain)
     public static final Locale eng_GBR_north = new Locale("en", "GBR", "north"); // English (North,Great Britain)
 
+    private int mAudioBytes;
+
     private SpeechSynthesis.SynthReadyCallback mCallback = new SpeechSynthesis.SynthReadyCallback()
     {
         @Override
         public void onSynthDataReady(byte[] audioData)
         {
+            mAudioBytes += audioData.length;
         }
 
         @Override
@@ -180,6 +184,32 @@ public class SpeechSynthesisTest extends TextToSpeechTestCase
         assertThat(synth.getSampleRate(), is(22050));
         assertThat(synth.getChannelCount(), is(1));
         assertThat(synth.getAudioFormat(), is(AudioFormat.ENCODING_PCM_16BIT));
+    }
+
+    @Test
+    public void fastSpeechMethodChangesSynthesizedAudio()
+    {
+        final String text = "Open the list of files and move down to the next item.";
+        final Voice voice = getVoice("en-us");
+        assertThat(voice, is(notNullValue()));
+        final SpeechSynthesis synth = new SpeechSynthesis(getContext(), mCallback);
+        synth.setVoice(voice, VoiceVariant.parseVoiceVariant("max"));
+        synth.Rate.setValue(900);
+        try {
+            synth.setUseSonic(false);
+            mAudioBytes = 0;
+            synth.synthesize(text, false);
+            final int nativeBytes = mAudioBytes;
+
+            synth.setUseSonic(true);
+            mAudioBytes = 0;
+            synth.synthesize(text, false);
+            assertThat(mAudioBytes, is(greaterThan(0)));
+            assertThat(nativeBytes, is(greaterThan(mAudioBytes)));
+        } finally {
+            synth.setUseSonic(true);
+            synth.Rate.setValue(synth.Rate.getDefaultValue());
+        }
     }
 
     @Test

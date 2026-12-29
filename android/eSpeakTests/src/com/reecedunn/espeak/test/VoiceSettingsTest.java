@@ -73,6 +73,7 @@ public class VoiceSettingsTest extends TextToSpeechTestCase
         assertThat(settings.getPunctuationLevel(), is(SpeechSynthesis.PUNCT_NONE));
         assertThat(settings.getPunctuationCharacters(), is(nullValue()));
         assertThat(settings.isUnicodeNormalizationEnabled(), is(true));
+        assertThat(settings.useSonic(), is(true));
 
         try {
             JSONObject json = settings.toJSON();

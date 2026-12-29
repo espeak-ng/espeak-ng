@@ -101,6 +101,7 @@ espeakRATE = 1
 espeakVOLUME = 2
 espeakPITCH = 3
 espeakRANGE = 4
+espeakUSE_SONIC = 15
 EE_OK = 0
 # eSpeak initialization flags
 espeakINITIALIZE_DONT_EXIT = 0x8000

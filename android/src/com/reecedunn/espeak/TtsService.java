@@ -487,6 +487,7 @@ public class TtsService extends TextToSpeechService {
             rateScale = 100;
         }
         rate = (int)(((long)rate * rateScale) / 100);
+        mEngine.setUseSonic(settings.useSonic());
         mEngine.Rate.setValue(rate);
         mEngine.Pitch.setValue(settings.getPitch(), request.getPitch());
         mEngine.PitchRange.setValue(settings.getPitchRange());

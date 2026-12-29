@@ -1,5 +1,6 @@
 target-version = "py313"
 line-length = 110
+builtins = ["_"]
 [lint]
 select = ["E4", "E7", "E9", "F", "I"]
 [format]

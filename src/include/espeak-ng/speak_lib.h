@@ -38,7 +38,7 @@
 #define ESPEAK_API
 #endif
 
-#define ESPEAK_API_REVISION  13
+#define ESPEAK_API_REVISION  14
 /*
 Revision 2
    Added parameter "options" to eSpeakInitialize()
@@ -73,6 +73,9 @@ Revision 11 (espeak-ng)
 
 Revision 12 (espeak-ng)
   Exposed espeak_SetPhonemeCallback. This is available in eSpeak, but was not exposed in this header.
+
+Revision 14 (espeak-ng)
+  Added espeakUSE_SONIC to select the high-rate speech method.
 
 */
          /********************/
@@ -422,6 +425,7 @@ typedef enum {
   espeakEMPHASIS,   /* internal use */
   espeakLINELENGTH, /* internal use */
   espeakVOICETYPE,  // internal, 1=mbrola
+  espeakUSE_SONIC,
   N_SPEECH_PARAM    /* last enum */
 } espeak_PARAMETER;
 
@@ -440,7 +444,11 @@ ESPEAK_API espeak_ERROR espeak_SetParameter(espeak_PARAMETER parameter, int valu
    relative=1   Sets a relative value of the parameter.
 
    parameter:
-      espeakRATE:    speaking speed in word per minute.  Values 80 to 450.
+      espeakRATE:    speaking speed in approximate words per minute. The calibrated range is 80 to 450.
+                     Higher rates use the method selected by espeakUSE_SONIC.
+
+      espeakUSE_SONIC: 0 uses native formant timing. 1 uses libsonic for fast speech.
+                     The default is 1 when built with libsonic and 0 otherwise. Set an absolute value.
 
       espeakVOLUME:  volume in range 0-200 or more.
                      0=silence, 100=normal full volume, greater values may produce amplitude compression or distortion

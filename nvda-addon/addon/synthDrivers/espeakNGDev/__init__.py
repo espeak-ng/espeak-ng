@@ -8,6 +8,8 @@ import os
 from collections import OrderedDict
 
 import addonHandler
+from autoSettingsUtils.driverSetting import DriverSetting
+from autoSettingsUtils.utils import StringParameterInfo
 from languageHandler import (
 	getLanguage,
 	stripLocaleFromLangCode,
@@ -29,6 +31,8 @@ from synthDriverHandler import SynthDriver, VoiceInfo, synthDoneSpeaking, synthI
 
 from . import _espeak
 
+addonHandler.initTranslation()
+
 
 class SynthDriver(SynthDriver):
 	name = "espeakNGDev"
@@ -39,6 +43,13 @@ class SynthDriver(SynthDriver):
 		SynthDriver.VariantSetting(),
 		SynthDriver.RateSetting(),
 		SynthDriver.RateBoostSetting(),
+		DriverSetting(
+			"acceleration",
+			# Translators: How eSpeak speeds up speech at high rates.
+			_("Fast speech method"),
+			availableInSettingsRing=True,
+			defaultVal="sonic",
+		),
 		SynthDriver.PitchSetting(),
 		SynthDriver.InflectionSetting(),
 		SynthDriver.VolumeSetting(),
@@ -260,6 +271,23 @@ class SynthDriver(SynthDriver):
 
 	def pause(self, switch):
 		_espeak.pause(switch)
+
+	availableAccelerations = {
+		"sonic": StringParameterInfo("sonic", "Sonic"),
+		# Translators: Use eSpeak's own timing instead of Sonic time compression.
+		"native": StringParameterInfo("native", _("Native")),
+	}
+	_acceleration = "sonic"
+
+	def _get_acceleration(self):
+		# Report the selection immediately even when the change is queued.
+		return self._acceleration
+
+	def _set_acceleration(self, method):
+		if method not in self.availableAccelerations:
+			method = "sonic"
+		_espeak.setParameter(_espeak.espeakUSE_SONIC, int(method == "sonic"), 0)
+		self._acceleration = method
 
 	_rateBoost = False
 	_rate: int
