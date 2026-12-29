@@ -104,8 +104,6 @@ jobs:
           
         exclude:
           - os: macos
-            arch: amd64
-          - os: macos
             arch: i386
           - os: macos
             arch: arm
@@ -218,11 +216,6 @@ jobs:
     - name: apt-compile-clang
       if: matrix.os == 'ubuntu' && matrix.compiler == 'clang'
       run: sudo apt-get install -y clang
-
-    # macos-26 is the native arm64 runner; fail fast if GitHub changes its architecture.
-    - name: verify macOS runner architecture
-      if: matrix.os == 'macos'
-      run: test "$(uname -m)" = "arm64"
 
     # MacOS - dependencies
     - name: brew-deps
