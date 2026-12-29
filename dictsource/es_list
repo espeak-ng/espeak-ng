@@ -390,6 +390,7 @@ vietnam $2
 // foreign words
 
 android	'androId
+androids	'androIds
 apple	'ap@l
 copyright	k'opiR2,aIt
 chrome	kr'owm
@@ -411,14 +412,18 @@ hardware h'ardwer
 hitler	x'itler
 instagram	$1
 iphone	'aIfon
+iphones	'aIfons
 ipod	'aIpod
+ipods	'aIpods
 jaws	dZ'os
 jazz	dZ'as
 junior	dZ'unjor
+juniors	dZ'unjors
 kepler	$1
 linux        $1
 live l'aIB
 drive dr'aIB
+drives dr'aIBs
 freedom	fr'idom
 gmail	dZimeIL
 reaper R2'iper
