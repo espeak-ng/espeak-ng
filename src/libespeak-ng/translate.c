@@ -1648,13 +1648,17 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				const ALPHABET *alpha_prev = AlphabetFromChar(prev_out);
 				bool c_foreign = (alpha_c != NULL) && (alpha_c->offset != tr->letter_bits_offset);
 				bool prev_foreign = (alpha_prev != NULL) && (alpha_prev->offset != tr->letter_bits_offset);
+				/* Keep number.word split even in voices that allow periods inside words. */
+				bool number_dot_boundary =
+					(GetNumberOptions() & (espeakNUMBER_ENGLISH | espeakNUMBER_AUTO_DETECT)) &&
+					(prev_out == '.') && (ix >= 2) && IsDigit09(sbuf[ix-2]);
 				if (emoji_join) {
 					// continuation of a ZWJ emoji sequence: not a word boundary
 				} else if (emoji_break || !IsAlpha(prev_out) || ShouldSplitIdeographs(tr, c, prev_out) || (IsEmoji(c) != IsEmoji(prev_out)) || (c_foreign != prev_foreign)) {
-					if (wcschr(tr->punct_within_word, prev_out) == 0)
-						letter_count = 0; // don't reset count for an apostrophy within a word
+					if ((wcschr(tr->punct_within_word, prev_out) == 0) || number_dot_boundary)
+						letter_count = 0; // don't reset count for punctuation retained within a word
 
-					if ((prev_out != ' ') && (wcschr(tr->punct_within_word, prev_out) == 0)) {
+					if ((prev_out != ' ') && ((wcschr(tr->punct_within_word, prev_out) == 0) || number_dot_boundary)) {
 						// start of word, insert space if not one there already
 						c = ' ';
 						space_inserted = true;
