@@ -32,14 +32,11 @@ jobs:
             osver: 22.04
             sys: linux-gnu
           - os: macos
-            arch: aarch64
             osver: 26
             sys: apple-darwin25
-            ccarch: arm64
-            archcflags: ""
-            runenv: ""
-            cross: no
-            cmake_arch: arm64
+          - os: macos
+            compiler: clang
+            sys: apple-darwin25
 
           - compiler: clang
             compiler_flags: "-fdebug-default-version=4"
@@ -238,7 +235,7 @@ jobs:
         [ 'x${{ matrix.cross }}' = 'xyes' ] && export LD="${{ matrix.ccarch }}-${{ matrix.sys }}-ld"
         export CFLAGS="-g -Og -fno-omit-frame-pointer ${{ matrix.compiler_flags }} ${{ matrix.config_cflags }} ${{ matrix.archcflags }}"
         export CXXFLAGS="-g -Og -fno-omit-frame-pointer ${{ matrix.compiler_flags }} ${{ matrix.config_cflags }} ${{ matrix.archcflags }}"
-        cmake -Bbuild ${{ matrix.settings }} -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.cmake_arch || matrix.arch }} -DUSE_ASYNC:BOOL=${{ matrix.async }}
+        cmake -Bbuild ${{ matrix.settings }} -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.arch }} -DUSE_ASYNC:BOOL=${{ matrix.async }}
 
     - name: config-failed-upload
       if: ${{ failure() }}
