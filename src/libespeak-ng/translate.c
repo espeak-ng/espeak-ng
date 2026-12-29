@@ -1650,6 +1650,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				bool prev_foreign = (alpha_prev != NULL) && (alpha_prev->offset != tr->letter_bits_offset);
 				/* Keep number.word split even in voices that allow periods inside words. */
 				bool number_dot_boundary =
+					(GetNumberOptions() & espeakNUMBER_PRESERVE_DOT) &&
 					(GetNumberOptions() & (espeakNUMBER_ENGLISH | espeakNUMBER_AUTO_DETECT)) &&
 					(prev_out == '.') && (ix >= 2) && IsDigit09(sbuf[ix-2]);
 				if (emoji_join) {
