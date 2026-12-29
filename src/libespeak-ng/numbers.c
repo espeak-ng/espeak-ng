@@ -1561,12 +1561,17 @@ static int LookupNumberPunctuation(Translator *tr, const char *entry, char *ph_o
 	found = Lookup(translator, entry, voice_phonemes, sizeof(voice_phonemes));
 	SelectPhonemeTable(number_phoneme_tab);
 
+	/* Do not fall back to the number-language dictionary here. The caller
+	 * may need to try a different punctuation entry in the original voice
+	 * (for example "." when "_." is not defined). Falling back here would
+	 * make the secondary language appear to have handled the punctuation.
+	 */
 	if (!found)
-		return Lookup(tr, entry, ph_out, ph_out_size);
+		return 0;
 
 	phoneme_length = strlen(voice_phonemes);
 	if (phoneme_length + 5 > ph_out_size)
-		return Lookup(tr, entry, ph_out, ph_out_size);
+		return 0;
 
 	ph_out[0] = phonSWITCH;
 	ph_out[1] = (char)voice_phoneme_tab;
@@ -1780,13 +1785,15 @@ static int TranslateNumber_1(Translator *tr, char *word, char *ph_out, char *ph_
 		if (LookupNumberPunctuation(tr, "_.", ph_append, sizeof(ph_append), wtab) == 0
 				&& (number_options & espeakNUMBER_PRESERVE_DOT)
 				&& (wtab_remaining > 1) && (wtab[1].flags & FLAG_NOSPACE)
-				&& (word[n_digits+1] == ' ')
-				&& (((word[n_digits+2] >= 'a') && (word[n_digits+2] <= 'z'))
-					|| ((word[n_digits+2] >= 'A') && (word[n_digits+2] <= 'Z')))) {
-			// Some dictionaries define the number-following dot as "_.";
-			// when they don't, use the normal punctuation entry for a dotted
-			// number-letter identifier such as "4.ir".
-			LookupNumberPunctuation(tr, ".", ph_append, sizeof(ph_append), wtab);
+				&& (word[n_digits+1] == ' ')) {
+			int suffix_char;
+			utf8_in(&suffix_char, &word[n_digits+2]);
+			if (IsAlpha(suffix_char)) {
+				// Some dictionaries define the number-following dot as "_.";
+				// when they don't, use the normal punctuation entry for a dotted
+				// number-word identifier such as "4.ir" or "4.ایران".
+				LookupNumberPunctuation(tr, ".", ph_append, sizeof(ph_append), wtab);
+			}
 		}
 	}
 

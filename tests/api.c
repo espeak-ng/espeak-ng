@@ -823,6 +823,28 @@ count_phoneme_marker(const char *phonemes, const char *marker)
 }
 
 static void
+test_number_suffix_uses_voice(const char *number_phonemes, const char *voice_phonemes)
+{
+	const char *voice_suffix = strchr(voice_phonemes, ')');
+	size_t number_length = strlen(number_phonemes);
+	size_t suffix_length;
+
+	/* TextToPhonemes may include a voice marker when the active phoneme table
+	 * differs from the voice. The dotted number already contains its language
+	 * switches, so compare only the standalone pronunciation itself.
+	 */
+	if (voice_suffix != NULL)
+		voice_suffix++;
+	else
+		voice_suffix = voice_phonemes;
+	suffix_length = strlen(voice_suffix);
+
+	TEST_ASSERT(suffix_length > 0);
+	TEST_ASSERT(number_length >= suffix_length);
+	TEST_ASSERT(strcmp(number_phonemes + number_length - suffix_length, voice_suffix) == 0);
+}
+
+static void
 test_time_separator_option_case(const char *text, int should_remove_colon)
 {
 	char *default_output = number_options_phonemes("fa", text, 0);
@@ -909,13 +931,46 @@ test_espeak_number_options()
 	char *english_decimal = number_options_phonemes("fa", "12.5", espeakNUMBER_ENGLISH);
 	char *english_dotted_identifier = number_options_phonemes("fa", "4.ir",
 		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *english_dotted_com = number_options_phonemes("fa", "12.com",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *english_dotted_org = number_options_phonemes("fa", "123.org",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *english_dotted_long = number_options_phonemes("fa", "12345.org",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *voice_ir = number_options_phonemes("fa", "ir", 0);
+	char *voice_com = number_options_phonemes("fa", "com", 0);
+	char *voice_org = number_options_phonemes("fa", "org", 0);
+	char *voice_iran = number_options_phonemes("fa", "ایران", 0);
+	char *english_dotted_persian = number_options_phonemes("fa", "4.ایران",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *auto_dotted_persian = number_options_phonemes("fa", "4.ایران",
+		espeakNUMBER_AUTO_DETECT | espeakNUMBER_PRESERVE_DOT);
+	char *auto_dotted_identifier = number_options_phonemes("fa", "4.ir",
+		espeakNUMBER_AUTO_DETECT | espeakNUMBER_PRESERVE_DOT);
+	char *jbo_suffix = number_options_phonemes("jbo", "na", 0);
+	char *english_dotted_jbo = number_options_phonemes("jbo", "4.na",
+		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
 	TEST_ASSERT(strncmp(english_decimal, "(en)", 4) == 0);
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(fa)") >= 2);
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(en)") >= 2);
 	TEST_ASSERT(strncmp(english_dotted_identifier, "(en)", 4) == 0);
-	/* The identifier dot switches to the original Persian phoneme table once. */
-	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(fa)") >= 1);
-	TEST_ASSERT(count_phoneme_marker(english_dotted_identifier, "(en)") >= 1);
+	/* The suffix must match normal translation by the original voice. */
+	test_number_suffix_uses_voice(english_dotted_identifier, voice_ir);
+	test_number_suffix_uses_voice(english_dotted_com, voice_com);
+	test_number_suffix_uses_voice(english_dotted_org, voice_org);
+	test_number_suffix_uses_voice(english_dotted_long, voice_org);
+	TEST_ASSERT(strncmp(auto_dotted_identifier, "(en)", 4) == 0);
+	test_number_suffix_uses_voice(auto_dotted_identifier, voice_ir);
+	/* Unicode suffixes keep both the original-voice dot and word. */
+	TEST_ASSERT(strncmp(english_dotted_persian, "(en)", 4) == 0);
+	TEST_ASSERT(strstr(english_dotted_persian, "noq1te:") != NULL);
+	test_number_suffix_uses_voice(english_dotted_persian, voice_iran);
+	TEST_ASSERT(strncmp(auto_dotted_persian, "(en)", 4) == 0);
+	TEST_ASSERT(strstr(auto_dotted_persian, "noq1te:") != NULL);
+	test_number_suffix_uses_voice(auto_dotted_persian, voice_iran);
+	/* A voice that treats periods as word-internal must still split number.word. */
+	TEST_ASSERT(strncmp(english_dotted_jbo, "(en)", 4) == 0);
+	test_number_suffix_uses_voice(english_dotted_jbo, jbo_suffix);
 
 	/* Auto detect follows the Unicode digit script, not the current voice. */
 	char *auto_latin = number_options_phonemes("fa", "125", espeakNUMBER_AUTO_DETECT);
@@ -956,6 +1011,18 @@ test_espeak_number_options()
 	free(native_english_number);
 	free(english_decimal);
 	free(english_dotted_identifier);
+	free(english_dotted_com);
+	free(english_dotted_org);
+	free(english_dotted_long);
+	free(voice_ir);
+	free(voice_com);
+	free(voice_org);
+	free(voice_iran);
+	free(english_dotted_persian);
+	free(auto_dotted_persian);
+	free(auto_dotted_identifier);
+	free(jbo_suffix);
+	free(english_dotted_jbo);
 
 	TEST_ASSERT(espeak_SetNumberOptions(0) == EE_OK);
 	TEST_ASSERT(espeak_Terminate() == EE_OK);
