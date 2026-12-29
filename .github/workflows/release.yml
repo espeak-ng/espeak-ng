@@ -169,10 +169,7 @@ jobs:
           target_sdk = positive_integer("RELEASE_TARGET_SDK")
           min_sdk = positive_integer("RELEASE_MIN_SDK")
 
-          compile_match = re.search(r"(?m)^\s*compileSdk\s*=\s*([0-9]+)\s*$", source)
-          if not compile_match:
-              raise SystemExit("Could not determine compileSdk from android/build.gradle")
-          compile_sdk = int(compile_match.group(1))
+          compile_sdk = positive_integer("RELEASE_COMPILE_SDK")
 
           if min_sdk > target_sdk:
               raise SystemExit(f"minSdk ({min_sdk}) must not exceed targetSdk ({target_sdk})")
