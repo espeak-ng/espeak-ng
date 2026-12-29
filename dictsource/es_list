@@ -357,7 +357,10 @@ argu $u $stem
 ator $u $stem
 comple $u $stem
 condi $u $stem
+clari $u $stem
+compri $u $stem
 contraargu $u $stem
+contradur $1 $stem
 cumpli $u $stem
 depri $u $stem
 desfrag $u $stem
@@ -373,6 +376,7 @@ incle $u $stem
 incre $u $stem
 jura $u $stem
 orna $u $stem
+oropi $u $stem
 parla $u $stem
 pavi $u $stem
 puli $u $stem
@@ -380,6 +384,7 @@ regla $u $stem
 sedi $u $stem
 sacra $u $stem
 sobreali $u $stem
+vehe $u $stem
 // Proper Names and countries
 amsterdam	$3
 bardem	$2
