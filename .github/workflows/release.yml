@@ -17,6 +17,11 @@ on:
         required: true
         default: 36
         type: number
+      compile_sdk:
+        description: "Android compileSdk platform to install and compile against (current default: 36)"
+        required: true
+        default: 36
+        type: number
       min_sdk:
         description: "Android minSdk (must not exceed targetSdk; current default: 21)"
         required: true
@@ -26,7 +31,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: release-${{ inputs.version_name }}-${{ inputs.version_code }}-${{ inputs.target_sdk }}-${{ inputs.min_sdk }}
+  group: release-${{ inputs.version_name }}-${{ inputs.version_code }}-${{ inputs.min_sdk }}-${{ inputs.target_sdk }}-${{ inputs.compile_sdk }}
   cancel-in-progress: false
 
 jobs:
@@ -138,6 +143,7 @@ jobs:
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
           RELEASE_VERSION_CODE: ${{ inputs.version_code }}
           RELEASE_TARGET_SDK: ${{ inputs.target_sdk }}
+          RELEASE_COMPILE_SDK: ${{ inputs.compile_sdk }}
           RELEASE_MIN_SDK: ${{ inputs.min_sdk }}
         run: |
           set -euo pipefail
@@ -171,15 +177,13 @@ jobs:
           if min_sdk > target_sdk:
               raise SystemExit(f"minSdk ({min_sdk}) must not exceed targetSdk ({target_sdk})")
           if target_sdk > compile_sdk:
-              raise SystemExit(
-                  f"targetSdk ({target_sdk}) must not exceed compileSdk ({compile_sdk}); "
-                  "update compileSdk and the Android SDK toolchain separately first"
-              )
+              raise SystemExit(f"targetSdk ({target_sdk}) must not exceed compileSdk ({compile_sdk})")
 
           assignments = {
               "versionName": '"' + version_name + '"',
               "versionCode": str(version_code),
               "targetSdk": str(target_sdk),
+              "compileSdk": str(compile_sdk),
               "minSdk": str(min_sdk),
           }
           for key, value in assignments.items():
@@ -196,6 +200,13 @@ jobs:
               f"minSdk={min_sdk}, targetSdk={target_sdk}, compileSdk={compile_sdk}"
           )
           PY
+      - name: Install requested Android SDK platform
+        env:
+          RELEASE_COMPILE_SDK: ${{ inputs.compile_sdk }}
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-${RELEASE_COMPILE_SDK}"
+
       - name: Build release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
