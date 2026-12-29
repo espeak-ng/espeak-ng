@@ -5,6 +5,14 @@
 
 ## espeak-ng
 
+### Android 2.0.0
+
+android:
+* aligned the Android app version with the 2.0.0 release (versionName 2.0.0 and versionCode 42)
+* updated the Android build configuration to compile against SDK 37 and target SDK 37
+* published the signed Android APK through GitHub Releases
+
+
 The espeak-ng project is a fork of the espeak project.
 
 ### 1.53.1
