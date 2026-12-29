@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="دریافت آسان eSpeak NG برای اندروید و ویندوز؛ همراه با راهنمای نصب دسترس‌پذیر.">
+  <meta name="theme-color" content="#172554">
+  <title>دانلود eSpeak NG | eSpeak NG Downloads</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f4f6fb; --surface:#fff; --ink:#172033; --muted:#526078; --accent:#174ea6; --border:#d5dce8; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#101827; --surface:#192438; --ink:#f2f5fb; --muted:#bdc8d9; --accent:#9bc1ff; --border:#35445d; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.8 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(48rem, calc(100% - 2rem)); margin:2rem auto; }
+    header, section, footer { background:var(--surface); border:1px solid var(--border); border-radius:1rem; padding:1.25rem; margin-block:1rem; }
+    h1,h2,h3 { line-height:1.35; }
+    h1 { margin-block:.2rem .5rem; font-size:2rem; }
+    h2 { font-size:1.35rem; }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid #e09b24; outline-offset:4px; border-radius:.25rem; }
+    .eyebrow { color:var(--muted); margin:0; }
+    .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-block:1rem; }
+    .action { display:inline-block; padding:.7rem 1rem; border:2px solid var(--accent); border-radius:.65rem; font-weight:700; text-decoration:none; }
+    .primary { background:var(--accent); color:#fff; }
+    .status { color:var(--muted); }
+    .language { display:flex; gap:1rem; flex-wrap:wrap; }
+    .language a { font-weight:700; }
+    details { border-top:1px solid var(--border); padding-block:.8rem; }
+    summary { cursor:pointer; font-weight:700; }
+    li { margin-block:.35rem; }
+    .english { direction:ltr; text-align:left; border-top:1px solid var(--border); margin-top:1.5rem; padding-top:1rem; }
+    .english ul, .english ol { padding-inline-start:1.5rem; }
+    footer { color:var(--muted); font-size:.95rem; }
+    @media (min-width:40rem) { header,section,footer { padding:1.6rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">درگاه دریافت نسخه‌های رسمی این مخزن</p>
+    <h1>eSpeak NG</h1>
+    <p>موتور متن‌به‌گفتار آزاد و کم‌حجم؛ برای اندروید، ویندوز و سایر سیستم‌عامل‌ها.</p>
+    <p id="release-version" class="status" role="status" aria-live="polite">در حال دریافت اطلاعات آخرین نسخه…</p>
+    <nav class="language" aria-label="انتخاب زبان">
+      <a href="#persian">فارسی</a>
+      <a href="#english">English</a>
+    </nav>
+    <div class="actions">
+      <a class="action primary" id="android-download" href="https://github.com/pfsdev-lab/espeak-ng/releases/latest">دانلود eSpeak NG برای اندروید (APK)</a>
+      <a class="action" id="windows-download" href="https://github.com/pfsdev-lab/espeak-ng/releases/latest">دانلود نسخهٔ ویندوز</a>
+    </div>
+    <p id="download-status" class="status">اگر دکمهٔ دانلود مستقیم در دسترس نبود، صفحهٔ آخرین انتشار را باز کنید.</p>
+    <p><a href="https://github.com/pfsdev-lab/espeak-ng/releases/latest">مشاهدهٔ همهٔ فایل‌ها و توضیحات آخرین انتشار در GitHub</a></p>
+  </header>
+
+  <section id="persian" aria-labelledby="install-title">
+    <h2 id="install-title">راهنمای نصب اندروید</h2>
+    <ol>
+      <li>فایل APK را با دکمهٔ «دانلود eSpeak NG برای اندروید» دریافت کنید.</li>
+      <li>فایل دانلودشده را باز کنید. اگر اندروید اجازه خواست، نصب برنامه از همان منبع (مرورگر یا مدیریت فایل) را مجاز کنید و نصب را ادامه دهید.</li>
+      <li>در تنظیمات گوشی، بخش «خروجی تبدیل متن به گفتار» یا <span lang="en">Text-to-speech output</span> را پیدا کنید. محل این گزینه بسته به سازنده و نسخهٔ اندروید متفاوت است.</li>
+      <li>eSpeak NG را به‌عنوان موتور ترجیحی انتخاب کنید. از تنظیمات موتور می‌توانید صدا، سرعت، زیر و بمی و گزینه‌های خواندن اعداد را تغییر دهید.</li>
+    </ol>
+    <p><strong>نکته:</strong> eSpeak NG یک موتور سیستمی متن‌به‌گفتار است؛ ممکن است نماد مستقلی در صفحهٔ اصلی نداشته باشد. پس از انتخاب آن به‌عنوان موتور ترجیحی، TalkBack و برنامه‌های سازگار می‌توانند از آن استفاده کنند.</p>
+    <details>
+      <summary>چطور نسخهٔ جدید را نصب کنم؟</summary>
+      <p>دانلود و نصب APK جدید روی نسخهٔ فعلی، در صورتی که با همان کلید امضا شده باشد، برنامه را به‌روزرسانی می‌کند. برای به‌روزرسانی، نسخهٔ قبلی را حذف نکنید.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="other-title">
+    <h2 id="other-title">راهنما و اطلاعات بیشتر</h2>
+    <ul>
+      <li><a href="README_FA.md">راهنمای کامل فارسی پروژه</a></li>
+      <li><a href="README.md">English project README</a></li>
+      <li><a href="ChangeLog.md">تغییرات نسخه‌ها (ChangeLog)</a></li>
+      <li><a href="docs/languages.md">فهرست زبان‌های پشتیبانی‌شده</a></li>
+      <li><a href="https://github.com/pfsdev-lab/espeak-ng">مخزن کد در GitHub</a></li>
+      <li><a href="https://github.com/pfsdev-lab/espeak-ng/issues">گزارش مشکل و پیشنهاد</a></li>
+    </ul>
+  </section>
+
+  <section id="english" class="english" lang="en" dir="ltr" aria-labelledby="english-title">
+    <h2 id="english-title">Download eSpeak NG</h2>
+    <p>Download the latest Android APK or Windows package using the buttons above. Release information and all available files are published on GitHub.</p>
+    <h3>Android installation</h3>
+    <ol>
+      <li>Download the Android APK.</li>
+      <li>Open the downloaded file. If Android asks, allow installation from that source, then continue.</li>
+      <li>Open Android Settings and find <strong>Text-to-speech output</strong>. Its location varies by device.</li>
+      <li>Select <strong>eSpeak NG</strong> as the preferred engine and open its settings to configure the voice and speech options.</li>
+    </ol>
+    <p>eSpeak NG is a system TTS engine, so it may not have a regular home-screen icon. TalkBack and other compatible apps can use it after it is selected as the preferred engine.</p>
+    <p><a href="https://github.com/pfsdev-lab/espeak-ng/releases/latest">Browse all releases and release assets</a> · <a href="README.md">Project documentation</a></p>
+  </section>
+
+  <footer>
+    <p>eSpeak NG is free and open-source software. This is the download page for the independently maintained <a href="https://github.com/pfsdev-lab/espeak-ng">pfsdev-lab/espeak-ng</a> repository, not the upstream project.</p>
+    <p>Source code is distributed under GPL-3.0. Android is a trademark of Google LLC.</p>
+  </footer>
+</main>
+<script>
+(async function () {
+  const releaseUrl = "https://api.github.com/repos/pfsdev-lab/espeak-ng/releases/latest";
+  const fallback = "https://github.com/pfsdev-lab/espeak-ng/releases/latest";
+  const version = document.getElementById("release-version");
+  const status = document.getElementById("download-status");
+  const android = document.getElementById("android-download");
+  const windows = document.getElementById("windows-download");
+  try {
+    const response = await fetch(releaseUrl, { headers: { Accept: "application/vnd.github+json" } });
+    if (!response.ok) throw new Error("Release API unavailable");
+    const release = await response.json();
+    const assets = Array.isArray(release.assets) ? release.assets : [];
+    const apk = assets.find(item => item.name.toLowerCase() === "espeak-ng-android.apk");
+    const msi = assets.find(item => item.name.toLowerCase().endsWith(".msi"));
+    version.textContent = "آخرین نسخه: " + (release.tag_name || release.name || "نامشخص");
+    if (apk && apk.browser_download_url) android.href = apk.browser_download_url;
+    if (msi && msi.browser_download_url) windows.href = msi.browser_download_url;
+    status.textContent = apk ? "لینک مستقیم APK از آخرین انتشار دریافت شد." : "برای دیدن فایل APK، صفحهٔ آخرین انتشار را باز کنید.";
+    if (!apk) android.href = release.html_url || fallback;
+    if (!msi) windows.href = release.html_url || fallback;
+    [android, windows].forEach(link => link.target = "_blank");
+  } catch (_) {
+    version.textContent = "برای مشاهدهٔ آخرین نسخه، صفحهٔ انتشارهای GitHub را باز کنید.";
+    status.textContent = "دریافت خودکار اطلاعات ممکن نشد؛ لینک‌های بالا شما را به صفحهٔ انتشارها می‌برند.";
+    android.href = fallback;
+    windows.href = fallback;
+  }
+})();
+</script>
+</body>
+</html>
