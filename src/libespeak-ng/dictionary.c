@@ -2352,7 +2352,7 @@ int TranslateRules(Translator *tr, char *p_start, char *phonemes, int ph_size, c
 					if ((wc >= 0x300) && (wc <= 0x36f)) {
 						// combining accent inside a word, ignore
 					} else if (IsAlpha(wc)) {
-						if ((any_alpha > 1) || (p[wc_bytes-1] > ' ')) {
+						if ((any_alpha > 1) || ((unsigned char)p[wc_bytes-1] > ' ')) {
 							// an unrecognised character in a word, abort and then spell the word
 							phonemes[0] = 0;
 							if (dict_flags != NULL)
