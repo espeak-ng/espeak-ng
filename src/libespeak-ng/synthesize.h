@@ -332,6 +332,7 @@ typedef struct {
 #define i_StressLevel  0x800
 
 #define LENGTH_MOD_LIMIT 10
+#define N_STRESS_TYPES 7 // stress_type values, used as index into stress_phonemes[]
 
 typedef struct {
 	int pause_factor;
