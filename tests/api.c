@@ -845,6 +845,26 @@ test_number_suffix_uses_voice(const char *number_phonemes, const char *voice_pho
 }
 
 static void
+test_number_uses_english(const char *number_phonemes, const char *english_phonemes)
+{
+	const char *marker = NULL;
+	const char *p = number_phonemes;
+
+	/* Use the last English table switch: preceding Latin text may itself
+	 * temporarily use English before the numeric segment. */
+	while ((p = strstr(p, "(en)")) != NULL) {
+		marker = p;
+		p += 4;
+	}
+
+	TEST_ASSERT(marker != NULL);
+	marker += 4;
+	while (*marker == ' ' || *marker == '\t')
+		marker++;
+	TEST_ASSERT(strncmp(marker, english_phonemes, strlen(english_phonemes)) == 0);
+}
+
+static void
 test_time_separator_option_case(const char *text, int should_remove_colon)
 {
 	char *default_output = number_options_phonemes("fa", text, 0);
@@ -931,6 +951,32 @@ test_espeak_number_options()
 	char *english_decimal = number_options_phonemes("fa", "12.5", espeakNUMBER_ENGLISH);
 	char *english_dotted_identifier = number_options_phonemes("fa", "4.ir",
 		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
+	char *native_english_25 = number_options_phonemes("en", "25", 0);
+	char *english_letter_number = number_options_phonemes("fa", "A.25",
+		espeakNUMBER_ENGLISH);
+	char *english_word_number = number_options_phonemes("fa", "سلام.25",
+		espeakNUMBER_ENGLISH);
+	char *english_latin_word_number = number_options_phonemes("fa", "word.25",
+		espeakNUMBER_ENGLISH);
+	char *auto_letter_number = number_options_phonemes("fa", "A.25",
+		espeakNUMBER_AUTO_DETECT);
+	char *auto_word_number = number_options_phonemes("fa", "سلام.25",
+		espeakNUMBER_AUTO_DETECT);
+	char *english_letter_number_2 = number_options_phonemes("fa", "B.123",
+		espeakNUMBER_ENGLISH);
+	char *english_long_word_number = number_options_phonemes("fa", "longword.67",
+		espeakNUMBER_ENGLISH);
+	char *english_persian_word_number = number_options_phonemes("fa", "کلمه.89",
+		espeakNUMBER_ENGLISH);
+	char *auto_letter_number_2 = number_options_phonemes("fa", "B.123",
+		espeakNUMBER_AUTO_DETECT);
+	char *auto_long_word_number = number_options_phonemes("fa", "longword.67",
+		espeakNUMBER_AUTO_DETECT);
+	char *auto_persian_word_number = number_options_phonemes("fa", "کلمه.89",
+		espeakNUMBER_AUTO_DETECT);
+	char *native_english_123 = number_options_phonemes("en", "123", 0);
+	char *native_english_67 = number_options_phonemes("en", "67", 0);
+	char *native_english_89 = number_options_phonemes("en", "89", 0);
 	char *english_dotted_com = number_options_phonemes("fa", "12.com",
 		espeakNUMBER_ENGLISH | espeakNUMBER_PRESERVE_DOT);
 	char *english_dotted_org = number_options_phonemes("fa", "123.org",
@@ -954,6 +1000,19 @@ test_espeak_number_options()
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(fa)") >= 2);
 	TEST_ASSERT(count_phoneme_marker(english_decimal, "(en)") >= 2);
 	TEST_ASSERT(strncmp(english_dotted_identifier, "(en)", 4) == 0);
+	/* Letter/word.number must send only the numeric token through the
+	 * configured number language, in both English and auto-detect modes. */
+	test_number_uses_english(english_letter_number, native_english_25);
+	test_number_uses_english(english_word_number, native_english_25);
+	test_number_uses_english(english_latin_word_number, native_english_25);
+	test_number_uses_english(auto_letter_number, native_english_25);
+	test_number_uses_english(auto_word_number, native_english_25);
+	test_number_uses_english(english_letter_number_2, native_english_123);
+	test_number_uses_english(english_long_word_number, native_english_67);
+	test_number_uses_english(english_persian_word_number, native_english_89);
+	test_number_uses_english(auto_letter_number_2, native_english_123);
+	test_number_uses_english(auto_long_word_number, native_english_67);
+	test_number_uses_english(auto_persian_word_number, native_english_89);
 	/* The suffix must match normal translation by the original voice. */
 	test_number_suffix_uses_voice(english_dotted_identifier, voice_ir);
 	test_number_suffix_uses_voice(english_dotted_com, voice_com);
@@ -987,6 +1046,21 @@ test_espeak_number_options()
 	TEST_ASSERT(strstr(auto_arabic, native_arabic) != NULL);
 	TEST_ASSERT(strncmp(auto_fullwidth, "(en)", 4) == 0);
 	TEST_ASSERT(strcmp(auto_mixed, voice_mixed) == 0);
+	free(native_english_25);
+	free(english_letter_number);
+	free(english_word_number);
+	free(english_latin_word_number);
+	free(auto_letter_number);
+	free(auto_word_number);
+	free(english_letter_number_2);
+	free(english_long_word_number);
+	free(english_persian_word_number);
+	free(auto_letter_number_2);
+	free(auto_long_word_number);
+	free(auto_persian_word_number);
+	free(native_english_123);
+	free(native_english_67);
+	free(native_english_89);
 	free(auto_latin);
 	free(auto_persian);
 	free(voice_persian);

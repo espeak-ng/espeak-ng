@@ -1296,6 +1296,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 	bool space_inserted = false;
 	bool syllable_marked = false;
 	bool decimal_sep_count = false;
+	bool number_prefix_dot = false;
 	char *word;
 	char *p;
 	int j, k;
@@ -1546,6 +1547,16 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 				next_in = char_inserted;
 
 			// allow certain punctuation within a word (usually only apostrophe)
+			int next_digit_value;
+			if ((GetNumberOptions() & (espeakNUMBER_ENGLISH | espeakNUMBER_AUTO_DETECT)) &&
+			    (c == '.') && IsAlpha(prev_out) && GetNumberDigit(next_in, &next_digit_value)) {
+				/* Separate the dot from an alphabetic prefix before a number.
+				 * The dot is reprocessed as its own token after this boundary. */
+				c = ' ';
+				space_inserted = true;
+				number_prefix_dot = true;
+			}
+
 			if (!IsAlpha(c) && !IsSpace(c) && (wcschr(tr->punct_within_word, c) == 0)) {
 				if (IsAlpha(prev_out)) {
 					if (tr->langopts.tone_numbers && IsDigit09(c) && !IsDigit09(next_in)) {
@@ -1819,7 +1830,14 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			} else if (lookupwchar(breaks, c) != 0)
 				c = ' '; // various characters to treat as space
 			else if (iswdigit(c)) {
-				if (tr->langopts.tone_numbers && IsAlpha(prev_out) && !IsDigit(next_in)) {
+				/* Finish the dotted-prefix boundary before translating the number. */
+				if (number_prefix_dot) {
+					if (prev_out == '.') {
+						c = ' ';
+						space_inserted = true;
+					}
+					number_prefix_dot = false;
+				} else if (tr->langopts.tone_numbers && IsAlpha(prev_out) && !IsDigit(next_in)) {
 				} else if ((prev_out != ' ') && !iswdigit(prev_out)) {
 					if ((prev_out != tr->langopts.decimal_sep) || ((decimal_sep_count == true) && (tr->langopts.decimal_sep == ','))) {
 						c = ' ';
