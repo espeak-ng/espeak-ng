@@ -565,9 +565,13 @@ static bool InterpretCondition(Translator *tr, int control, PHONEME_LIST *plist,
 			}
 			break;
 		case 8: // prevVowel in this word
-			if ((worddata == NULL) || (worddata->prev_vowel.ph == NULL))
+			if ((worddata == NULL) || (worddata->prev_vowel[0].ph == NULL))
 				return false; // no previous vowel
-			plist = &(worddata->prev_vowel);
+			// A saved copy, not an entry of plist_start's list, so anchor the
+			// backward walks (isAfterStress, CountVowelPosition) on the copy
+			// itself rather than on a list it is not part of.
+			plist = worddata->prev_vowel;
+			plist_start = plist;
 			check_endtype = true;
 			break;
 		case 9: // next3PhW
@@ -808,7 +812,7 @@ void InterpretPhoneme(Translator *tr, int control, PHONEME_LIST *plist, PHONEME_
 
 	if ((worddata != NULL) && (plist->sourceix)) {
 		// start of a word, reset word data
-		worddata->prev_vowel.ph = NULL;
+		worddata->prev_vowel[0].ph = NULL;
 	}
 
 	memset(phdata, 0, sizeof(PHONEME_DATA));
@@ -1013,8 +1017,11 @@ void InterpretPhoneme(Translator *tr, int control, PHONEME_LIST *plist, PHONEME_
 		}
 	}
 
-	if ((worddata != NULL) && (plist->type == phVOWEL))
-		memcpy(&worddata->prev_vowel, &plist[0], sizeof(PHONEME_LIST));
+	if ((worddata != NULL) && (plist->type == phVOWEL)) {
+		memcpy(&worddata->prev_vowel[0], &plist[0], sizeof(PHONEME_LIST));
+		memset(&worddata->prev_vowel[1], 0, sizeof(PHONEME_LIST));
+		worddata->prev_vowel[1].sourceix = 1; // word boundary, see WORD_PH_DATA
+	}
 
 	plist->std_length = phdata->pd_param[i_SET_LENGTH];
 	if (phdata->sound_addr[0] != 0) {
