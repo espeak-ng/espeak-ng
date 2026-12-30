@@ -143,6 +143,15 @@ int Wavegen_KlattSP(WGEN_DATA *wdata, voice_t *wvoice, int length, int resume, f
 	unsigned int maxLength=(out_end-out_ptr)/sizeof(sample);
 	unsigned int outLength=speechPlayer_synthesize(speechPlayerHandle,maxLength,(sample*)out_ptr);
 	mixWaveFile(wdata, outLength,(sample*)out_ptr);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	// all of eSpeak NG's output is little endian
+	for(unsigned int i=0;i<outLength;++i) {
+		unsigned char *p=out_ptr+i*sizeof(sample);
+		unsigned char first=p[0];
+		p[0]=p[1];
+		p[1]=first;
+	}
+#endif
 	out_ptr=out_ptr+(sizeof(sample)*outLength);
 	if(out_ptr>=out_end) return 1;
 	return 0;
