@@ -4,28 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Android versionName and release tag version (for example 1.53.0)"
         required: true
         type: string
       version_code:
-        description: "Android versionCode (positive integer; current default: 42)"
         required: true
-        default: 42
         type: number
       target_sdk:
-        description: "Android targetSdk (must not exceed compileSdk; current default: 37)"
         required: true
-        default: 37
         type: number
       compile_sdk:
-        description: "Android compileSdk platform to install and compile against (current default: 37)"
         required: true
-        default: 37
         type: number
       min_sdk:
-        description: "Android minSdk (must not exceed targetSdk; current default: 21)"
         required: true
-        default: 21
         type: number
 
 permissions: {}
