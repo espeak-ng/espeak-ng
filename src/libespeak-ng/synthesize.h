@@ -255,7 +255,12 @@ typedef struct {
 } FMT_PARAMS;
 
 typedef struct {
-	PHONEME_LIST prev_vowel;
+	// prev_vowel[0] is the copy InterpretCondition() hands to a prevVowel()
+	// condition as its phoneme. It is not an entry of the clause's phoneme
+	// list, so prev_vowel[1] is kept as a word-boundary entry: a condition
+	// which looks at the phoneme after the one it was given stops there
+	// instead of reading past the end of this struct.
+	PHONEME_LIST prev_vowel[2];
 } WORD_PH_DATA;
 
 // instructions

@@ -1,0 +1,71 @@
+#!/bin/sh
+# A prevVowel() condition is evaluated against a saved copy of the word's
+# previous vowel, which is not an entry of the clause's phoneme list. A
+# condition which then looks at the phonemes around the one it was given
+# (isWordEnd and isFinalVowel look forward, isAfterStress, isFirstVowel and
+# isSecondVowel look back) read outside that copy. Run under AddressSanitizer,
+# MemorySanitizer or valgrind to see the out-of-bounds read.
+
+PHSOURCE=${ESPEAK_PHSOURCE:-phsource}
+
+echo -n "checking for the phoneme source ... "
+if [ ! -f "${PHSOURCE}/phonemes" ] ; then
+	echo "not found at ${PHSOURCE}"
+	exit 77
+fi
+echo "yes"
+PHSOURCE=`cd "${PHSOURCE}" && pwd` || exit 1
+
+TMP_DIR=`mktemp -d` || exit 1
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+mkdir -p "${TMP_DIR}/espeak-ng-data" "${TMP_DIR}/phsource" || exit 1
+for FILE in phontab phonindex phondata intonations en_dict ; do
+	cp "espeak-ng-data/${FILE}" "${TMP_DIR}/espeak-ng-data/" || exit 1
+done
+cp -r espeak-ng-data/lang espeak-ng-data/voices "${TMP_DIR}/espeak-ng-data/" || exit 1
+
+# Only ph_english changes, so link the rest of the phoneme source in place.
+for FILE in "${PHSOURCE}"/* ; do
+	ln -s "${FILE}" "${TMP_DIR}/phsource/" || exit 1
+done
+rm "${TMP_DIR}/phsource/ph_english" || exit 1
+
+awk '
+	{ print }
+	/^  ipa n$/ && !placed {
+		print "  IF prevVowel(isFirstVowel) THEN"
+		print "    length 120"
+		print "  ENDIF"
+		print "  IF prevVowel(isWordEnd) THEN"
+		print "    ChangePhoneme(m)"
+		print "  ENDIF"
+		placed = 1
+	}
+' "${PHSOURCE}/ph_english" > "${TMP_DIR}/phsource/ph_english" || exit 1
+
+if ! grep -q "prevVowel(isWordEnd)" "${TMP_DIR}/phsource/ph_english" ; then
+	echo "could not add the conditions to phoneme n in ph_english"
+	exit 1
+fi
+
+echo -n "compiling a phoneme table which uses prevVowel conditions ... "
+ESPEAK_DATA_PATH="${TMP_DIR}" LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
+	src/espeak-ng --compile-phonemes="${TMP_DIR}/phsource" > /dev/null 2>&1 || {
+	echo "failed"
+	exit 1
+}
+echo "done"
+
+echo "testing prevVowel conditions which look at a neighbouring phoneme"
+RESULT=$(
+	ESPEAK_DATA_PATH="${TMP_DIR}" LD_LIBRARY_PATH=src:${LD_LIBRARY_PATH} \
+	$VALGRIND src/espeak-ng -xq -v en "onion banana nine" 2>&1
+)
+# The saved vowel is followed by a word boundary, so isWordEnd holds for every
+# [n] which has a previous vowel in its word.
+EXPECTED="'Vmi@m ba#m'A:m@ n'aIm"
+if [ "x$RESULT" != "x$EXPECTED" ] ; then
+	echo "$RESULT != $EXPECTED"
+	exit 1
+fi
