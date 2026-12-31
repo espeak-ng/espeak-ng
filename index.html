@@ -84,7 +84,12 @@
 
   <section id="english" class="english" lang="en" dir="ltr" aria-labelledby="english-title">
     <h2 id="english-title">Download eSpeak NG</h2>
-    <p>Download the latest Android APK or Windows package using the buttons above. Release information and all available files are published on GitHub.</p>
+    <p>Download the latest Android APK or Windows installer directly:</p>
+    <div class="actions">
+      <a class="action primary" id="english-android-download" href="https://github.com/pfsdev-lab/espeak-ng/releases/latest/download/espeak-ng-android.apk">Download Android APK</a>
+      <a class="action" id="english-windows-download" href="https://github.com/pfsdev-lab/espeak-ng/releases/latest/download/espeak-ng-windows-x64.msi">Download Windows MSI (64-bit)</a>
+    </div>
+    <p><a href="https://github.com/pfsdev-lab/espeak-ng/releases/latest">View the latest release and all available files on GitHub</a>.</p>
     <h3>Android installation</h3>
     <ol>
       <li>Download the Android APK.</li>
@@ -109,6 +114,8 @@
   const status = document.getElementById("download-status");
   const android = document.getElementById("android-download");
   const windows = document.getElementById("windows-download");
+  const englishAndroid = document.getElementById("english-android-download");
+  const englishWindows = document.getElementById("english-windows-download");
   try {
     const response = await fetch(releaseUrl, { headers: { Accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error("Release API unavailable");
@@ -117,17 +124,31 @@
     const apk = assets.find(item => item.name.toLowerCase() === "espeak-ng-android.apk");
     const msi = assets.find(item => item.name.toLowerCase().endsWith(".msi"));
     version.textContent = "آخرین نسخه: " + (release.tag_name || release.name || "نامشخص");
-    if (apk && apk.browser_download_url) android.href = apk.browser_download_url;
-    if (msi && msi.browser_download_url) windows.href = msi.browser_download_url;
+    if (apk && apk.browser_download_url) {
+      android.href = apk.browser_download_url;
+      englishAndroid.href = apk.browser_download_url;
+    }
+    if (msi && msi.browser_download_url) {
+      windows.href = msi.browser_download_url;
+      englishWindows.href = msi.browser_download_url;
+    }
     status.textContent = apk ? "لینک مستقیم APK از آخرین انتشار دریافت شد." : "برای دیدن فایل APK، صفحهٔ آخرین انتشار را باز کنید.";
-    if (!apk) android.href = release.html_url || fallback;
-    if (!msi) windows.href = release.html_url || fallback;
+    if (!apk) {
+      android.href = release.html_url || fallback;
+      englishAndroid.href = release.html_url || fallback;
+    }
+    if (!msi) {
+      windows.href = release.html_url || fallback;
+      englishWindows.href = release.html_url || fallback;
+    }
     [android, windows].forEach(link => link.target = "_blank");
   } catch (_) {
     version.textContent = "برای مشاهدهٔ آخرین نسخه، صفحهٔ انتشارهای GitHub را باز کنید.";
     status.textContent = "دریافت خودکار اطلاعات ممکن نشد؛ لینک‌های بالا شما را به صفحهٔ انتشارها می‌برند.";
     android.href = fallback;
     windows.href = fallback;
+    englishAndroid.href = fallback;
+    englishWindows.href = fallback;
   }
 })();
 </script>
