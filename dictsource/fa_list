@@ -215,8 +215,8 @@ _#th	om
 ×	zaRbdaR
 $	dolAR
 %	daR'sad
-_[	keRoSebAz
-_]	keRoSebaste:
+_[	beRAketbAz
+_]	beRAketbaste:
 _{	AkulAdbAz
 _}	AkulAdbaste:
 _(	paRAntezbAz
@@ -236,6 +236,10 @@ U+20	fAsele_
 		//th	_^_en
 
 		// ABBREVIATIONS
+ق‌ظ	q::abl_az_:zohR	$only
+ق.ظ	q::abl_az_:zohR	$only
+ب‌ظ	ba:?d_az_:zohR	$only
+ب.ظ	ba:?d_az_:zohR	$only
 //**************
 :U+029	namAde-tSehReje-SAd	$only
 :(	namAde_tSehReje_q1amgin	$only
