@@ -1280,6 +1280,10 @@ static int Unpronouncable(Translator *tr, char *word, int posn)
 	if (((c = *word) == ' ') || (c == 0) || (c == '\''))
 		return 0;
 
+	// Swahili: ng' is the velar nasal, so words starting with it must not be spelled out
+	if ((tr->translator_name == L('s', 'w')) && (strncmp(word, "ng'", 3) == 0))
+		return 0;
+
 	index = 0;
 	count = 0;
 	for (;;) {
