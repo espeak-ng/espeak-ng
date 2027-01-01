@@ -1075,7 +1075,7 @@
 हमजाब	h|O1m|z|a2b
 हमज्लाय	h|O1m|z|l|aI2
 हमख्रब	h|O1m|k#|r|O2b
-हमखथाब	h|O1m|k#|t#|a2b
+हमख्थाब	h|O1m|k#|t#|a2b
 हमथानाय	h|O1m|t#|a2n|aI2
 हमथाग्रा	h|O1m|t#|a2g|r|a2
 हमथादों	h|O1m|t#|a2d|W2N
@@ -4493,7 +4493,7 @@
 बिथि	b|i1t#|i1
 सार्थ	s|a1r|t#
 मोनसोर	m|W1n|s|W1r
-जाउवं	z|aU1|u1N
+जाउवं	z|aU1w|O1N
 सेना	s|e1n|a1
 लोमाय	l|W1m|aI1
 मिजिंथि	m|i1z|i1N|t#|i1
@@ -5196,6 +5196,9 @@
 थनथ्रʼदोंमोन	t#|O1n|t#|r|O2d|W2N|m|W2n
 थरथिंदोंमोन	t#|O1r|t#|i2N|d|W2N|m|W2n
 रनसाइगिरि	r|O1n|s|aI2g|i1r|i1
+आस्रयसालि	a1s|r|OI1s|a1l|i1
+जिरायदबग्रा	z|i1r|aI1d|O1b|g|r|a1
+बारबदसारि	b|a1r|b|O1d|s|a1r|i1
 // numbers, said slowly (:) and with a short pause after the hundreds, thousands...
 _0	l|a1:t#|i1:k#|O1:
 _1	s|e2:
