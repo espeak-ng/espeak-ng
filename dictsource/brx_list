@@ -294,7 +294,7 @@
 बर्था	b|O1r|t#|a1
 बथा	b|O1t#|a1
 बथि	b|O1t#|i1
-ब्रह्म	b|r|h|m
+ब्रह्म	b|r|O1h|m|O1
 ब्रैजि	b|r|WI1z|i2
 ब्रैजिदʼ	b|r|WI1z|i1d|O1
 ब्रैजिसे	b|r|WI1z|i2s|e2
@@ -490,7 +490,7 @@
 गाद्लेन	g|a1d|l|e2n
 बुद्लेन	b|u1d|l|e2n
 दʼ	d|O2
-दवाथ	d|w|a1t#
+दवाथ	d|O1w|a1t#
 दब	d|O2b
 दबदोंमोन	d|O1b|d|W1N|m|W2n
 दबा	d|O1b|a1
@@ -704,8 +704,8 @@
 फिथि	p#|i1t#|i1
 फिथोब	p#|i1t#|W2b
 फʼ	p#|O2
-फवा	p#|w|a1
-फवाथि	p#|w|a1t#|i1
+फवा	p#|O1w|a1
+फवाथि	p#|O1w|a1t#|i1
 फब	p#|O2b
 फदब	p#|O1d|O2b
 फदबनाय	p#|O1d|O1b|n|aI2
@@ -1312,8 +1312,8 @@
 जʼख्रुब	z|O1k#|r|u2b
 जʼग्दिं	z|O1g|d|i2N
 जʼस्लाय	z|O1s|l|aI2
-जवा	z|w|a1
-जवामाला	z|w|a1m|a1l|a1
+जवा	z|O1w|a1
+जवामाला	z|O1w|a1m|a1l|a1
 जब्रा	z|O1b|r|a2
 जब्रानि	z|O1b|r|a1n|i2
 जखाय	z|O1k#|aI2
@@ -1570,7 +1570,7 @@
 खिस्थि	k#|i1s|t#|i1
 खिसोर	k#|i1s|W1r
 खिथा	k#|i1t#|a1
-खवार	k#|w|a1r
+खवार	k#|O1w|a1r
 खब	k#|O2b
 खबदोंमोन	k#|O1b|d|W1N|m|W2n
 खबाम	k#|O1b|a2m
@@ -2259,7 +2259,7 @@
 सावथि	s|aU1t#|i1
 साराय	s|a1r|aI1
 सारायनाय	s|a1r|aI1n|aI1
-सरस्वती	s|O1r|O1s|w|t|i1
+सरस्वती	s|O1r|O1s|w|O1t|i1
 सरसथि	s|O1r|O1s|O1t#|i1
 सारि	s|a1r|i1
 सारन्थाइ	s|a1r|O1n|t#|aI2
@@ -3124,8 +3124,8 @@
 सलजारि	s|O1l|O2z|a1r|i1
 सलʼन्थाइमा	s|O1l|O1n|t#|aI2m|a2
 सोलैनाय	s|W1l|WI1n|aI2
-सवां	s|w|a1N
-सवार	s|w|a1r
+सवां	s|O1w|a1N
+सवार	s|O1w|a1r
 ससा	s|O1s|a1
 सहा	s|O1h|a2
 सांसां	s|a2N|s|a2N
@@ -3453,7 +3453,7 @@
 गदब	g|O1d|O2b
 गनथराइ	g|O1n|t#|O1r|aI1
 गनथुलुखा	g|O1n|t#|u1l|u1k#|a2
-गनायै	g|n|a1j|WI1
+गनायै	g|O1n|a1j|WI1
 गब्लाब्ला	g|O1b|l|a2b|l|a2
 गमगमा	g|O1m|g|O1m|a1
 गमगमाय	g|O1m|g|O1m|aI1
@@ -3581,7 +3581,7 @@
 बबेथिं	b|O1b|e1t#|i1N
 बमथख	b|O1m|t#|O2k#
 बमब्रमा	b|O1m|b|r|O1m|a2
-बरʼगथिया	b|r|O1g|t#|i1j|a1
+बरʼगथिया	b|O1r|O2g|t#|i1j|a1
 बरगयारी	b|O1r|g|O1j|a1r|i1
 बरबग	b|O1r|O1b|O1g
 बरʼबगा	b|O1r|O1b|g|a2
@@ -3762,8 +3762,8 @@
 दनद्रा	d|O1n|O1d|r|a1
 दमख	d|O1m|O2k#
 दमखा	d|O1m|k#|a1
-दरʼखा	d|r|O1k#|a1
-दरʼथा	d|r|O1t#|a1
+दरʼखा	d|O1r|O1k#|a1
+दरʼथा	d|O1r|O1t#|a1
 दरमाद	d|O1r|m|a2d
 दरियाबाद	d|O1r|i1j|a1b|a2d
 दलखरा	d|O1l|k#|O1r|a1
@@ -4499,7 +4499,7 @@
 लोमाय	l|W1m|aI1
 मिजिंथि	m|i1z|i1N|t#|i1
 बेसेबांबा	b|e1s|e1b|a1N|b|a1
-जवान	z|w|a1n
+जवान	z|O1w|a1n
 एसेलʼ	e1s|e1l|O1
 जिउखां	z|iU1k#|a1N
 साथार	s|a1t#|a1r
@@ -4643,7 +4643,7 @@
 बेगरनि	b|e1g|O1r|n|i1
 इन्जुरनि	i1n|z|u1r|n|i1
 फोथाया	p#|W1t#|a1j|a1
-समाया	s|m|a1j|a1
+समाया	s|O1m|a1j|a1
 जुबायै	z|u1b|a2j|WI2
 जाथेनो	z|a1t#|e1n|W1
 जोंबो	z|W1N|b|W1
@@ -4960,7 +4960,7 @@
 जामफ्रिं	z|a1m|p#|r|i2N
 जामथा	z|a1m|t#|a1
 जायनोखि	z|aI1n|W1k#|i1
-हवा	h|w|a1
+हवा	h|O1w|a1
 जारलाब	z|a1r|l|a2b
 जारथाब	z|a1r|t#|a2b
 मारौ	m|a1r|W2w
@@ -5058,7 +5058,7 @@
 जिज्रि	z|i1z|r|i2
 दुद	d|u2d
 बाग्रोन	b|a1g|r|W2n
-थल्ल	t#|l|l
+थल्ल	t#|O1l|l|O2
 थांस्रं	t#|a2N|s|r|O2N
 खाउलाइ	k#|aU1l|aI2
 थाखुम	t#|a1k#|u2m
