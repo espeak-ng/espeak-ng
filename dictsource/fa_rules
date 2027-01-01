@@ -44,8 +44,8 @@
 		۸	8
 		٩	9
 		۹	9
-		٬	،
-		٫	،
+		٬	,	// U+066C ARABIC THOUSANDS SEPARATOR: normalize to the engine's default thousands separator.
+		٫	.	// U+066B ARABIC DECIMAL SEPARATOR: normalize to the engine's default decimal separator.
 		٪	%
 		ٴ	ٔ
 		ـ	
@@ -316,18 +316,18 @@
 		یاب) ان (_Sm2	An
 		//l09l09l04) انی (_NSm3	Ani
 		// Plural possessive pronouns for ان eg. "مردانت"
-			l09l09l04) انم (_NSm3	Anam
-			l09l09l04) انت (_NSm3	Anat
-			l09l09l04) انش (_NSm3	AnaS
-			l09l09l04) انمان (_NSm5	AnemAn
-			l09l09l04) انمون (_NSm5	Anemun
-			l09l09l04) انتان (_NSm5	AnetAn
-			l09l09l04) انتون (_NSm5	Anetun
-			l09l09l04) انشان (_NSm5	AneSAn
-			l09l09l04) انشون (_NSm5	AneSun
+			L09l09l04) انم (_NSm3	Anam
+			L09l09l04) انت (_NSm3	Anat
+			L09l09l04) انش (_NSm3	AnaS
+			L09l09l04) انمان (_NSm5	AnemAn
+			L09l09l04) انمون (_NSm5	Anemun
+			L09l09l04) انتان (_NSm5	AnetAn
+			L09l09l04) انتون (_NSm5	Anetun
+			L09l09l04) انشان (_NSm5	AneSAn
+			L09l09l04) انشون (_NSm5	AneSun
 		L09L09L09) ات (_Sm2	At
-		l09l09l03) انه (_NSm3	A,ne:
-		l09l09l03) انۀ (_NSm3	A,neje
+		L09l09l03) انه (_NSm3	A,ne:
+		L09l09l03) انۀ (_NSm3	A,neje
 		L09L09L04) اور (_Sm3	AvaR
 		L09L04) اورد (_Sm4	AvaRd
 		L09L04) افزار (_Sm5	afzAR
@@ -337,24 +337,24 @@
 		L09L04) انگیز (_Sm5	angiz
 		L09L04) اباد (_Sm4	AbAd
 		// Special passive pronouns eg. خوابانده
-			l09l09l03) انده (_Sm4	Ande:
-			l09l09l03) اندۀ (_Sm4	Andeje
+			L09l09l03) انده (_Sm4	Ande:
+			L09l09l03) اندۀ (_Sm4	Andeje
 		// Special Subjective pronouns eg. گزراندید
-			l09l09l03) اندم (_NSm4	Andam
-			l09l09l03) اندی (_NSm4	Andi
-			l09l09l03) اند (_NSm3	And
-			l09l09l03) اندیم (_NSm5	Andim
-			l09l09l03) اندید (_NSm5	Andid
-			l09l09l03) اندند (_NSm5	Andand
-			l09l09l03) اندن (_NSm4	Andan
+			L09l09l03) اندم (_NSm4	Andam
+			L09l09l03) اندی (_NSm4	Andi
+			L09l09l03) اند (_NSm3	And
+			L09l09l03) اندیم (_NSm5	Andim
+			L09l09l03) اندید (_NSm5	Andid
+			L09l09l03) اندند (_NSm5	Andand
+			L09l09l03) اندن (_NSm4	Andan
 		// Special Subjective pronouns eg. گزراندید
-			l09l09l03) انیدم (_NSm5	Anidam
-			l09l09l03) انیدی (_NSm5	Anidi
-			l09l09l03) انید (_NSm4	Anid
-			l09l09l03) انیدیم (_NSm6	Anidim
-			l09l09l03) انیدید (_NSm6	Anidid
-			l09l09l03) انیدند (_NSm6	Anidand
-			l09l09l03) انیدن (_NSm5	Anidan
+			L09l09l03) انیدم (_NSm5	Anidam
+			L09l09l03) انیدی (_NSm5	Anidi
+			L09l09l03) انید (_NSm4	Anid
+			L09l09l03) انیدیم (_NSm6	Anidim
+			L09l09l03) انیدید (_NSm6	Anidid
+			L09l09l03) انیدند (_NSm6	Anidand
+			L09l09l03) انیدن (_NSm5	Anidan
 		L09L04) الدین (_Sm5	oddin
 		L09L04) الدّین (_Sm6	oddin
 		L09L04) الدوله (_Sm6	oddole:

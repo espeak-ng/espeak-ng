@@ -593,6 +593,30 @@ public class VoiceSettingsTest extends TextToSpeechTestCase
         }
     }
 
+    @Test
+    public void testNumberPronunciationLanguageOptions()
+    {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.clear();
+
+        SpeechSynthesis synth = new SpeechSynthesis(getContext(), mCallback);
+        VoiceSettings settings = new VoiceSettings(prefs, synth);
+        assertThat(settings.getNumberOptions() & 0x18, is(0));
+
+        editor.putString(VoiceSettings.PREF_NUMBER_LANGUAGE, "english");
+        editor.commit();
+        assertThat(settings.getNumberOptions() & 0x18, is(0x08));
+
+        editor.putString(VoiceSettings.PREF_NUMBER_LANGUAGE, "auto");
+        editor.commit();
+        assertThat(settings.getNumberOptions() & 0x18, is(0x10));
+
+        editor.putString(VoiceSettings.PREF_NUMBER_LANGUAGE, "voice");
+        editor.commit();
+        assertThat(settings.getNumberOptions() & 0x18, is(0));
+    }
+
     // Mixed (Old and New) Settings
 
     @Test

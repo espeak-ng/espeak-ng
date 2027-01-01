@@ -38,7 +38,7 @@
 #define ESPEAK_API
 #endif
 
-#define ESPEAK_API_REVISION  13
+#define ESPEAK_API_REVISION  14
 /*
 Revision 2
    Added parameter "options" to eSpeakInitialize()
@@ -73,6 +73,9 @@ Revision 11 (espeak-ng)
 
 Revision 12 (espeak-ng)
   Exposed espeak_SetPhonemeCallback. This is available in eSpeak, but was not exposed in this header.
+
+Revision 14 (espeak-ng)
+  Added configurable number-reading options with espeak_SetNumberOptions().
 
 */
          /********************/
@@ -405,6 +408,30 @@ ESPEAK_API espeak_ERROR espeak_Char(wchar_t character);
          /*  Speech Parameters  */
          /***********************/
 
+/*
+ * Optional number-reading behaviours for espeak_SetNumberOptions().
+ * Pass zero to preserve the selected language's existing behaviour.
+ *
+ * espeakNUMBER_DECIMAL_AS_NUMBER: read all digits after the decimal separator
+ *   as one cardinal number rather than individually.
+ * espeakNUMBER_TIME_WITHOUT_COLON: use a word boundary instead of announcing
+ *   the colon between two digits in a time.
+ * espeakNUMBER_PRESERVE_DOT: retain a dot between a digit and following letters
+ *   in identifiers such as m4.ir.
+ * espeakNUMBER_ENGLISH: read numeric values using English number names.
+ * espeakNUMBER_AUTO_DETECT: infer the number language from the digit script
+ *   (ASCII digits = English, Arabic-Indic digits = Arabic, Persian digits = Persian).
+ *
+ * Set these options before submitting text for synthesis. The options apply
+ * to subsequent text translations until changed.
+ */
+#define espeakNUMBER_DECIMAL_AS_NUMBER  0x01
+#define espeakNUMBER_TIME_WITHOUT_COLON 0x02
+#define espeakNUMBER_PRESERVE_DOT       0x04
+#define espeakNUMBER_ENGLISH            0x08
+#define espeakNUMBER_AUTO_DETECT        0x10
+#define espeakNUMBER_OPTIONS_MASK       0x1f
+
 typedef enum {
   espeakSILENCE=0, /* internal use */
   espeakRATE=1,
@@ -435,6 +462,9 @@ typedef enum {
 extern "C"
 #endif
 ESPEAK_API espeak_ERROR espeak_SetParameter(espeak_PARAMETER parameter, int value, int relative);
+
+/* Configure optional number-reading behaviours. Zero keeps language defaults. */
+ESPEAK_API espeak_ERROR espeak_SetNumberOptions(int options);
 /* Sets the value of the specified parameter.
    relative=0   Sets the absolute value of the parameter.
    relative=1   Sets a relative value of the parameter.

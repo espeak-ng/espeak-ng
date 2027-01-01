@@ -39,4 +39,45 @@
   <string name="variant_whisper">پچ پچ</string>
   <string name="import_voice_title">افزودن دیکشنری eSpeak</string>
   <string name="import_voice_description">افزودن یک فایل دیکشنری صوتی eSpeak از کارت حافظه</string>
+  <string name="setting_rate_boost">افزایش سه‌برابری سرعت</string>
+  <string name="espeak_voice_settings">تنظیمات صدا</string>
+  <string name="espeak_supported_languages">زبان‌های پشتیبانی‌شده</string>
+  <string name="espeak_supported_languages_all">همهٔ زبان‌های نصب‌شده به اندروید معرفی شده‌اند.</string>
+  <string name="espeak_supported_languages_summary">%1$d زبان از %2$d زبان به اندروید معرفی شده‌اند.</string>
+  <string name="espeak_select_all_languages">انتخاب همهٔ زبان‌ها</string>
+  <string name="espeak_deselect_all_languages">لغو انتخاب همهٔ زبان‌ها</string>
+  <string name="espeak_supported_languages_guard">حداقل یک زبان را انتخاب کنید.</string>
+  <string name="setting_number_decimal">خواندن ارقام اعشاری</string>
+  <string name="setting_number_time">جداکنندهٔ ساعت</string>
+  <string name="setting_number_language">زبان تلفظ اعداد</string>
+  <string name="setting_number_dot">خواندن نقطه در شناسه‌های عدد و حروف</string>
+  <string name="setting_number_dot_summary">حفظ نقطه در شناسه‌هایی مانند m4.ir</string>
+  <string name="setting_unicode_normalization">یکسان‌سازی نویسه‌های یونیکد</string>
+  <string name="setting_unicode_normalization_summary">متن‌های یونیکد تزئینی، مانند قلم‌های فانتزی شبکه‌های اجتماعی، به شکل واژه‌های معمولی خوانده شوند.</string>
+  <string-array name="number_decimal_entries">
+    <item>خواندن رقم‌های اعشار به‌صورت جداگانه (پیش‌فرض)</item>
+    <item>خواندن بخش اعشاری به‌صورت یک عدد کامل</item>
+  </string-array>
+  <string-array name="number_time_entries">
+    <item>خواندن دونقطه (پیش‌فرض)</item>
+    <item>مکث به‌جای خواندن دونقطه</item>
+  </string-array>
+  <string-array name="number_language_entries">
+    <item>استفاده از زبان صدای فعلی (پیش‌فرض)</item>
+    <item>خواندن اعداد به انگلیسی</item>
+    <item>تشخیص خودکار زبان از خط رقم‌ها</item>
+  </string-array>
+  <string-array name="number_decimal_values">
+    <item>digits</item>
+    <item>number</item>
+  </string-array>
+  <string-array name="number_time_values">
+    <item>colon</item>
+    <item>without_colon</item>
+  </string-array>
+  <string-array name="number_language_values">
+    <item>voice</item>
+    <item>english</item>
+    <item>auto</item>
+  </string-array>
 </resources>

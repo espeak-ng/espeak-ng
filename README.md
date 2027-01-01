@@ -1,6 +1,9 @@
 # eSpeak NG Text-to-Speech
 
+[نسخهٔ فارسی راهنما](README_FA.md)
+
 - [Features](#features)
+- [Downloads](#downloads)
 - [Supported languages](docs/languages.md)
 - [Documentation](#documentation)
 - [eSpeak Compatibility](#espeak-compatibility)
@@ -8,10 +11,16 @@
 - [License Information](#license-information)
 ----------
 
-The eSpeak NG is a compact open source software text-to-speech synthesizer for 
-Linux, Windows, Android and other operating systems. It supports 
-[more than 100 languages and accents](docs/languages.md). It is based on the eSpeak engine
-created by Jonathan Duddington.
+eSpeak NG is a compact open source software text-to-speech synthesizer for
+Linux, Windows, Android and other operating systems. It supports
+[more than 100 languages and accents](docs/languages.md). It is based on the
+eSpeak engine created by Jonathan Duddington.
+
+This repository is an independently maintained fork of the
+[official eSpeak NG project](https://github.com/espeak-ng/espeak-ng). It
+includes additional number-pronunciation features and related changes; it is
+not the official upstream repository. See the [ChangeLog](ChangeLog.md) for
+details of fork-specific changes.
 
 eSpeak NG uses a "formant synthesis" method. This allows many languages to be
 provided in a small size. The speech is clear, and can be used at high speeds,
@@ -36,7 +45,7 @@ eSpeak NG is available as:
 *  Can produce speech output as a WAV file.
 *  SSML (Speech Synthesis Markup Language) is supported (not complete),
    and also HTML.
-*  Compact size.  The program and its data, including many languages,
+*  Compact size. The program and its data, including many languages,
    totals about few Mbytes.
 *  Can be used as a front-end (Grapheme-To-Phoneme) for back-ends
    (Phoneme-To-Sound) like [MBROLA diphone voices](docs/mbrola.md).
@@ -47,19 +56,47 @@ eSpeak NG is available as:
    of progress. Help from native speakers for these or other languages is
    welcome.
 *  Written in C.
+*  Configurable number pronunciation, including decimal fractions and
+   recognized clock times.
+*  Automatic number-language detection based on the digit script, with
+   options for manual language selection.
+*  Improved handling of dotted numeric identifiers while preserving
+   separators in URLs, IP addresses, ports, and other structured text.
+*  Android preferences for number-reading behavior.
+*  A standalone eSpeak NG Development synthesizer for NVDA.
 
-See the [ChangeLog](ChangeLog.md) for a description of the changes in the
-various releases and with the eSpeak NG project.
+See the [ChangeLog](ChangeLog.md) for detailed information about these
+features, fixes, and other changes.
 
-The following platforms are supported:
+## Downloads
 
-| Platform | Minimum Version                                    | Status                                                                           |
-| -------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Linux    |                                                    | ![CI](https://github.com/espeak-ng/espeak-ng/actions/workflows/ci.yml/badge.svg) |
-| BSD      |                                                    |                                                                                  |
-| Android  | v1.51.0 -> Android 4.0<br />v1.52.0 -> Android 5.0 |                                                                                  |
-| Windows  | Windows 8                                          |                                                                                  |
-| Mac      |                                                    |                                                                                  |
+Prebuilt packages for Android and Windows x64 are published on the
+[GitHub Releases page](https://github.com/pfsdev-lab/espeak-ng/releases/latest).
+Check the selected release for its available files and release notes. For
+other platforms, see the [Building guide](docs/building.md).
+
+### Installing on Android
+
+1. Open the [latest GitHub Release](https://github.com/pfsdev-lab/espeak-ng/releases/latest).
+2. In the release assets, download `espeak-ng-android.apk`.
+3. Open the downloaded APK. If Android asks, allow your browser or file manager
+   to install apps from this source, then return to the installer and complete
+   installation.
+4. Open Android **Settings** and find **Text-to-speech output** (often under
+   **General management** or **Accessibility**; the exact path varies by device).
+5. Select **eSpeak NG** as the preferred engine. Use its settings button to
+   configure the voice, speech rate, pitch, supported languages, and number
+   pronunciation options.
+
+The Android app is a system text-to-speech engine, so it may not have a
+regular app icon on the phone's home screen. After selecting it as the preferred
+engine, screen readers and other Android apps that use the system TTS service
+can use eSpeak NG.
+
+To update, download and install the newer APK from the GitHub Releases page.
+Keep the existing app installed while updating so Android can apply the update
+over the current installation. The update must be signed with the same signing
+key as the installed version.
 
 ## Documentation
 
@@ -68,6 +105,11 @@ The following platforms are supported:
 3. [Index](docs/index.md) provides full list of more detailed information for contributors and developers.
 4. Look at [contribution guide](docs/contributing.md) to start your contribution.
 5. Look at [eSpeak NG roadmap](https://github.com/espeak-ng/espeak-ng/wiki/eSpeak-NG-roadmap) to participate in development of eSpeak NG.
+
+For contributions to this fork, submit a
+[pull request](https://github.com/pfsdev-lab/espeak-ng/pulls). To contribute to
+the official project, use the
+[upstream repository](https://github.com/espeak-ng/espeak-ng).
 
 ## eSpeak Compatibility
 
@@ -99,7 +141,7 @@ C API.
 ## History
 
 The program was originally known as __speak__ and originally written
-for Acorn/RISC\_OS computers starting in 1995 by Jonathan Duddington. This was
+for Acorn/RISC\\_OS computers starting in 1995 by Jonathan Duddington. This was
 enhanced and re-written in 2007 as __eSpeak__, including a relaxation of the
 original memory and processing power constraints, and with support for additional
 languages.
@@ -133,8 +175,8 @@ the 1.24.02 source commit.
 
 ## License Information
 
-eSpeak NG Text-to-Speech is released under the [GPL version 3](COPYING) or
-later license.
+eSpeak NG Text-to-Speech is released under the
+[GNU General Public License, version 3 (GPL-3.0)](COPYING).
 
 The `getopt.c` compatibility implementation for getopt support on Windows is
 taken from the NetBSD `getopt_long` implementation, which is licensed under a
