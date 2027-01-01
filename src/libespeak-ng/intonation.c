@@ -770,13 +770,16 @@ static void SentenceMelody_Bodo(int clause_type)
 	// in a statement, stays up before a comma, and rises on the last syllable of a question.
 	// A word on its own keeps its plain tones, except in a question.
 	// clause_type: 0=. 1=, 2=?, 3=! 4=none
-	static const signed char melody[5][3] = {
+	static const int melody[5][3] = {
 		// start, end, added to the end of the last syllable
 		{ 18, -2, -8 }, { 18, 6, 0 }, { 22, 12, 18 }, { 26, 0, -8 }, { 18, 4, 0 }
 	};
-	const signed char *m = melody[(clause_type >= 0 && clause_type < 5) ? clause_type : 0];
+	const int *m = melody[(clause_type >= 0 && clause_type < 5) ? clause_type : 0];
 	PHONEME_LIST *p;
-	int ix, n = 0, count = 0, n_words = 0;
+	int ix;
+	int n = 0;
+	int count = 0;
+	int n_words = 0;
 
 	for (ix = 0, p = phoneme_list; ix < n_phoneme_list; ix++, p++) {
 		if (p->newword & PHLIST_START_OF_WORD)
@@ -790,7 +793,8 @@ static void SentenceMelody_Bodo(int clause_type)
 	for (ix = 0, p = phoneme_list; ix < n_phoneme_list; ix++, p++) {
 		if (p->synthflags & SFLAG_SYLLABLE) {
 			int adjust = m[0];
-			int pitch1, pitch2;
+			int pitch1;
+			int pitch2;
 
 			if (n > 1)
 				adjust += ((m[1] - m[0]) * count) / (n - 1);
