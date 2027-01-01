@@ -25,6 +25,7 @@ To check, what languages are supported by distributed version, run `espeak-ng --
 | `inc`       | `bpy`             | Indic                 | Bishnupriya Manipuri        |                        |
 | `zls`       | `bs`              | South Slavic          | Bosnian<sup>\[1,2\]</sup>   |                        |
 | `zls`       | `bg`              | South Slavic          | Bulgarian                   |                        |
+| `sit`       | `brx`             | Sino-Tibetan          | Bodo                        |                        |
 | `sit`       | `my`              | Sino-Tibetan          | Burmese                     |                        |
 | `roa`       | `ca`              | Romance               | Catalan                     |                        |
 | `iro`       | `chr`             | Iroquoian             | Cherokee <sup>\[1,6\]</sup> | Western/C.E.D.         |

@@ -11,6 +11,7 @@ The espeak-ng project is a fork of the espeak project.
 
 new languages:
 *  ab (Abkhaz) -- Marat Ionov
+*  brx (Bodo) -- Dhruba J. Gayary
 *  crh (Crimean Tatar) -- Andyvladescu73
 *  lij (Ligurian) -- Jean Maillard
 *  mn (Mongolian) -- Battseren Badral

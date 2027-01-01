@@ -1405,7 +1405,7 @@ static int compile_lettergroup(CompileContext *ctx, char *input, FILE *f_out)
 	int length;
 	int max_length = 0;
 
-	#define N_LETTERGP_ITEMS 200
+	#define N_LETTERGP_ITEMS 5000
 	char *items[N_LETTERGP_ITEMS];
 	char item_length[N_LETTERGP_ITEMS];
 
@@ -1498,7 +1498,7 @@ static espeak_ng_STATUS compile_dictrules(CompileContext *ctx, FILE *f_in, FILE 
 	unsigned int char_code;
 	int compile_mode = 0;
 	char *buf;
-	char buf1[500];
+	static char buf1[100000]; // a letter group can hold thousands of stems (Bodo)
 	char *rules[N_RULES];
 
 	int n_rgroups = 0;

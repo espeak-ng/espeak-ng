@@ -93,6 +93,9 @@
                 <Component Id="bpy_dict" Guid="B6A11280-D76D-4735-B90E-5B8C595E53DD">
                     <File Id="bpy_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\bpy_dict" />
                 </Component>
+                <Component Id="brx_dict" Guid="8E3C4C91-6A12-4F55-8EE8-C1796B31AC27">
+                    <File Id="brx_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\brx_dict" />
+                </Component>
                 <Component Id="bs_dict" Guid="BCF82A6D-1F9B-4B15-ADC8-245CEB3BBAEF">
                     <File Id="bs_dict" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\bs_dict" />
                 </Component>
@@ -840,6 +843,9 @@
                     <Directory Id="sit" Name="sit">
                         <Component Id="cmn" Guid="42CF004D-30ED-442B-A6CD-91A1CED79C27">
                             <File Id="cmn" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\sit\cmn" />
+                        </Component>
+                        <Component Id="brx" Guid="03F0B95C-8641-480D-A526-3F4B6E9BDA71">
+                            <File Id="brx" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\sit\brx" />
                         </Component>
                         <Component Id="cmn_Latn_pinyin" Guid="CE5CEAED-BF64-4E18-8539-8EA94A38C3D7">
                             <File Id="cmn_Latn_pinyin" KeyPath="yes" Source="$(var.ProjectDir)\..\..\..\espeak-ng-data\lang\sit\cmn-Latn-pinyin" />
@@ -1639,6 +1645,7 @@
       <ComponentRef Id="bg_dict" />
       <ComponentRef Id="bn_dict" />
       <ComponentRef Id="bpy_dict" />
+      <ComponentRef Id="brx_dict" />
       <ComponentRef Id="bs_dict" />
       <ComponentRef Id="ca_dict" />
       <ComponentRef Id="chr_dict" />
@@ -1842,6 +1849,7 @@
       <ComponentRef Id="he" />
       <ComponentRef Id="mt" />
       <ComponentRef Id="cmn" />
+      <ComponentRef Id="brx" />
       <ComponentRef Id="cmn_Latn_pinyin" />
       <ComponentRef Id="hak" />
       <ComponentRef Id="my" />

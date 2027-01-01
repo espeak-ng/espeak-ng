@@ -1654,6 +1654,23 @@ Translator *SelectTranslator(const char *name)
 		tr->punct_within_word = xex_punct_within_word;
 }	
 		break;
+	case L3('b', 'r', 'x'): // Bodo
+	{
+		// the first syllable is longer, so that the start of a word stands out in long chains of affixes
+		static const short stress_lengths_brx[8] = { 142, 142, 142, 142, 0, 0, 205, 205 };
+		static const unsigned char stress_amps_brx[8] = { 17, 17, 17, 17, 21, 21, 21, 21 };
+
+		SetupTranslator(tr, stress_lengths_brx, stress_amps_brx);
+		tr->letter_bits_offset = OFFSET_DEVANAGARI;
+		SetIndicLetters(tr); // call this after setting the offset
+		tr->langopts.tone_language = 1; // Tone language, use  CalcPitches_Tone() rather than CalcPitches()
+		tr->langopts.length_mods0 = tr->langopts.length_mods; // don't lengthen vowels in the last syllable
+		tr->langopts.stress_rule = STRESSPOSN_1L;
+		tr->langopts.stress_flags = S_NO_DIM | S_NO_AUTO_2;
+		tr->langopts.numbers = NUM_DEFAULT;
+		tr->langopts.break_numbers = BREAK_LAKH;
+	}
+		break;
 	case L3('s', 'h', 'n'):
 		tr->langopts.tone_language = 1; // Tone language, use  CalcPitches_Tone() rather than CalcPitches()
 		tr->langopts.length_mods0 = tr->langopts.length_mods; // don't lengthen vowels in the last syllable
