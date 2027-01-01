@@ -1015,20 +1015,44 @@ int ParseSsmlReference(char *ref, int *c1, int *c2) {
 	// returns >= 0 on success
 
 	if (ref[0] == '#') {
-		// character reference
-		if (ref[1] == 'x')
-			return sscanf(&ref[2], "%x", (unsigned int *)c1);
-		else
-			return sscanf(&ref[1], "%d", c1);
-	} else { 
-		// entity reference
-		int found;
-		if ((found = LookupMnem(xml_entity_mnemonics, ref)) != -1) {
-			*c1 = found;
-			if (*c2 == 0)
-				*c2 = ' ';
-			return found;
+		// character reference: the whole body must be digits (hex after
+		// "#x") and the value a valid XML character, otherwise this is
+		// not a reference at all and the caller treats it as literal text
+		const char *p = &ref[1];
+		int base = 10;
+		if (*p == 'x') {
+			base = 16;
+			p++;
 		}
+		if (*p == '\0')
+			return -1;
+		long value = 0;
+		for (; *p != '\0'; p++) {
+			int digit;
+			if (*p >= '0' && *p <= '9')
+				digit = *p - '0';
+			else if (base == 16 && *p >= 'a' && *p <= 'f')
+				digit = *p - 'a' + 10;
+			else if (base == 16 && *p >= 'A' && *p <= 'F')
+				digit = *p - 'A' + 10;
+			else
+				return -1;
+			value = value * base + digit;
+			if (value > 0x10FFFF)
+				return -1;
+		}
+		if (value == 0 || (value >= 0xD800 && value <= 0xDFFF))
+			return -1;
+		*c1 = (int)value;
+		return 1;
+	}
+	// entity reference
+	int found;
+	if ((found = LookupMnem(xml_entity_mnemonics, ref)) != -1) {
+		*c1 = found;
+		if (*c2 == 0)
+			*c2 = ' ';
+		return found;
 	}
 	return -1;
 }
