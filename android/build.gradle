@@ -41,8 +41,8 @@ android {
     defaultConfig {
         minSdk = 21
         targetSdk = 37
-        versionCode = 47
-        versionName = "2.0.5"
+        versionCode = 48
+        versionName = "2.0.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         externalNativeBuild {
