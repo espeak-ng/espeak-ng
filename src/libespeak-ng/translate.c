@@ -885,24 +885,27 @@ static const char *FindReplacementChars(Translator *tr, const char **pfrom, unsi
 	return NULL;
 }
 
+// Characters still to skip after a .replace match of more than one character.
+// TranslateClause clears it when it reads a character again.
+static int replace_skip_n = 0;
+// After a replacement of two or more characters by two (for example Arabic
+// fatha + shadda > shadda + fatha), the second replacement character is
+// inserted and comes through SubstituteChar before the source characters to
+// skip: let it pass, then skip the source characters.
+static bool replace_pass_inserted = false;
+
 // handle .replace rule in xx_rules file
 static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, const char *next, int *insert, int *wordflags)
 {
 	unsigned int new_c, c2 = ' ', c_lower;
 	int upper_case = 0;
 
-	static int ignore_next_n = 0;
-	// After a replacement of two or more characters by two (for example Arabic
-	// fatha + shadda > shadda + fatha), the second replacement character is
-	// inserted and comes through here before the source characters to skip:
-	// let it pass, then skip the source characters.
-	static bool pass_inserted = false;
-	if (pass_inserted) {
-		pass_inserted = false;
+	if (replace_pass_inserted) {
+		replace_pass_inserted = false;
 		return c;
 	}
-	if (ignore_next_n > 0) {
-		ignore_next_n--;
+	if (replace_skip_n > 0) {
+		replace_skip_n--;
 		return 8;
 	}
 
@@ -919,7 +922,7 @@ static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, 
 		upper_case = 1;
 	}
 
-	const char *to = FindReplacementChars(tr, &from, c_lower, next, &ignore_next_n);
+	const char *to = FindReplacementChars(tr, &from, c_lower, next, &replace_skip_n);
 	if (to == NULL)
 		return c; // no substitution
 
@@ -934,8 +937,8 @@ static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, 
 		if (upper_case && iswupper(next_in))
 			c2 = ucd_toupper(c2);
 		*insert = c2;
-		if (ignore_next_n > 0)
-			pass_inserted = true;
+		if (replace_skip_n > 0)
+			replace_pass_inserted = true;
 	}
 
 	if (upper_case)
@@ -1688,6 +1691,10 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 			if (space_inserted) {
 				source_index = prev_source_index; // rewind to the previous character
 				char_inserted = 0;
+				// it is read again, so a .replace match starting there must be found
+				// again rather than skipped ("৩য়" with য + nukta lost the য)
+				replace_skip_n = 0;
+				replace_pass_inserted = false;
 				space_inserted = false;
 			}
 		} else {
