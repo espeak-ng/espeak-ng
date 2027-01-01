@@ -56,6 +56,12 @@ test_phon bn "m'alOS,ij 'Obojd#,O Sr'omik,Oder b'i*udd#,e tS'OlOm,an_:_: m'egat#
 dZ'ader 'at.Ok k'O*a h'OtS#e
 t,ader pr'aj 'O*d#ek,Oi b'aNlad,eSi n'agO*,ik" "মালয়েশিয়ায় অবৈধ শ্রমিকদের বিরুদ্ধে চলমান 'মেগা-থ্রি' অভিযানে সে দেশে শত শত অভিবাসীকে আটক করেছে সে দেশের ইমিগ্রেশন পুলিশ। যাদের আটক করা হয়েছে, তাদের প্রায় অর্ধেকই বাংলাদেশী নাগরিক।" "Beng"
 test_phon bn "p'Od:O 'at:a b'iSSO 'OSSO b'id:an d'ar k#'Oma S'ik#k#a g'&n b'igg&n l'ok#k#i J'OnmO k'OrmO S'OmbOl" "পদ্ম আত্মা বিশ্ব অশ্ব বিদ্বান দ্বার ক্ষমা শিক্ষা জ্ঞান বিজ্ঞান লক্ষ্মী জন্ম কর্ম সম্বল" "Bengali conjuncts: ব-ফলা and ম-ফলা doubling, initial ক্ষ, জ্ঞ"
+# Bodo: hidden vowel
+test_phon brx "g'O1sa4 g'O1ma2 b'O1r 'a1gdO2" "गसा गमा बर आगदʼ"
+# Bodo: tones carry on through suffixes
+test_phon brx "t#'a1Nga2rnaI3" "थांगारनाय"
+# Bodo: numbers
+test_phon brx "b'a:2 z'W:1wse:2_ r'W:1za:4se:4_ nWI:1zW:4w_ t#a:1mzi:2brWI:5" "5 100 1234"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Љубазни фењерџија чађавог лица хоће да ми покаже штос." "Cyrl"
 test_phon bs "l^'ub&znI f'En^eRdZ,Ij& tS'adZ;&vog l'its& x'otS;E d'a m'i p'ok&ZE St'os" "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos." "Latn"
 # Bosnian: n+j across a morpheme boundary is not the digraph nj

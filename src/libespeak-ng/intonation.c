@@ -764,7 +764,47 @@ static int calc_pitches(SYLLABLE *syllable_tab, int control, int start, int end,
 	return tone_pitch_env;
 }
 
-static void CalcPitches_Tone(Translator *tr)
+static void SentenceMelody_Bodo(int clause_type)
+{
+	// Bodo: lay a sentence melody over the tones. The pitch drifts down through the clause. It ends low
+	// in a statement, stays up before a comma, and rises on the last syllable of a question.
+	// A word on its own keeps its plain tones, except in a question.
+	// clause_type: 0=. 1=, 2=?, 3=! 4=none
+	static const signed char melody[5][3] = {
+		// start, end, added to the end of the last syllable
+		{ 18, -2, -8 }, { 18, 6, 0 }, { 22, 12, 18 }, { 26, 0, -8 }, { 18, 4, 0 }
+	};
+	const signed char *m = melody[(clause_type >= 0 && clause_type < 5) ? clause_type : 0];
+	PHONEME_LIST *p;
+	int ix, n = 0, count = 0, n_words = 0;
+
+	for (ix = 0, p = phoneme_list; ix < n_phoneme_list; ix++, p++) {
+		if (p->newword & PHLIST_START_OF_WORD)
+			n_words++;
+		if (p->synthflags & SFLAG_SYLLABLE)
+			n++;
+	}
+	if (n == 0 || (n_words < 2 && clause_type != 2))
+		return;
+
+	for (ix = 0, p = phoneme_list; ix < n_phoneme_list; ix++, p++) {
+		if (p->synthflags & SFLAG_SYLLABLE) {
+			int adjust = m[0];
+			int pitch1, pitch2;
+
+			if (n > 1)
+				adjust += ((m[1] - m[0]) * count) / (n - 1);
+			pitch1 = p->pitch1 + adjust;
+			pitch2 = p->pitch2 + adjust;
+			if (++count == n)
+				pitch2 += m[2];
+			p->pitch1 = (pitch1 < 0) ? 0 : pitch1;
+			p->pitch2 = (pitch2 < 0) ? 0 : pitch2;
+		}
+	}
+}
+
+static void CalcPitches_Tone(Translator *tr, int clause_type)
 {
 	PHONEME_LIST *p;
 	int ix;
@@ -878,6 +918,23 @@ static void CalcPitches_Tone(Translator *tr)
 				}
 			}
 
+			// Bodo: inside a word the high tone stays up, and plain syllables glide down in small steps
+			if (tr->translator_name == L3('b', 'r', 'x')) {
+				bool high = (tph->mnemonic == '2');
+				bool prev_high = (prev_tph->mnemonic == '2' || prev_tph->mnemonic == '3');
+
+				if (prev_tph != phoneme_tab[phonPAUSE]) {
+					if (high && prev_high)
+						tone_ph = PhonemeCode('3');
+					else if (!high && prev_high)
+						tone_ph = PhonemeCode('5');
+					else if (!high)
+						tone_ph = PhonemeCode('4');
+				}
+				p->tone_ph = tone_ph;
+				tph = phoneme_tab[tone_ph ? tone_ph : PhonemeCode('1')];
+			}
+
 			prev_p = p;
 			prevw_tph = prev_tph = tph;
 			pause = false;
@@ -909,6 +966,9 @@ static void CalcPitches_Tone(Translator *tr)
 			p->pitch2 = pitch_adjust + phoneme_tab[tone_ph]->end_type;
 		}
 	}
+
+	if (tr->translator_name == L3('b', 'r', 'x'))
+		SentenceMelody_Bodo(clause_type);
 }
 
 void CalcPitches(Translator *tr, int clause_type)
@@ -955,7 +1015,7 @@ void CalcPitches(Translator *tr, int clause_type)
 		return; // nothing to do
 
 	if (tr->langopts.tone_language == 1) {
-		CalcPitches_Tone(tr);
+		CalcPitches_Tone(tr, clause_type);
 		return;
 	}
 

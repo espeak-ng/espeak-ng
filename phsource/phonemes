@@ -2016,6 +2016,9 @@ include ph_sinhala
 phonemetable bn hi_base
 include ph_bengali
 
+phonemetable brx hi_base
+include ph_bodo
+
 phonemetable as bn
 include ph_assamese
 

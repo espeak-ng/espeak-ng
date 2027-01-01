@@ -1,0 +1,190 @@
+// Bodo (brx). Tone 1 = plain (not marked), tone 2 = high (acute accent in IPA).
+phoneme 1
+  stress
+  ipa NULL
+  Tone(24, 12, envelope/p_fall, NULL)
+endphoneme
+phoneme 2
+  stress
+  ipa ˥
+  Tone(52, 66, envelope/p_rise, NULL)
+endphoneme
+
+phoneme a
+  vwl starttype #a endtype #a
+  IF nextPhW(I_) THEN
+    ChangePhoneme(aI)
+  ENDIF
+  IF nextPhW(U_) THEN
+    ChangePhoneme(aU)
+  ENDIF
+  length 200
+  ipa a
+  FMT(vowel/a_3)
+endphoneme
+
+phoneme i
+  vwl starttype #i endtype #i
+  IF nextPhW(U_) THEN
+    ChangePhoneme(iU)
+  ENDIF
+  length 190
+  ipa i
+  FMT(vowel/i_6)
+endphoneme
+
+phoneme u
+  vwl starttype #u endtype #u
+  IF nextPhW(I_) THEN
+    ChangePhoneme(uI)
+  ENDIF
+  length 190
+  ipa u
+  FMT(vowel/u_bck)
+endphoneme
+
+phoneme e
+  vwl starttype #e endtype #e
+  IF nextPhW(I_) THEN
+    ChangePhoneme(eI)
+  ENDIF
+  IF nextPhW(U_) THEN
+    ChangePhoneme(eU)
+  ENDIF
+  length 200
+  ipa e
+  FMT(vowel/e_mid2)
+endphoneme
+
+phoneme O
+  vwl starttype #o endtype #o
+  IF nextPhW(I_) THEN
+    ChangePhoneme(OI)
+  ENDIF
+  IF nextPhW(U_) THEN
+    ChangePhoneme(OU)
+  ENDIF
+  length 200
+  ipa ɔ
+  FMT(vowel/oo_4)
+endphoneme
+
+phoneme W
+  vwl starttype #@ endtype #@
+  IF nextPhW(I_) THEN
+    ChangePhoneme(WI)
+  ENDIF
+  length 190
+  ipa ɯ
+  FMT(vietnam/y)
+endphoneme
+
+phoneme aI
+  vwl starttype #a endtype #i
+  length 240
+  ipa ai
+  FMT(vdiph/ai)
+endphoneme
+
+phoneme aU
+  vwl starttype #a endtype #u
+  length 240
+  ipa au
+  FMT(vdiph/aau_3)
+endphoneme
+
+phoneme WI
+  vwl starttype #@ endtype #i
+  length 240
+  ipa ɯi
+  FMT(vdiph/u-i)
+endphoneme
+
+phoneme WU
+  vwl starttype #@ endtype #u
+  length 240
+  ipa ɯu
+  FMT(vdiph/8u)
+endphoneme
+
+phoneme OI
+  vwl starttype #o endtype #i
+  length 240
+  ipa ɔi
+  FMT(vdiph/ooi)
+endphoneme
+
+phoneme uI
+  vwl starttype #u endtype #i
+  length 240
+  ipa ui
+  FMT(vdiph/ui)
+endphoneme
+
+phoneme eU
+  vwl starttype #e endtype #u
+  length 240
+  ipa eu
+  FMT(vdiph/eu)
+endphoneme
+
+phoneme iU
+  vwl starttype #i endtype #u
+  length 240
+  ipa iu
+  FMT(vdiph2/iu)
+endphoneme
+
+phoneme eI
+  vwl starttype #e endtype #i
+  length 240
+  ipa ei
+  FMT(vdiph/ei)
+endphoneme
+
+phoneme OU
+  vwl starttype #o endtype #u
+  length 240
+  ipa ɔu
+  FMT(vdiph/oou)
+endphoneme
+
+// Used inside words when the pitch is joined up (not written in the dictionary)
+phoneme 3   // high after high: stays up
+  stress
+  ipa ˥
+  Tone(62, 64, envelope/p_level, NULL)
+endphoneme
+phoneme 4   // plain after plain: stays low
+  stress
+  ipa NULL
+  Tone(15, 11, envelope/p_fall, NULL)
+endphoneme
+phoneme 5   // plain after high: comes down
+  stress
+  ipa NULL
+  Tone(34, 12, envelope/p_fall, NULL)
+endphoneme
+
+// written य and व with no vowel of their own: they close the vowel before them
+phoneme I_
+  liquid pal
+  IF prevPhW(isVowel) THEN
+    ChangePhoneme(NULL)
+  ENDIF
+  ChangePhoneme(j)
+endphoneme
+phoneme U_
+  liquid
+  IF prevPhW(isVowel) THEN
+    ChangePhoneme(NULL)
+  ENDIF
+  ChangePhoneme(w)
+endphoneme
+
+
+phoneme :  // only in numbers, which are said slowly
+  virtual
+  ipa NULL
+  length 60
+endphoneme
