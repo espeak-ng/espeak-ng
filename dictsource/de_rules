@@ -518,6 +518,7 @@ r     p) ay         EI
      _) ent (@P3   _|%Ent
      _) enten      Ent@n
      _) ent (er    Ent
+     _) etage      e:t'A:Z@
    pat) ent        'Ent
      t) en (t      En
     qu) en (tA     En
@@ -602,6 +603,8 @@ r     p) ay         EI
 
  massa) g          Z
         gabe	gA:b@
+        garage     gaR'A:Z@
+     _) garagen (@P7 gaR'A:Z@n
      @) ght (_     _^_EN
         gleich	glaIC
         graph      grAf
@@ -635,6 +638,8 @@ r     p) ay         EI
         ge (tr     g@
         general    ge:n@r'A:l
         general (is ge:n@ral
+     _) genre (_   ZA~r@
+     _) genre (s_  ZA~r@
      _) ge (ner    gE
      _) geo        g,e:o:
      _) geo (pf    g@'O
@@ -826,6 +831,12 @@ formal) ie         =I@
 .group j
      _) j (_       jOt
         j          j
+        jalousie       Zaluz'i:     // French loanwords with [Z]
+        jalousie (n_   Zaluz'i:@
+     _) jalousien (@P9 Zaluz'i:@n
+     _) jongl (A   ZONl
+        journal    ZUrn'A:l
+        journal (i ZUrnal
 
 
 .group k
@@ -1076,6 +1087,8 @@ formal) ie         =I@
 
         rangier    rA:NZ'i:r
      _) re (d      re:
+        regie (_   re:Z'i:
+        regiss (eu re:ZIs
         register	re:g'Ist@r
         reichisch	raICIS
         ressourc   rEs'Urs
