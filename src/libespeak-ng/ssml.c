@@ -1045,15 +1045,14 @@ int ParseSsmlReference(char *ref, int *c1, int *c2) {
 			return -1;
 		*c1 = (int)value;
 		return 1;
-	} else {
-		// entity reference
-		int found;
-		if ((found = LookupMnem(xml_entity_mnemonics, ref)) != -1) {
-			*c1 = found;
-			if (*c2 == 0)
-				*c2 = ' ';
-			return found;
-		}
+	}
+	// entity reference
+	int found;
+	if ((found = LookupMnem(xml_entity_mnemonics, ref)) != -1) {
+		*c1 = found;
+		if (*c2 == 0)
+			*c2 = ' ';
+		return found;
 	}
 	return -1;
 }
